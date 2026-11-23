@@ -18,6 +18,7 @@ import { SubmitButton } from '../Form/SubmitButton';
 import { GoogleButton } from '../GoogleButton/GoogleButton';
 import { getGoogleClientId } from '../GoogleButton/GoogleButton.utils';
 import { OperationOutcomeAlert } from '../OperationOutcomeAlert/OperationOutcomeAlert';
+import { useTranslate } from '../i18n/language';
 import { PasswordInput } from '../PasswordInput/PasswordInput';
 import { getErrorsForInput, getIssuesForExpression } from '../utils/outcomes';
 
@@ -51,6 +52,7 @@ export interface EmailFormProps extends BaseLoginRequest {
 
 export function EmailForm(props: EmailFormProps): JSX.Element {
   const { setEmail, onRegister, handleAuthResponse, children, disableEmailAuth, ...baseLoginRequest } = props;
+  const t = useTranslate();
   const medplum = useMedplum();
   const googleClientId = !props.disableGoogleAuth && getGoogleClientId(props.googleClientId);
   const [outcome, setOutcome] = useState<OperationOutcome>();
@@ -113,7 +115,7 @@ export function EmailForm(props: EmailFormProps): JSX.Element {
           <Box style={{ minHeight: 40 }}>
             <GoogleButton googleClientId={googleClientId} handleGoogleCredential={handleGoogleCredential} />
           </Box>
-          {!disableEmailAuth && <Divider label="or" labelPosition="center" my="lg" />}
+          {!disableEmailAuth && <Divider label={t('or')} labelPosition="center" my="lg" />}
         </>
       )}
       {!disableEmailAuth && (
@@ -130,7 +132,7 @@ export function EmailForm(props: EmailFormProps): JSX.Element {
         />
       )}
       <Stack gap="xs">
-        {!disableEmailAuth && <SubmitButton fullWidth>Continue</SubmitButton>}
+        {!disableEmailAuth && <SubmitButton fullWidth>{t('Continue')}</SubmitButton>}
         {onRegister && (
           <Text
             size="sm"
@@ -142,7 +144,7 @@ export function EmailForm(props: EmailFormProps): JSX.Element {
             data-no-autofill="true"
             data-form-type="navigation"
           >
-            Don’t have an account? <Anchor onClick={onRegister}>Register</Anchor>
+            {t('Don’t have an account?')} <Anchor onClick={onRegister}>{t('Register')}</Anchor>
           </Text>
         )}
       </Stack>
@@ -160,6 +162,7 @@ export interface PasswordFormProps extends BaseLoginRequest {
 
 export function PasswordForm(props: PasswordFormProps): JSX.Element {
   const { onForgotPassword, handleAuthResponse, children, ...baseLoginRequest } = props;
+  const t = useTranslate();
   const medplum = useMedplum();
   const [outcome, setOutcome] = useState<OperationOutcome>();
   const issues = getIssuesForExpression(outcome, undefined);
@@ -190,14 +193,14 @@ export function PasswordForm(props: PasswordFormProps): JSX.Element {
           disabled
           rightSectionWidth={36}
           rightSection={
-            <ActionIcon variant="subtle" color="gray" onClick={props.resetEmail} aria-label="Change email">
+            <ActionIcon variant="subtle" color="gray" onClick={props.resetEmail} aria-label={t('Change email')}>
               <IconPencil size="1rem" stroke={1.5} />
             </ActionIcon>
           }
         />
         <PasswordInput
           name="password"
-          label="Password"
+          label={t('Password')}
           autoComplete="off"
           required={true}
           autoFocus={true}
@@ -209,13 +212,13 @@ export function PasswordForm(props: PasswordFormProps): JSX.Element {
         <Checkbox
           id="remember"
           name="remember"
-          label="Remember me"
+          label={t('Remember me')}
           size="xs"
           style={{ lineHeight: 1 }}
           pt="md"
           pb="xs"
         />
-        <SubmitButton>Sign In</SubmitButton>
+        <SubmitButton>{t('Sign In')}</SubmitButton>
         {onForgotPassword && (
           <Text
             size="sm"
@@ -227,7 +230,7 @@ export function PasswordForm(props: PasswordFormProps): JSX.Element {
             data-no-autofill="true"
             data-form-type="navigation"
           >
-            <Anchor onClick={onForgotPassword}>Reset Password</Anchor>
+            <Anchor onClick={onForgotPassword}>{t('Reset Password')}</Anchor>
           </Text>
         )}
       </Stack>

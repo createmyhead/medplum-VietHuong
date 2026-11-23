@@ -38,6 +38,7 @@ import {
 import type { JSX, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { Container } from '../Container/Container';
+import { useTranslate } from '../i18n/language';
 import { Modal } from '../Modal/Modal';
 import { OperationOutcomeAlert } from '../OperationOutcomeAlert/OperationOutcomeAlert';
 import { SearchExportDialog } from '../SearchExportDialog/SearchExportDialog';
@@ -139,6 +140,7 @@ interface SearchControlState {
  */
 export function SearchControl(props: SearchControlProps): JSX.Element {
   const medplum = useMedplum();
+  const t = useTranslate();
   const [outcome, setOutcome] = useState<OperationOutcome | undefined>();
   const { search, onLoad } = props;
   const sortedSearch = search.sortRules?.length ? search : { ...search, sortRules: [...DEFAULT_SORT_RULES] };
@@ -343,7 +345,7 @@ export function SearchControl(props: SearchControlProps): JSX.Element {
               leftSection={<IconColumns size={16} />}
               onClick={() => setState((s) => ({ ...s, fieldEditorVisible: true, dialogOpenTime: Date.now() }))}
             >
-              Fields
+              {t('Fields')}
             </Button>
             <SearchFilterPopover search={memoizedSearch} onChange={emitSearchChange} />
             <SearchSortEditor search={memoizedSearch} onChange={emitSearchChange} />
@@ -352,20 +354,20 @@ export function SearchControl(props: SearchControlProps): JSX.Element {
                 {getStart(memoizedSearch, lastResult).toLocaleString()}-
                 {getEnd(memoizedSearch, lastResult).toLocaleString()}
                 {lastResult.total !== undefined &&
-                  ` of ${memoizedSearch.total === 'estimate' ? '~' : ''}${lastResult.total?.toLocaleString()}`}
+                  ` ${t('of')} ${memoizedSearch.total === 'estimate' ? '~' : ''}${lastResult.total?.toLocaleString()}`}
               </Text>
             )}
           </Group>
           <Group gap="xs">
-            <Tooltip label="Refresh" position="bottom" openDelay={500}>
+            <Tooltip label={t('Refresh')} position="bottom" openDelay={500}>
               <ActionIcon
                 className={classes.actionIcon}
                 variant="transparent"
                 color="gray"
                 size={32}
                 radius="xl"
-                aria-label="Refresh"
-                title="Refresh"
+                aria-label={t('Refresh')}
+                title={t('Refresh')}
                 onClick={refreshResults}
               >
                 <IconReload size={16} />
@@ -380,7 +382,7 @@ export function SearchControl(props: SearchControlProps): JSX.Element {
                     color="gray"
                     size={32}
                     radius="xl"
-                    aria-label="Actions"
+                    aria-label={t('Actions')}
                   >
                     <IconDots size={16} />
                   </ActionIcon>
@@ -394,12 +396,12 @@ export function SearchControl(props: SearchControlProps): JSX.Element {
                         (() => setState((s) => ({ ...s, exportDialogVisible: true, dialogOpenTime: Date.now() })))
                       }
                     >
-                      Export
+                      {t('Export')}
                     </Menu.Item>
                   )}
                   {showBulk && (
                     <Menu.Item leftSection={<IconLibraryPlus size={16} />} onClick={() => props.onBulk?.(selectedIds)}>
-                      Bulk Apply
+                      {t('Bulk Apply')}
                     </Menu.Item>
                   )}
                   {showDelete && (
@@ -408,20 +410,20 @@ export function SearchControl(props: SearchControlProps): JSX.Element {
                       disabled={selectedIds.length === 0}
                       onClick={() => setState((s) => ({ ...s, deleteConfirmVisible: true }))}
                     >
-                      Delete
+                      {t('Delete')}
                     </Menu.Item>
                   )}
                 </Menu.Dropdown>
               </Menu>
             )}
             {props.onNew && (
-              <Tooltip label={`New ${resourceType}`} position="bottom" openDelay={500}>
+              <Tooltip label={`${t('New')} ${t(resourceType)}`} position="bottom" openDelay={500}>
                 <ActionIcon
                   variant="filled"
                   color="blue"
                   size={32}
                   radius="xl"
-                  aria-label={`New ${resourceType}`}
+                  aria-label={`${t('New')} ${t(resourceType)}`}
                   onClick={props.onNew}
                 >
                   <IconPlus size={16} />
@@ -446,7 +448,7 @@ export function SearchControl(props: SearchControlProps): JSX.Element {
                   <div className={classes.checkboxWrap}>
                     <Checkbox
                       size="xs"
-                      aria-label="Select all rows"
+                      aria-label={t('Select all rows')}
                       data-testid="all-checkbox"
                       checked={allSelected}
                       onChange={(e) => setAllSelected(e.currentTarget.checked)}

@@ -1,0 +1,35 @@
+{
+  "name": "viethuong",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HIS Việt Hương — Medplum application monorepo",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:his": "npm run dev -w @viethuong/his",
+    "dev:core": "npm run dev -w @viethuong/core",
+    "build": "npm run build --workspaces --if-present",
+    "seed:orgs": "node scripts/seed-orgs.mjs",
+    "seed:users": "node scripts/seed-demo-users.mjs",
+    "seed:fake": "node scripts/seed-fake-data.mjs",
+    "seed:connect": "node scripts/seed-connect.mjs",
+    "seed:pharmacy": "node scripts/seed-pharmacy.mjs",
+    "sim:lis": "node scripts/sim-lis-oru.mjs",
+    "db:migrate:core": "npm run db:migrate -w @viethuong/core",
+    "smoke:flows": "node scripts/smoke-flows.mjs",
+    "test:bhyt": "npm run test -w @viethuong/bhyt-calc && npm run test -w @viethuong/xml130",
+    "test:lien-thong": "npm run test -w @viethuong/lien-thong",
+    "test:giai-doan": "npm run test:bhyt && npm run test:lien-thong",
+    "migrate:ihis:dry-run": "node migration/ihis-to-fhir/migrate-dry-run.mjs",
+    "import:terminology": "npm run import -w @viethuong/terminology -- --file data/sample-doituong.csv --system https://viethuong.vn/fhir/CodeSystem/doi-tuong --name DoiTuong --dry-run"
+  },
+  "devDependencies": {
+    "@medplum/core": "5.2.17"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

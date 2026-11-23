@@ -4,7 +4,7 @@ import { Divider, Paper, Title } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import type { SearchRequest } from '@medplum/core';
 import { formatSearchQuery, normalizeErrorString, parseSearchRequest } from '@medplum/core';
-import { exportJsonFile, Loading, SearchControl, useMedplum } from '@medplum/react';
+import { exportJsonFile, Loading, SearchControl, useMedplum, useTranslate } from '@medplum/react';
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -16,6 +16,7 @@ export function HomePage(): JSX.Element {
   const navigate = useNavigate();
   const location = useLocation();
   const [search, setSearch] = useState<SearchRequest>();
+  const t = useTranslate();
 
   useEffect(() => {
     // Parse the search from the URL
@@ -46,7 +47,7 @@ export function HomePage(): JSX.Element {
   return (
     <Paper shadow="xs" m="md" p="md" className={classes.paper}>
       <Title order={4} mb="md">
-        {search.resourceType}
+        {t(search.resourceType ?? '')}
       </Title>
       <Divider mb="md" />
       <SearchControl

@@ -8,6 +8,8 @@ export * from '@medplum/react-hooks';
 export * from './AddressDisplay/AddressDisplay';
 export * from './AddressInput/AddressInput';
 export * from './AnnotationInput/AnnotationInput';
+export * from './i18n/language';
+export * from './i18n/domTranslate';
 export * from './AppShell/AppShell';
 export * from './AppShell/Header';
 export * from './AppShell/Navbar';

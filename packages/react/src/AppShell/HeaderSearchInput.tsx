@@ -10,6 +10,7 @@ import { forwardRef, useCallback } from 'react';
 import type { AsyncAutocompleteOption } from '../AsyncAutocomplete/AsyncAutocomplete';
 import { AsyncAutocomplete } from '../AsyncAutocomplete/AsyncAutocomplete';
 import { ResourceAvatar } from '../ResourceAvatar/ResourceAvatar';
+import { useTranslate } from '../i18n/language';
 import classes from './HeaderSearchInput.module.css';
 
 export type HeaderSearchTypes = Patient | ServiceRequest;
@@ -36,6 +37,7 @@ export interface HeaderSearchInputProps {
 }
 
 export function HeaderSearchInput(props: HeaderSearchInputProps): JSX.Element {
+  const t = useTranslate();
   const navigate = useMedplumNavigate();
   const medplum = useMedplum();
 
@@ -65,7 +67,7 @@ export function HeaderSearchInput(props: HeaderSearchInputProps): JSX.Element {
       radius="md"
       className={classes.searchInput}
       leftSection={<IconSearch size={16} />}
-      placeholder="Search"
+      placeholder={t('Search')}
       itemComponent={ItemComponent}
       toOption={toOption}
       onChange={handleSelect}

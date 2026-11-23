@@ -3,7 +3,7 @@
 import { MEDPLUM_VERSION } from '@medplum/core';
 import type { UserConfiguration } from '@medplum/fhirtypes';
 import type { NavbarMenu } from '@medplum/react';
-import { AppShell, Loading, Logo, ScrollToTop, useMedplum } from '@medplum/react';
+import { AppShell, Loading, Logo, ScrollToTop, useDomTranslator, useMedplum, useTranslate } from '@medplum/react';
 import {
   IconAlertTriangle,
   IconBrandAsana,
@@ -34,6 +34,8 @@ export function App(): JSX.Element {
   const project = medplum.getProject();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const t = useTranslate();
+  useDomTranslator();
 
   if (medplum.isLoading()) {
     return <Loading />;
@@ -53,13 +55,13 @@ export function App(): JSX.Element {
               {
                 message: (
                   <>
-                    Warning: logged in as{' '}
+                    {t('Warning: logged in as')}{' '}
                     <Link
                       to="https://www.medplum.com/docs/self-hosting/super-admin-guide"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Medplum Super Admin
+                      {t('Medplum Super Admin')}
                     </Link>
                     .
                   </>

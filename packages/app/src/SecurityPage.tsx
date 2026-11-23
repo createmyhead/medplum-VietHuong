@@ -5,7 +5,7 @@ import { showNotification } from '@mantine/notifications';
 import type { ProfileResource } from '@medplum/core';
 import { formatDateTime, formatHumanName, getReferenceString, normalizeErrorString } from '@medplum/core';
 import type { Reference, UserConfiguration } from '@medplum/fhirtypes';
-import { DescriptionList, DescriptionListEntry, Document, useMedplum } from '@medplum/react';
+import { DescriptionList, DescriptionListEntry, Document, useMedplum, useTranslate } from '@medplum/react';
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -32,6 +32,7 @@ interface SecurityDetails {
 export function SecurityPage(): JSX.Element | null {
   const navigate = useNavigate();
   const medplum = useMedplum();
+  const t = useTranslate();
   const [details, setDetails] = useState<SecurityDetails | undefined>();
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function SecurityPage(): JSX.Element | null {
       .post('auth/revoke', { loginId })
       .then(() => medplum.get('auth/me', { cache: 'no-cache' }))
       .then(setDetails)
-      .then(() => showNotification({ color: 'green', message: 'Login revoked' }))
+      .then(() => showNotification({ color: 'green', message: t('Login revoked') }))
       .catch((err) => showNotification({ color: 'red', message: normalizeErrorString(err), autoClose: false }));
   }
 
@@ -105,9 +106,9 @@ export function SecurityPage(): JSX.Element | null {
       </Document>
       <Document>
         <Title>Multi Factor Auth</Title>
-        <p>Enrolled: {details.security.mfaEnrolled.toString()}</p>
+        <p>{t(details.security.mfaEnrolled ? 'Enrolled: true' : 'Enrolled: false')}</p>
         <Button onClick={() => navigate('/mfa')?.catch(console.error)}>
-          {details.security.mfaEnrolled ? 'Manage MFA' : 'Enroll'}
+          {t(details.security.mfaEnrolled ? 'Manage MFA' : 'Enroll')}
         </Button>
       </Document>
     </>

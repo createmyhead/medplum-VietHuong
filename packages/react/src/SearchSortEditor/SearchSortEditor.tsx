@@ -16,6 +16,7 @@ import {
 } from '../SearchControl/SearchUtils';
 import type { EditableRow } from '../SearchControl/useEditableRows';
 import { useEditableRows } from '../SearchControl/useEditableRows';
+import { useTranslate } from '../i18n/language';
 
 export interface SearchSortEditorProps {
   readonly search: SearchRequest;
@@ -31,6 +32,7 @@ export interface SearchSortEditorProps {
  */
 export function SearchSortEditor(props: SearchSortEditorProps): JSX.Element {
   const { search, onChange } = props;
+  const t = useTranslate();
   const [opened, setOpened] = useState(false);
   const { rows, reset, update, remove, add } = useEditableRows(() => getInitialRules(search));
   const searchParams = useMemo(() => getSearchParameters(search.resourceType) ?? {}, [search.resourceType]);
@@ -50,22 +52,22 @@ export function SearchSortEditor(props: SearchSortEditorProps): JSX.Element {
   const rules = search.sortRules ?? [];
   const activeLabel =
     rules.length > 0 && !isSameSort(rules, DEFAULT_SORT_RULES)
-      ? `${rules.length} ${rules.length === 1 ? 'Sort' : 'Sorts'} Applied`
+      ? `${rules.length} ${t(rules.length === 1 ? 'Sort Applied' : 'Sorts Applied')}`
       : undefined;
 
   return (
     <SearchToolbarPopover
-      label="Sort"
+      label={t('Sort')}
       icon={<IconArrowsSort size={16} />}
       width={520}
       opened={opened}
       onToggle={toggle}
       onChange={setOpened}
       activeLabel={activeLabel}
-      footer={<AddRowButton label="Add Sort" onClick={() => add({ code: '', descending: false })} />}
+      footer={<AddRowButton label={t('Add Sort')} onClick={() => add({ code: '', descending: false })} />}
     >
       <div className={classes.body} tabIndex={-1} data-autofocus>
-        {rows.length === 0 && <div className={classes.empty}>No sort applied</div>}
+        {rows.length === 0 && <div className={classes.empty}>{t('No sort applied')}</div>}
         {rows.map(({ id, value: rule }, index) => {
           const labels = getSortDirectionLabels(rule.code ? searchParams[rule.code]?.type : undefined);
           const direction = rule.descending ? 'desc' : 'asc';

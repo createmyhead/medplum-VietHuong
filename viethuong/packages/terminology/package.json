@@ -1,0 +1,15 @@
+{
+  "name": "@viethuong/terminology",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "viethuong-import-terminology": "./src/import-excel.mjs"
+  },
+  "scripts": {
+    "import": "node src/import-excel.mjs"
+  },
+  "dependencies": {
+    "@medplum/core": "5.2.17"
+  }
+}

@@ -1,0 +1,14 @@
+services:
+  viethuong-core-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: viethuong
+      POSTGRES_PASSWORD: viethuong
+      POSTGRES_DB: viethuong_core
+    ports:
+      - '5433:5432'
+    volumes:
+      - viethuong_core_pg:/var/lib/postgresql/data
+
+volumes:
+  viethuong_core_pg:

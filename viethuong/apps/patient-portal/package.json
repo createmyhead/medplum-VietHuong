@@ -1,0 +1,6 @@
+{
+  "name": "@viethuong/patient-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portal BN — GĐ6 stub nằm trong HIS /portal (tra CCCD). App riêng + Patient login → sau (foomedical)."
+}

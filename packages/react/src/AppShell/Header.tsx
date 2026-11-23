@@ -6,6 +6,7 @@ import { useMedplum, useMedplumProfile } from '@medplum/react-hooks';
 import { IconChevronDown } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import { useState } from 'react';
+import { useTranslate } from '../i18n/language';
 import { ResourceAvatar } from '../ResourceAvatar/ResourceAvatar';
 import type { AppShellAnnouncement } from './AnnouncementBanners';
 import { AnnouncementBanners } from './AnnouncementBanners';
@@ -33,6 +34,7 @@ export function Header(props: HeaderProps): JSX.Element {
   const profile = useMedplumProfile();
   const [userMenuOpened, setUserMenuOpened] = useState(false);
   const projectDisplay = medplum.getProject()?.name ?? medplum.getActiveLogin()?.project.display;
+  const t = useTranslate();
 
   return (
     <MantineAppShell.Header p={0} style={{ zIndex: 101 }}>
@@ -54,7 +56,7 @@ export function Header(props: HeaderProps): JSX.Element {
           <Group gap="lg" pr="sm">
             {props.notifications}
             <Menu
-              width={260}
+              width={280}
               shadow="md"
               radius="md"
               position="bottom-end"
@@ -66,7 +68,7 @@ export function Header(props: HeaderProps): JSX.Element {
               <Menu.Target>
                 <UnstyledButton
                   className={classes.user}
-                  aria-label="User menu"
+                  aria-label={t('User menu')}
                   data-active={userMenuOpened || undefined}
                   onClick={() => setUserMenuOpened((o) => !o)}
                 >

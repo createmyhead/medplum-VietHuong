@@ -95,6 +95,8 @@ describe('Header', () => {
     });
 
     expect(await screen.findByText('Sign out')).toBeInTheDocument();
+    expect(screen.getByLabelText('Language')).toHaveValue('en');
+    expect(screen.getByRole('option', { name: 'Tiếng Việt' })).toBeInTheDocument();
 
     await act(async () => {
       fireEvent.click(menuButton);

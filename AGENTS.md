@@ -9,6 +9,8 @@ For applications using Medplum's hosted service, use its supported APIs, configu
 clone's server code does not change the hosted service. Keep application customizations in the application's repository,
 including when starting from Medplum Provider.
 
+Việt Hương HIS application code lives in `viethuong/` (see `viethuong/AGENTS.md`). Do not put HIS features into Medplum core packages.
+
 Read these files before proposing an approach or beginning setup or implementation:
 
 - `packages/docs/content/docs/building-with-ai-coding-assistants.md`

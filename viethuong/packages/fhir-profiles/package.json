@@ -1,0 +1,6 @@
+{
+  "name": "@viethuong/fhir-profiles",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FSH StructureDefinitions for VN profiles (Phase 1+)"
+}

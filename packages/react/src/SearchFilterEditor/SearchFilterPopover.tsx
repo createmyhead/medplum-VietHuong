@@ -21,6 +21,7 @@ import { getOpString, getSearchOperators, getSearchParamSelectData, setFilters }
 import type { EditableRow } from '../SearchControl/useEditableRows';
 import { useEditableRows } from '../SearchControl/useEditableRows';
 import { SearchFilterValueInput } from '../SearchFilterValueInput/SearchFilterValueInput';
+import { useTranslate } from '../i18n/language';
 import classes from './SearchFilterPopover.module.css';
 
 export interface SearchFilterPopoverProps {
@@ -44,6 +45,7 @@ const FILTER_VALUE_DEBOUNCE_MS = 300;
  */
 export function SearchFilterPopover(props: SearchFilterPopoverProps): JSX.Element {
   const { search, onChange } = props;
+  const t = useTranslate();
   const [opened, setOpened] = useState(false);
   const { rows, reset, update, remove, add } = useEditableRows<Partial<Filter>>(() => getInitialFilters(search));
   const searchParams = useMemo(() => getSearchParameters(search.resourceType) ?? {}, [search.resourceType]);
@@ -79,21 +81,23 @@ export function SearchFilterPopover(props: SearchFilterPopoverProps): JSX.Elemen
 
   const activeCount = search.filters?.length ?? 0;
   const activeLabel =
-    activeCount > 0 ? `${activeCount} ${activeCount === 1 ? 'Filter' : 'Filters'} Applied` : undefined;
+    activeCount > 0
+      ? `${activeCount} ${t(activeCount === 1 ? 'Filter Applied' : 'Filters Applied')}`
+      : undefined;
 
   return (
     <SearchToolbarPopover
-      label="Filters"
+      label={t('Filters')}
       icon={<IconFilter2Plus size={16} />}
       width={860}
       opened={opened}
       onToggle={toggle}
       onChange={setOpenedFlushing}
       activeLabel={activeLabel}
-      footer={<AddRowButton label="Add Filter" onClick={() => add({})} />}
+      footer={<AddRowButton label={t('Add Filter')} onClick={() => add({})} />}
     >
       <div className={popoverClasses.body} tabIndex={-1} data-autofocus>
-        {rows.length === 0 && <div className={popoverClasses.empty}>No filters applied</div>}
+        {rows.length === 0 && <div className={popoverClasses.empty}>{t('No filters applied')}</div>}
         {rows.map(({ id, value }, index) => (
           <FilterConditionRow
             key={id}

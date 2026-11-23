@@ -1,0 +1,473 @@
+Account changes saved.
+Account changes saved. Compartment updates are being applied.
+Acknowledged
+Add Allergy
+Add Goal
+Add Immunization
+Add Medication
+Add Problem
+Agent
+Agent config reloaded successfully.
+Agent upgraded successfully.
+Agent/
+Alice
+All Interactions
+All observations within normal limits
+ALL WebSocket subscriptions
+AllergyIntolerance.clinicalStatus
+AllergyIntolerance.code
+Are you currently taking immunosuppressants?
+Are you pregnant?
+Are you sure you want to remove this user from the project?
+ArrowDown
+ArrowUp
+Asked but no answer
+Assign User to Project
+Authenticator
+Authenticator app
+Authenticator app (TOTP)
+Authenticator app enabled
+AWS Textract Error
+AWS Textract in Progress
+AWS Textract Successful
+Backspace
+Batch Upload Failed
+Batch Upload in Progress
+Batch Upload Successful
+Bisexual
+Blood pressure
+Blood Pressure
+Body aches
+Body height
+Body Temperature
+Body Weight
+Bot
+BP Dias
+BP Sys
+Bundle
+C-CDA Referral
+Camera access is not available in this browser.
+Cancelled
+Cannot redefine property: constructor
+Cannot update accounts: Patient resource has no ID.
+CapabilityStatement
+Cared for or accommodated in a community facility (school, day care center, care home, etc.)
+Cared for or accommodated in the medical sector (care or hospital)
+CCDA validation error:
+Ceiling
+Cel
+Chills
+Choose scope
+City (min 3 chars)
+Clear selection
+ClientApplication
+ClientApplication.certificateTrustStore
+Clinical PDF Report
+ClinicalImpression
+ClinicalPDFReport1
+Closed
+Coding
+Collapse transcript
+Column missing name
+CompartmentDefinition
+ConceptMap
+Condition.clinicalStatus
+Condition.code
+Configure GIN Indexes
+Configure results
+ContactPoint
+Content-Type
+Copied
+Copy
+Copy to clipboard
+COVID 19 Assessment
+COVID-19 Assessment Questionnaire
+COVID-19 Evaluation Pre-Admission to Inpatient Oncology Department
+COVID-19 Symptoms Assessment
+Create Only
+Creatinine(Serum)
+D4L data4life gGmbH
+D5-Explanation
+D6-Explanation
+Database Explain
+DatabaseMigration
+Day 2
+DefaultResourceItemComponent
+Delete Only
+Demographics
+Deployed
+DeviceDefinition
+DeviceRequest
+Diabetes
+Diastolic blood pressure
+Do Not Report
+Do you smoke?
+Do you work or are you cared for/accommodated in one of the following areas?
+Document
+DocumentReference/
+DocumentReference/123
+Don't know
+Done
+Download
+Dr. Alice Smith
+Edit Allergy
+Edit Goal
+Edit Immunization
+Edit Medication
+Edit Problem
+EffectEvidenceSynthesis
+ElementsContext
+Email MFA
+Email updated successfully
+Email-based MFA enabled
+English
+Enroll
+Enroll in MFA
+Enter
+Enter MFA code
+Enter pharmacy name (min 3 chars)
+Enter verification code
+Error fetching lab order requisition documents:
+Error fetching questionnaire response from current order:
+Error fetching questionnaire response from original order:
+Error fetching specimen label documents:
+Error in requestProfileSchema
+Error loading value set:
+Error processing transcript with AI:
+Error resolving derivedFrom attachments:
+Error resolving derivedFrom document reference:
+Error resolving Observation for derivedFrom attachment:
+Error resolving presented form document reference:
+Error resolving presentedForm attachments:
+Error starting voice input:
+EventDefinition
+Evidence
+EvidenceVariable
+Ex-smoker
+Example Panel
+ExampleScenario
+Execute
+Execute SSE
+Expand transcript
+Exporting...
+Extension
+Extracting text... This may take a moment...
+F (selectivity)
+Failed to parse bot response as QuestionnaireResponse:
+FHIR Everything
+FhirPathDisplay
+FhirPathDisplay:
+File attached
+Filter
+Final
+Fingerstick
+First page
+Floor
+Forgot Password
+FormContext
+Get a code by email instead
+GLUTAMIC ACID DECARBOXYLASE 65 AB, HEMOGLOBIN A1c, HEPATITIS A IGM
+Good Health Clinic
+GraphDefinition
+Have you been vaccinated against flu between August 1, 2020 and today?
+Heart
+Heart disease
+Heart Rate
+Heavy tobacco smoker
+Height
+HEMOGLOBIN A1c
+Heterosexual
+HGDX Quest
+Hide Advanced Options
+Hide secret
+High
+Home
+Homosexual
+Ht
+HumanName
+Immunization.vaccineCode
+Immunodeficiency
+ImplementationGuide
+In the past 24 hours, which of the following symptoms have you had? (multiple selection possible)
+Index missing name
+Index name
+Infectious disease Risk assessment and screening note
+Influenza vaccine for the current influenza season
+Initial Patient Consultation
+Initializing upload...
+InsurancePlan
+Invalid launch URI
+Invite success
+IU/ml
+January 2020
+JSON Data
+Kidney
+Lab has received and acknowledged the order
+Lab is processing the sample
+Lab Order
+Lab order has been submitted
+Lab Panel
+Lab Result
+Laboratory
+Laboratory test
+LabOrderRequisition
+Last month
+Last page
+Lenexa
+Library
+Light tobacco smoker
+LIPID PANEL, STANDARD, Clinical PDF Report
+Listening
+Live chat disconnected. Attempting to reconnect...
+Live chat reconnected.
+Loading requisition documents...
+Loading specimen label documents...
+Login revoked
+Logo
+Loss of taste or smell
+Low
+Lung disease
+M (padding multiplier)
+M. Rose Akin, M.D., FCAP
+M1-Explanation
+Major risk
+Manage MFA
+Measure
+MeasureReport
+MedicationStatement
+MedicinalProduct
+Medplum
+Medplum App
+MessageDefinition
+Messages
+MFA disabled
+MFA: Authenticator
+MFA: Email
+Mid-turbinate nasal swab
+Multi Factor Auth QR Code
+Multi Factor Auth Setup
+NamingSystem
+National Council for Prescription Drug Programs ID
+Negative risk
+Never smoked tobacco
+Next page
+No answer provided
+No columns selected
+No events received.
+No GIN indexes on this table
+No history to restore
+No items found
+No lab order requisition documents found.
+No pharmacies found matching your search criteria
+No repeat
+No Results
+No specimen label documents found.
+Non-standard FHIR data or missing primitive value with extension
+Normal
+Normal Range
+Normal risk
+Not a resolvable item
+Not Done
+Not pregnant
+Nothing selected
+Obesity
+ObservationDefinition
+Occasional tobacco smoker
+On Hold
+Open link in new tab
+OperationDefinition
+OperationOutcome
+Order Acknowledged
+Order COVID-19 PCR Test
+Order SARS-CoV-2 (COVID-19) RNA panel
+Order SARS-CoV-2 (COVID-19) RNA panel - Respiratory specimen by NAA with probe detection (Loinc: 94531-1)
+Order Sent
+Oxygen
+P4-revised
+Parameters
+Partial
+Password reset email sent.
+Password updated.
+Passwords do not match
+Patient Accounts
+Patient Export
+Patient Follow Up: Patient admission appointment with specialist
+Patient Summary
+Patient,Practitioner
+Patient,Practitioner,RelatedPerson
+Patient.birthDate
+Patient.name
+Patient.telecom
+Patient/f201
+Patients
+Phone or fax number
+Please wait...
+Poisson CDF
+Practitioner/124
+Prefer
+Pregnancy status
+Pregnant
+Preliminary
+Previous page
+Previously reported as 167 mg/dL on 2/3/2023, 8:40:14 PM
+Problem List Item
+Project.secret
+Project.setting
+Project.site
+Project/
+Proof of Origin
+ProofOfOrigin
+Provider
+Query is required
+Quest Diagnostics-Lenexa
+Quest Diagnostics-Sacramento - Northgate
+Questionnaire request:
+Questionnaire/
+QuestionnaireItemAnswerOption
+QuestionnaireResponse/
+Read Only
+Reading SMART data...
+Rebuilding indexes
+Rebuilding Search Parameters
+Rebuilding Structure Definitions
+Rebuilding Value Sets
+Reconcile Schema Diff
+Reindexing Resources
+Release User to Server
+Replies are disabled
+Reproductive
+Request
+Request COVID-19 Symptoms Assessment
+Requested
+RequestGroup
+ResearchDefinition
+ResearchElementDefinition
+ResearchStudy
+Resend code
+Reset to default (
+Resource.meta.lastUpdated
+Resource.meta.versionId
+Respiratory Rate
+Results are ready
+Review COVID-19 PCR diagnostic results
+Review COVID-19 Report
+RiskEvidenceSynthesis
+Roel
+Run pending post-deploy migration
+Running...
+Sacramento
+SARS-CoV-2 (COVID-19) RNA panel - Respiratory specimen by NAA with probe detection
+Saved
+Saving account changes and propagating to compartment...
+Saving account changes...
+Scan this QR code with your authenticator app.
+Schedule patient follow-up call to review diagnostic results
+Schema Diff
+Search by email
+Search Error
+Searching...
+Secret not found
+Select a Project first
+Select a table
+Service Requests
+ServiceRequest/
+Set Scope
+Set to (kB)
+Sexual orientation
+Show Advanced Options
+Show less
+Show secret
+Sign in to Medplum
+Signing in
+SMART Health Card Verification Failed
+SMART Health Card Verified
+SMART Health Link could not be resolved.
+SMART Health Link did not contain a FHIR Bundle.
+SMART Health Link Failed
+SMART Health Link Resolved
+SMART Scan in Progress
+SmartAppLaunch
+Smith
+Smoker
+Smokes tobacco daily
+Social History
+Sort Largest to Smallest
+Sort Newest to Oldest
+Sort Oldest to Newest
+Sort Smallest to Largest
+SpecimenDefinition
+SpecimenLabel
+Standard task
+Start Dictation
+Start Dictation to complete this form with your voice
+Start speaking to see your transcribed words...
+State (min 3 chars)
+Stop Dictation
+Stream complete
+Streaming is not supported in this environment
+Street address (min 3 chars)
+StructureDefinition not found
+StructureDefinition.type missing
+StructureMap
+Suggestions unavailable
+Symptom
+Systolic blood pressure
+Table name
+Taking immunosuppressants
+Task with Activity Definition
+Task with Questionnaire
+Temp
+TerminologyCapabilities
+Testing
+Testosterone
+TestScript
+Text successfully extracted.
+TextDecoder
+TextEncoder
+The Medplum Agent is frequently patched with new features and bugfixes. Downgrading your agent can result in
+This field is unavailable.
+This month
+This QR code has expired. Remove its entry from your authenticator app, then scan the new QR code.
+This question is unavailable.
+Time of Day
+Tobacco smoking consumption unknown
+Tobacco smoking status
+Toggle password visibility
+Transaction Bundle
+Type a message...
+Uncaught error:
+Unknown client
+Unknown date
+Unknown Payor
+Unsupported slice definition
+Untitled
+Update Only
+Upload complete
+Upload error
+Uploading...
+User
+User rescoped successfully
+User/
+UserConfiguration
+Validate
+Validating...
+Verify and enable
+View in Documents
+Vital Signs
+We use your height and weight to calculate your body mass index (BMI). The BMI can be a risk factor in the context of COVID-19.
+WebkitTextSecurity
+Weight
+What's your height? (in cm)
+What's your weight? (in kg)
+William Becker D.O., MPH
+Working in a community facility (school, day care center, university, care home, etc.)
+Working in the medical field (care, doctor's office, hospital, or similar)
+Wt
+X2-Explanation
+You take or get immunosuppressants after an organ transplant, during therapy for an autoimmune disease, or during chemotherapy.
+Your batch data is being uploaded. This may take a moment...
+Your batch data was successfully uploaded.
+Your SMART Health Card data could not be verified.
+Your SMART Health Card data was successfully verified.
+Your SMART Health Link data was successfully resolved.
+Zip code (min 3 chars)

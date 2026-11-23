@@ -19,6 +19,7 @@ import { IconBookmark, IconCirclePlus, IconLayoutSidebar, IconSearch, IconX } fr
 import type { JSX, MouseEvent, MouseEventHandler, ReactNode, SyntheticEvent } from 'react';
 import { Fragment, useState } from 'react';
 import { BookmarkDialog } from '../BookmarkDialog/BookmarkDialog';
+import { useTranslate } from '../i18n/language';
 import { MedplumLink } from '../MedplumLink/MedplumLink';
 import { ResourceAvatar } from '../ResourceAvatar/ResourceAvatar';
 import { ResourceTypeInput } from '../ResourceTypeInput/ResourceTypeInput';
@@ -78,6 +79,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
   const [userMenuOpened, setUserMenuOpened] = useState(false);
   const [bookmarkDialogVisible, setBookmarkDialogVisible] = useState(false);
   const projectDisplay = medplum.getProject()?.name ?? medplum.getActiveLogin()?.project.display;
+  const t = useTranslate();
 
   function onLinkClick(e: SyntheticEvent, to: string): void {
     e.stopPropagation();
@@ -106,7 +108,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
               onClick={props.navbarToggle}
               aria-expanded={opened}
               aria-controls="navbar"
-              aria-label="Medplum Logo"
+              aria-label={t('Medplum Logo')}
             >
               {props.logo}
             </UnstyledButton>
@@ -116,11 +118,11 @@ export function Navbar(props: NavbarProps): JSX.Element {
           <MantineAppShell.Section grow>
             {props.spotlightEnabled && (
               <Box mb={2}>
-                <Tooltip label="Search" position="right" transitionProps={{ duration: 0 }} disabled={opened}>
-                  <UnstyledButton className={classes.link} onClick={() => spotlight.open()} aria-label="Search">
+                <Tooltip label={t('Search')} position="right" transitionProps={{ duration: 0 }} disabled={opened}>
+                  <UnstyledButton className={classes.link} onClick={() => spotlight.open()} aria-label={t('Search')}>
                     <IconSearch size="1.2rem" />
                     <span className={classes.linkLabel} data-opened={opened || undefined}>
-                      Search
+                      {t('Search')}
                     </span>
                   </UnstyledButton>
                 </Tooltip>
@@ -134,7 +136,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
                 <ResourceTypeInput
                   key={window.location.pathname}
                   name="resourceType"
-                  placeholder="Resource Type"
+                  placeholder={t('Resource Type')}
                   maxValues={0}
                   onChange={(newValue) => navigateResourceType(newValue)}
                 />
@@ -144,7 +146,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
               <Fragment key={`menu-${menu.title ?? index}`}>
                 {menu.title && (
                   <Text className={classes.menuTitle} data-opened={opened || undefined}>
-                    {menu.title}
+                    {t(menu.title)}
                   </Text>
                 )}
                 <Stack gap="2">
@@ -156,7 +158,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
                         active={link.href === activeLink?.href}
                         onClick={(e) => onLinkClick(e, link.href)}
                         icon={link.icon}
-                        label={link.label ?? ''}
+                        label={t(link.label ?? '')}
                         opened={opened}
                         alert={link.alert}
                         notificationCount={link.notificationCount}
@@ -169,7 +171,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
                         active={link.href === activeLink?.href}
                         onClick={(e) => onLinkClick(e, link.href)}
                         icon={link.icon}
-                        label={link.label ?? ''}
+                        label={t(link.label ?? '')}
                         opened={opened}
                         alert={link.alert}
                         count={link.count}
@@ -181,14 +183,14 @@ export function Navbar(props: NavbarProps): JSX.Element {
               </Fragment>
             ))}
             {props.displayAddBookmark && (
-              <Tooltip label="Add Bookmark" position="right" transitionProps={{ duration: 0 }} disabled={opened}>
+              <Tooltip label={t('Add Bookmark')} position="right" transitionProps={{ duration: 0 }} disabled={opened}>
                 <UnstyledButton
                   className={`${classes.link} ${classes.addBookmarkLink}`}
                   onClick={() => setBookmarkDialogVisible(true)}
                 >
                   <IconCirclePlus />
                   <span className={classes.linkLabel} data-opened={opened || undefined}>
-                    Add Bookmark
+                    {t('Add Bookmark')}
                   </span>
                 </UnstyledButton>
               </Tooltip>
@@ -198,14 +200,14 @@ export function Navbar(props: NavbarProps): JSX.Element {
         {props.userMenuEnabled && (
           <MantineAppShell.Section px="xs" py="xs">
             <Tooltip
-              label={opened ? 'Close Sidebar' : 'Open Sidebar'}
+              label={opened ? t('Close Sidebar') : t('Open Sidebar')}
               position="right"
               transitionProps={{ duration: 0 }}
             >
               <UnstyledButton
                 className={classes.toggleButton}
                 data-opened={opened || undefined}
-                aria-label={opened ? 'Close Sidebar' : 'Open Sidebar'}
+                aria-label={opened ? t('Close Sidebar') : t('Open Sidebar')}
                 onClick={props.navbarToggle}
                 aria-expanded={opened}
                 aria-controls="navbar"
@@ -215,7 +217,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
             </Tooltip>
             <Divider my="xs" className={classes.divider} />
             <Menu
-              width={260}
+              width={280}
               shadow="md"
               radius="md"
               position="top-start"
@@ -228,7 +230,7 @@ export function Navbar(props: NavbarProps): JSX.Element {
                 <UnstyledButton
                   className={`${classes.link} ${classes.userLink}`}
                   pl="7"
-                  aria-label="User menu"
+                  aria-label={t('User menu')}
                   data-active={userMenuOpened || undefined}
                   onClick={() => setUserMenuOpened((o) => !o)}
                   bd="1px 0 0 0 solid var(--mantine-color-gray-200)"

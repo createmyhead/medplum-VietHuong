@@ -76,6 +76,21 @@
 }
 
 /* Row height follows label; switcher is positioned out of flow */
+.languageRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  width: 100%;
+  white-space: nowrap;
+}
+
+.languageSelect {
+  width: 132px;
+  flex-shrink: 0;
+}
+
 .settingsRow {
   position: relative;
   min-height: 20px;

@@ -7,6 +7,7 @@ import type {
   Reference,
 } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const BHYT_CARD_SYSTEM = 'https://viethuong.vn/fhir/sid/ma-the-bhyt';
 
@@ -67,7 +68,7 @@ export async function ensureBhytCoverage(
           },
         ]
       : undefined,
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   };
 
   if (existing?.id) {
@@ -93,7 +94,7 @@ export async function stubThongTuyen(
     created: new Date().toISOString(),
     insurer: { display: 'BHXH Việt Nam (stub)' },
     insurance: [{ coverage: { reference: `Coverage/${coverage.id}` } }],
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
 
   const response = await medplum.createResource<CoverageEligibilityResponse>({
@@ -119,7 +120,7 @@ export async function stubThongTuyen(
         ],
       },
     ],
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
 
   return {

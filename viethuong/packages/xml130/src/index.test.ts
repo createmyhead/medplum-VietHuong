@@ -71,7 +71,12 @@ describe('buildXml130', () => {
       ['XML1', 'XML2', 'XML3', 'XML4', 'XML5']
     );
     assert.match(r.combinedXml, /TONG_HOP/);
+    assert.match(r.files.find((f) => f.table === 'XML1')!.xml, /MA_BENH_CHINH/);
+    assert.match(r.files.find((f) => f.table === 'XML1')!.xml, /MA_THE_BHYT/);
     assert.match(r.files.find((f) => f.table === 'XML2')!.xml, /Paracetamol/);
+    assert.match(r.files.find((f) => f.table === 'XML2')!.xml, /THANH_TIEN_BH/);
+    assert.match(r.files.find((f) => f.table === 'XML4')!.xml, /DON_VI_DO/);
+    assert.match(r.files.find((f) => f.table === 'XML5')!.xml, /DIEN_BIEN_LS/);
   });
 
   it('includes check-in and optional tables when requested', () => {
@@ -79,9 +84,10 @@ describe('buildXml130', () => {
       {
         ...base(),
         optional: {
-          raVien: { tinhTrang: 'Đỡ' },
-          chuyenTuyen: { maNoiDen: '79001', lyDo: 'Chuyên khoa' },
-          henKham: { ngayHen: '2026-12-01' },
+          raVien: { chanDoanRv: 'Đỡ' },
+          chuyenTuyen: { maCskcbDen: '79001', maLydoCt: '1' },
+          henKham: { ngayHenKl: '2026-12-01' },
+          nghiBhxh: { soNgayNghi: 3, tuNgay: '2026-11-22', denNgay: '2026-11-24' },
         },
       },
       { includeCheckIn: true }
@@ -89,9 +95,12 @@ describe('buildXml130', () => {
     const tables = r.files.map((f) => f.table);
     assert.ok(tables.includes('XML0'));
     assert.ok(tables.includes('XML7'));
+    assert.ok(tables.includes('XML11'));
     assert.ok(tables.includes('XML13'));
     assert.ok(tables.includes('XML14'));
     assert.ok(!tables.includes('XML12'));
+    assert.match(r.files.find((f) => f.table === 'XML13')!.xml, /MA_CSKCB_DEN/);
+    assert.match(r.files.find((f) => f.table === 'XML11')!.xml, /SO_NGAY_NGHI/);
   });
 });
 

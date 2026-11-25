@@ -1,6 +1,7 @@
 /**
- * Tính đồng chi trả BHYT (stub QĐ mức hưởng — đối chiếu văn bản thật trước go-live).
+ * Tính đồng chi trả BHYT — mức hưởng theo bảng RateBHYT WinSoft (Định Quán).
  */
+import { lookupRateBhyt } from './rate-bhyt-catalog.ts';
 
 export type BhytLine = {
   code: string;
@@ -22,13 +23,22 @@ export type BhytShareResult = {
   patientSelfPay: number;
 };
 
-/** Mức hưởng theo ký tự đầu mã thẻ (stub — TODO-VERIFY danh mục BHXH). */
+export { lookupRateBhyt, RATE_BHYT_CATALOG, type RateBhytRow } from './rate-bhyt-catalog.ts';
+
+/**
+ * Mức hưởng theo 3 ký tự đầu mã thẻ (RateBHYT.RateCard).
+ * RateTrue = đúng tuyến (%), RateFalse = trái tuyến (%). WinSoft RateFalse thường = 0
+ * → khi trái tuyến và RateFalse=0 dùng max(40%, RateTrue-20) như quy tắc cũ.
+ */
 export function benefitRateFromCard(maThe?: string, dungTuyen = true): number {
+  const row = lookupRateBhyt(maThe);
+  if (row) {
+    if (dungTuyen) return row.rateTrue / 100;
+    if (row.rateFalse > 0) return row.rateFalse / 100;
+    return Math.max(0.4, row.rateTrue / 100 - 0.2);
+  }
   if (!maThe) return dungTuyen ? 0.8 : 0.6;
-  const c = maThe.trim().toUpperCase()[0];
-  // Giả định: CN/DN… mức 80% đúng tuyến; trái tuyến 60%
-  const base = c === 'C' || c === 'D' || c === 'H' ? 0.8 : 0.8;
-  return dungTuyen ? base : Math.max(0.4, base - 0.2);
+  return dungTuyen ? 0.8 : 0.6;
 }
 
 export function calcBhytShare(input: BhytShareInput): BhytShareResult {

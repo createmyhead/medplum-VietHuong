@@ -1,14 +1,19 @@
-import { AppShell, Button, Group, NavLink, Select, Text, Title } from '@mantine/core';
-import { useMedplumProfile } from '@medplum/react';
+import { AppShell, Button, Group, Select, Text } from '@mantine/core';
+import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
-import React, { useEffect, useMemo } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
+import React, { useEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { RequireModule } from './components/RequireModule';
+import { RequireWorkStation } from './components/RequireWorkStation';
 import { RequireWorkingSite } from './components/RequireWorkingSite';
 import { SiteSwitcher } from './components/SiteSwitcher';
 import { StaffSignInForm } from './components/StaffSignInForm';
+import { WinSoftRibbon } from './components/WinSoftRibbon';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
-import { canSeeNav, NAV_ITEMS } from './lib/roles';
+import { setCoreAccessTokenProvider } from './lib/core-api';
+import { setLegacyAccessTokenProvider } from './lib/legacy-api';
+import { ribbonModuleFromPath } from './lib/winsoft-ribbon';
 import { BaoCaoPage } from './pages/BaoCaoPage';
 import { BhytClaimPage } from './pages/BhytClaimPage';
 import { BhytReportPage } from './pages/BhytReportPage';
@@ -29,25 +34,70 @@ import { PharmacyStockPage } from './pages/PharmacyStockPage';
 import { PortalPage } from './pages/PortalPage';
 import { QueuePage } from './pages/QueuePage';
 import { ReceptionPage } from './pages/ReceptionPage';
+import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { ClsRegistryPage } from './pages/ClsRegistryPage';
+import { ExamStatsPage } from './pages/ExamStatsPage';
+import { HsbaSearchPage } from './pages/HsbaSearchPage';
+import { LcdDisplayPage } from './pages/LcdDisplayPage';
+import { CatalogHubPage } from './pages/CatalogHubPage';
+import { LocationCatalogPage } from './pages/LocationCatalogPage';
+import { SiteConfigPage } from './pages/SiteConfigPage';
+import { SiteInfoPage } from './pages/SiteInfoPage';
+import { LegacyDbPage } from './pages/LegacyDbPage';
+import { ParityRemainPage } from './pages/ParityRemainPage';
+import { StaffAdminPage } from './pages/StaffAdminPage';
+import { WinSoftModuleHubPage } from './pages/WinSoftModuleHubPage';
+import { XnLayMauPage } from './pages/XnLayMauPage';
 
 function SiteScopedOutlet(): React.JSX.Element {
   return (
     <RequireWorkingSite>
-      <Outlet />
+      <RequireModule>
+        <RequireWorkStation>
+          <Outlet />
+        </RequireWorkStation>
+      </RequireModule>
     </RequireWorkingSite>
   );
 }
 
+function WorkStationPage({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return (
+    <RequireWorkingSite>
+      <RequireWorkStation>{children}</RequireWorkStation>
+    </RequireWorkingSite>
+  );
+}
+
+function ClsHub({ kind }: { kind: string }): React.JSX.Element {
+  return (
+    <WinSoftModuleHubPage
+      ribbonId="can-lam-sang"
+      title={`Cận lâm sàng — ${kind}`}
+      note="WinSoft submenu: Siêu âm · Nội soi · X-Quang · Điện Tim · Đo mật độ xương. Worklist CĐHA tại /cls."
+    />
+  );
+}
+
 function AppShellLayout(): React.JSX.Element {
+  const medplum = useMedplum();
   const language = useAppLanguage();
   const t = useTranslate();
   useDomTranslator();
-  const navigate = useNavigate();
   const location = useLocation();
   const { site, isSystemWide } = useActiveSite();
   const { role } = useStaffRole();
+  const ribbon = ribbonModuleFromPath(location.pathname);
+  const headerH = ribbon?.children?.length ? 108 : 72;
 
-  const nav = useMemo(() => NAV_ITEMS.filter((item) => canSeeNav(role, item)), [role]);
+  useEffect(() => {
+    setCoreAccessTokenProvider(() => medplum.getAccessToken());
+    setLegacyAccessTokenProvider(() => medplum.getAccessToken());
+    return () => {
+      setCoreAccessTokenProvider(undefined);
+      setLegacyAccessTokenProvider(undefined);
+    };
+  }, [medplum]);
 
   useEffect(() => {
     try {
@@ -61,20 +111,32 @@ function AppShellLayout(): React.JSX.Element {
   }, [language]);
 
   return (
-    <AppShell header={{ height: 56 }} navbar={{ width: 220, breakpoint: 'sm' }} padding="md">
+    <AppShell
+      header={{ height: headerH }}
+      padding="md"
+      styles={{
+        header: {
+          background: 'linear-gradient(180deg, #f7fbff 0%, #e8f1fa 100%)',
+          borderBottom: '1px solid #b8d0e8',
+        },
+      }}
+    >
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <div>
-            <Title order={3}>HIS Việt Hương</Title>
-            <Text size="xs" c="dimmed">
-              {isSystemWide ? 'QT hệ thống · ' : ''}
-              {site?.site?.shortName ||
-                site?.organizationRef.display ||
-                (isSystemWide ? 'chưa chọn cơ sở' : '—')}{' '}
-              {site?.cskcbCode ? `(${site.cskcbCode})` : ''}
+        <Group
+          h={36}
+          px="md"
+          justify="space-between"
+          style={{ borderBottom: '1px solid #d0e0f0' }}
+        >
+          <Text size="xs" fw={600}>
+            HIS Việt Hương
+            <Text span size="xs" c="dimmed" ml={6}>
+              {isSystemWide ? 'QT · ' : ''}
+              {site?.site?.shortName || site?.organizationRef.display || '—'}
+              {site?.cskcbCode ? ` (${site.cskcbCode})` : ''}
               {role !== 'unknown' ? ` · ${role}` : ''}
             </Text>
-          </div>
+          </Text>
           <Group gap="sm">
             <SiteSwitcher />
             <Select
@@ -89,7 +151,7 @@ function AppShellLayout(): React.JSX.Element {
               aria-label={t('Language')}
             />
             <Button
-              size="xs"
+              size="compact-xs"
               variant="light"
               onClick={() => {
                 localStorage.clear();
@@ -101,49 +163,183 @@ function AppShellLayout(): React.JSX.Element {
             </Button>
           </Group>
         </Group>
+        <WinSoftRibbon />
       </AppShell.Header>
-
-      <AppShell.Navbar p="sm">
-        {nav.map((item) => (
-          <NavLink
-            key={item.path}
-            label={item.label}
-            active={
-              item.path === '/'
-                ? location.pathname === '/'
-                : location.pathname.startsWith(item.path)
-            }
-            onClick={() => navigate(item.path)}
-          />
-        ))}
-      </AppShell.Navbar>
 
       <AppShell.Main>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/portal" element={<PortalPage />} />
+          <Route path="/doi-mat-khau" element={<ChangePasswordPage />} />
+
+          {/* Ribbon WinSoft — ngoài RequireModule (tránh race role) */}
+          <Route path="/hang-doi" element={<WorkStationPage><QueuePage /></WorkStationPage>} />
+          <Route path="/tiep-don" element={<WorkStationPage><ReceptionPage /></WorkStationPage>} />
+          <Route
+            path="/hsba"
+            element={
+              <RequireWorkingSite>
+                <HsbaSearchPage />
+              </RequireWorkingSite>
+            }
+          />
+          <Route
+            path="/giam-dinh"
+            element={
+              <RequireWorkingSite>
+                <BhytClaimPage />
+              </RequireWorkingSite>
+            }
+          />
+          <Route path="/xn" element={<WorkStationPage><XnLayMauPage /></WorkStationPage>} />
+          <Route
+            path="/xn/danh-sach"
+            element={
+              <WorkStationPage>
+                <ClsQueuePage />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/xn/vtth"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage
+                  ribbonId="xet-nghiem"
+                  title="Xuất VTTH xét nghiệm"
+                  note="WinSoft XN_XuatVTTH — xuất vật tư tiêu hao XN."
+                />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/xn/danh-muc"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="xet-nghiem" title="Danh mục XN" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/xn/bao-cao"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="xet-nghiem" title="Báo cáo XN" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/pt-tt"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage
+                  ribbonId="pt-tt"
+                  title="PT - TT · T.Thuật - P.Thuật"
+                  note="Chọn phòng (Tiểu phẫu / Bó bột / RHM…) + BS + KTV + Máy thực hiện."
+                />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/pt-tt/danh-muc"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="pt-tt" title="Danh mục PT-TT" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/tiem-chung"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="tiem-chung" title="Tiêm Chủng" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/tiem-chung/danh-muc"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="tiem-chung" title="Danh mục tiêm chủng" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/yhct-vltl"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="yhct-vltl" title="YHCT - VLTL" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/yhct-vltl/danh-muc"
+            element={
+              <WorkStationPage>
+                <WinSoftModuleHubPage ribbonId="yhct-vltl" title="Danh mục YHCT-VLTL" />
+              </WorkStationPage>
+            }
+          />
+          <Route
+            path="/tien-ich"
+            element={
+              <RequireWorkingSite>
+                <WinSoftModuleHubPage ribbonId="tien-ich" title="Tiện ích" />
+              </RequireWorkingSite>
+            }
+          />
+          <Route path="/cls" element={<WorkStationPage><ClsQueuePage /></WorkStationPage>} />
+          <Route path="/cls/sieu-am" element={<WorkStationPage><ClsHub kind="Siêu âm" /></WorkStationPage>} />
+          <Route path="/cls/noi-soi" element={<WorkStationPage><ClsHub kind="Nội soi" /></WorkStationPage>} />
+          <Route path="/cls/x-quang" element={<WorkStationPage><ClsHub kind="X-Quang" /></WorkStationPage>} />
+          <Route
+            path="/cls/dien-tim"
+            element={<WorkStationPage><ClsHub kind="Điện Tim - TDCN" /></WorkStationPage>}
+          />
+          <Route
+            path="/cls/mat-do-xuong"
+            element={<WorkStationPage><ClsHub kind="Đo mật độ xương" /></WorkStationPage>}
+          />
+          <Route
+            path="/cls/danh-muc"
+            element={<WorkStationPage><ClsHub kind="Danh mục" /></WorkStationPage>}
+          />
+          <Route path="/duoc" element={<WorkStationPage><PharmacyQueuePage /></WorkStationPage>} />
+          <Route
+            path="/thu-ngan"
+            element={
+              <RequireWorkingSite>
+                <CashierPage />
+              </RequireWorkingSite>
+            }
+          />
+
           <Route element={<SiteScopedOutlet />}>
-            <Route path="/tiep-don" element={<ReceptionPage />} />
-            <Route path="/hang-doi" element={<QueuePage />} />
+            <Route path="/bao-cao/luot-kham" element={<ExamStatsPage />} />
             <Route path="/kham/:encounterId" element={<ExamPage />} />
-            <Route path="/cls" element={<ClsQueuePage />} />
+            <Route path="/kham" element={<Navigate to="/hang-doi" replace />} />
             <Route path="/cls/connect" element={<ClsConnectPage />} />
+            <Route path="/cls/so/:kind" element={<ClsRegistryPage />} />
             <Route path="/cls/xn/:serviceRequestId" element={<LabWorkbenchPage />} />
             <Route path="/cls/cdha/:serviceRequestId" element={<ImagingWorkbenchPage />} />
-            <Route path="/duoc" element={<PharmacyQueuePage />} />
             <Route path="/duoc/kho" element={<PharmacyStockPage />} />
             <Route path="/duoc/ban-le" element={<PharmacyRetailPage />} />
-            <Route path="/thu-ngan" element={<CashierPage />} />
-            <Route path="/giam-dinh" element={<BhytClaimPage />} />
             <Route path="/giam-dinh/bao-cao" element={<BhytReportPage />} />
             <Route path="/bao-cao" element={<BaoCaoPage />} />
             <Route path="/lien-thong" element={<LienThongPage />} />
             <Route path="/mo-rong" element={<MoRongPage />} />
             <Route path="/lich-hen" element={<LichHenPage />} />
             <Route path="/cskh" element={<CskhPage />} />
+            <Route path="/phan-quyen" element={<StaffAdminPage />} />
+            <Route path="/cau-hinh/thong-tin-pk" element={<SiteInfoPage />} />
+            <Route path="/cau-hinh/he-thong" element={<SiteConfigPage />} />
+            <Route path="/cau-hinh/winsoft-db" element={<LegacyDbPage />} />
+            <Route path="/danh-muc" element={<CatalogHubPage />} />
+            <Route path="/danh-muc/khoa-phong" element={<LocationCatalogPage />} />
+            <Route path="/parity" element={<ParityRemainPage />} />
           </Route>
           <Route path="/kiosk" element={<Navigate to="/" replace />} />
-          <Route path="/lcd" element={<Navigate to="/" replace />} />
+          <Route path="/lcd" element={<LcdDisplayPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell.Main>

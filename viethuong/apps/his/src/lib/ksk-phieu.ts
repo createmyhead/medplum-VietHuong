@@ -1,3 +1,4 @@
+import { siteMeta } from './site-meta';
 /**
  * Lát cắt phiếu KSK (mẫu 03 trọng tâm) — lưu QuestionnaireResponse.
  * Đủ trường BYT sẽ bổ sung dần theo từng mẫu.
@@ -117,7 +118,7 @@ export async function saveKskPhieuMau03(
     encounter: opts.encounter as Reference<Encounter>,
     authored: new Date().toISOString(),
     item: items,
-    meta: { accounts: [opts.site.organizationRef] },
+    meta: siteMeta(opts.site),
   };
 
   if (opts.existing?.id) {

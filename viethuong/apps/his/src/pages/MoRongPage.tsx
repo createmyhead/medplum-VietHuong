@@ -18,20 +18,25 @@ import type {
   AdverseEvent,
   CarePlan,
   Contract,
+  Encounter,
   Immunization,
   Organization,
   Procedure,
 } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { buildAbcVenReport, type AbcVenRow } from '../lib/abc-ven';
 import { listAdr, reportAdr } from '../lib/adr';
+import { kskSummary } from '../lib/encounter-kind';
 import { listImmunizations, recordImmunization } from '../lib/immunization';
 import {
   createKskContract,
+  KSK_GOI_OPTIONS,
   listKskCompanies,
   listKskContracts,
+  listKskEncounters,
   upsertKskCompany,
 } from '../lib/ksk-company';
 import { importKskEmployees, parseKskCsv } from '../lib/ksk-import';
@@ -45,6 +50,7 @@ import {
 
 export function MoRongPage(): React.JSX.Element {
   const medplum = useMedplum();
+  const navigate = useNavigate();
   const { site } = useActiveSite();
   const [loading, setLoading] = useState(false);
 
@@ -68,11 +74,12 @@ export function MoRongPage(): React.JSX.Element {
   const [coName, setCoName] = useState('');
   const [coTax, setCoTax] = useState('');
   const [hdSo, setHdSo] = useState('');
-  const [hdGoi, setHdGoi] = useState('Gói cơ bản');
+  const [hdGoi, setHdGoi] = useState<string | null>('co-ban');
   const [hdGia, setHdGia] = useState<number | string>(5000000);
   const [companies, setCompanies] = useState<Organization[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [selCompany, setSelCompany] = useState<string | null>(null);
+  const [kskEncounters, setKskEncounters] = useState<Encounter[]>([]);
 
   const [immPatient, setImmPatient] = useState('');
   const [immVac, setImmVac] = useState('Vaccine cúm');
@@ -93,13 +100,14 @@ export function MoRongPage(): React.JSX.Element {
   const reload = useCallback(async () => {
     if (!site?.organizationId) return;
     try {
-      const [p, c, co, hd, imm, adr] = await Promise.all([
+      const [p, c, co, hd, imm, adr, kskEnc] = await Promise.all([
         listPtttProcedures(medplum, site),
         listLieuTrinh(medplum, site),
         listKskCompanies(medplum, site),
         listKskContracts(medplum, site),
         listImmunizations(medplum, site),
         listAdr(medplum, site),
+        listKskEncounters(medplum, site),
       ]);
       setPtttList(p);
       setPlans(c);
@@ -107,6 +115,7 @@ export function MoRongPage(): React.JSX.Element {
       setContracts(hd);
       setImmList(imm);
       setAdrList(adr);
+      setKskEncounters(kskEnc);
       if (!selCompany && co[0]?.id) setSelCompany(co[0].id);
     } catch {
       /* ignore */
@@ -225,10 +234,12 @@ export function MoRongPage(): React.JSX.Element {
     setLoading(true);
     try {
       const company = await medplum.readResource('Organization', selCompany);
+      const goiLabel =
+        KSK_GOI_OPTIONS.find((g) => g.value === hdGoi)?.label || hdGoi || 'Gói cơ bản';
       const c = await createKskContract(medplum, site, {
         company,
         soHopDong: hdSo,
-        goi: hdGoi,
+        goi: goiLabel,
         giaTri: Number(hdGia) || undefined,
         start: new Date().toISOString().slice(0, 10),
       });
@@ -334,22 +345,25 @@ export function MoRongPage(): React.JSX.Element {
       <div>
         <Title order={2}>Mở rộng lâm sàng</Title>
         <Text c="dimmed" size="sm">
-          GĐ6 — PTTT · VLTL/YHCT · KSK · tiêm · ADR · ABC/VEN · import đoàn
+          WinSoft PTTT_ThucHien · VLTL_ThucHien · YHCT · TC_TiemChung · PatientsADR · PhanTichABC ·
+          KSK (B1)
         </Text>
       </div>
 
       <Alert color="gray">
-        Lịch hẹn / CSKH / Portal → menu riêng. Báo cáo kho + migrate iHIS → GĐ7.
+        Lịch hẹn `/lich-hen` · CSKH `/cskh` · TNTT/TT14 `/bao-cao` · HSBA online `/portal`. DM
+        PTTT_DMLoai · VLTL cường độ/vùng · YHCT huyệt/thể bệnh → `/danh-muc`. Hub stub còn lại →
+        `/parity`.
       </Alert>
 
       <Tabs defaultValue="pttt">
         <Tabs.List>
-          <Tabs.Tab value="pttt">PTTT</Tabs.Tab>
+          <Tabs.Tab value="pttt">PTTT / Thủ thuật</Tabs.Tab>
           <Tabs.Tab value="vltl">VLTL / YHCT</Tabs.Tab>
           <Tabs.Tab value="ksk">KSK công ty</Tabs.Tab>
           <Tabs.Tab value="import">Import đoàn</Tabs.Tab>
           <Tabs.Tab value="tiem">Tiêm chủng</Tabs.Tab>
-          <Tabs.Tab value="adr">ADR</Tabs.Tab>
+          <Tabs.Tab value="adr">ADR / SST</Tabs.Tab>
           <Tabs.Tab value="abc">ABC / VEN</Tabs.Tab>
         </Tabs.List>
 
@@ -371,9 +385,13 @@ export function MoRongPage(): React.JSX.Element {
                 onChange={setPtttRole}
               />
             </Group>
-            <Textarea label="Tường trình" value={ptttNote} onChange={(e) => setPtttNote(e.currentTarget.value)} />
+            <Textarea
+              label="Tường trình (PTTT_TuongTrinh)"
+              value={ptttNote}
+              onChange={(e) => setPtttNote(e.currentTarget.value)}
+            />
             <Button loading={loading} onClick={() => void onPttt()}>
-              Ghi nhận PTTT
+              Ghi nhận PTTT (PTTT_ThucHien · Ekip)
             </Button>
             <Table withTableBorder>
               <Table.Thead>
@@ -416,7 +434,7 @@ export function MoRongPage(): React.JSX.Element {
               onChange={(e) => setVltlHuyet(e.currentTarget.value)}
             />
             <Button loading={loading} onClick={() => void onLieuTrinh()}>
-              Tạo CarePlan
+              Tạo liệu trình (VLTL / YHCT)
             </Button>
             <Select
               label="Ghi buổi trên liệu trình"
@@ -438,9 +456,16 @@ export function MoRongPage(): React.JSX.Element {
         </Tabs.Panel>
 
         <Tabs.Panel value="ksk" pt="md">
-          <Stack gap="sm" maw={520}>
+          <Stack gap="sm" maw={720}>
+            <Text size="sm" c="dimmed">
+              WinSoft KSK_Company · KSK_HopDong · KSK_DMGoiKSK · HoSoNgoaiTru_KSK_CTy
+            </Text>
             <Group grow align="flex-end">
-              <TextInput label="Tên công ty" value={coName} onChange={(e) => setCoName(e.currentTarget.value)} />
+              <TextInput
+                label="Tên công ty (KSK_Company)"
+                value={coName}
+                onChange={(e) => setCoName(e.currentTarget.value)}
+              />
               <TextInput label="MST" value={coTax} onChange={(e) => setCoTax(e.currentTarget.value)} />
               <Button loading={loading} onClick={() => void onCompany()}>
                 Lưu công ty
@@ -453,12 +478,21 @@ export function MoRongPage(): React.JSX.Element {
               onChange={setSelCompany}
             />
             <Group grow>
-              <TextInput label="Số HĐ" value={hdSo} onChange={(e) => setHdSo(e.currentTarget.value)} />
-              <TextInput label="Gói" value={hdGoi} onChange={(e) => setHdGoi(e.currentTarget.value)} />
+              <TextInput
+                label="Số HĐ (KSK_HopDong)"
+                value={hdSo}
+                onChange={(e) => setHdSo(e.currentTarget.value)}
+              />
+              <Select
+                label="Gói (KSK_DMGoiKSK)"
+                data={KSK_GOI_OPTIONS}
+                value={hdGoi}
+                onChange={setHdGoi}
+              />
               <NumberInput label="Giá trị" value={hdGia} onChange={setHdGia} />
             </Group>
             <Button loading={loading} onClick={() => void onContract()}>
-              Tạo hợp đồng
+              Tạo hợp đồng (KSK_DanhSachHopDong)
             </Button>
             <Table withTableBorder>
               <Table.Thead>
@@ -476,6 +510,49 @@ export function MoRongPage(): React.JSX.Element {
                 ))}
               </Table.Tbody>
             </Table>
+
+            <Text fw={600} mt="sm">
+              Hồ sơ KSK gần đây ({kskEncounters.length})
+            </Text>
+            <Table withTableBorder striped>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>BN</Table.Th>
+                  <Table.Th>Loại</Table.Th>
+                  <Table.Th>TT</Table.Th>
+                  <Table.Th />
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {kskEncounters.slice(0, 20).map((e) => (
+                  <Table.Tr key={e.id}>
+                    <Table.Td>{e.subject?.display || e.subject?.reference}</Table.Td>
+                    <Table.Td>
+                      <Text size="xs">{kskSummary(e)}</Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Badge size="sm">{e.status}</Badge>
+                    </Table.Td>
+                    <Table.Td>
+                      {e.id && (
+                        <Button size="compact-xs" variant="light" onClick={() => navigate(`/kham/${e.id}`)}>
+                          Mở phiếu
+                        </Button>
+                      )}
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+                {kskEncounters.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="sm">
+                        Chưa có Encounter KSK — tiếp đón tab KSK hoặc import đoàn.
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
           </Stack>
         </Tabs.Panel>
 
@@ -489,7 +566,7 @@ export function MoRongPage(): React.JSX.Element {
             <TextInput label="Vaccine" value={immVac} onChange={(e) => setImmVac(e.currentTarget.value)} />
             <TextInput label="Số lô" value={immLot} onChange={(e) => setImmLot(e.currentTarget.value)} />
             <Button loading={loading} onClick={() => void onImm()}>
-              Ghi nhận mũi tiêm
+              Ghi mũi tiêm (TC_TiemChung)
             </Button>
             <Table withTableBorder>
               <Table.Thead>
@@ -526,7 +603,7 @@ export function MoRongPage(): React.JSX.Element {
             />
             <Textarea label="Mô tả phản ứng" value={adrMoTa} onChange={(e) => setAdrMoTa(e.currentTarget.value)} />
             <Button loading={loading} onClick={() => void onAdr()}>
-              Báo cáo ADR stub
+              Báo cáo ADR (PatientsADR)
             </Button>
             <Table withTableBorder>
               <Table.Thead>
@@ -554,7 +631,7 @@ export function MoRongPage(): React.JSX.Element {
         <Tabs.Panel value="import" pt="md">
           <Stack gap="sm" maw={640}>
             <Text size="sm" c="dimmed">
-              CSV: ho_ten,cccd,ngay_sinh,gioi_tinh,ma_nv,sdt — tạo Patient hàng loạt (không Encounter)
+              WinSoft KSK_ThemMoiNhanVien_FileExcel · CSV: ho_ten,cccd,ngay_sinh,gioi_tinh,ma_nv,sdt
             </Text>
             <Select
               label="Công ty (tuỳ chọn)"
@@ -575,7 +652,7 @@ export function MoRongPage(): React.JSX.Element {
               onChange={(e) => setCsvText(e.currentTarget.value)}
             />
             <Button loading={loading} onClick={() => void onImport()}>
-              Import đoàn KSK
+              Import đoàn (Excel/CSV)
             </Button>
           </Stack>
         </Tabs.Panel>

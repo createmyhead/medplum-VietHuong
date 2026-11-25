@@ -1,17 +1,23 @@
 import {
   Alert,
+  Badge,
   Button,
   Group,
+  Paper,
+  ScrollArea,
   Select,
   Stack,
+  Table,
   Tabs,
   Text,
   TextInput,
+  Textarea,
   Title,
 } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
+import type { Encounter } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   PatientIntakeFields,
@@ -24,8 +30,15 @@ import {
   vitalsFromForm,
   type VitalsFormValues,
 } from '../components/VitalsFields';
+import { openPrintHtml, renderSttHtml } from '@viethuong/print-templates';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { useSiteLocations } from '../hooks/useSiteLocations';
+import {
+  LY_DO_VAO_VIEN,
+  parseBhytQr,
+  parseCccdQr,
+  UU_TIEN_OPTIONS,
+} from '../lib/cccd-qr';
 import { examServiceSelectData } from '../lib/exam-services';
 import {
   KSK_BIEU_MAU,
@@ -34,10 +47,18 @@ import {
   type KskBieuMau,
   type KskHinhThuc,
 } from '../lib/ksk';
+import {
+  legacyDeptStatsToday,
+  legacyQueueToday,
+  type LegacyDeptStatRow,
+  type LegacyQueueRow,
+} from '../lib/legacy-api';
+import { getLegacyConnForRequest } from '../lib/legacy-session';
 import { clinicRoomsOnly, locationSelectLabel } from '../lib/locations';
 import { listSiteDoctors } from '../lib/practitioners';
 import { receivePatient } from '../lib/reception';
 import { receiveKskPatient } from '../lib/reception-ksk';
+import { readWorkStation } from '../lib/work-station';
 
 const emptyPatient = (): PatientIntakeValues => ({
   selectedId: undefined,
@@ -46,33 +67,44 @@ const emptyPatient = (): PatientIntakeValues => ({
   birthDate: '',
   gender: 'unknown',
   phone: '',
+  address: '',
 });
 
+/** WinSoft His_TiepDonBHYT_New_130_02Cap + CapSTT + QR CCCD/BHYT (lớp 1). */
 export function ReceptionPage(): React.JSX.Element {
   const medplum = useMedplum();
   const navigate = useNavigate();
   const { site, loading: siteLoading } = useActiveSite();
   const { locations, locationId, setLocationId, ready: locationReady } = useSiteLocations(site);
+  const searchFocusRef = useRef<HTMLTextAreaElement>(null);
 
   const clinicOptions = useMemo(() => clinicRoomsOnly(locations), [locations]);
+  const showKsk = true; // WinSoft KSK (P-2)
 
   const [tab, setTab] = useState<string | null>('kcb');
   const [patient, setPatient] = useState<PatientIntakeValues>(emptyPatient);
   const [vitalsForm, setVitalsForm] = useState<VitalsFormValues>(emptyVitalsForm);
   const [saving, setSaving] = useState(false);
   const [lastMsg, setLastMsg] = useState<string>();
+  const [qrRaw, setQrRaw] = useState('');
 
-  // WinSoft: phòng · bác sĩ · dịch vụ
   const [practitionerId, setPractitionerId] = useState<string | null>(null);
   const [doctors, setDoctors] = useState<{ value: string; label: string }[]>([]);
   const [examServiceCode, setExamServiceCode] = useState<string | null>('cong-kham');
 
-  // KCB
   const [doiTuong, setDoiTuong] = useState<string | null>('2');
   const [maThe, setMaThe] = useState('');
   const [maDkbd, setMaDkbd] = useState('');
   const [theTu, setTheTu] = useState('');
   const [theDen, setTheDen] = useState('');
+  const [uuTien, setUuTien] = useState<string | null>('0');
+  const [lyDoVaoVien, setLyDoVaoVien] = useState<string | null>('kham');
+
+  const [todayCount, setTodayCount] = useState<number | null>(null);
+  const [history, setHistory] = useState<Encounter[]>([]);
+  const [deptStats, setDeptStats] = useState<LegacyDeptStatRow[]>([]);
+  const [todayQueue, setTodayQueue] = useState<LegacyQueueRow[]>([]);
+  const [legacyBusy, setLegacyBusy] = useState(false);
 
   // KSK
   const [hinhThuc, setHinhThuc] = useState<string | null>('dinh-ky');
@@ -89,6 +121,20 @@ export function ReceptionPage(): React.JSX.Element {
     setBieuMau(suggestBieuMau(patient.birthDate || undefined));
   }, [patient.birthDate]);
 
+  // Đồng bộ phòng/BS từ modal WinSoft Chonphongkham (chỉ khi id là FHIR Location)
+  useEffect(() => {
+    if (!site?.cskcbCode) return;
+    const ws = readWorkStation(site.cskcbCode, 'tiep-don');
+    if (!ws) return;
+    if (
+      ws.locationId &&
+      locations.some((l) => l.id === ws.locationId)
+    ) {
+      setLocationId(ws.locationId);
+    }
+    if (ws.performerId) setPractitionerId(ws.performerId);
+  }, [site?.cskcbCode, setLocationId, locations]);
+
   useEffect(() => {
     if (!site?.organizationId) {
       setDoctors([]);
@@ -103,6 +149,10 @@ export function ReceptionPage(): React.JSX.Element {
         setDoctors(list.map((d) => ({ value: d.id, label: d.label })));
         setPractitionerId((prev) => {
           if (prev && list.some((d) => d.id === prev)) return prev;
+          const ws = site.cskcbCode ? readWorkStation(site.cskcbCode, 'tiep-don') : null;
+          if (ws?.performerId && list.some((d) => d.id === ws.performerId)) {
+            return ws.performerId;
+          }
           return list[0]?.id || null;
         });
       } catch {
@@ -117,36 +167,132 @@ export function ReceptionPage(): React.JSX.Element {
     };
   }, [medplum, site, locationId]);
 
-  const roomSelect = (
-    <Select
-      label="Phòng khám"
-      description="WinSoft: chọn phòng trước khi cấp STT"
-      data={clinicOptions.map((loc) => ({
-        value: loc.id as string,
-        label: locationSelectLabel(loc, site),
-      }))}
-      value={locationId}
-      onChange={setLocationId}
-      required
-      searchable
-      nothingFoundMessage="Chưa có phòng — chạy seed:orgs"
-    />
-  );
+  /** TiepNhan_ThongKeNhanh — số đợt khám hôm nay tại cơ sở */
+  const reloadTodayStats = useCallback(async () => {
+    if (!site?.organizationId) {
+      setTodayCount(null);
+      return;
+    }
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    try {
+      const bundle = await medplum.search('Encounter', {
+        date: `ge${start.toISOString()}`,
+        _compartment: `Organization/${site.organizationId}`,
+        _count: 0,
+        _total: 'accurate',
+      });
+      setTodayCount(bundle.total ?? 0);
+    } catch {
+      setTodayCount(null);
+    }
+  }, [medplum, site?.organizationId]);
 
-  const doctorSelect = (
-    <Select
-      label="Bác sĩ"
-      description={doctors.length ? undefined : 'Chưa có PractitionerRole bac-si — chạy seed:demo-users'}
-      data={doctors}
-      value={practitionerId}
-      onChange={setPractitionerId}
-      searchable
-      clearable
-      nothingFoundMessage="Không có bác sĩ gắn phòng/cơ sở"
-    />
-  );
+  useEffect(() => {
+    void reloadTodayStats();
+  }, [reloadTodayStats]);
 
-  const saveKcb = async (): Promise<void> => {
+  /** WinSoft cột phải: thống kê phòng + danh sách BN hôm nay (L1 SQL). */
+  const reloadLegacyPanel = useCallback(async () => {
+    if (!site?.cskcbCode) {
+      setDeptStats([]);
+      setTodayQueue([]);
+      return;
+    }
+    setLegacyBusy(true);
+    try {
+      const conn = getLegacyConnForRequest(site.cskcbCode);
+      const [stats, queue] = await Promise.all([
+        legacyDeptStatsToday({ ...conn, cskcbCode: site.cskcbCode }),
+        legacyQueueToday({ ...conn, cskcbCode: site.cskcbCode }),
+      ]);
+      if (stats.ok) setDeptStats(stats.rows || []);
+      if (queue.ok) {
+        setTodayQueue(queue.rows || []);
+        if (queue.totalToday != null) setTodayCount(queue.totalToday);
+      }
+    } catch {
+      /* gateway / SQL không sẵn — giữ FHIR count */
+    } finally {
+      setLegacyBusy(false);
+    }
+  }, [site?.cskcbCode]);
+
+  useEffect(() => {
+    void reloadLegacyPanel();
+    const t = window.setInterval(() => void reloadLegacyPanel(), 20000);
+    return () => window.clearInterval(t);
+  }, [reloadLegacyPanel]);
+
+  /** KB_ShowHistoryReceive — lịch sử tiếp đón gần đây của BN */
+  useEffect(() => {
+    if (!patient.selectedId || !site?.organizationId) {
+      setHistory([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const list = await medplum.searchResources('Encounter', {
+          subject: `Patient/${patient.selectedId}`,
+          _compartment: `Organization/${site.organizationId}`,
+          _sort: '-date',
+          _count: 5,
+        });
+        if (!cancelled) setHistory(list);
+      } catch {
+        if (!cancelled) setHistory([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [medplum, patient.selectedId, site?.organizationId]);
+
+  const applyQr = (): void => {
+    const raw = qrRaw.trim();
+    if (!raw) return;
+    const cccd = parseCccdQr(raw);
+    if (cccd) {
+      setPatient((p) => ({
+        ...p,
+        selectedId: undefined,
+        fullName: cccd.fullName || p.fullName,
+        cccd: cccd.cccd,
+        birthDate: cccd.birthDate || p.birthDate,
+        gender: cccd.gender,
+        address: cccd.address || p.address,
+      }));
+      showNotification({ color: 'teal', message: 'Đã điền từ QR CCCD (His_KiemTra_QRCCCD)' });
+      setQrRaw('');
+      return;
+    }
+    const bhyt = parseBhytQr(raw);
+    if (bhyt) {
+      setDoiTuong('1');
+      setMaThe(bhyt.maThe);
+      if (bhyt.maDkbd) setMaDkbd(bhyt.maDkbd);
+      if (bhyt.validFrom) setTheTu(bhyt.validFrom);
+      if (bhyt.validTo) setTheDen(bhyt.validTo);
+      if (bhyt.fullName) {
+        setPatient((p) => ({
+          ...p,
+          fullName: bhyt.fullName || p.fullName,
+          birthDate: bhyt.birthDate || p.birthDate,
+          gender: bhyt.gender || p.gender,
+        }));
+      }
+      showNotification({ color: 'teal', message: 'Đã điền từ QR thẻ BHYT (His_QuetBHYT_CCCD)' });
+      setQrRaw('');
+      return;
+    }
+    showNotification({
+      color: 'orange',
+      message: 'Không nhận dạng được QR — dán chuỗi CCCD (có dấu |) hoặc mã thẻ BHYT',
+    });
+  };
+
+  const saveKcb = useCallback(async (): Promise<void> => {
     if (!site || !patient.fullName.trim() || !doiTuong) {
       showNotification({ color: 'red', message: 'Nhập họ tên và đối tượng' });
       return;
@@ -176,12 +322,15 @@ export function ReceptionPage(): React.JSX.Element {
         birthDate: patient.birthDate || undefined,
         gender: (patient.gender as 'male' | 'female' | 'other' | 'unknown') || 'unknown',
         phone: patient.phone.trim() || undefined,
+        address: patient.address?.trim() || undefined,
         doiTuong: doiTuong as '1' | '2' | '3',
         locationId,
         practitionerId: practitionerId || undefined,
         practitionerDisplay: doctorLabel,
         examServiceCode,
         chiefComplaint: vitalsForm.chiefComplaint.trim() || undefined,
+        lyDoVaoVien: lyDoVaoVien || undefined,
+        uuTien: uuTien || '0',
         vitals: hasAnyVital(vitalsForm) ? vitalsFromForm(vitalsForm) : undefined,
         patientId: patient.selectedId,
         bhyt:
@@ -209,15 +358,68 @@ export function ReceptionPage(): React.JSX.Element {
         title: `STT ${result.stt}`,
         message: `Đã tiếp đón → ${roomName}`,
       });
+      try {
+        openPrintHtml(
+          renderSttHtml({
+            cskcbName: site.organizationRef.display || 'Việt Hương',
+            stt: result.stt,
+            patientName: patient.fullName.trim(),
+            room: roomName,
+            kind: 'KCB',
+          })
+        );
+      } catch {
+        /* popup blocked */
+      }
       setPatient(emptyPatient());
       setVitalsForm(emptyVitalsForm());
       setMaThe('');
+      setUuTien('0');
+      setLyDoVaoVien('kham');
+      void reloadTodayStats();
+      void reloadLegacyPanel();
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
     } finally {
       setSaving(false);
     }
-  };
+  }, [
+    site,
+    patient,
+    doiTuong,
+    locationReady,
+    locationId,
+    examServiceCode,
+    doctors,
+    practitionerId,
+    medplum,
+    vitalsForm,
+    lyDoVaoVien,
+    uuTien,
+    maThe,
+    maDkbd,
+    theTu,
+    theDen,
+    clinicOptions,
+    reloadTodayStats,
+    reloadLegacyPanel,
+  ]);
+
+  // Phím tắt WinSoft: F5 lưu · F2 focus QR/tìm
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'F5') {
+        e.preventDefault();
+        if (tab === 'kcb') void saveKcb();
+      }
+      if (e.key === 'F2') {
+        e.preventDefault();
+        searchFocusRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tab, saveKcb]);
 
   const saveKsk = async (): Promise<void> => {
     if (!site || !patient.fullName.trim() || !hinhThuc || !bieuMau) {
@@ -227,15 +429,8 @@ export function ReceptionPage(): React.JSX.Element {
       });
       return;
     }
-    if (!locationReady) {
-      showNotification({ color: 'yellow', message: 'Đang tải danh mục phòng…' });
-      return;
-    }
-    if (!locationId) {
-      showNotification({
-        color: 'red',
-        message: 'Chọn phòng khám — hoặc chạy npm run seed:orgs',
-      });
+    if (!locationReady || !locationId) {
+      showNotification({ color: 'red', message: 'Chọn phòng khám' });
       return;
     }
     setSaving(true);
@@ -272,6 +467,7 @@ export function ReceptionPage(): React.JSX.Element {
       setVitalsForm(emptyVitalsForm());
       setLyDoKsk('');
       setMaNvCty('');
+      void reloadTodayStats();
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
     } finally {
@@ -291,224 +487,413 @@ export function ReceptionPage(): React.JSX.Element {
     );
   }
 
-  return (
-    <Stack gap="md" maw={800}>
-      <div>
-        <Title order={2}>Tiếp đón</Title>
-        <Text c="dimmed" size="sm">
-          {site.organizationRef.display || site.site?.name} · CSKCB {site.cskcbCode || '—'} · theo
-          WinSoft (phòng / bác sĩ / dịch vụ)
-        </Text>
-      </div>
+  const roomSelect = (
+    <Select
+      label="Ph.Khám"
+      size="xs"
+      data={clinicOptions.map((loc) => ({
+        value: loc.id as string,
+        label: locationSelectLabel(loc, site),
+      }))}
+      value={locationId}
+      onChange={setLocationId}
+      required
+      searchable
+      nothingFoundMessage="Chưa có phòng — seed:orgs"
+    />
+  );
 
-      {lastMsg && (
-        <Alert color="teal" title="Đã tiếp đón">
-          {lastMsg}
-          <Button variant="light" size="xs" ml="sm" onClick={() => navigate('/hang-doi')}>
+  const doctorSelect = (
+    <Select
+      label="Bác sĩ"
+      size="xs"
+      data={doctors}
+      value={practitionerId}
+      onChange={setPractitionerId}
+      searchable
+      clearable
+    />
+  );
+
+  const resetForm = (): void => {
+    setPatient(emptyPatient());
+    setVitalsForm(emptyVitalsForm());
+    setMaThe('');
+    setQrRaw('');
+    setUuTien('0');
+    setLyDoVaoVien('kham');
+    setLastMsg(undefined);
+  };
+
+  const deptTotals = useMemo(() => {
+    let chua = 0;
+    let da = 0;
+    let tong = 0;
+    for (const r of deptStats) {
+      chua += Number(r.chua) || 0;
+      da += Number(r.da) || 0;
+      tong += Number(r.tong) || 0;
+    }
+    return { chua, da, tong };
+  }, [deptStats]);
+
+  return (
+    <Stack gap="sm">
+      <Group justify="space-between" align="flex-end" wrap="wrap">
+        <div>
+          <Title order={3}>Tiếp nhận — {site.organizationRef.display}</Title>
+          <Text size="xs" c="dimmed">
+            WinSoft His_TiepDon · F2 tìm/QR · F5 Lưu+STT · {todayCount ?? '—'} lượt hôm nay
+          </Text>
+        </div>
+        <Group gap="xs">
+          <Button size="xs" variant="light" loading={legacyBusy} onClick={() => void reloadLegacyPanel()}>
+            Làm mới ĐK
+          </Button>
+          <Button size="xs" variant="light" onClick={() => window.open('/lcd', '_blank')}>
+            LCD
+          </Button>
+          <Button size="xs" variant="default" onClick={() => navigate('/hang-doi')}>
             Hàng đợi
           </Button>
+        </Group>
+      </Group>
+
+      {lastMsg && (
+        <Alert color="teal" py="xs">
+          {lastMsg}
         </Alert>
       )}
 
-      <Tabs value={tab} onChange={setTab}>
-        <Tabs.List>
-          <Tabs.Tab value="kcb">1. Khám chữa bệnh</Tabs.Tab>
-          <Tabs.Tab value="ksk">2. Khám sức khỏe (KSK)</Tabs.Tab>
-        </Tabs.List>
-
-        <Tabs.Panel value="kcb" pt="md">
-          <Stack gap="md">
+      {/* Layout 3 cột giống WinSoft S3 */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(260px, 1fr) minmax(320px, 1.2fr) minmax(280px, 1fr)',
+          gap: 8,
+          alignItems: 'start',
+        }}
+      >
+        {/* Cột 1 — TT HÀNH CHÍNH */}
+        <Paper withBorder p="sm" radius="sm">
+          <Text fw={700} size="sm" mb="xs" tt="uppercase">
+            TT Hành chính
+          </Text>
+          <Stack gap="xs">
+            <Textarea
+              ref={searchFocusRef}
+              size="xs"
+              label="QR CCCD / BHYT (F2)"
+              placeholder="Quét hoặc dán chuỗi…"
+              minRows={2}
+              value={qrRaw}
+              onChange={(e) => setQrRaw(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  applyQr();
+                }
+              }}
+            />
+            <Button size="compact-xs" variant="light" onClick={applyQr}>
+              Áp dụng QR
+            </Button>
             <PatientIntakeFields value={patient} onChange={setPatient} />
-
-            <Group grow align="flex-start">
-              {roomSelect}
-              {doctorSelect}
-            </Group>
-
-            <Group grow align="flex-start">
-              <Select
-                label="Đối tượng"
-                data={[
-                  { value: '1', label: 'BHYT' },
-                  { value: '2', label: 'Dịch vụ' },
-                  { value: '3', label: 'Miễn phí' },
-                ]}
-                value={doiTuong}
-                onChange={setDoiTuong}
-                required
-              />
-              <Select
-                label="Dịch vụ khám"
-                data={examServiceSelectData()}
-                value={examServiceCode}
-                onChange={setExamServiceCode}
-                required
-                searchable
-              />
-            </Group>
-
-            {doiTuong === '1' && (
-              <Stack gap="sm">
-                <Text fw={600} size="sm">
-                  Thẻ BHYT
+            {history.length > 0 && (
+              <Stack gap={4}>
+                <Text size="xs" fw={600}>
+                  Lịch sử tiếp đón
                 </Text>
-                <Group grow>
-                  <TextInput
-                    label="Mã thẻ"
-                    required
-                    value={maThe}
-                    onChange={(e) => setMaThe(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label="Mã ĐKBĐ"
-                    value={maDkbd}
-                    onChange={(e) => setMaDkbd(e.currentTarget.value)}
-                    placeholder={site.cskcbCode || ''}
-                  />
-                </Group>
-                <Group grow>
-                  <TextInput
-                    label="Hiệu lực từ"
-                    type="date"
-                    value={theTu}
-                    onChange={(e) => setTheTu(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label="Đến"
-                    type="date"
-                    value={theDen}
-                    onChange={(e) => setTheDen(e.currentTarget.value)}
-                  />
-                </Group>
-                <Text size="xs" c="dimmed">
-                  Thông tuyến hiện là stub (chưa gọi cổng BHXH).
-                </Text>
+                <ScrollArea h={120}>
+                  {history.map((enc) => (
+                    <Text
+                      key={enc.id}
+                      size="xs"
+                      style={{ cursor: 'pointer' }}
+                      c="blue"
+                      onClick={() => enc.id && navigate(`/kham/${enc.id}`)}
+                    >
+                      {enc.period?.start
+                        ? new Date(enc.period.start).toLocaleDateString('vi-VN')
+                        : enc.id}
+                    </Text>
+                  ))}
+                </ScrollArea>
               </Stack>
             )}
-
-            <VitalsFields value={vitalsForm} onChange={setVitalsForm} />
-
-            <Group>
-              <Button
-                loading={saving}
-                onClick={() => void saveKcb()}
-                onKeyDown={(e) => {
-                  if (e.key === 'F5') {
-                    e.preventDefault();
-                    void saveKcb();
-                  }
-                }}
-              >
-                Lưu tiếp đón KCB (F5)
-              </Button>
-              <Button variant="default" onClick={() => navigate('/hang-doi')}>
-                Hàng đợi
-              </Button>
-            </Group>
           </Stack>
-        </Tabs.Panel>
+        </Paper>
 
-        <Tabs.Panel value="ksk" pt="md">
-          <Stack gap="md">
-            <Alert color="gray">
-              KSK bổ sung sau luồng KCB WinSoft. Hình thức (Điều 83) + biểu mẫu TT 25/2026.
-            </Alert>
+        {/* Cột 2 — Công khám */}
+        <Paper withBorder p="sm" radius="sm">
+          <Tabs value={tab} onChange={setTab}>
+            <Tabs.List>
+              <Tabs.Tab value="kcb">Công khám</Tabs.Tab>
+              {showKsk && <Tabs.Tab value="ksk">KSK</Tabs.Tab>}
+            </Tabs.List>
 
-            <PatientIntakeFields value={patient} onChange={setPatient} />
-            {roomSelect}
+            <Tabs.Panel value="kcb" pt="xs">
+              <Stack gap="xs">
+                <Group grow align="flex-start">
+                  <Select
+                    size="xs"
+                    label="Đối tượng"
+                    data={[
+                      { value: '1', label: 'BHYT' },
+                      { value: '2', label: 'Dịch vụ' },
+                      { value: '3', label: 'Miễn phí' },
+                    ]}
+                    value={doiTuong}
+                    onChange={setDoiTuong}
+                    required
+                  />
+                  <Select
+                    size="xs"
+                    label="DV khám"
+                    data={examServiceSelectData()}
+                    value={examServiceCode}
+                    onChange={setExamServiceCode}
+                    required
+                    searchable
+                  />
+                </Group>
+                {doiTuong === '1' && (
+                  <Group grow>
+                    <TextInput
+                      size="xs"
+                      label="Số thẻ BHYT"
+                      required
+                      value={maThe}
+                      onChange={(e) => setMaThe(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      size="xs"
+                      label="Nơi ĐK KCB BĐ"
+                      value={maDkbd}
+                      onChange={(e) => setMaDkbd(e.currentTarget.value)}
+                      placeholder={site.cskcbCode || ''}
+                    />
+                  </Group>
+                )}
+                {doiTuong === '1' && (
+                  <Group grow>
+                    <TextInput
+                      size="xs"
+                      label="Từ ngày"
+                      type="date"
+                      value={theTu}
+                      onChange={(e) => setTheTu(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      size="xs"
+                      label="Đến ngày"
+                      type="date"
+                      value={theDen}
+                      onChange={(e) => setTheDen(e.currentTarget.value)}
+                    />
+                  </Group>
+                )}
+                <Group grow>
+                  {roomSelect}
+                  {doctorSelect}
+                </Group>
+                <Group grow>
+                  <Select
+                    size="xs"
+                    label="Ưu tiên"
+                    data={[...UU_TIEN_OPTIONS]}
+                    value={uuTien}
+                    onChange={setUuTien}
+                  />
+                  <Select
+                    size="xs"
+                    label="Lý do vv"
+                    data={[...LY_DO_VAO_VIEN]}
+                    value={lyDoVaoVien}
+                    onChange={setLyDoVaoVien}
+                  />
+                </Group>
+                <VitalsFields value={vitalsForm} onChange={setVitalsForm} />
+                <Group gap="xs" wrap="wrap">
+                  <Button size="xs" variant="default" onClick={resetForm}>
+                    Mới
+                  </Button>
+                  <Button size="xs" loading={saving} onClick={() => void saveKcb()}>
+                    Lưu + STT (F5)
+                  </Button>
+                  <Button size="xs" variant="light" onClick={resetForm}>
+                    Bỏ qua
+                  </Button>
+                  <Button size="xs" variant="light" loading={saving} onClick={() => void saveKcb()}>
+                    T.Nhận
+                  </Button>
+                  <Button size="xs" variant="outline" onClick={() => navigate('/hang-doi')}>
+                    STT
+                  </Button>
+                </Group>
+              </Stack>
+            </Tabs.Panel>
 
-            <Group grow>
-              <Select
-                label="Hình thức khám sức khỏe"
-                description="Điều 83 Luật khám bệnh, chữa bệnh 2023"
-                data={KSK_HINH_THUC.map((h) => ({ value: h.value, label: h.label }))}
-                value={hinhThuc}
-                onChange={setHinhThuc}
-                required
-                searchable
-              />
-              <Select
-                label="Biểu mẫu giấy KSK"
-                description="TT 25/2026/TT-BYT — Phụ lục XXIV"
-                data={KSK_BIEU_MAU.map((b) => ({
-                  value: b.value,
-                  label: b.bytGateCode
-                    ? `${b.label} (cổng BYT mã ${b.bytGateCode})`
-                    : b.label,
-                }))}
-                value={bieuMau}
-                onChange={setBieuMau}
-                required
-              />
-            </Group>
+            {showKsk && (
+              <Tabs.Panel value="ksk" pt="xs">
+                <Stack gap="xs">
+                  <Group grow>
+                    <Select
+                      size="xs"
+                      label="Hình thức"
+                      data={KSK_HINH_THUC.map((h) => ({ value: h.value, label: h.label }))}
+                      value={hinhThuc}
+                      onChange={setHinhThuc}
+                      required
+                    />
+                    <Select
+                      size="xs"
+                      label="Biểu mẫu"
+                      data={KSK_BIEU_MAU.map((b) => ({ value: b.value, label: b.label }))}
+                      value={bieuMau}
+                      onChange={setBieuMau}
+                      required
+                    />
+                  </Group>
+                  {roomSelect}
+                  <TextInput
+                    size="xs"
+                    label="Lý do KSK"
+                    value={lyDoKsk}
+                    onChange={(e) => setLyDoKsk(e.currentTarget.value)}
+                  />
+                  <Group grow>
+                    <TextInput
+                      size="xs"
+                      label="Nghề nghiệp"
+                      value={ngheNghiep}
+                      onChange={(e) => setNgheNghiep(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      size="xs"
+                      label="Công ty"
+                      value={tenCongTy}
+                      onChange={(e) => setTenCongTy(e.currentTarget.value)}
+                    />
+                  </Group>
+                  <Button size="xs" loading={saving} onClick={() => void saveKsk()}>
+                    Lưu KSK + STT
+                  </Button>
+                </Stack>
+              </Tabs.Panel>
+            )}
+          </Tabs>
+        </Paper>
 
-            <TextInput
-              label="Lý do khám sức khỏe"
-              placeholder="Tuyển dụng / định kỳ năm… / theo yêu cầu…"
-              value={lyDoKsk}
-              onChange={(e) => setLyDoKsk(e.currentTarget.value)}
-            />
+        {/* Cột 3 — THÔNG TIN ĐĂNG KÝ */}
+        <Paper withBorder p="sm" radius="sm">
+          <Group justify="space-between" mb="xs">
+            <Text fw={700} size="sm" tt="uppercase">
+              Thông tin đăng ký
+            </Text>
+            <Badge size="sm" variant="light">
+              Σ {deptTotals.tong || todayCount || 0}
+            </Badge>
+          </Group>
+          <ScrollArea h={220} mb="sm">
+            <Table striped highlightOnHover withTableBorder fz="xs">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Phòng</Table.Th>
+                  <Table.Th>Chưa</Table.Th>
+                  <Table.Th>Đã</Table.Th>
+                  <Table.Th>Tổng</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {deptStats.map((r) => (
+                  <Table.Tr key={r.departmentCode || r.departmentName}>
+                    <Table.Td>{r.departmentName}</Table.Td>
+                    <Table.Td>{r.chua ?? 0}</Table.Td>
+                    <Table.Td>{r.da ?? 0}</Table.Td>
+                    <Table.Td fw={600}>{r.tong ?? 0}</Table.Td>
+                  </Table.Tr>
+                ))}
+                {deptStats.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="xs">
+                        {legacyBusy ? 'Đang tải…' : 'Chưa có thống kê WinSoft (gateway).'}
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+                {deptStats.length > 0 && (
+                  <Table.Tr>
+                    <Table.Td fw={700}>Tổng</Table.Td>
+                    <Table.Td fw={700}>{deptTotals.chua}</Table.Td>
+                    <Table.Td fw={700}>{deptTotals.da}</Table.Td>
+                    <Table.Td fw={700}>{deptTotals.tong}</Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </ScrollArea>
 
-            <VitalsFields
-              value={vitalsForm}
-              onChange={setVitalsForm}
-              hideChiefComplaint
-            />
-
-            <Group grow>
-              <TextInput
-                label="Nghề nghiệp"
-                value={ngheNghiep}
-                onChange={(e) => setNgheNghiep(e.currentTarget.value)}
-              />
-              <TextInput
-                label="Nơi làm việc / học tập"
-                value={noiLamViec}
-                onChange={(e) => setNoiLamViec(e.currentTarget.value)}
-              />
-            </Group>
-
-            <Group grow>
-              <TextInput
-                label="Công ty / đơn vị (nếu KSK hợp đồng)"
-                value={tenCongTy}
-                onChange={(e) => setTenCongTy(e.currentTarget.value)}
-              />
-              <TextInput
-                label="Số hợp đồng KSK"
-                value={soHopDong}
-                onChange={(e) => setSoHopDong(e.currentTarget.value)}
-              />
-            </Group>
-            <Group grow>
-              <TextInput
-                label="Mã NV tại công ty"
-                value={maNvCty}
-                onChange={(e) => setMaNvCty(e.currentTarget.value)}
-              />
-              <Select
-                label="Nguồn chi trả"
-                data={[
-                  { value: 'cong-ty', label: 'Công ty / hợp đồng' },
-                  { value: 'ca-nhan', label: 'Cá nhân tự trả' },
-                  { value: 'khac', label: 'Khác' },
-                ]}
-                value={nguonChiTra}
-                onChange={setNguonChiTra}
-              />
-            </Group>
-
-            <Group>
-              <Button loading={saving} onClick={() => void saveKsk()}>
-                Lưu tiếp đón KSK
-              </Button>
-              <Button variant="default" onClick={() => navigate('/hang-doi')}>
-                Hàng đợi
-              </Button>
-            </Group>
-          </Stack>
-        </Tabs.Panel>
-      </Tabs>
+          <Text fw={600} size="xs" mb={4}>
+            Danh sách BN hôm nay
+          </Text>
+          <ScrollArea h={280}>
+            <Table striped highlightOnHover fz="xs">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>STT</Table.Th>
+                  <Table.Th>Mã BN</Table.Th>
+                  <Table.Th>Họ tên</Table.Th>
+                  <Table.Th>NS</Table.Th>
+                  <Table.Th>ĐT</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {todayQueue.slice(0, 80).map((r) => (
+                  <Table.Tr
+                    key={String(r.patientReceiveId || r.patientCode)}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      if (!r.patientName) return;
+                      setPatient({
+                        selectedId: undefined,
+                        fullName: r.patientName,
+                        cccd: r.cmnd || '',
+                        birthDate: r.birthYear ? `${r.birthYear}-01-01` : '',
+                        gender: r.gender === 0 ? 'female' : r.gender === 1 ? 'male' : 'unknown',
+                        phone: r.mobile || '',
+                        address: '',
+                      });
+                      if (/bhyt/i.test(r.objectName || '')) setDoiTuong('1');
+                      else if (/dịch vụ|dich vu/i.test(r.objectName || '')) setDoiTuong('2');
+                    }}
+                  >
+                    <Table.Td>{r.stt ?? '—'}</Table.Td>
+                    <Table.Td>{r.patientCode}</Table.Td>
+                    <Table.Td>{r.patientName}</Table.Td>
+                    <Table.Td>{r.birthYear || '—'}</Table.Td>
+                    <Table.Td>
+                      <Badge size="xs" variant="outline">
+                        {r.objectName || '—'}
+                      </Badge>
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+                {todayQueue.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={5}>
+                      <Text c="dimmed" size="xs">
+                        Chưa có danh sách WinSoft.
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </ScrollArea>
+        </Paper>
+      </div>
     </Stack>
   );
 }

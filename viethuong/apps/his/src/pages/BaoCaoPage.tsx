@@ -3,6 +3,7 @@ import {
   Button,
   Group,
   NumberInput,
+  Select,
   Stack,
   Table,
   Tabs,
@@ -11,6 +12,7 @@ import {
   Title,
 } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
+import type { Condition } from '@medplum/fhirtypes';
 import { formatVnd } from '@viethuong/bhyt-calc';
 import {
   downloadCsv,
@@ -30,7 +32,11 @@ import {
   type ExpiryRow,
   type RevenueReport,
 } from '../lib/core-api';
+import { loadKskCongNo, type KskCongNoRow } from '../lib/ksk-company';
 import { loadSoKham, loadSoNghiBhxh, type SoKhamRow, type SoNghiRow } from '../lib/reports';
+import { listTntt, recordTntt, TNTT_LOAI, type TnttLoai } from '../lib/tntt';
+import { loadBtngd, loadTt14Stats, type BtngdRow, type Tt14Row } from '../lib/tt14-report';
+import { CCCD_SYSTEM } from '../lib/site';
 
 /** Hub báo cáo ưu tiên GĐ7 — sổ KB · doanh thu · NXT/hạn dùng · nghỉ BHXH · link BHYT. */
 export function BaoCaoPage(): React.JSX.Element {
@@ -48,6 +54,14 @@ export function BaoCaoPage(): React.JSX.Element {
   const [expiry, setExpiry] = useState<ExpiryRow[]>([]);
   const [withinDays, setWithinDays] = useState<number | string>(180);
   const [soNghi, setSoNghi] = useState<SoNghiRow[]>([]);
+  const [tnttRows, setTnttRows] = useState<Condition[]>([]);
+  const [tnttCccd, setTnttCccd] = useState('');
+  const [tnttLoai, setTnttLoai] = useState<string | null>('tn-gt');
+  const [tnttMoTa, setTnttMoTa] = useState('');
+  const [tt14Enc, setTt14Enc] = useState(0);
+  const [tt14Rows, setTt14Rows] = useState<Tt14Row[]>([]);
+  const [btngdRows, setBtngdRows] = useState<BtngdRow[]>([]);
+  const [kskCongNo, setKskCongNo] = useState<KskCongNoRow[]>([]);
 
   const runSoKham = useCallback(async () => {
     if (!site) return;
@@ -103,6 +117,87 @@ export function BaoCaoPage(): React.JSX.Element {
     }
   }, [medplum, site]);
 
+  const runTntt = useCallback(async () => {
+    if (!site) return;
+    setLoading(true);
+    try {
+      setTnttRows(await listTntt(medplum, site, { day }));
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setLoading(false);
+    }
+  }, [medplum, site, day]);
+
+  const runTt14 = useCallback(async () => {
+    if (!site) return;
+    setLoading(true);
+    try {
+      const r = await loadTt14Stats(medplum, site, day);
+      setTt14Enc(r.encounters);
+      setTt14Rows(r.byIcd);
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setLoading(false);
+    }
+  }, [medplum, site, day]);
+
+  const runBtngd = useCallback(async () => {
+    if (!site) return;
+    setLoading(true);
+    try {
+      setBtngdRows(await loadBtngd(medplum, site, day));
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setLoading(false);
+    }
+  }, [medplum, site, day]);
+
+  const runKskCongNo = useCallback(async () => {
+    if (!site) return;
+    setLoading(true);
+    try {
+      setKskCongNo(await loadKskCongNo(medplum, site));
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setLoading(false);
+    }
+  }, [medplum, site]);
+
+  const saveTntt = async (): Promise<void> => {
+    if (!site || !tnttCccd.trim()) {
+      showNotification({ color: 'red', message: 'Nhập CCCD BN' });
+      return;
+    }
+    setLoading(true);
+    try {
+      const patient = await medplum.searchOne('Patient', {
+        identifier: `${CCCD_SYSTEM}|${tnttCccd.trim()}`,
+      });
+      if (!patient?.id) {
+        showNotification({ color: 'yellow', message: 'Không tìm thấy BN' });
+        return;
+      }
+      await recordTntt(medplum, {
+        site,
+        patient: { reference: `Patient/${patient.id}`, display: patient.name?.[0]?.text },
+        loai: (tnttLoai as TnttLoai) || 'tn-gt',
+        moTa: tnttMoTa.trim() || undefined,
+        ngay: `${day}T12:00:00`,
+      });
+      showNotification({ color: 'teal', message: 'Đã ghi TNTT' });
+      setTnttMoTa('');
+      void runTntt();
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const exportSoKhamCsv = (): void => {
     const csv = toCsv(
       ['Ngày', 'BN', 'Trạng thái', 'Phòng', 'Class', 'Encounter'],
@@ -136,7 +231,8 @@ export function BaoCaoPage(): React.JSX.Element {
         <div>
           <Title order={2}>Báo cáo</Title>
           <Text c="dimmed" size="sm">
-            Ưu tiên GĐ7 · {site.organizationRef.display} · CSKCB {site.cskcbCode}
+            WinSoft KBSoKhamBenh · TNTT · NXT · {site.organizationRef.display} · CSKCB{' '}
+            {site.cskcbCode}
             {coreOk != null ? (coreOk ? ' · core OK' : ' · core offline') : ''}
           </Text>
         </div>
@@ -161,9 +257,12 @@ export function BaoCaoPage(): React.JSX.Element {
 
       <Tabs defaultValue="so-kham">
         <Tabs.List>
-          <Tabs.Tab value="so-kham">Sổ khám</Tabs.Tab>
-          <Tabs.Tab value="doanh-thu">Doanh thu ngày</Tabs.Tab>
+          <Tabs.Tab value="so-kham">Sổ khám (KBSoKhamBenh)</Tabs.Tab>
+          <Tabs.Tab value="doanh-thu">Doanh thu / TU</Tabs.Tab>
           <Tabs.Tab value="kho">NXT / hạn dùng</Tabs.Tab>
+          <Tabs.Tab value="tntt">TNTT</Tabs.Tab>
+          <Tabs.Tab value="tt14">TT14 / BTNGD</Tabs.Tab>
+          <Tabs.Tab value="ksk-cn">KSK công nợ</Tabs.Tab>
           <Tabs.Tab value="nghi">Sổ nghỉ BHXH</Tabs.Tab>
         </Tabs.List>
 
@@ -226,6 +325,9 @@ export function BaoCaoPage(): React.JSX.Element {
 
         <Tabs.Panel value="doanh-thu" pt="md">
           <Stack gap="sm">
+            <Text size="sm" c="dimmed">
+              WinSoft VP_ThongKeDoanhThuNgay · BaoCao_ThongKeDoanhThu · TU_BaoCao (tách theo book_type)
+            </Text>
             <Button loading={loading} onClick={() => void runRevenue()} w={180}>
               Tải doanh thu
             </Button>
@@ -234,6 +336,22 @@ export function BaoCaoPage(): React.JSX.Element {
                 <Text fw={600}>Thu {formatVnd(revenue.thu)}</Text>
                 <Text>Chi {formatVnd(revenue.chi)}</Text>
                 <Text>Ròng {formatVnd(revenue.net)}</Text>
+                <Text size="sm" c="dimmed">
+                  TU{' '}
+                  {formatVnd(
+                    Number(
+                      revenue.lines.find((l) => l.book_type === 'tam_ung' && l.direction === 'I')
+                        ?.total || 0
+                    )
+                  )}{' '}
+                  · HT{' '}
+                  {formatVnd(
+                    Number(
+                      revenue.lines.find((l) => l.book_type === 'hoan' && l.direction === 'O')
+                        ?.total || 0
+                    )
+                  )}
+                </Text>
               </Group>
             )}
             <Table withTableBorder striped>
@@ -340,6 +458,177 @@ export function BaoCaoPage(): React.JSX.Element {
                     <Table.Td colSpan={5}>
                       <Text c="dimmed" size="sm">
                         Không có lô trong cửa sổ hạn dùng
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="tntt" pt="md">
+          <Stack gap="sm" maw={720}>
+            <Text size="sm" c="dimmed">
+              WinSoft KB_ThongTinTNTT · His_DMTNTT · TK_DS_TNTT
+            </Text>
+            <Group grow align="flex-end">
+              <TextInput
+                label="CCCD BN"
+                value={tnttCccd}
+                onChange={(e) => setTnttCccd(e.currentTarget.value)}
+              />
+              <Select
+                label="Loại TNTT"
+                data={TNTT_LOAI.map((l) => ({ value: l.value, label: l.label }))}
+                value={tnttLoai}
+                onChange={setTnttLoai}
+              />
+            </Group>
+            <TextInput
+              label="Mô tả"
+              value={tnttMoTa}
+              onChange={(e) => setTnttMoTa(e.currentTarget.value)}
+            />
+            <Group>
+              <Button loading={loading} onClick={() => void saveTntt()}>
+                Ghi TNTT
+              </Button>
+              <Button loading={loading} variant="light" onClick={() => void runTntt()}>
+                Tải danh sách ngày
+              </Button>
+            </Group>
+            <Table withTableBorder striped>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Ngày</Table.Th>
+                  <Table.Th>BN</Table.Th>
+                  <Table.Th>Loại</Table.Th>
+                  <Table.Th>Mô tả</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {tnttRows.map((c) => (
+                  <Table.Tr key={c.id}>
+                    <Table.Td>{(c.onsetDateTime || c.recordedDate || '').slice(0, 10)}</Table.Td>
+                    <Table.Td>{c.subject?.display || c.subject?.reference}</Table.Td>
+                    <Table.Td>{c.code?.coding?.[0]?.display || c.code?.text}</Table.Td>
+                    <Table.Td>{c.code?.text}</Table.Td>
+                  </Table.Tr>
+                ))}
+                {!tnttRows.length && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="sm">
+                        Chưa có TNTT ngày {day}
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="tt14" pt="md">
+          <Stack gap="sm" maw={720}>
+            <Text size="sm" c="dimmed">
+              WinSoft KB_BC_TK_KCB_TT_142013 · KB_BTNGD — stub theo ICD ngày
+            </Text>
+            <Group>
+              <Button loading={loading} onClick={() => void runTt14()}>
+                Tải TT14
+              </Button>
+              <Button loading={loading} variant="light" onClick={() => void runBtngd()}>
+                Tải BTNGD
+              </Button>
+            </Group>
+            <Text size="sm">
+              Lượt khám ngày {day}: <b>{tt14Enc}</b>
+            </Text>
+            <Table withTableBorder striped>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>ICD</Table.Th>
+                  <Table.Th>Tên</Table.Th>
+                  <Table.Th ta="right">SL</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {tt14Rows.map((r) => (
+                  <Table.Tr key={r.icd}>
+                    <Table.Td>{r.icd}</Table.Td>
+                    <Table.Td>{r.display}</Table.Td>
+                    <Table.Td ta="right">{r.count}</Table.Td>
+                  </Table.Tr>
+                ))}
+                {!tt14Rows.length && (
+                  <Table.Tr>
+                    <Table.Td colSpan={3}>
+                      <Text c="dimmed" size="sm">
+                        Chưa tải TT14
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+            {btngdRows.length > 0 && (
+              <Table withTableBorder>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>ICD</Table.Th>
+                    <Table.Th>BN</Table.Th>
+                    <Table.Th>Ngày</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {btngdRows.map((r, i) => (
+                    <Table.Tr key={`${r.code}-${i}`}>
+                      <Table.Td>
+                        {r.code} {r.display}
+                      </Table.Td>
+                      <Table.Td>{r.patient}</Table.Td>
+                      <Table.Td>{r.date}</Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            )}
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="ksk-cn" pt="md">
+          <Stack gap="sm" maw={720}>
+            <Text size="sm" c="dimmed">
+              WinSoft KSK_BC_CongNo · KSK_BC_TheoDoiCongNoKH
+            </Text>
+            <Button loading={loading} onClick={() => void runKskCongNo()} w={220}>
+              Tải công nợ KSK
+            </Button>
+            <Table withTableBorder striped>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Số HĐ</Table.Th>
+                  <Table.Th>Công ty</Table.Th>
+                  <Table.Th>Gói</Table.Th>
+                  <Table.Th ta="right">Giá trị</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {kskCongNo.map((r) => (
+                  <Table.Tr key={r.contractId}>
+                    <Table.Td>{r.soHd}</Table.Td>
+                    <Table.Td>{r.company || '—'}</Table.Td>
+                    <Table.Td>{r.goi || '—'}</Table.Td>
+                    <Table.Td ta="right">{formatVnd(r.giaTri)}</Table.Td>
+                  </Table.Tr>
+                ))}
+                {!kskCongNo.length && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="sm">
+                        Chưa có Contract KSK / chưa tải
                       </Text>
                     </Table.Td>
                   </Table.Tr>

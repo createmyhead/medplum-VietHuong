@@ -133,8 +133,8 @@ export function KskExamForm(props: {
       <div>
         <Title order={2}>Khám sức khỏe</Title>
         <Text c="dimmed" size="sm">
-          {encounter.subject?.display || encounter.subject?.reference} · {kskSummary(encounter)} ·{' '}
-          {site.organizationRef.display}
+          WinSoft HoSoNgoaiTru_KSK_CTy · {encounter.subject?.display || encounter.subject?.reference} ·{' '}
+          {kskSummary(encounter)} · {site.organizationRef.display}
         </Text>
       </div>
 
@@ -182,10 +182,10 @@ export function KskExamForm(props: {
 
       <Group>
         <Button loading={saving} onClick={() => void save()}>
-          Lưu phiếu KSK
+          Lưu phiếu (KSK_DuyetHS / InHoSo)
         </Button>
         <Button variant="light" color="teal" onClick={() => void finish()}>
-          Kết thúc KSK
+          Duyệt / kết thúc KSK
         </Button>
         <Button variant="default" onClick={() => navigate('/hang-doi')}>
           Hàng đợi

@@ -2,9 +2,10 @@ import {
   Alert,
   Badge,
   Button,
-  Checkbox,
-  Code,
   Group,
+  Paper,
+  ScrollArea,
+  SegmentedControl,
   Stack,
   Table,
   Text,
@@ -12,390 +13,396 @@ import {
   Title,
 } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
-import type { Claim, Encounter } from '@medplum/fhirtypes';
 import { formatVnd } from '@viethuong/bhyt-calc';
-import { useMedplum } from '@medplum/react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
 import {
-  buildAndStoreXml130,
-  CHECKIN_SYSTEM,
-  CLAIM_XML_SYSTEM,
-  claimStatusOf,
-  listBhytEncounters,
-  listClaims,
-  loadBangKe,
-  maLkFromEncounter,
-  stubSubmitBatch,
-  stubSubmitClaim,
-  type BangKeBundle,
-  type BhytClaimStatus,
-} from '../lib/bhyt-claim';
+  legacyBv01Detail,
+  legacyBv01List,
+  type LegacyBv01Detail,
+  type LegacyBv01Row,
+} from '../lib/legacy-api';
+import { getLegacyConnForRequest } from '../lib/legacy-session';
 
-function downloadText(filename: string, text: string): void {
-  const blob = new Blob([text], { type: 'application/xml' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+type Phase = 'cho' | 'luu' | 'gui' | 'all';
+
+function money(n?: number | null): string {
+  if (n == null || Number.isNaN(Number(n))) return '—';
+  try {
+    return formatVnd(Number(n));
+  } catch {
+    return String(n);
+  }
 }
 
-const STATUS_COLOR: Record<BhytClaimStatus, string> = {
-  draft: 'gray',
-  'validation-error': 'red',
-  ready: 'blue',
-  submitted: 'teal',
-  rejected: 'orange',
-};
+function genderLabel(g?: number): string {
+  if (g === 0) return 'Nữ';
+  if (g === 1) return 'Nam';
+  return '—';
+}
 
+/**
+ * WinSoft BHYT · Kiểm duyệt BV01 (ConfirmPatientBV01 / ReportBHYT) — L1 đọc SQL.
+ */
 export function BhytClaimPage(): React.JSX.Element {
-  const medplum = useMedplum();
   const { site } = useActiveSite();
-  const [encounterId, setEncounterId] = useState('');
-  const [queue, setQueue] = useState<Encounter[]>([]);
-  const [claims, setClaims] = useState<Claim[]>([]);
-  const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [bundle, setBundle] = useState<BangKeBundle>();
-  const [xmlPreview, setXmlPreview] = useState<string>();
-  const [lastClaim, setLastClaim] = useState<Claim>();
-  const [tables, setTables] = useState<string[]>([]);
-  const [issues, setIssues] = useState<{ level: string; path: string; message: string }[]>([]);
+  const [phase, setPhase] = useState<Phase>('cho');
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [rows, setRows] = useState<LegacyBv01Row[]>([]);
+  const [selectedId, setSelectedId] = useState<number>();
+  const [detail, setDetail] = useState<LegacyBv01Detail>();
+  const [services, setServices] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const reload = useCallback(async () => {
-    if (!site?.organizationId) {
-      setQueue([]);
-      setClaims([]);
+    if (!site?.cskcbCode) {
+      setRows([]);
       return;
     }
+    setLoading(true);
     try {
-      const [encs, cls] = await Promise.all([
-        listBhytEncounters(medplum, site),
-        listClaims(medplum, site),
-      ]);
-      setQueue(encs);
-      setClaims(cls);
-    } catch {
-      setQueue([]);
-      setClaims([]);
+      const conn = getLegacyConnForRequest(site.cskcbCode);
+      const result = await legacyBv01List({
+        ...conn,
+        cskcbCode: site.cskcbCode,
+        date,
+        phase,
+      });
+      if (!result.ok) {
+        showNotification({ color: 'red', message: result.error || 'Không tải DS BV01' });
+        setRows([]);
+        return;
+      }
+      setRows(result.rows || []);
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+      setRows([]);
+    } finally {
+      setLoading(false);
     }
-  }, [medplum, site]);
+  }, [site?.cskcbCode, date, phase]);
 
   useEffect(() => {
     void reload();
-    const t = window.setInterval(() => void reload(), 15000);
-    return () => window.clearInterval(t);
   }, [reload]);
 
-  const filteredClaims = useMemo(() => {
-    if (statusFilter === 'all') return claims;
-    return claims.filter((c) => claimStatusOf(c) === statusFilter);
-  }, [claims, statusFilter]);
-
-  const load = async (id?: string): Promise<void> => {
-    const eid = (id || encounterId).trim();
-    if (!site || !eid) {
-      showNotification({ color: 'red', message: 'Nhập Encounter id' });
-      return;
-    }
-    setLoading(true);
-    setXmlPreview(undefined);
-    setLastClaim(undefined);
-    setTables([]);
-    setIssues([]);
+  const openRow = async (id: number): Promise<void> => {
+    if (!site?.cskcbCode) return;
+    setSelectedId(id);
+    setDetailLoading(true);
     try {
-      setEncounterId(eid);
-      setBundle(await loadBangKe(medplum, eid, site));
-    } catch (err) {
-      showNotification({ color: 'red', message: (err as Error).message });
-      setBundle(undefined);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const exportXml = async (): Promise<void> => {
-    if (!site || !bundle) return;
-    setLoading(true);
-    try {
-      const result = await buildAndStoreXml130(medplum, bundle, site);
-      setLastClaim(result.claim);
-      setXmlPreview(result.xml.combinedXml.slice(0, 5000));
-      setTables(result.xml.files.map((f) => f.table));
-      setIssues(result.issues);
-      for (const f of result.xml.files) {
-        downloadText(f.name, f.xml);
-      }
-      downloadText(`HSGD_${result.xml.maLk}.xml`, result.xml.combinedXml);
-      showNotification({
-        color: result.issues.some((i) => i.level === 'error') ? 'yellow' : 'teal',
-        title: `Claim ${claimStatusOf(result.claim)}`,
-        message: `${result.xml.files.length} bảng · Claim/${result.claim.id}`,
+      const conn = getLegacyConnForRequest(site.cskcbCode);
+      const result = await legacyBv01Detail({
+        ...conn,
+        cskcbCode: site.cskcbCode,
+        patientReceiveId: id,
       });
-      void reload();
+      if (!result.ok || !result.row) {
+        showNotification({ color: 'red', message: result.error || 'Không tải chi tiết' });
+        setDetail(undefined);
+        setServices([]);
+        return;
+      }
+      setDetail(result.row);
+      setServices(result.details || []);
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
     } finally {
-      setLoading(false);
+      setDetailLoading(false);
     }
   };
 
-  const submitOne = async (claim?: Claim): Promise<void> => {
-    const c = claim || lastClaim;
-    if (!site || !c) {
-      showNotification({ color: 'yellow', message: 'Chọn / xuất Claim ready trước' });
-      return;
-    }
-    setLoading(true);
-    try {
-      await stubSubmitClaim(medplum, c, site);
-      showNotification({ color: 'teal', message: 'Đã gửi stub cổng BHXH' });
-      void reload();
-    } catch (err) {
-      showNotification({ color: 'red', message: (err as Error).message });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const submitSelected = async (): Promise<void> => {
-    if (!site) return;
-    const batch = claims.filter((c) => c.id && selected[c.id] && claimStatusOf(c) === 'ready');
-    if (!batch.length) {
-      showNotification({ color: 'yellow', message: 'Chọn Claim trạng thái ready' });
-      return;
-    }
-    setLoading(true);
-    try {
-      const r = await stubSubmitBatch(medplum, batch, site);
-      showNotification({ color: 'teal', message: `Lô stub: ${r.ok} OK · ${r.fail} lỗi` });
-      setSelected({});
-      void reload();
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const checkedIn = bundle?.encounter.meta?.tag?.some(
-    (t) => t.system === CHECKIN_SYSTEM && t.code === 'checked-in'
-  );
+  if (!site?.organizationId) {
+    return <Alert color="orange">Chọn CSKCB trước.</Alert>;
+  }
 
   return (
-    <Stack gap="md">
-      <Group justify="space-between">
+    <Stack gap="sm">
+      <Group justify="space-between" align="flex-end" wrap="wrap">
         <div>
-          <Title order={2}>Giám định BHYT</Title>
-          <Text c="dimmed" size="sm">
-            XML0–15 stub · validator · gửi từng hồ sơ / theo lô · Binary DocumentReference
+          <Title order={3}>BHYT — Kiểm duyệt BV01</Title>
+          <Text size="xs" c="dimmed">
+            WinSoft ConfirmPatientBV01 / ReportBHYT · {site.organizationRef.display} · chỉ đọc L1
           </Text>
         </div>
-        <Button component={Link} to="/giam-dinh/bao-cao" variant="light">
-          Báo cáo 19/20/21…
-        </Button>
-      </Group>
-
-      <Alert color="gray" title="GĐ4 — stub cổng">
-        Schema/mức hưởng TODO-VERIFY. Không gọi API BHXH thật. Sửa dữ liệu nguồn rồi sinh lại XML.
-      </Alert>
-
-      <Group align="flex-end">
-        <TextInput
-          label="Encounter id"
-          value={encounterId}
-          onChange={(e) => setEncounterId(e.currentTarget.value)}
-          style={{ flex: 1 }}
-        />
-        <Button loading={loading} onClick={() => void load()}>
-          Tải bảng kê
-        </Button>
-      </Group>
-
-      {queue.length > 0 && (
-        <Table striped highlightOnHover withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Bệnh nhân</Table.Th>
-              <Table.Th>MA_LK</Table.Th>
-              <Table.Th>TT</Table.Th>
-              <Table.Th />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {queue.slice(0, 12).map((enc) => (
-              <Table.Tr key={enc.id}>
-                <Table.Td>{enc.subject?.display || enc.subject?.reference}</Table.Td>
-                <Table.Td>
-                  <Code>{maLkFromEncounter(enc) || '—'}</Code>
-                </Table.Td>
-                <Table.Td>
-                  <Badge size="sm">{enc.status}</Badge>
-                </Table.Td>
-                <Table.Td>
-                  <Button size="xs" variant="light" onClick={() => void load(enc.id)}>
-                    Mở
-                  </Button>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      )}
-
-      <Group>
-        <Text fw={600}>Hồ sơ Claim</Text>
-        {(['all', 'ready', 'submitted', 'rejected', 'validation-error'] as const).map((s) => (
-          <Button
-            key={s}
+        <Group gap="xs">
+          <TextInput
             size="xs"
-            variant={statusFilter === s ? 'filled' : 'light'}
-            onClick={() => setStatusFilter(s)}
-          >
-            {s}
+            type="date"
+            label="Ngày"
+            value={date}
+            onChange={(e) => setDate(e.currentTarget.value)}
+          />
+          <Button size="xs" variant="light" loading={loading} onClick={() => void reload()}>
+            Làm mới
           </Button>
-        ))}
-        <Button size="xs" loading={loading} onClick={() => void submitSelected()}>
-          Gửi lô đã chọn
-        </Button>
+          <Button size="xs" variant="default" component={Link} to="/giam-dinh/bao-cao">
+            Báo cáo 19/20/21
+          </Button>
+        </Group>
       </Group>
 
-      {filteredClaims.length > 0 && (
-        <Table withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th />
-              <Table.Th>MA_LK</Table.Th>
-              <Table.Th>BN</Table.Th>
-              <Table.Th>Tổng</Table.Th>
-              <Table.Th>TT</Table.Th>
-              <Table.Th />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {filteredClaims.slice(0, 20).map((c) => {
-              const st = claimStatusOf(c);
-              const maLk = c.identifier?.find((i) => i.system === CLAIM_XML_SYSTEM)?.value || c.id;
-              return (
-                <Table.Tr key={c.id}>
-                  <Table.Td>
-                    <Checkbox
-                      checked={!!(c.id && selected[c.id])}
-                      disabled={st !== 'ready'}
-                      onChange={(e) =>
-                        c.id && setSelected((prev) => ({ ...prev, [c.id as string]: e.currentTarget.checked }))
-                      }
-                    />
-                  </Table.Td>
-                  <Table.Td>
-                    <Code>{maLk}</Code>
-                  </Table.Td>
-                  <Table.Td>{c.patient?.display}</Table.Td>
-                  <Table.Td>{formatVnd(c.total?.value || 0)}</Table.Td>
-                  <Table.Td>
-                    <Badge color={STATUS_COLOR[st]} size="sm">
-                      {st}
-                    </Badge>
-                  </Table.Td>
-                  <Table.Td>
-                    {st === 'ready' && (
-                      <Button size="xs" variant="light" onClick={() => void submitOne(c)}>
-                        Gửi
-                      </Button>
-                    )}
-                  </Table.Td>
-                </Table.Tr>
-              );
-            })}
-          </Table.Tbody>
-        </Table>
-      )}
+      <SegmentedControl
+        value={phase}
+        onChange={(v) => setPhase(v as Phase)}
+        data={[
+          { label: 'Chờ lưu BV', value: 'cho' },
+          { label: 'Đã lưu BV', value: 'luu' },
+          { label: 'Đã gửi GĐ', value: 'gui' },
+          { label: 'Tất cả', value: 'all' },
+        ]}
+      />
 
-      {bundle && (
-        <Stack gap="sm">
-          <Group>
-            <Text fw={600}>{bundle.encounter.subject?.display}</Text>
-            <Badge>{checkedIn ? 'Đã check-in' : 'Chưa check-in'}</Badge>
-            <Code>{bundle.maLk || 'chưa MA_LK'}</Code>
-            <Text size="sm" c="dimmed">
-              {(bundle.split.benefitRate * 100).toFixed(0)}%
-              {bundle.dungTuyen ? ' đúng tuyến' : ' trái tuyến'}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(280px, 0.9fr) minmax(360px, 1.4fr)',
+          gap: 8,
+          alignItems: 'start',
+        }}
+      >
+        {/* DS khám bệnh */}
+        <Paper withBorder p="xs" radius="sm">
+          <Text fw={700} size="sm" mb="xs">
+            DS khám bệnh ({rows.length})
+          </Text>
+          <ScrollArea h={560}>
+            <Table striped highlightOnHover fz="xs">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Ngày</Table.Th>
+                  <Table.Th>Mã BN</Table.Th>
+                  <Table.Th>Họ tên</Table.Th>
+                  <Table.Th>ĐT</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {rows.map((r) => {
+                  const id = Number(r.patientReceiveId);
+                  const active = id === selectedId;
+                  return (
+                    <Table.Tr
+                      key={id}
+                      style={{
+                        cursor: 'pointer',
+                        background: active ? 'var(--mantine-color-teal-0)' : undefined,
+                      }}
+                      onClick={() => void openRow(id)}
+                    >
+                      <Table.Td>
+                        {r.createDate
+                          ? new Date(r.createDate).toLocaleTimeString('vi-VN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          : '—'}
+                      </Table.Td>
+                      <Table.Td>{r.patientCode}</Table.Td>
+                      <Table.Td>
+                        <Text size="xs" fw={600}>
+                          {r.patientName}
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          {r.birthYear || '—'} · {genderLabel(r.gender)}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td>
+                        <Badge size="xs" color="teal">
+                          B
+                        </Badge>
+                      </Table.Td>
+                    </Table.Tr>
+                  );
+                })}
+                {rows.length === 0 && !loading && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="xs">
+                        Không có hồ sơ trong bộ lọc.
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </ScrollArea>
+        </Paper>
+
+        {/* Thông tin khám / BV01 */}
+        <Paper withBorder p="sm" radius="sm">
+          {!detail && (
+            <Text c="dimmed" size="sm">
+              {detailLoading ? 'Đang tải…' : 'Chọn BN bên trái để xem Kiểm duyệt BV01.'}
             </Text>
-          </Group>
-
-          <Table withTableBorder>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Mã</Table.Th>
-                <Table.Th>Nội dung</Table.Th>
-                <Table.Th ta="right">Tiền</Table.Th>
-                <Table.Th ta="right">BH</Table.Th>
-                <Table.Th ta="right">BN</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {bundle.split.lines.map((line) => (
-                <Table.Tr key={`${line.code}-${line.name}`}>
-                  <Table.Td>{line.code}</Table.Td>
-                  <Table.Td>{line.name}</Table.Td>
-                  <Table.Td ta="right">{formatVnd(line.amount)}</Table.Td>
-                  <Table.Td ta="right">{formatVnd(line.bhytPaid)}</Table.Td>
-                  <Table.Td ta="right">{formatVnd(line.patientPay)}</Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-
-          <Group>
-            <Text size="sm">BHTT {formatVnd(bundle.split.bhytPaid)}</Text>
-            <Text size="sm">BNCCT {formatVnd(bundle.split.patientCopay)}</Text>
-            <Text size="sm">BNTT {formatVnd(bundle.split.patientSelfPay)}</Text>
-          </Group>
-
-          <Group>
-            <Button loading={loading} onClick={() => void exportXml()}>
-              Sinh XML + lưu Claim
-            </Button>
-            <Button
-              loading={loading}
-              variant="light"
-              disabled={!lastClaim || claimStatusOf(lastClaim) !== 'ready'}
-              onClick={() => void submitOne()}
-            >
-              Gửi stub
-            </Button>
-          </Group>
-
-          {tables.length > 0 && (
-            <Group gap="xs">
-              {tables.map((t) => (
-                <Badge key={t} variant="outline">
-                  {t}
-                </Badge>
-              ))}
-            </Group>
           )}
+          {detail && (
+            <Stack gap="sm">
+              <Group justify="space-between">
+                <div>
+                  <Text fw={700}>
+                    {detail.patientName}{' '}
+                    <Text span size="sm" c="dimmed">
+                      ({detail.patientCode})
+                    </Text>
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {detail.departmentName || '—'} · MA_LK {detail.maLk || '—'} · Report{' '}
+                    {detail.reportId || '—'}
+                  </Text>
+                </div>
+                <Group gap="xs">
+                  <Badge color={detail.confirmBv01 === 1 ? 'teal' : 'yellow'}>
+                    {detail.confirmBv01 === 1 ? 'Đã lưu BV' : 'Chờ lưu BV'}
+                  </Badge>
+                  {!!detail.sendFile && <Badge color="blue">Đã gửi GĐ</Badge>}
+                </Group>
+              </Group>
 
-          {issues.length > 0 && (
-            <Alert color="yellow" title="Validator">
-              {issues.map((i) => (
-                <Text key={`${i.path}-${i.message}`} size="sm">
-                  [{i.level}] {i.path}: {i.message}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 8,
+                }}
+              >
+                <TextInput size="xs" label="Số thẻ" value={detail.serial || ''} readOnly />
+                <TextInput size="xs" label="ĐKBĐ" value={detail.kcbbdCode || ''} readOnly />
+                <TextInput
+                  size="xs"
+                  label="Vào"
+                  value={
+                    detail.dateInto ? new Date(detail.dateInto).toLocaleString('vi-VN') : ''
+                  }
+                  readOnly
+                />
+                <TextInput
+                  size="xs"
+                  label="Ra"
+                  value={
+                    detail.dateOut ? new Date(detail.dateOut).toLocaleString('vi-VN') : ''
+                  }
+                  readOnly
+                />
+                <TextInput
+                  size="xs"
+                  label="Lý do vv"
+                  value={detail.lyDoVv || detail.reason || ''}
+                  readOnly
+                  style={{ gridColumn: '1 / -1' }}
+                />
+                <TextInput
+                  size="xs"
+                  label="Triệu chứng"
+                  value={detail.symptoms || ''}
+                  readOnly
+                  style={{ gridColumn: '1 / -1' }}
+                />
+                <TextInput
+                  size="xs"
+                  label="ICD chính"
+                  value={
+                    [detail.icd10, detail.icd10Name].filter(Boolean).join(' — ') || ''
+                  }
+                  readOnly
+                  style={{ gridColumn: '1 / -1' }}
+                />
+                <TextInput
+                  size="xs"
+                  label="ICD kèm theo"
+                  value={detail.icd10Kt || ''}
+                  readOnly
+                  style={{ gridColumn: '1 / -1' }}
+                />
+                <TextInput size="xs" label="BS khám" value={detail.doctorName || ''} readOnly />
+                <TextInput
+                  size="xs"
+                  label="Mức hưởng"
+                  value={detail.rateBhyt != null ? `${detail.rateBhyt}%` : ''}
+                  readOnly
+                />
+              </div>
+
+              <Group grow>
+                <Paper withBorder p="xs">
+                  <Text size="xs" c="dimmed">
+                    Tổng tiền
+                  </Text>
+                  <Text fw={700}>{money(detail.totalAmount)}</Text>
+                </Paper>
+                <Paper withBorder p="xs">
+                  <Text size="xs" c="dimmed">
+                    BHYT / TongBH
+                  </Text>
+                  <Text fw={700}>{money(detail.tongBh ?? detail.bhytPay)}</Text>
+                </Paper>
+                <Paper withBorder p="xs">
+                  <Text size="xs" c="dimmed">
+                    BN trả
+                  </Text>
+                  <Text fw={700}>{money(detail.bnTraBh ?? detail.patientPay)}</Text>
+                </Paper>
+              </Group>
+
+              <Group gap="xs">
+                <Text size="xs">
+                  Mạch {detail.pulse || '—'} · HA {detail.bloodPressure || '—'}/
+                  {detail.bloodPressure1 || '—'} · °C {detail.temperature || '—'} · CN{' '}
+                  {detail.weight || '—'} · CC {detail.height || '—'}
                 </Text>
-              ))}
-            </Alert>
-          )}
+              </Group>
 
-          {xmlPreview && (
-            <Code block style={{ maxHeight: 240, overflow: 'auto', whiteSpace: 'pre-wrap' }}>
-              {xmlPreview}
-              {xmlPreview.length >= 5000 ? '\n…' : ''}
-            </Code>
+              <Text fw={600} size="sm">
+                Dịch vụ / chi phí (ReportBHYTDetail)
+              </Text>
+              <ScrollArea h={220}>
+                <Table striped fz="xs">
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>Mã DV</Table.Th>
+                      <Table.Th>SL</Table.Th>
+                      <Table.Th>Đơn giá</Table.Th>
+                      <Table.Th>Thành tiền</Table.Th>
+                      <Table.Th>BH trả</Table.Th>
+                      <Table.Th>BN trả</Table.Th>
+                      <Table.Th>%</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {services.map((s, i) => (
+                      <Table.Tr key={i}>
+                        <Table.Td>{String(s.serviceCode ?? '')}</Table.Td>
+                        <Table.Td>{String(s.quantity ?? '')}</Table.Td>
+                        <Table.Td>{money(s.servicePrice as number)}</Table.Td>
+                        <Table.Td>{money(s.amount as number)}</Table.Td>
+                        <Table.Td>{money(s.bhytPay as number)}</Table.Td>
+                        <Table.Td>{money(s.patientPay as number)}</Table.Td>
+                        <Table.Td>{s.rateBhyt != null ? String(s.rateBhyt) : '—'}</Table.Td>
+                      </Table.Tr>
+                    ))}
+                    {services.length === 0 && (
+                      <Table.Tr>
+                        <Table.Td colSpan={7}>
+                          <Text c="dimmed" size="xs">
+                            {detail.reportId
+                              ? 'Chưa có dòng chi tiết / chưa lưu BV.'
+                              : 'Chưa có ReportBHYT — chờ lưu BV01 trên WinSoft.'}
+                          </Text>
+                        </Table.Td>
+                      </Table.Tr>
+                    )}
+                  </Table.Tbody>
+                </Table>
+              </ScrollArea>
+
+              <Alert color="gray" py="xs">
+                L1 chỉ đọc. Lưu BV / gửi GĐ / XML 130 ghi vẫn trên WinSoft hoặc bước L3 sau.
+              </Alert>
+            </Stack>
           )}
-        </Stack>
-      )}
+        </Paper>
+      </div>
     </Stack>
   );
 }

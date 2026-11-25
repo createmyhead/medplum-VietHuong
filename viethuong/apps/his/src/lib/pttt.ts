@@ -1,6 +1,7 @@
 import type { MedplumClient } from '@medplum/core';
 import type { Encounter, Patient, Procedure, Reference } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const PTTT_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/pttt';
 export const PTTT_ROLE_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/pttt-ekip-role';
@@ -76,7 +77,7 @@ export async function createPtttProcedure(
       ...(input.tuongTrinh ? [{ text: input.tuongTrinh }] : []),
     ],
     meta: {
-      accounts: [input.site.organizationRef],
+      ...siteMeta(input.site),
       tag: [{ system: PTTT_SYSTEM, code: 'recorded', display: 'Đã ghi nhận PTTT' }],
     },
   });

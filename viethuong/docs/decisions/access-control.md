@@ -1,17 +1,18 @@
 # Access control — Việt Hương
 
 **Status:** `confirmed`  
-**Date:** 2026-03-26  
-**Phase:** 0  
-**Depends on:** [tenancy-design.md](./tenancy-design.md) (Q3 = A)
+**Date:** 2026-11-23  
+**Phase:** 0 + His_PhanQuyen (đầy đủ WinSoft)  
+**Depends on:** [tenancy-design.md](./tenancy-design.md) (Q3 = A)  
+**WinSoft:** `His_PhanQuyen`, `His_GioiHanPhong_Module`, `His_MenuHIS`, `His_ViTriNhanVien`, `ChangePass`
 
 ## Principle
 
 **Phân chia cơ sở phải rõ ràng.** Enforce site isolation with **AccessPolicy + ProjectMembership** (`%organization`). Never rely on UI-only filtering.
 
-Staff of site A must not see site B’s Organization list, Locations, Encounters, charges, pharmacy, or cash docs in normal flows. Only `quan-tri-he-thong` (or an explicitly multi-site membership) may cross sites. Patient remains shared; everything about a visit is site-tagged via `meta.accounts`.
+Staff of site A must not see site B’s Organization list, Locations, Encounters, charges, pharmacy, or cash docs in normal flows. Only `quan-tri-he-thong` (or an explicitly multi-site membership) may cross sites. Patient remains shared; everything about a visit is site-tagged via `meta.accounts` (server stamp via `AccessPolicy.compartment`).
 
-## Roles (Phase 0 skeleton)
+## Roles (AccessPolicy — His_PhanQuyen lớp FHIR)
 
 | Role code | Label | Scope |
 |---|---|---|
@@ -22,31 +23,53 @@ Staff of site A must not see site B’s Organization list, Locations, Encounters
 | `duoc` | Dược | Medication*, MedicationDispense; core inventory APIs |
 | `thu-ngan` | Thu ngân | ChargeItem, Invoice; core cash APIs |
 | `giam-dinh-bhyt` | Giám định BHYT | Encounter/Coverage/ChargeItem; Claim · ClaimResponse · DocumentReference (XML130) |
-| `quan-tri-coso` | Quản trị cơ sở | All resources within `%organization` |
-| `quan-tri-he-thong` | Quản trị hệ thống | Full Project (no org criterion); **UI chọn CSKCB** rồi xem/sửa mọi dữ liệu cơ sở đó |
+| `quan-tri-coso` | Quản trị cơ sở | All resources within `%organization`; màn `/phan-quyen` |
+| `quan-tri-he-thong` | Quản trị hệ thống | Full Project; chọn CSKCB rồi phân quyền user cơ sở đó |
+
+## Ba lớp giống WinSoft
+
+| WinSoft | HIS Việt Hương |
+|---|---|
+| `His_PhanQuyen` | Gán **vai trò** = AccessPolicy `VH <code>` trên `ProjectMembership` |
+| `His_GioiHanPhong_Module` | **Phòng** = `PractitionerRole.location[]` + **module** = extension `module-permissions` trên cùng PractitionerRole |
+| `His_MenuHIS` | Menu/route theo `moduleCodes` (fallback mặc định theo vai trò nếu chưa gán tay) |
+| `His_ViTriNhanVien` | PractitionerRole (org + phòng + code staff) |
+| `ChangePass` | `/doi-mat-khau` (self) + QT đặt lại MK trên `/phan-quyen` |
+
+URI extension module: `https://viethuong.vn/fhir/StructureDefinition/module-permissions` (`valueCode` = mã module, xem [`modules.ts`](../../apps/his/src/lib/modules.ts)).
 
 ## Quản trị hệ thống — chọn cơ sở
 
-1. Seed: `ProjectMembership.admin=true` + AccessPolicy `VH quan-tri-he-thong` (không gắn `%organization`). Demo: `quantri.hethong@viethuong.local`.
-2. Đăng nhập HIS → trang chủ liệt kê **4 CSKCB**; bắt buộc chọn một cơ sở (hoặc Select trên header).
-3. Sau khi chọn: mọi màn nghiệp vụ lọc/ghi theo `Organization` + `cskcb_code` của cơ sở đó (cùng luồng như QT cơ sở), nhưng server vẫn cho phép cross-site nếu đổi CSKCB.
-4. Chưa chọn cơ sở → redirect về `/` (không vào tiếp đón/kho/…).
-5. Nhân viên thường: chỉ thấy cơ sở gắn trên membership — **không** hiện danh sách 4 phòng khám.
+1. Seed: `ProjectMembership.admin=true` + AccessPolicy `VH quan-tri-he-thong`.
+2. Đăng nhập HIS → bắt buộc chọn một CSKCB.
+3. Sau khi chọn: nghiệp vụ + **Phân quyền** theo Organization đó.
+4. Chưa chọn cơ sở → không vào `/tiep-don`, `/phan-quyen`, …
+
+## Phân quyền (His_PhanQuyen UI)
+
+| Ai | Được làm | Không được |
+|---|---|---|
+| **QT cơ sở** | Invite / đổi vai trò staff / gắn phòng / tick module / bật-tắt / đặt lại MK user org mình | User cơ sở khác; gán `quan-tri-he-thong`; gán `quan-tri-coso` |
+| **QT hệ thống** | Sau khi chọn CSKCB: mọi thao tác trên user cơ sở đó, gồm gán `quan-tri-coso` | Sửa membership `admin:true` qua màn HIS |
+
+- UI: `/phan-quyen` — danh sách user + panel: vai trò, checkbox phòng, checkbox module theo nhóm.
+- Bot [`staff-admin`](../../bots/staff-admin.md): `list` · `invite` · `setRole` · `setRooms` · `setModules` · `setPassword` · `deactivate`.
+- Đổi vai trò áp dụng **mặc định module** theo role (có nút «Áp dụng mặc định»); QT có thể tick/bỏ từng module.
 
 ## Policy shape
 
-Each site-scoped membership binds:
-
 ```text
-AccessPolicy.resource[].criteria includes
-  meta.account = Organization/{%organization}
+AccessPolicy.resource[].criteria includes _compartment=%organization
+AccessPolicy.compartment = Organization/%organization
 ```
 
-Patients remain readable project-wide (shared chart). Writes that create Encounter/ChargeItem require the member’s Organization in `meta.accounts`.
+Seed: `scripts/seed-orgs.mjs`. Bot: `npm run seed:staff-admin`.
 
-Seed script: `scripts/seed-orgs.mjs` creates one AccessPolicy template per role using criteria `_compartment=%organization`, plus sample Location under each Organization. Bind via `ProjectMembership.access.parameter` with `name: "organization"`.
+## Acceptance
 
-## Phase 0 acceptance
-
-- Sign-in is associated with a site Organization (membership parameter).
-- Staff of site A cannot search clinical resources tagged only to site B.
+- [ ] QT Tân Phú chỉ thấy/sửa user CSKCB 75440; invite gắn đúng `%organization`.
+- [ ] QT Tân Phú không gán `quan-tri-he-thong` / `quan-tri-coso` và không đụng user Định Quán.
+- [ ] QT hệ thống: chưa chọn CSKCB → không vào `/phan-quyen`; chọn 75440 → quản user 75440; gán được `quan-tri-coso`.
+- [ ] Tick bỏ module «Thu ngân» → user không thấy menu `/thu-ngan` (sau đăng nhập lại).
+- [ ] Gán phòng → `PractitionerRole.location` đúng; tiếp đón lọc BS theo cơ sở.
+- [ ] Đổi mật khẩu self tại `/doi-mat-khau`; QT đặt lại MK trên panel user.

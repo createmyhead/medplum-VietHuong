@@ -15,6 +15,8 @@ const USERS = [
   { email: 'tiepdon.tanphu@viethuong.local', firstName: 'Lan', lastName: 'Tiếp Đón', roleCode: 'tiep-don', siteCode: '75440' },
   { email: 'bacsi.tanphu@viethuong.local', firstName: 'Minh', lastName: 'Bác Sĩ', roleCode: 'bac-si', siteCode: '75440' },
   { email: 'bacsi.dinhquan@viethuong.local', firstName: 'Hùng', lastName: 'Bác Sĩ DQ', roleCode: 'bac-si', siteCode: '75298' },
+  /** Tên ngắn WinSoft-style → login `minhtan` tại cơ sở Định Quán */
+  { email: 'minhtan@viethuong.local', firstName: 'Minh', lastName: 'Tân', roleCode: 'bac-si', siteCode: '75298' },
   { email: 'ktv.xn@viethuong.local', firstName: 'Hoa', lastName: 'KTV XN', roleCode: 'ktv-xn', siteCode: '75440' },
   { email: 'ktv.cdha@viethuong.local', firstName: 'Tuấn', lastName: 'KTV CĐHA', roleCode: 'ktv-cdha', siteCode: '75440' },
   { email: 'duoc.tanphu@viethuong.local', firstName: 'Mai', lastName: 'Dược', roleCode: 'duoc', siteCode: '75440' },

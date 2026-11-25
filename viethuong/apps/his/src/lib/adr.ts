@@ -1,6 +1,7 @@
 import type { MedplumClient } from '@medplum/core';
 import type { AdverseEvent, Patient, Reference } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const ADR_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/adr';
 
@@ -45,7 +46,7 @@ export async function reportAdr(
       },
     ],
     meta: {
-      accounts: [opts.site.organizationRef],
+      ...siteMeta(opts.site),
       tag: [{ system: ADR_SYSTEM, code: 'reported-stub', display: 'ADR stub' }],
     },
   });

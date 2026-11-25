@@ -1,0 +1,323 @@
+/** Client legacy-gateway (WinSoft SQL L0/L1 — chỉ đọc). */
+
+const LEGACY_URL = import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110';
+
+let accessTokenProvider: (() => string | undefined) | undefined;
+
+export function setLegacyAccessTokenProvider(fn: (() => string | undefined) | undefined): void {
+  accessTokenProvider = fn;
+}
+
+export type LegacyConnInput = {
+  host: string;
+  port?: number;
+  database: string;
+  user: string;
+  password?: string;
+  encrypt?: boolean;
+  cskcbCode?: string;
+};
+
+export type LegacyPreviewAction = 'ping' | 'sys-tables' | 'ratebhyt' | 'ratebhyt-count';
+
+async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body) headers['content-type'] = 'application/json';
+  const token = accessTokenProvider?.();
+  if (token) headers.authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${LEGACY_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = (await res.json().catch(() => ({}))) as T & { error?: string; ok?: boolean };
+  if (!res.ok) {
+    throw new Error((json as { error?: string }).error || `legacy ${res.status}`);
+  }
+  return json;
+}
+
+export async function legacyHealth(): Promise<{ ok?: boolean }> {
+  return req('GET', '/health');
+}
+
+export async function legacyDefaults(): Promise<{
+  host?: string;
+  port?: number;
+  database?: string;
+  user?: string;
+  encrypt?: boolean;
+  cskcbCode?: string;
+  hasEnvPassword?: boolean;
+}> {
+  return req('GET', '/legacy/defaults');
+}
+
+export async function legacyTest(conn: LegacyConnInput): Promise<{
+  ok: boolean;
+  ms?: number;
+  error?: string;
+  rows?: Record<string, unknown>[];
+  meta?: LegacyConnInput;
+}> {
+  return req('POST', '/legacy/test', conn);
+}
+
+export async function legacyPreview(
+  conn: LegacyConnInput,
+  action: LegacyPreviewAction
+): Promise<{
+  ok: boolean;
+  action?: string;
+  label?: string;
+  ms?: number;
+  error?: string;
+  rows?: Record<string, unknown>[];
+  meta?: LegacyConnInput;
+}> {
+  return req('POST', '/legacy/preview', { ...conn, action });
+}
+
+export type WinsoftLoginState = {
+  accessToken: string;
+  refreshToken?: string;
+  project: { reference?: string; display?: string };
+  profile: { reference?: string; display?: string };
+};
+
+export type WinsoftLoginResult = {
+  ok: boolean;
+  /** Phiên Medplum đã processCode trên gateway (tránh lỗi PKCE Missing code verifier). */
+  login?: WinsoftLoginState;
+  /** @deprecated */
+  code?: string;
+  email?: string;
+  cskcbCode?: string;
+  employee?: {
+    employeeCode?: string;
+    employeeName?: string;
+    username?: string;
+  };
+  error?: string;
+  ms?: number;
+};
+
+/** Đăng nhập Employee WinSoft (public, không Bearer). */
+export async function winsoftDbLogin(input: {
+  cskcbCode: string;
+  username: string;
+  password: string;
+  host?: string;
+  port?: number;
+  database?: string;
+  sqlUser?: string;
+  sqlPassword?: string;
+  encrypt?: boolean;
+}): Promise<WinsoftLoginResult> {
+  const res = await fetch(`${LEGACY_URL}/legacy/auth/winsoft-login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  const json = (await res.json().catch(() => ({}))) as WinsoftLoginResult;
+  if (!res.ok) {
+    return { ok: false, error: json.error || `legacy ${res.status}`, ms: json.ms };
+  }
+  return json;
+}
+
+export async function legacyHealthWinsoft(): Promise<{
+  ok?: boolean;
+  winsoftLogin?: Record<string, boolean>;
+}> {
+  return req('GET', '/health');
+}
+
+export type LegacyQueueRow = {
+  stt?: number;
+  patientReceiveId?: number;
+  patientCode?: string;
+  patientName?: string;
+  birthYear?: number;
+  gender?: number;
+  mobile?: string;
+  cmnd?: string;
+  departmentCode?: string;
+  departmentName?: string;
+  objectCode?: number;
+  objectName?: string;
+  status?: number;
+  createDate?: string;
+  reason?: string;
+  maLk?: string;
+  referenceCode?: string;
+};
+
+export type LegacyPatientRow = {
+  patientCode?: string;
+  patientName?: string;
+  birthYear?: number;
+  gender?: number;
+  mobile?: string;
+  cmnd?: string;
+  address?: string;
+};
+
+export async function legacyQueueToday(
+  conn: Partial<LegacyConnInput> & { departmentCode?: string; cskcbCode?: string }
+): Promise<{
+  ok: boolean;
+  rows?: LegacyQueueRow[];
+  totalToday?: number;
+  ms?: number;
+  error?: string;
+}> {
+  return req('POST', '/legacy/queue/today', conn);
+}
+
+export type LegacyDeptStatRow = {
+  departmentCode?: string;
+  departmentName?: string;
+  chua?: number;
+  da?: number;
+  tong?: number;
+};
+
+export async function legacyDeptStatsToday(
+  conn: Partial<LegacyConnInput> & { cskcbCode?: string }
+): Promise<{
+  ok: boolean;
+  rows?: LegacyDeptStatRow[];
+  ms?: number;
+  error?: string;
+}> {
+  return req('POST', '/legacy/queue/dept-stats', conn);
+}
+
+export type LegacyDepartmentRow = {
+  departmentCode?: string;
+  departmentName?: string;
+  hide?: number;
+};
+
+export type LegacyEmployeeRow = {
+  employeeCode?: string;
+  employeeName?: string;
+  username?: string;
+  departmentCode?: string;
+  groupId?: number;
+};
+
+export async function legacyDepartments(
+  conn: Partial<LegacyConnInput> & {
+    cskcbCode?: string;
+    kindHint?: 'clinic' | 'lab' | 'imaging' | 'pharmacy' | 'generic';
+  }
+): Promise<{ ok: boolean; rows?: LegacyDepartmentRow[]; ms?: number; error?: string }> {
+  return req('POST', '/legacy/departments', conn);
+}
+
+export async function legacyEmployees(
+  conn: Partial<LegacyConnInput> & { cskcbCode?: string; departmentCode?: string }
+): Promise<{ ok: boolean; rows?: LegacyEmployeeRow[]; ms?: number; error?: string }> {
+  return req('POST', '/legacy/employees', conn);
+}
+
+export type LegacyBv01Row = {
+  patientReceiveId?: number;
+  patientCode?: string;
+  patientName?: string;
+  birthYear?: number;
+  gender?: number;
+  confirmBv01?: number;
+  createDate?: string;
+  outDate?: string;
+  maLk?: string;
+  departmentName?: string;
+  objectName?: string;
+  reportId?: string;
+  sendFile?: number;
+  totalAmount?: number;
+  tongBh?: number;
+  bnTraBh?: number;
+  serial?: string;
+  icd10?: string;
+  icd10Name?: string;
+};
+
+export type LegacyBv01Detail = LegacyBv01Row & {
+  address?: string;
+  cmnd?: string;
+  reason?: string;
+  symptoms?: string;
+  diagnosisCustom?: string;
+  treatments?: string;
+  advices?: string;
+  icd10Kt?: string;
+  icd10NameKt?: string;
+  kcbbdCode?: string;
+  bhytStart?: string;
+  bhytEnd?: string;
+  rateBhyt?: number;
+  traiTuyen?: number;
+  dateInto?: string;
+  dateOut?: string;
+  pulse?: string;
+  temperature?: string;
+  bloodPressure?: string;
+  bloodPressure1?: string;
+  weight?: string;
+  height?: string;
+  breath?: string;
+  bhytPay?: number;
+  patientPay?: number;
+  tBntt?: number;
+  doctorName?: string;
+  lyDoVv?: string;
+  maLoaiKcb?: string;
+};
+
+export async function legacyBv01List(
+  conn: Partial<LegacyConnInput> & {
+    cskcbCode?: string;
+    date?: string;
+    phase?: 'cho' | 'luu' | 'gui' | 'all';
+  }
+): Promise<{ ok: boolean; rows?: LegacyBv01Row[]; phase?: string; ms?: number; error?: string }> {
+  return req('POST', '/legacy/bv01/list', conn);
+}
+
+export async function legacyBv01Detail(
+  conn: Partial<LegacyConnInput> & { cskcbCode?: string; patientReceiveId: number }
+): Promise<{
+  ok: boolean;
+  row?: LegacyBv01Detail;
+  details?: Record<string, unknown>[];
+  ms?: number;
+  error?: string;
+}> {
+  return req('POST', '/legacy/bv01/detail', conn);
+}
+
+export async function legacyPatientsSearch(
+  conn: Partial<LegacyConnInput> & { q: string; cskcbCode?: string }
+): Promise<{
+  ok: boolean;
+  rows?: LegacyPatientRow[];
+  ms?: number;
+  error?: string;
+}> {
+  return req('POST', '/legacy/patients/search', conn);
+}
+
+export async function legacyPatientReceives(
+  conn: Partial<LegacyConnInput> & { patientCode: string; cskcbCode?: string }
+): Promise<{
+  ok: boolean;
+  rows?: LegacyQueueRow[];
+  ms?: number;
+  error?: string;
+}> {
+  return req('POST', '/legacy/patients/receives', conn);
+}

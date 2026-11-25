@@ -1,19 +1,42 @@
-import { Badge, Button, Group, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  Badge,
+  Button,
+  Group,
+  SegmentedControl,
+  Select,
+  Stack,
+  Table,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import type { MedicationRequest } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { isWorklistReady } from '../lib/payment-gate';
 import { dispenseMedication } from '../lib/workflow';
 
+const KHO_OPTIONS = [
+  { value: 'le', label: 'Kho lẻ (nhà thuốc)' },
+  { value: 'chan', label: 'Kho chẵn' },
+  { value: 'tutruc', label: 'Tủ trực' },
+];
+
+/** WinSoft Duoc_CapPhatToa / Duoc_DanhSachDuyetThuoc */
 export function PharmacyQueuePage(): React.JSX.Element {
   const medplum = useMedplum();
   const navigate = useNavigate();
   const { site } = useActiveSite();
   const [rows, setRows] = useState<MedicationRequest[]>([]);
   const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState('cho');
+  const [kho, setKho] = useState<string | null>('le');
+  const [loiDan, setLoiDan] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [toaFilter, setToaFilter] = useState<string | null>('all');
 
   const reload = useCallback(async () => {
     if (!site?.organizationId) {
@@ -23,12 +46,12 @@ export function PharmacyQueuePage(): React.JSX.Element {
     setLoading(true);
     try {
       const list = await medplum.searchResources('MedicationRequest', {
-        status: 'active',
+        status: 'active,completed',
         _compartment: `Organization/${site.organizationId}`,
         _sort: '-authoredon',
         _count: 100,
       });
-      setRows(list.filter((mr) => isWorklistReady(mr)));
+      setRows(list);
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
     } finally {
@@ -42,19 +65,56 @@ export function PharmacyQueuePage(): React.JSX.Element {
     return () => window.clearInterval(t);
   }, [reload]);
 
+  const visible = useMemo(() => {
+    let list =
+      phase === 'cho'
+        ? rows.filter((mr) => mr.status === 'active' && isWorklistReady(mr))
+        : phase === 'cho-thu'
+          ? rows.filter((mr) => mr.status === 'active' && !isWorklistReady(mr))
+          : rows.filter((mr) => mr.status === 'completed');
+    if (toaFilter && toaFilter !== 'all') {
+      list = list.filter((mr) =>
+        mr.category?.some(
+          (c) =>
+            c.coding?.some(
+              (x) =>
+                x.system === 'https://viethuong.vn/fhir/CodeSystem/toa-loai' && x.code === toaFilter
+            ) || c.text?.toLowerCase().includes(toaFilter === 'dong-y' ? 'đông' : 'tây')
+        )
+      );
+    }
+    return list;
+  }, [rows, phase, toaFilter]);
+
+  const statsByBs = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const mr of rows) {
+      const bs = mr.requester?.display || mr.recorder?.display || '(không rõ BS)';
+      map.set(bs, (map.get(bs) || 0) + 1);
+    }
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [rows]);
+
   const dispense = async (mr: MedicationRequest): Promise<void> => {
-    if (!site) return;
+    if (!site || !mr.id) return;
+    setBusyId(mr.id);
     try {
-      const result = await dispenseMedication(medplum, mr, site);
+      const result = await dispenseMedication(medplum, mr, site, {
+        warehouseCode: kho || 'le',
+        loiDan: loiDan.trim() || undefined,
+      });
       const lots = result.allocations?.map((a) => `${a.lotNumber}×${a.qty}`).join(', ');
       showNotification({
         color: 'teal',
-        title: 'Đã cấp thuốc (FEFO)',
+        title: 'Đã cấp phát (Duoc_CapPhatToa)',
         message: lots ? `${result.docNumber}: ${lots}` : 'OK',
       });
+      setLoiDan('');
       void reload();
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -66,12 +126,15 @@ export function PharmacyQueuePage(): React.JSX.Element {
     <Stack gap="md">
       <Group justify="space-between">
         <div>
-          <Title order={2}>Cấp thuốc</Title>
+          <Title order={2}>Cấp phát toa</Title>
           <Text c="dimmed" size="sm">
-            {site.organizationRef.display} · FEFO qua viethuong-core · R3 thanh toán
+            WinSoft Duoc_CapPhatToa · Duoc_DanhSachDuyetThuoc · {site.organizationRef.display} · FEFO
           </Text>
         </div>
         <Group>
+          <Button variant="light" onClick={() => navigate('/duoc/ban-le')}>
+            Bán lẻ
+          </Button>
           <Button variant="default" onClick={() => navigate('/duoc/kho')}>
             Kho
           </Button>
@@ -80,6 +143,50 @@ export function PharmacyQueuePage(): React.JSX.Element {
           </Button>
         </Group>
       </Group>
+
+      <Group align="flex-end">
+        <SegmentedControl
+          value={phase}
+          onChange={setPhase}
+          data={[
+            { label: 'Chờ cấp', value: 'cho' },
+            { label: 'Chờ thu', value: 'cho-thu' },
+            { label: 'Đã cấp', value: 'da' },
+          ]}
+        />
+        <Select
+          label="Kho xuất (ChonKho)"
+          data={KHO_OPTIONS}
+          value={kho}
+          onChange={setKho}
+          w={220}
+        />
+        <Select
+          label="Loại toa"
+          data={[
+            { value: 'all', label: 'Tất cả' },
+            { value: 'tay-y', label: 'Tây y' },
+            { value: 'dong-y', label: 'Đông y (DuyetToaThuocDongY)' },
+          ]}
+          value={toaFilter}
+          onChange={setToaFilter}
+          w={220}
+        />
+        <TextInput
+          label="Lời dặn BN (His_LoiDan)"
+          placeholder="Uống sau ăn…"
+          value={loiDan}
+          onChange={(e) => setLoiDan(e.currentTarget.value)}
+          style={{ flex: 1 }}
+        />
+      </Group>
+
+      {statsByBs.length > 0 && (
+        <Text size="sm" c="dimmed">
+          TK toa theo BS (ThongKeToaBS):{' '}
+          {statsByBs.map(([bs, n]) => `${bs}×${n}`).join(' · ')}
+        </Text>
+      )}
 
       <Table striped>
         <Table.Thead>
@@ -93,26 +200,37 @@ export function PharmacyQueuePage(): React.JSX.Element {
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {rows.map((mr) => (
+          {visible.map((mr) => (
             <Table.Tr key={mr.id}>
               <Table.Td>{mr.subject?.display || mr.subject?.reference}</Table.Td>
               <Table.Td>{mr.medicationCodeableConcept?.text}</Table.Td>
               <Table.Td>{mr.dosageInstruction?.[0]?.text || '—'}</Table.Td>
               <Table.Td>{mr.dispenseRequest?.quantity?.value ?? '—'}</Table.Td>
               <Table.Td>
-                <Badge color="yellow">{mr.status}</Badge>
+                <Badge color={mr.status === 'completed' ? 'teal' : 'yellow'}>{mr.status}</Badge>
+                {mr.status === 'active' && !isWorklistReady(mr) && (
+                  <Badge ml={4} color="orange" variant="light">
+                    chờ thu
+                  </Badge>
+                )}
               </Table.Td>
               <Table.Td>
-                <Button size="xs" onClick={() => void dispense(mr)}>
-                  Cấp phát
-                </Button>
+                {mr.status === 'active' && isWorklistReady(mr) && (
+                  <Button
+                    size="xs"
+                    loading={busyId === mr.id}
+                    onClick={() => void dispense(mr)}
+                  >
+                    Cấp phát
+                  </Button>
+                )}
               </Table.Td>
             </Table.Tr>
           ))}
-          {rows.length === 0 && (
+          {visible.length === 0 && (
             <Table.Tr>
               <Table.Td colSpan={6}>
-                <Text c="dimmed">Không có toa chờ cấp.</Text>
+                <Text c="dimmed">Không có toa trong bộ lọc.</Text>
               </Table.Td>
             </Table.Tr>
           )}

@@ -5,6 +5,7 @@ import {
   FileButton,
   Group,
   Image,
+  NumberInput,
   Select,
   SimpleGrid,
   Stack,
@@ -19,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { findImagingReport, saveImagingReport, uploadImagingMedia } from '../lib/cls-imaging';
+import { MAU_MOTA_CDHA } from '../lib/cls-templates';
 import { listSiteDevices } from '../lib/devices';
 
 export function ImagingWorkbenchPage(): React.JSX.Element {
@@ -33,6 +35,8 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
   const [devices, setDevices] = useState<Device[]>([]);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [modality, setModality] = useState<string | null>('us');
+  const [filmCount, setFilmCount] = useState<number | string>(1);
 
   useEffect(() => {
     if (!serviceRequestId || !site?.organizationId) return;
@@ -163,16 +167,22 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         <div>
           <Title order={2}>Chẩn đoán hình ảnh</Title>
           <Text c="dimmed" size="sm">
-            {sr.subject?.display} · {sr.code?.text} · CSKCB {site.cskcbCode}
+            WinSoft Pacs_* / CapTure / His_MauMoTa · {sr.subject?.display} · {sr.code?.text} · CSKCB{' '}
+            {site.cskcbCode}
           </Text>
         </div>
-        <Button variant="default" onClick={() => navigate('/cls')}>
-          Worklist
-        </Button>
+        <Group>
+          <Button variant="light" onClick={() => navigate('/cls/so/cdha')}>
+            Sổ CĐHA
+          </Button>
+          <Button variant="default" onClick={() => navigate('/cls')}>
+            Worklist
+          </Button>
+        </Group>
       </Group>
 
       <Alert color="grape">
-        Connect CĐHA: upload file hoặc capture USB (getUserMedia — WinSoft CapTure). DICOM/OHIF qua Agent.
+        Upload / Capture USB (CapTure). DICOM/OHIF đầy đủ ẩn đến sau parity (feature ohif_full).
         {' · '}
         <Badge>{sr.status}</Badge>
         {report && (
@@ -183,8 +193,35 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         )}
       </Alert>
 
+      <Group grow>
+        <Select
+          label="Loại máy / modality (Pacs_CT · MRI · XQuang · …)"
+          data={[
+            { value: 'us', label: 'Siêu âm' },
+            { value: 'xr', label: 'X-quang' },
+            { value: 'ct', label: 'CT Scanner' },
+            { value: 'mri', label: 'MRI' },
+            { value: 'ecg', label: 'Điện tim / TDCN' },
+            { value: 'endo', label: 'Nội soi' },
+            { value: 'bmd', label: 'Đo mật độ xương' },
+          ]}
+          value={modality}
+          onChange={(v) => {
+            setModality(v);
+            const mau = MAU_MOTA_CDHA.find((m) => m.modality === v);
+            if (mau && !conclusion.trim()) setConclusion(mau.text);
+          }}
+        />
+        <NumberInput
+          label="Số film (Pacs_KhaiBaoSoLuongFilm)"
+          value={filmCount}
+          onChange={setFilmCount}
+          min={0}
+        />
+      </Group>
+
       <Select
-        label="Máy CĐHA (Device)"
+        label="Máy / phòng thực hiện (Pacs_DanhMucMay · ChonPhong_MayThucHien)"
         placeholder={devices.length ? 'Chọn máy' : 'Chưa seed Device — chạy seed-orgs'}
         data={devices.map((d) => ({
           value: d.id as string,
@@ -193,6 +230,18 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         value={deviceId}
         onChange={setDeviceId}
         clearable
+      />
+
+      <Select
+        label="Mẫu mô tả (His_MauMoTa / MauMoTa)"
+        placeholder="Chèn mẫu…"
+        clearable
+        data={MAU_MOTA_CDHA.map((m) => ({ value: m.modality, label: m.label }))}
+        disabled={report?.status === 'final'}
+        onChange={(v) => {
+          const hit = MAU_MOTA_CDHA.find((m) => m.modality === v);
+          if (hit) setConclusion(hit.text);
+        }}
       />
 
       <Textarea

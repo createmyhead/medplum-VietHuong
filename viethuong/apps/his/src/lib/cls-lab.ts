@@ -8,8 +8,9 @@ import type {
   ServiceRequest,
   Specimen,
 } from '@medplum/fhirtypes';
-import { hasWaitingPaymentTag } from './payment-gate';
+import { assertPaymentCleared } from './payment-gate';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 const BARCODE_SYSTEM = 'https://viethuong.vn/fhir/sid/specimen-barcode';
 
@@ -64,22 +65,24 @@ export async function collectSpecimen(
     site: ActiveSite;
     serviceRequest: ServiceRequest;
     collector?: Reference<Practitioner>;
+    /** Lab_DMOngChuaMau / Lab_MapDichVu_OngMau */
+    tubeType?: string;
+    /** Lab_HenTraKetQua — ISO datetime */
+    promisedResultAt?: string;
   }
 ): Promise<Specimen> {
-  const { site, serviceRequest, collector } = opts;
-  if (hasWaitingPaymentTag(serviceRequest)) {
-    throw new Error('Chỉ định chưa thanh toán — không lấy mẫu (R1)');
-  }
+  const { site, serviceRequest, collector, tubeType, promisedResultAt } = opts;
+  await assertPaymentCleared(medplum, serviceRequest);
   if (!serviceRequest.id || !serviceRequest.subject) {
     throw new Error('ServiceRequest thiếu id/subject');
   }
   const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const barcode = `${site.cskcbCode || 'CSKCB'}-${day}-${serviceRequest.id.slice(0, 6).toUpperCase()}`;
 
-  return medplum.createResource<Specimen>({
+  const specimen = await medplum.createResource<Specimen>({
     resourceType: 'Specimen',
     status: 'available',
-    type: { text: 'Mẫu xét nghiệm' },
+    type: { text: tubeType || 'Mẫu xét nghiệm' },
     subject: serviceRequest.subject,
     request: [{ reference: `ServiceRequest/${serviceRequest.id}` }],
     collection: {
@@ -87,8 +90,26 @@ export async function collectSpecimen(
       collectedDateTime: new Date().toISOString(),
     },
     identifier: [{ system: BARCODE_SYSTEM, value: barcode }],
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
+
+  if (promisedResultAt) {
+    try {
+      await medplum.updateResource<ServiceRequest>({
+        ...serviceRequest,
+        occurrenceDateTime: promisedResultAt,
+        note: [
+          ...(serviceRequest.note || []),
+          { text: `Hẹn trả KQ: ${promisedResultAt}`, time: new Date().toISOString() },
+        ],
+        meta: { ...serviceRequest.meta, accounts: serviceRequest.meta?.accounts },
+      });
+    } catch {
+      /* best-effort */
+    }
+  }
+
+  return specimen;
 }
 
 export async function findSpecimenForOrder(
@@ -155,7 +176,7 @@ export async function submitLabPreliminary(
       interpretation: interpretation(a.value, a.refLow, a.refHigh),
       specimen: specimen ? createReference(specimen) : undefined,
       basedOn: [{ reference: `ServiceRequest/${serviceRequest.id}` }],
-      meta: { accounts: [site.organizationRef] },
+      meta: siteMeta(site),
     });
     observations.push(obs);
   }
@@ -173,7 +194,7 @@ export async function submitLabPreliminary(
     specimen: specimen ? [createReference(specimen)] : undefined,
     result: observations.map((o) => createReference(o)),
     conclusion: conclusion?.trim() || undefined,
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
 
   return { report, observations };
@@ -225,9 +246,7 @@ export async function approveLabFinal(
       status: 'completed',
       meta: {
         ...serviceRequest.meta,
-        accounts: serviceRequest.meta?.accounts?.length
-          ? serviceRequest.meta.accounts
-          : [site.organizationRef],
+        accounts: serviceRequest.meta?.accounts,
       },
     });
   }

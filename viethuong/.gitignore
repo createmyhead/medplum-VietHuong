@@ -5,6 +5,9 @@ coverage/
 .env
 .env.local
 *.log
+# không commit credential / connection WinSoft
+**/parity/**/*credential*
+**/parity/**/*.secret*
 .DS_Store
 .vite/
 *.tsbuildinfo

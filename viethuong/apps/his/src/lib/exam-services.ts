@@ -1,24 +1,22 @@
-/** Danh mục dịch vụ khám (stub WinSoft — sau thay ActivityDefinition / ChargeItemDefinition). */
+/** Danh mục dịch vụ khám — đồng bộ PRICE_CATALOG (category kham). */
+
+import { PRICE_CATALOG, type PriceItem } from './price-catalog';
 
 export const EXAM_SERVICE_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/dich-vu-kham';
 
 export type ExamService = {
   code: string;
   label: string;
-  /** Giá tham khảo VND (stub) */
   price?: number;
 };
 
-export const EXAM_SERVICES: ExamService[] = [
-  { code: 'cong-kham', label: 'Công khám đa khoa', price: 50000 },
-  { code: 'kham-noi', label: 'Khám nội', price: 70000 },
-  { code: 'kham-ngoai', label: 'Khám ngoại', price: 70000 },
-  { code: 'kham-nhi', label: 'Khám nhi', price: 70000 },
-  { code: 'kham-san', label: 'Khám sản', price: 80000 },
-  { code: 'kham-tmh', label: 'Khám TMH', price: 80000 },
-  { code: 'kham-mat', label: 'Khám mắt', price: 80000 },
-  { code: 'kham-rhm', label: 'Khám RHM', price: 80000 },
-];
+export const EXAM_SERVICES: ExamService[] = PRICE_CATALOG.filter((p) => p.category === 'kham').map(
+  (p: PriceItem) => ({
+    code: p.code,
+    label: p.label,
+    price: p.priceVnd,
+  })
+);
 
 export function examServiceByCode(code: string | null | undefined): ExamService | undefined {
   if (!code) return undefined;

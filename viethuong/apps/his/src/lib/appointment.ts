@@ -1,6 +1,7 @@
 import type { MedplumClient } from '@medplum/core';
 import type { Appointment, Patient, Reference, Slot } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const HEN_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/lich-hen';
 
@@ -42,7 +43,7 @@ export async function bookAppointment(
     schedule: {
       display: opts.practitionerDisplay || opts.locationDisplay || 'Lịch phòng khám',
     },
-    meta: { accounts: [opts.site.organizationRef] },
+    meta: siteMeta(opts.site),
   });
 
   const participants: Appointment['participant'] = [
@@ -77,7 +78,7 @@ export async function bookAppointment(
     reasonCode: opts.reason ? [{ text: opts.reason }] : undefined,
     description: opts.reason,
     meta: {
-      accounts: [opts.site.organizationRef],
+      ...siteMeta(opts.site),
       tag: [{ system: HEN_SYSTEM, code: 'booked', display: 'Đã đặt' }],
     },
   });

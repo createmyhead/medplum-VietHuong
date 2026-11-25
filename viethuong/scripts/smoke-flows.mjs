@@ -126,6 +126,7 @@ async function main() {
 
     const org = await tiepdon.readResource('Organization', orgId75440);
     const location = await tiepdon.readResource('Location', clinicId);
+    // Do not set meta.accounts from client — AccessPolicy.compartment stamps (P0-1).
     const encounter = await tiepdon.createResource({
       resourceType: 'Encounter',
       status: 'in-progress',
@@ -135,9 +136,15 @@ async function main() {
       location: [{ location: { reference: `Location/${clinicId}`, display: location.name }, status: 'active' }],
       period: { start: new Date().toISOString() },
       type: [{ coding: [{ system: 'https://viethuong.vn/fhir/CodeSystem/doi-tuong', code: '2' }], text: 'Dịch vụ' }],
-      meta: { accounts: [{ reference: `Organization/${orgId75440}`, display: org.name }] },
     });
     encounterId = encounter.id;
+
+    const encRead = await tiepdon.readResource('Encounter', encounterId);
+    const stamped = (encRead.meta?.accounts || []).some(
+      (a) => a.reference === `Organization/${orgId75440}`
+    );
+    if (stamped) ok('meta.accounts stamped by policy', `Encounter/${encounterId}`);
+    else fail('meta.accounts stamped by policy', JSON.stringify(encRead.meta?.accounts || []));
 
     const task = await tiepdon.createResource({
       resourceType: 'Task',
@@ -150,7 +157,6 @@ async function main() {
       encounter: { reference: `Encounter/${encounterId}` },
       location: { reference: `Location/${clinicId}`, display: location.name },
       meta: {
-        accounts: [{ reference: `Organization/${orgId75440}` }],
         tag: [{ system: STT_SYS, code: 'KCB', display: 'KCB' }],
       },
       identifier: [{ system: `${STT_SYS}/number`, value: String(Date.now() % 10000) }],
@@ -173,7 +179,6 @@ async function main() {
       subject: { reference: `Patient/${patientId}`, display: 'Smoke Test BN' },
       encounter: { reference: `Encounter/${encounterId}` },
       authoredOn: new Date().toISOString(),
-      meta: { accounts: [{ reference: `Organization/${orgId75440}` }] },
     });
     ok('chỉ định CLS', `ServiceRequest/${sr.id}`);
 
@@ -187,7 +192,6 @@ async function main() {
       authoredOn: new Date().toISOString(),
       dosageInstruction: [{ text: 'Uống 1 viên × 2 lần/ngày' }],
       dispenseRequest: { quantity: { value: 10, unit: 'viên' } },
-      meta: { accounts: [{ reference: `Organization/${orgId75440}` }] },
     });
     ok('kê toa', `MedicationRequest/${mr.id}`);
 
@@ -227,7 +231,6 @@ async function main() {
         encounter: sr.encounter,
         conclusion: 'Smoke: trong giới hạn bình thường',
         basedOn: [{ reference: `ServiceRequest/${sr.id}` }],
-        meta: { accounts: [{ reference: `Organization/${orgId75440}` }] },
       });
       ok('CLS hoàn thành', `ServiceRequest/${sr.id}`);
     }
@@ -253,7 +256,6 @@ async function main() {
         authorizingPrescription: [{ reference: `MedicationRequest/${mr.id}` }],
         quantity: mr.dispenseRequest?.quantity,
         whenHandedOver: new Date().toISOString(),
-        meta: { accounts: [{ reference: `Organization/${orgId75440}` }] },
       });
       ok('cấp thuốc', `MedicationRequest/${mr.id}`);
     }
@@ -280,7 +282,6 @@ async function main() {
           occurrenceDateTime: new Date().toISOString(),
           quantity: { value: 1 },
           priceOverride: { value: 50000, currency: 'VND' },
-          meta: { accounts: [{ reference: `Organization/${orgId75440}` }] },
         })
       );
       for (const c of items) {

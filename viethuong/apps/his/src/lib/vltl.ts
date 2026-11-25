@@ -1,6 +1,7 @@
 import type { MedplumClient } from '@medplum/core';
 import type { CarePlan, Encounter, Patient, Procedure, Reference } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const VLTL_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/vltl-yhct';
 
@@ -51,7 +52,7 @@ export async function createLieuTrinh(
     })),
     note: opts.huyet ? [{ text: `Phác đồ huyệt: ${opts.huyet}` }] : undefined,
     meta: {
-      accounts: [opts.site.organizationRef],
+      ...siteMeta(opts.site),
       tag: [{ system: VLTL_SYSTEM, code: opts.loai }],
     },
   });
@@ -95,7 +96,7 @@ export async function recordBuoiDieuTri(
       ...(opts.ghiChu ? [{ text: opts.ghiChu }] : []),
     ],
     meta: {
-      accounts: [opts.site.organizationRef],
+      ...siteMeta(opts.site),
       tag: [{ system: VLTL_SYSTEM, code: 'session' }],
     },
   });

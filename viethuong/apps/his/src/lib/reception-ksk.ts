@@ -14,6 +14,7 @@ import { findOrCreatePatient, type ReceptionInput, type ReceptionResult } from '
 import type { ActiveSite } from './site';
 import { createSttTask, nextSttNumber } from './stt';
 import { saveVitals } from './vitals';
+import { siteMeta } from './site-meta';
 
 export type KskReceptionInput = Omit<ReceptionInput, 'doiTuong' | 'bhyt'> & {
   hinhThuc: KskHinhThuc;
@@ -147,7 +148,7 @@ export async function receiveKskPatient(
       ? { text: `KSK — ${input.tenCongTy.trim()}` }
       : { text: 'KSK' },
     meta: {
-      accounts: [input.site.organizationRef],
+      ...siteMeta(input.site),
       tag: [
         { system: KSK_TYPE_SYSTEM, code: 'KSK' },
         { system: KSK_BIEU_MAU_SYSTEM, code: input.bieuMau },

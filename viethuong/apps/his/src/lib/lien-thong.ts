@@ -33,6 +33,7 @@ import {
 } from './core-api';
 import { CLAIM_XML_SYSTEM } from './bhyt-claim';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const DON_THUOC_QG_SYSTEM = 'https://viethuong.vn/fhir/sid/don-thuoc-qg';
 export const NGHI_BHXH_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/nghi-bhxh';
@@ -199,7 +200,7 @@ export async function submitDonThuocQgForEncounter(
         ],
         outcome: '0',
         outcomeDesc: result.message,
-        meta: { accounts: [site.organizationRef] },
+        meta: siteMeta(site),
       });
     } catch {
       /* AccessPolicy */
@@ -312,7 +313,7 @@ export async function issueNghiBhxh(
       ],
       identifier: { system: NGHI_BHXH_ID_SYSTEM, value: result.remoteId },
       meta: {
-        accounts: [site.organizationRef],
+        ...siteMeta(site),
         tag: [
           { system: NGHI_BHXH_SYSTEM, code: 'signed-stub', display: 'Đã ký stub' },
           { system: NGHI_BHXH_SYSTEM, code: 'submitted-stub', display: result.remoteId },
@@ -331,7 +332,7 @@ export async function issueNghiBhxh(
       context: encounter?.id
         ? { encounter: [{ reference: `Encounter/${encounter.id}` }] }
         : undefined,
-      meta: { accounts: [site.organizationRef] },
+      meta: siteMeta(site),
     });
   }
 
@@ -400,7 +401,7 @@ export async function issueChuyenTuyen(
     performer: [{ display: `CSKCB ${opts.maNoiDen}` }],
     identifier: [{ system: CHUYEN_TUYEN_ID_SYSTEM, value: result.remoteId }],
     meta: {
-      accounts: [site.organizationRef],
+      ...siteMeta(site),
       tag: [{ system: CHUYEN_TUYEN_SYSTEM, code: 'submitted-stub', display: result.remoteId }],
     },
   });
@@ -426,7 +427,7 @@ export async function issueChuyenTuyen(
       },
     ],
     identifier: { system: CHUYEN_TUYEN_ID_SYSTEM, value: result.remoteId },
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
 
   await medplum.createResource({
@@ -438,7 +439,7 @@ export async function issueChuyenTuyen(
     description: result.remoteId,
     content: [{ attachment }],
     context: { encounter: [{ reference: `Encounter/${opts.encounter.id}` }] },
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
 
   return { ...result, composition, serviceRequest };

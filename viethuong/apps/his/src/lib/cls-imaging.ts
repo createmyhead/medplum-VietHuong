@@ -1,8 +1,9 @@
 import type { MedplumClient } from '@medplum/core';
 import { createReference } from '@medplum/core';
 import type { DiagnosticReport, Media, ServiceRequest } from '@medplum/fhirtypes';
-import { hasWaitingPaymentTag } from './payment-gate';
+import { assertPaymentCleared } from './payment-gate';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export async function findImagingReport(
   medplum: MedplumClient,
@@ -30,9 +31,7 @@ export async function uploadImagingMedia(
 ): Promise<Media> {
   const { site, serviceRequest, file } = opts;
   if (!serviceRequest.subject?.reference) throw new Error('Thiếu Patient');
-  if (hasWaitingPaymentTag(serviceRequest)) {
-    throw new Error('Chỉ định chưa thanh toán (R1)');
-  }
+  await assertPaymentCleared(medplum, serviceRequest);
 
   return medplum.createMedia({
     data: file,
@@ -44,7 +43,7 @@ export async function uploadImagingMedia(
       subject: serviceRequest.subject,
       encounter: serviceRequest.encounter,
       basedOn: [{ reference: `ServiceRequest/${serviceRequest.id}` }],
-      meta: { accounts: [site.organizationRef] },
+      meta: siteMeta(site),
     },
   });
 }
@@ -81,7 +80,7 @@ export async function saveImagingReport(
         comment: m.type?.text,
         link: createReference(m),
       })),
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   };
 
   const report = existing?.id
@@ -94,9 +93,7 @@ export async function saveImagingReport(
       status: 'completed',
       meta: {
         ...serviceRequest.meta,
-        accounts: serviceRequest.meta?.accounts?.length
-          ? serviceRequest.meta.accounts
-          : [site.organizationRef],
+        accounts: serviceRequest.meta?.accounts,
       },
     });
   }

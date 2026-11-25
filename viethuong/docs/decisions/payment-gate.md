@@ -1,8 +1,8 @@
 # Cổng thanh toán trước CLS / cấp thuốc — theo flows.md R1, R3
 
-**Status:** `proposed` (stub GĐ1 đang chạy)  
-**Date:** 2026-11-18  
-**Source:** `viethuong-docs/flows.md` mục 0 (R1, R3), luồng 4 và 7
+**Status:** `confirmed` (KCB DV — client assert + tag; Bot server-side vẫn deferred)  
+**Date:** 2026-11-23  
+**Source:** `flows.md` mục 0 (R1, R3), luồng 4 và 7; [kcb-dv-golive.md](./kcb-dv-golive.md)
 
 ## Confirmed from flows
 
@@ -19,9 +19,13 @@
 
 Identifier tag system: `https://viethuong.vn/fhir/CodeSystem/payment-gate` · code `cho-thanh-toan`.
 
+## Hardening (DV)
+
+- `assertPaymentCleared`: chặn nếu còn tag **hoặc** còn ChargeItem `billable` gắn `supportingInformation`.
+- Gọi từ CLS (lab/imaging), `completeServiceRequest`, `dispenseMedication`.
+
 ## Deferred
 
-- Bot `bot-kiem-tra-chi-dinh` / `bot-sinh-chargeitem` giá danh mục
+- Bot `bot-kiem-tra-chi-dinh` / Subscription gỡ tag phía server
 - Cho nợ / cấp cứu (quyền + lý do)
 - Bảng kê 01/BV + cùng chi trả trước cấp thuốc BHYT
-- Hủy/hoàn (luồng 8b)

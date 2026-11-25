@@ -13,6 +13,7 @@ import { examServiceByCode, EXAM_SERVICE_SYSTEM } from './exam-services';
 import { CCCD_SYSTEM, DOI_TUONG_SYSTEM, type ActiveSite } from './site';
 import { createSttTask, nextSttNumber } from './stt';
 import { saveVitals, type VitalsInput } from './vitals';
+import { siteMeta } from './site-meta';
 
 export type ReceptionInput = {
   site: ActiveSite;
@@ -21,6 +22,8 @@ export type ReceptionInput = {
   gender?: 'male' | 'female' | 'other' | 'unknown';
   cccd?: string;
   phone?: string;
+  /** Địa chỉ từ QR CCCD / His_CapNhatThongTinBN */
+  address?: string;
   doiTuong: '1' | '2' | '3';
   locationId: string;
   /** Bác sĩ khám (WinSoft) */
@@ -30,6 +33,10 @@ export type ReceptionInput = {
   examServiceCode?: string;
   /** Lý do / triệu chứng lúc tiếp đón */
   chiefComplaint?: string;
+  /** His_DSLyDoVaoVien */
+  lyDoVaoVien?: string;
+  /** His_DSUuTien: 0 thường · 1 ưu tiên · 2 cấp cứu · 3 khác */
+  uuTien?: string;
   /** Sinh hiệu đo tại tiếp đón (tùy chọn) */
   vitals?: VitalsInput;
   bhyt?: BhytCardInput;
@@ -75,6 +82,9 @@ export async function findOrCreatePatient(
     birthDate: input.birthDate || undefined,
     gender: input.gender || 'unknown',
     telecom: input.phone ? [{ system: 'phone', value: input.phone }] : undefined,
+    address: input.address?.trim()
+      ? [{ use: 'home', text: input.address.trim(), country: 'VN' }]
+      : undefined,
     identifier: input.cccd
       ? [{ system: CCCD_SYSTEM, value: input.cccd }]
       : undefined,
@@ -164,9 +174,41 @@ export async function receivePatient(
       : undefined,
     period: { start: new Date().toISOString() },
     type,
-    reasonCode: input.chiefComplaint?.trim()
-      ? [{ text: input.chiefComplaint.trim() }]
-      : undefined,
+    priority:
+      input.uuTien && input.uuTien !== '0'
+        ? {
+            coding: [
+              {
+                system: 'https://viethuong.vn/fhir/CodeSystem/uu-tien',
+                code: input.uuTien,
+                display:
+                  input.uuTien === '2'
+                    ? 'Cấp cứu'
+                    : input.uuTien === '1'
+                      ? 'Ưu tiên'
+                      : 'Ưu tiên khác',
+              },
+            ],
+          }
+        : undefined,
+    reasonCode: (() => {
+      const codes: CodeableConcept[] = [];
+      if (input.lyDoVaoVien) {
+        codes.push({
+          coding: [
+            {
+              system: 'https://viethuong.vn/fhir/CodeSystem/ly-do-vao-vien',
+              code: input.lyDoVaoVien,
+            },
+          ],
+          text: input.lyDoVaoVien,
+        });
+      }
+      if (input.chiefComplaint?.trim()) {
+        codes.push({ text: input.chiefComplaint.trim() });
+      }
+      return codes.length ? codes : undefined;
+    })(),
     serviceType: exam
       ? {
           coding: [{ system: EXAM_SERVICE_SYSTEM, code: exam.code, display: exam.label }],
@@ -183,7 +225,7 @@ export async function receivePatient(
           }
         : undefined,
     meta: {
-      accounts: [input.site.organizationRef],
+      ...siteMeta(input.site),
     },
   });
 
@@ -209,7 +251,7 @@ export async function receivePatient(
           ]
         : [{ reference: `Location/${location.id}`, display: location.name }],
       locationReference: [{ reference: `Location/${location.id}`, display: location.name }],
-      meta: { accounts: [input.site.organizationRef] },
+      meta: siteMeta(input.site),
     });
   }
 

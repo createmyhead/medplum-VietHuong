@@ -3,11 +3,13 @@ import type { ChargeItem, Encounter, MedicationRequest, ServiceRequest, Task } f
 import { isBhytEncounter, maybeDraftClaimOnFinish } from './bhyt-claim';
 import { submitDonThuocQgForEncounter } from './lien-thong';
 import {
+  assertPaymentCleared,
   chargeLinkedRef,
   hasWaitingPaymentTag,
   withoutWaitingPaymentTag,
 } from './payment-gate';
 import { STT_CODE, STT_CODE_SYSTEM, type ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 /** Đóng các Task STT còn mở của Encounter (ready / in-progress). */
 export async function completeSttTasksForEncounter(
@@ -37,15 +39,13 @@ export async function completeServiceRequest(
   site: ActiveSite,
   resultText?: string
 ): Promise<ServiceRequest> {
-  if (hasWaitingPaymentTag(sr)) {
-    throw new Error('Chỉ định chưa thanh toán — không vào CLS (flows R1)');
-  }
+  await assertPaymentCleared(medplum, sr);
   const updated = await medplum.updateResource<ServiceRequest>({
     ...sr,
     status: 'completed',
     meta: {
       ...sr.meta,
-      accounts: sr.meta?.accounts?.length ? sr.meta.accounts : [site.organizationRef],
+      accounts: sr.meta?.accounts,
     },
   });
 
@@ -58,7 +58,7 @@ export async function completeServiceRequest(
       encounter: sr.encounter,
       conclusion: resultText.trim(),
       basedOn: [{ reference: `ServiceRequest/${sr.id}` }],
-      meta: { accounts: [site.organizationRef] },
+      meta: siteMeta(site),
     });
   }
   return updated;
@@ -67,21 +67,35 @@ export async function completeServiceRequest(
 export async function dispenseMedication(
   medplum: MedplumClient,
   mr: MedicationRequest,
-  site: ActiveSite
+  site: ActiveSite,
+  opts?: { warehouseCode?: string; loiDan?: string }
 ): Promise<{ docNumber?: string; allocations?: { lotNumber: string; qty: number }[] }> {
-  if (hasWaitingPaymentTag(mr)) {
-    throw new Error('Toa chưa thanh toán — chưa được cấp phát (flows R3)');
-  }
+  await assertPaymentCleared(medplum, mr);
   const qty = mr.dispenseRequest?.quantity?.value ?? 1;
   const medText = mr.medicationCodeableConcept?.text || 'Thuốc';
+  const warehouseCode = opts?.warehouseCode || 'le';
   let coreResult: { docNumber: string; allocations: { lotNumber: string; qty: number }[] } | undefined;
 
   if (site.cskcbCode) {
-    const { issueStockFefo, medicationCodeFromMr } = await import('./core-api');
+    const { issueStockFefo, medicationCodeFromMr, releaseReserve } = await import('./core-api');
+    const medicationCode = medicationCodeFromMr(
+      medText,
+      mr.medicationCodeableConcept?.coding
+    );
+    try {
+      await releaseReserve({
+        cskcbCode: site.cskcbCode,
+        medicationCode,
+        qty: Number(qty),
+        refFhir: mr.id ? `MedicationRequest/${mr.id}` : undefined,
+      });
+    } catch {
+      /* no held reserve */
+    }
     coreResult = await issueStockFefo({
       cskcbCode: site.cskcbCode,
-      warehouseCode: 'le',
-      medicationCode: medicationCodeFromMr(medText),
+      warehouseCode,
+      medicationCode,
       qty: Number(qty),
       refFhir: `MedicationRequest/${mr.id}`,
     });
@@ -95,6 +109,10 @@ export async function dispenseMedication(
   const lotNote = coreResult?.allocations
     ?.map((a) => `${a.lotNumber}×${a.qty}`)
     .join('; ');
+  const notes = [
+    ...(lotNote ? [{ text: `FEFO ${coreResult?.docNumber}: ${lotNote}` }] : []),
+    ...(opts?.loiDan?.trim() ? [{ text: `Lời dặn: ${opts.loiDan.trim()}` }] : []),
+  ];
   await medplum.createResource({
     resourceType: 'MedicationDispense',
     status: 'completed',
@@ -103,10 +121,8 @@ export async function dispenseMedication(
     authorizingPrescription: [{ reference: `MedicationRequest/${mr.id}` }],
     quantity: mr.dispenseRequest?.quantity || { value: qty },
     whenHandedOver: new Date().toISOString(),
-    note: lotNote
-      ? [{ text: `FEFO ${coreResult?.docNumber}: ${lotNote}` }]
-      : undefined,
-    meta: { accounts: [site.organizationRef] },
+    note: notes.length ? notes : undefined,
+    meta: siteMeta(site),
   });
 
   if (coreResult?.docNumber && site.cskcbCode) {
@@ -159,7 +175,7 @@ export async function ensureEncounterCharges(
         occurrenceDateTime: new Date().toISOString(),
         quantity: { value: 1 },
         priceOverride: { value: 50000, currency: 'VND' },
-        meta: { accounts: [site.organizationRef] },
+        meta: siteMeta(site),
       })
     );
   }
@@ -309,7 +325,7 @@ export async function finishEncounter(
   return updated;
 }
 
-/** Hủy chỉ định chưa thực hiện (R4 stub): revoked + ChargeItem entered-in-error. */
+/** Hủy chỉ định chưa thực hiện (R4): revoked + ChargeItem entered-in-error. */
 export async function revokeServiceOrder(
   medplum: MedplumClient,
   sr: ServiceRequest,
@@ -329,6 +345,46 @@ export async function revokeServiceOrder(
   for (const c of charges) {
     const ref = chargeLinkedRef(c);
     if (ref === `ServiceRequest/${sr.id}` && c.status !== 'billed') {
+      await medplum.updateResource<ChargeItem>({ ...c, status: 'entered-in-error' });
+    }
+  }
+}
+
+/** Hủy toa chưa cấp: cancelled + nhả reserve + ChargeItem entered-in-error. */
+export async function revokeMedicationOrder(
+  medplum: MedplumClient,
+  mr: MedicationRequest,
+  site: ActiveSite
+): Promise<void> {
+  if (mr.status === 'completed') {
+    throw new Error('Đã cấp phát — dùng hoàn thuốc');
+  }
+  await medplum.updateResource<MedicationRequest>({ ...mr, status: 'cancelled' });
+  if (site.cskcbCode && mr.id) {
+    try {
+      const { releaseReserve, medicationCodeFromMr } = await import('./core-api');
+      await releaseReserve({
+        cskcbCode: site.cskcbCode,
+        medicationCode: medicationCodeFromMr(
+          mr.medicationCodeableConcept?.text,
+          mr.medicationCodeableConcept?.coding
+        ),
+        qty: mr.dispenseRequest?.quantity?.value ?? 0,
+        refFhir: `MedicationRequest/${mr.id}`,
+      });
+    } catch {
+      /* no reserve */
+    }
+  }
+  if (!mr.id || !site.organizationId) return;
+  const encRef = mr.encounter?.reference;
+  const charges = await medplum.searchResources('ChargeItem', {
+    ...(encRef ? { context: encRef } : {}),
+    _compartment: `Organization/${site.organizationId}`,
+    _count: 50,
+  });
+  for (const c of charges) {
+    if (chargeLinkedRef(c) === `MedicationRequest/${mr.id}` && c.status !== 'billed') {
       await medplum.updateResource<ChargeItem>({ ...c, status: 'entered-in-error' });
     }
   }

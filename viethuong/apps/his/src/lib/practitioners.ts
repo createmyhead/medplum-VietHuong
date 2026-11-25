@@ -21,34 +21,56 @@ export async function listSiteDoctors(
   site: ActiveSite,
   locationId?: string | null
 ): Promise<{ id: string; label: string; role: PractitionerRole }[]> {
-  if (!site.organizationId) return [];
+  return listSiteStaffByRoles(medplum, site, ['bac-si'], locationId);
+}
 
-  const roles = await medplum.searchResources('PractitionerRole', {
-    organization: `Organization/${site.organizationId}`,
-    active: 'true',
-    role: `${ROLE_SYSTEM}|bac-si`,
-    _count: 50,
-  });
+/**
+ * Nhân viên theo mã vai trò (bac-si, ktv-xn, ktv-cdha, tiep-don…).
+ * Dùng cho modal Chọn phòng & bác sĩ / KTV.
+ */
+export async function listSiteStaffByRoles(
+  medplum: MedplumClient,
+  site: ActiveSite,
+  roleCodes: string[],
+  locationId?: string | null
+): Promise<{ id: string; label: string; role: PractitionerRole; roleCode?: string }[]> {
+  if (!site.organizationId || !roleCodes.length) return [];
 
-  const out: { id: string; label: string; role: PractitionerRole }[] = [];
-  for (const role of roles) {
-    if (locationId) {
-      const locs = role.location || [];
-      if (locs.length && !locs.some((l) => l.reference === `Location/${locationId}`)) {
-        continue;
-      }
-    }
-    const pracRef = role.practitioner?.reference;
-    const pracId = pracRef?.split('/')[1];
-    if (!pracId) continue;
-    let label = role.practitioner?.display || pracId;
+  const seen = new Set<string>();
+  const out: { id: string; label: string; role: PractitionerRole; roleCode?: string }[] = [];
+
+  for (const code of roleCodes) {
+    let roles: PractitionerRole[] = [];
     try {
-      const p = await medplum.readResource('Practitioner', pracId);
-      label = displayName(p);
+      roles = await medplum.searchResources('PractitionerRole', {
+        organization: `Organization/${site.organizationId}`,
+        active: 'true',
+        role: `${ROLE_SYSTEM}|${code}`,
+        _count: 50,
+      });
     } catch {
-      // keep display
+      continue;
     }
-    out.push({ id: pracId, label, role });
+    for (const role of roles) {
+      if (locationId) {
+        const locs = role.location || [];
+        if (locs.length && !locs.some((l) => l.reference === `Location/${locationId}`)) {
+          continue;
+        }
+      }
+      const pracRef = role.practitioner?.reference;
+      const pracId = pracRef?.split('/')[1];
+      if (!pracId || seen.has(pracId)) continue;
+      seen.add(pracId);
+      let label = role.practitioner?.display || pracId;
+      try {
+        const p = await medplum.readResource('Practitioner', pracId);
+        label = displayName(p);
+      } catch {
+        /* keep */
+      }
+      out.push({ id: pracId, label, role, roleCode: code });
+    }
   }
   return out;
 }

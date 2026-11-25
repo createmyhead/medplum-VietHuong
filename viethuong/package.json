@@ -11,9 +11,13 @@
   "scripts": {
     "dev:his": "npm run dev -w @viethuong/his",
     "dev:core": "npm run dev -w @viethuong/core",
+    "dev:legacy": "npm run dev -w @viethuong/legacy-gateway",
+    "dev:all": "powershell -ExecutionPolicy Bypass -File scripts/dev-up.ps1",
+    "dev:down": "powershell -ExecutionPolicy Bypass -File scripts/dev-down.ps1",
     "build": "npm run build --workspaces --if-present",
     "seed:orgs": "node scripts/seed-orgs.mjs",
     "seed:users": "node scripts/seed-demo-users.mjs",
+    "seed:staff-admin": "node scripts/seed-staff-admin-bot.mjs",
     "seed:fake": "node scripts/seed-fake-data.mjs",
     "seed:connect": "node scripts/seed-connect.mjs",
     "seed:pharmacy": "node scripts/seed-pharmacy.mjs",

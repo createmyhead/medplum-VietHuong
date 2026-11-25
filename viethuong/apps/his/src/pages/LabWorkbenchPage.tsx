@@ -3,6 +3,7 @@ import {
   Badge,
   Button,
   Group,
+  NumberInput,
   Select,
   Stack,
   Table,
@@ -25,13 +26,14 @@ import {
   submitLabPreliminary,
   type LabAnalyteInput,
 } from '../lib/cls-lab';
+import { LAB_BO_XN, ONG_MAU_OPTIONS } from '../lib/cls-templates';
+import { adjustStock, listStock } from '../lib/core-api';
 import { listSiteDevices } from '../lib/devices';
 
-const DEFAULT_ANALYTES: LabAnalyteInput[] = [
-  { code: 'WBC', display: 'Bạch cầu (WBC)', value: '', unit: '10^9/L', refLow: 4, refHigh: 10 },
-  { code: 'RBC', display: 'Hồng cầu (RBC)', value: '', unit: '10^12/L', refLow: 3.8, refHigh: 5.5 },
-  { code: 'HGB', display: 'Huyết sắc tố (HGB)', value: '', unit: 'g/L', refLow: 120, refHigh: 160 },
-];
+const DEFAULT_ANALYTES: LabAnalyteInput[] = LAB_BO_XN[0].analytes.map((a) => ({
+  ...a,
+  value: '',
+}));
 
 export function LabWorkbenchPage(): React.JSX.Element {
   const { serviceRequestId } = useParams<{ serviceRequestId: string }>();
@@ -46,7 +48,13 @@ export function LabWorkbenchPage(): React.JSX.Element {
   const [conclusion, setConclusion] = useState('');
   const [devices, setDevices] = useState<Device[]>([]);
   const [deviceId, setDeviceId] = useState<string | null>(null);
+  const [tubeType, setTubeType] = useState<string | null>('edta');
+  const [henTra, setHenTra] = useState('');
   const [busy, setBusy] = useState(false);
+  const [boXn, setBoXn] = useState<string | null>('HUYET-HOC');
+  const [vtthCode, setVtthCode] = useState('ONG-EDTA');
+  const [vtthLot, setVtthLot] = useState('VTTH-DEMO');
+  const [vtthQty, setVtthQty] = useState<number | string>(1);
 
   useEffect(() => {
     if (!serviceRequestId || !site?.organizationId) return;
@@ -84,12 +92,20 @@ export function LabWorkbenchPage(): React.JSX.Element {
         profile?.resourceType === 'Practitioner'
           ? { reference: `Practitioner/${profile.id}`, display: profile.name?.[0]?.text }
           : undefined;
-      const sp = await collectSpecimen(medplum, { site, serviceRequest: sr, collector });
+      const tubeLabel =
+        ONG_MAU_OPTIONS.find((o) => o.value === tubeType)?.label || tubeType || undefined;
+      const sp = await collectSpecimen(medplum, {
+        site,
+        serviceRequest: sr,
+        collector,
+        tubeType: tubeLabel,
+        promisedResultAt: henTra ? new Date(henTra).toISOString() : undefined,
+      });
       setSpecimen(sp);
       showNotification({
         color: 'teal',
-        title: 'Đã lấy mẫu',
-        message: `Barcode ${specimenBarcode(sp)}`,
+        title: 'Đã lấy mẫu (Lab_LayMau_KetQua_New)',
+        message: `Barcode ${specimenBarcode(sp)}${tubeLabel ? ` · ${tubeLabel}` : ''}`,
       });
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
@@ -145,14 +161,20 @@ export function LabWorkbenchPage(): React.JSX.Element {
     <Stack gap="md" maw={880}>
       <Group justify="space-between">
         <div>
-          <Title order={2}>Xét nghiệm</Title>
+          <Title order={2}>Lấy mẫu / kết quả XN</Title>
           <Text c="dimmed" size="sm">
-            {sr.subject?.display} · {sr.code?.text} · CSKCB {site.cskcbCode}
+            WinSoft Lab_LayMau_KetQua_New · NhapKQXN · {sr.subject?.display} · {sr.code?.text} ·
+            CSKCB {site.cskcbCode}
           </Text>
         </div>
-        <Button variant="default" onClick={() => navigate('/cls')}>
-          Worklist
-        </Button>
+        <Group>
+          <Button variant="light" onClick={() => navigate('/cls/so/xn')}>
+            Sổ XN
+          </Button>
+          <Button variant="default" onClick={() => navigate('/cls')}>
+            Worklist
+          </Button>
+        </Group>
       </Group>
 
       <Alert color="blue">
@@ -163,10 +185,16 @@ export function LabWorkbenchPage(): React.JSX.Element {
             Báo cáo: <Badge color={report.status === 'final' ? 'teal' : 'yellow'}>{report.status}</Badge>
           </>
         )}
+        {specimen?.type?.text && (
+          <>
+            {' · '}
+            Ống: {specimen.type.text}
+          </>
+        )}
       </Alert>
 
       <Select
-        label="Máy XN (Device)"
+        label="Máy XN (Lab_MapMachine / Device)"
         placeholder={devices.length ? 'Chọn máy' : 'Chưa seed Device — chạy seed-orgs'}
         data={devices.map((d) => ({
           value: d.id as string,
@@ -177,10 +205,27 @@ export function LabWorkbenchPage(): React.JSX.Element {
         clearable
       />
 
+      <Group grow align="flex-end">
+        <Select
+          label="Ống chứa mẫu (Lab_DMOngChuaMau)"
+          data={[...ONG_MAU_OPTIONS]}
+          value={tubeType}
+          onChange={setTubeType}
+          disabled={!!specimen}
+        />
+        <TextInput
+          label="Hẹn trả KQ (Lab_HenTraKetQua)"
+          type="datetime-local"
+          value={henTra}
+          onChange={(e) => setHenTra(e.currentTarget.value)}
+          disabled={!!specimen}
+        />
+      </Group>
+
       <Group align="flex-end">
         <div>
           <Text size="sm" fw={600}>
-            Mẫu / barcode
+            Mẫu / barcode (XN_LayMau)
           </Text>
           <Text>{specimen ? specimenBarcode(specimen) : 'Chưa lấy mẫu'}</Text>
         </div>
@@ -199,6 +244,73 @@ export function LabWorkbenchPage(): React.JSX.Element {
             Connect / nhận từ máy
           </Button>
         )}
+      </Group>
+
+      <Select
+        label="Bộ XN / mẫu KQ (Lab_BoXetNghiem · LabPatternAttach)"
+        data={LAB_BO_XN.map((b) => ({ value: b.code, label: b.label }))}
+        value={boXn}
+        onChange={(v) => {
+          setBoXn(v);
+          const hit = LAB_BO_XN.find((b) => b.code === v);
+          if (hit) {
+            setAnalytes(hit.analytes.map((a) => ({ ...a, value: '' })));
+            if (hit.vtth?.[0]) {
+              setVtthCode(hit.vtth[0].code);
+              setVtthQty(hit.vtth[0].qty);
+            }
+          }
+        }}
+        w={360}
+      />
+
+      <Title order={5}>Xuất VTTH / hóa chất tủ trực (Lab_XuatVTTH_HoaChat)</Title>
+      <Group grow align="flex-end">
+        <TextInput label="Mã VTTH" value={vtthCode} onChange={(e) => setVtthCode(e.currentTarget.value)} />
+        <TextInput label="Lô" value={vtthLot} onChange={(e) => setVtthLot(e.currentTarget.value)} />
+        <NumberInput label="SL" value={vtthQty} onChange={setVtthQty} min={1} />
+        <Button
+          variant="light"
+          loading={busy}
+          disabled={!site?.cskcbCode || !vtthCode}
+          onClick={async () => {
+            if (!site?.cskcbCode) return;
+            setBusy(true);
+            try {
+              const rows = await listStock(site.cskcbCode, 'tutruc');
+              const lot =
+                rows.find((r) => r.medication_code === vtthCode && r.lot_number === vtthLot) ||
+                rows.find((r) => r.medication_code === vtthCode);
+              if (!lot) {
+                showNotification({
+                  color: 'orange',
+                  message: 'Chưa có lô tủ trực — nhập kho tutruc trước',
+                });
+                return;
+              }
+              const next = Math.max(0, Number(lot.qty_on_hand) - Number(vtthQty));
+              const r = await adjustStock({
+                cskcbCode: site.cskcbCode,
+                warehouseCode: 'tutruc',
+                medicationCode: lot.medication_code,
+                lotNumber: lot.lot_number,
+                qtyOnHand: next,
+                reason: 'VTTH_CLS',
+              });
+              showNotification({
+                color: 'teal',
+                title: `Xuất VTTH ${r.docNumber}`,
+                message: `${lot.medication_code}: ${r.prev} → ${r.next}`,
+              });
+            } catch (err) {
+              showNotification({ color: 'red', message: (err as Error).message });
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Xuất tủ trực
+        </Button>
       </Group>
 
       <Table>

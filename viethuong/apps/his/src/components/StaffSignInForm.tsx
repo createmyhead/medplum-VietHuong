@@ -1,37 +1,199 @@
-import { Alert, Button, Checkbox, Stack, Text, TextInput, Title } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Group,
+  SegmentedControl,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { normalizeErrorString } from '@medplum/core';
 import type { ProjectMembership } from '@medplum/fhirtypes';
 import { Document, PasswordInput, useMedplum } from '@medplum/react';
 import { useTranslate } from '@viethuong/i18n';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { legacyDefaults, winsoftDbLogin } from '../lib/legacy-api';
+import {
+  localizeLoginError,
+  MEDPLUM_MIN_PASSWORD_LENGTH,
+  readLoginCskcb,
+  resolveStaffLoginEmail,
+  storeLoginCskcb,
+} from '../lib/login-account';
+import { readLegacyConnSaved, saveLegacyConn } from '../lib/legacy-session';
+import { storeWorkingCskcb } from '../lib/site';
 import { SITES } from '../sites';
 
+type AuthMode = 'winsoft' | 'his';
+
 /**
- * Đăng nhập 1 bước: email + mật khẩu cùng lúc (không qua Continue rồi mới hiện password).
+ * His_Login — chọn cơ sở + tài khoản WinSoft (Employee DB) hoặc tài khoản HIS (Medplum).
  */
 export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Element {
   const medplum = useMedplum();
   const t = useTranslate();
-  const [email, setEmail] = useState('');
+  const [cskcbCode, setCskcbCode] = useState(() => readLoginCskcb());
+  const [authMode, setAuthMode] = useState<AuthMode>('winsoft');
+  const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
   const [loginId, setLoginId] = useState<string>();
   const [memberships, setMemberships] = useState<ProjectMembership[]>();
+  const [winsoftReady, setWinsoftReady] = useState<boolean | null>(null);
+  const [sqlHost, setSqlHost] = useState(() => readLegacyConnSaved()?.host || '');
+  const [sqlPort, setSqlPort] = useState(() => String(readLegacyConnSaved()?.port || 1433));
+  const [sqlDatabase, setSqlDatabase] = useState(
+    () => readLegacyConnSaved()?.database || 'iHIS_VietHuong'
+  );
+  const [sqlUser, setSqlUser] = useState(() => readLegacyConnSaved()?.user || 'db_remote');
+  const [sqlPassword, setSqlPassword] = useState('');
+
+  const siteOptions = useMemo(
+    () =>
+      SITES.map((s) => ({
+        value: s.code,
+        label: `${s.shortName} — ${s.code}`,
+      })),
+    []
+  );
+
+  const selectedSite = SITES.find((s) => s.code === cskcbCode);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const h = await fetch(
+          `${import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110'}/health`
+        ).then((r) => r.json());
+        if (!cancelled) {
+          setWinsoftReady(!!h?.winsoftLogin?.[cskcbCode] || !!h?.winsoftLogin?.['75298']);
+        }
+      } catch {
+        if (!cancelled) setWinsoftReady(false);
+      }
+      // Prefill SQL từ gateway LEGACY_DQ_* nếu form còn trống / port mặc định sai
+      try {
+        const d = await legacyDefaults();
+        if (cancelled || !d.host) return;
+        const saved = readLegacyConnSaved();
+        if (!sqlHost.trim()) setSqlHost(d.host);
+        if (!sqlPort.trim() || sqlPort === '1433') setSqlPort(String(d.port || 1433));
+        if (!sqlDatabase.trim() || sqlDatabase === 'iHIS_VietHuong') {
+          setSqlDatabase(d.database || 'iHIS_VietHuong');
+        }
+        if (!sqlUser.trim() || sqlUser === 'db_remote') setSqlUser(d.user || 'db_remote');
+        if (!saved?.host && d.host) {
+          saveLegacyConn({
+            host: d.host,
+            port: d.port,
+            database: d.database,
+            user: d.user,
+            encrypt: d.encrypt,
+            cskcbCode: d.cskcbCode || cskcbCode,
+          });
+        }
+      } catch {
+        /* gateway chưa sẵn sàng */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [cskcbCode]);
 
   const finishWithCode = async (code: string): Promise<void> => {
+    storeLoginCskcb(cskcbCode);
+    storeWorkingCskcb(cskcbCode);
     await medplum.processCode(code);
     props.onSuccess();
   };
 
-  const submitCredentials = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault();
-    setError(undefined);
+  const submitWinsoft = async (): Promise<void> => {
+    const username = account.trim();
+    if (!username || !password) {
+      setError('Nhập tài khoản / mật khẩu WinSoft (bảng Employee).');
+      return;
+    }
     setLoading(true);
+    setError(undefined);
     try {
+      storeLoginCskcb(cskcbCode);
+      storeWorkingCskcb(cskcbCode);
+      const result = await winsoftDbLogin({
+        cskcbCode,
+        username,
+        password,
+        host: sqlHost.trim() || undefined,
+        port: Number(sqlPort) || 1433,
+        database: sqlDatabase.trim() || undefined,
+        sqlUser: sqlUser.trim() || undefined,
+        sqlPassword: sqlPassword || undefined,
+        encrypt: readLegacyConnSaved()?.encrypt,
+      });
+      if (!result.ok) {
+        setError(result.error || 'Đăng nhập WinSoft thất bại');
+        return;
+      }
+      saveLegacyConn({
+        host: sqlHost.trim(),
+        port: Number(sqlPort) || 1433,
+        database: sqlDatabase.trim(),
+        user: sqlUser.trim(),
+        password: sqlPassword,
+        encrypt: readLegacyConnSaved()?.encrypt,
+        cskcbCode,
+      });
+      if (result.login?.accessToken) {
+        storeLoginCskcb(cskcbCode);
+        storeWorkingCskcb(cskcbCode);
+        await medplum.setActiveLogin({
+
+          accessToken: result.login.accessToken,
+          refreshToken: result.login.refreshToken || '',
+          project: result.login.project as { reference: string; display?: string },
+          profile: result.login.profile as { reference: string; display?: string },
+        });
+        props.onSuccess();
+        return;
+      }
+      // fallback cũ (nếu gateway còn trả code)
+      if (result.code) {
+        await finishWithCode(result.code);
+        return;
+      }
+      setError('WinSoft OK nhưng không nhận được phiên Medplum');
+    } catch (err) {
+      setError(localizeLoginError(normalizeErrorString(err)));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submitHis = async (): Promise<void> => {
+    const email = resolveStaffLoginEmail(account);
+    if (!email) {
+      setError('Nhập tài khoản hoặc email HIS.');
+      return;
+    }
+    if (password.length < MEDPLUM_MIN_PASSWORD_LENGTH) {
+      setError(
+        localizeLoginError(`Password must be at least ${MEDPLUM_MIN_PASSWORD_LENGTH} characters`)
+      );
+      return;
+    }
+    setLoading(true);
+    setError(undefined);
+    try {
+      storeLoginCskcb(cskcbCode);
+      storeWorkingCskcb(cskcbCode);
       const res = await medplum.startLogin({
-        email: email.trim(),
+        email,
         password,
         remember,
         projectId: import.meta.env.MEDPLUM_PROJECT_ID,
@@ -46,14 +208,27 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
         return;
       }
       if (res.mfaRequired) {
-        setError('Tài khoản bật MFA — dùng form MFA tạm thời chưa hỗ trợ trên HIS; tắt MFA cho user demo.');
+        setError('Tài khoản bật MFA — tắt MFA cho user demo hoặc dùng WinSoft DB.');
         return;
       }
       setError('Đăng nhập chưa hoàn tất');
     } catch (err) {
-      setError(normalizeErrorString(err));
+      setError(localizeLoginError(normalizeErrorString(err)));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const submitCredentials = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!cskcbCode) {
+      setError('Chọn cơ sở làm việc (như WinSoft).');
+      return;
+    }
+    if (authMode === 'winsoft') {
+      await submitWinsoft();
+    } else {
+      await submitHis();
     }
   };
 
@@ -69,19 +244,19 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
       }
       setError('Chọn hồ sơ chưa trả về code');
     } catch (err) {
-      setError(normalizeErrorString(err));
+      setError(localizeLoginError(normalizeErrorString(err)));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Document width={400} px="xl" py="xl" bdrs="md">
+    <Document width={440} px="xl" py="xl" bdrs="md">
       <Stack gap="md">
         <div>
           <Title order={2}>{t('Sign In')} — HIS Việt Hương</Title>
           <Text c="dimmed" size="sm" mt={4}>
-            {SITES.map((s) => s.code).join(' · ')}
+            Đăng nhập theo cơ sở (WinSoft His_Login)
           </Text>
         </div>
 
@@ -93,7 +268,10 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
 
         {memberships && loginId ? (
           <Stack gap="sm">
-            <Text size="sm">Chọn hồ sơ làm việc:</Text>
+            <Text size="sm">
+              Chọn hồ sơ làm việc
+              {selectedSite ? ` · ${selectedSite.shortName} (${selectedSite.code})` : ''}:
+            </Text>
             {memberships.map((m) => (
               <Button
                 key={m.id}
@@ -108,34 +286,118 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
         ) : (
           <form onSubmit={(e) => void submitCredentials(e)}>
             <Stack gap="sm">
+              <Select
+                label="Cơ sở"
+                description="Chọn CSKCB trước khi đăng nhập (giống WinSoft)"
+                data={siteOptions}
+                value={cskcbCode}
+                onChange={(v) => setCskcbCode(v || readLoginCskcb())}
+                searchable
+                required
+                allowDeselect={false}
+              />
+              <div>
+                <Text size="sm" fw={500} mb={6}>
+                  Nguồn tài khoản
+                </Text>
+                <SegmentedControl
+                  fullWidth
+                  value={authMode}
+                  onChange={(v) => setAuthMode(v as AuthMode)}
+                  data={[
+                    { label: 'WinSoft DB', value: 'winsoft' },
+                    { label: 'HIS (Medplum)', value: 'his' },
+                  ]}
+                />
+              </div>
+              {authMode === 'winsoft' && (
+                <Stack gap="xs">
+                  {winsoftReady === false && (
+                    <Alert color="yellow" p="xs">
+                      Chưa có LEGACY_DQ_* trên gateway — nhập kết nối SQL bên dưới (user chỉ đọc), rồi
+                      tài khoản Employee WinSoft.
+                    </Alert>
+                  )}
+                  <TextInput
+                    label="SQL Host"
+                    placeholder="100.x.x.x"
+                    value={sqlHost}
+                    onChange={(e) => setSqlHost(e.currentTarget.value)}
+                  />
+                  <Group grow>
+                    <TextInput
+                      label="Port"
+                      value={sqlPort}
+                      onChange={(e) => setSqlPort(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      label="Database"
+                      value={sqlDatabase}
+                      onChange={(e) => setSqlDatabase(e.currentTarget.value)}
+                    />
+                  </Group>
+                  <Group grow>
+                    <TextInput
+                      label="SQL User"
+                      value={sqlUser}
+                      onChange={(e) => setSqlUser(e.currentTarget.value)}
+                    />
+                    <PasswordInput
+                      label="SQL Password"
+                      description="Không lưu — chỉ dùng lúc đăng nhập"
+                      value={sqlPassword}
+                      onChange={(e) => setSqlPassword(e.currentTarget.value)}
+                    />
+                  </Group>
+                </Stack>
+              )}
               <TextInput
-                label="Email"
-                type="email"
-                name="email"
-                placeholder="name@domain.com"
+                label="Tài khoản"
+                name="username"
+                placeholder={
+                  authMode === 'winsoft' ? 'Username WinSoft (Employee)' : 'ten hoặc email@…'
+                }
+                description={
+                  authMode === 'winsoft'
+                    ? 'Đúng Username / Password bảng Employee trên SQL server cơ sở'
+                    : 'Tên ngắn → ten@viethuong.local · MK ≥ 8 ký tự'
+                }
                 required
                 autoFocus
                 autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.currentTarget.value)}
+                value={account}
+                onChange={(e) => setAccount(e.currentTarget.value)}
               />
               <PasswordInput
                 label={t('Password')}
                 name="password"
+                description={
+                  authMode === 'winsoft'
+                    ? 'Cho phép MK ngắn WinSoft (vd 1111)'
+                    : `Tối thiểu ${MEDPLUM_MIN_PASSWORD_LENGTH} ký tự`
+                }
                 required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.currentTarget.value)}
               />
-              <Checkbox
-                label={t('Remember me')}
-                size="xs"
-                checked={remember}
-                onChange={(e) => setRemember(e.currentTarget.checked)}
-              />
+              {authMode === 'his' && (
+                <Checkbox
+                  label={t('Remember me')}
+                  size="xs"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.currentTarget.checked)}
+                />
+              )}
               <Button type="submit" fullWidth loading={loading}>
-                {t('Sign In')}
+                {authMode === 'winsoft' ? 'Đăng nhập WinSoft' : t('Sign In')}
+                {selectedSite ? ` — ${selectedSite.shortName}` : ''}
               </Button>
+              {authMode === 'his' && (
+                <Text size="xs" c="dimmed">
+                  Demo HIS: quantri.hethong / minhtan · VietHuong123!
+                </Text>
+              )}
             </Stack>
           </form>
         )}

@@ -66,7 +66,7 @@ export function BhytReportPage(): React.JSX.Element {
         <div>
           <Title order={2}>Báo cáo BHYT</Title>
           <Text c="dimmed" size="sm">
-            Tổng hợp stub từ Claim đã tạo / đã gửi — đối chiếu cổng khi có môi trường thử
+            WinSoft BC_BHYT_19_20_21_79_80_TE · BV01 · stub từ Claim FHIR
           </Text>
         </div>
         <Button component={Link} to="/giam-dinh" variant="light">

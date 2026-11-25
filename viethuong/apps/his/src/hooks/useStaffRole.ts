@@ -34,7 +34,13 @@ export function useStaffRole(): { role: StaffRoleCode; loading: boolean } {
           try {
             policies.push(await medplum.readResource('AccessPolicy', id));
           } catch {
-            // ignore
+            // AccessPolicy thường Forbidden với staff — dùng display trên membership
+            const display =
+              membership?.accessPolicy?.display ||
+              membership?.access?.find((a) => a.policy?.reference === ref)?.policy?.display;
+            if (display) {
+              policies.push({ resourceType: 'AccessPolicy', id, name: display });
+            }
           }
         }
         if (!cancelled) setRole(roleFromMembership(membership, policies));

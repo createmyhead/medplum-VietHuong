@@ -5,15 +5,30 @@ import {
   Select,
   Stack,
   Table,
+  Tabs,
   Text,
   Textarea,
   TextInput,
   Title,
 } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
-import type { Condition, Encounter, MedicationRequest, ServiceRequest } from '@medplum/fhirtypes';
+import type {
+  AllergyIntolerance,
+  Condition,
+  Encounter,
+  MedicationAdministration,
+  MedicationRequest,
+  QuestionnaireResponse,
+  ServiceRequest,
+} from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
-import React, { useCallback, useEffect, useState } from 'react';
+import {
+  openPrintHtml,
+  renderChiDinhHtml,
+  renderPhieuKhamHtml,
+  renderToaThuocHtml,
+} from '@viethuong/print-templates';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { KskExamForm } from '../components/KskExamForm';
 import {
@@ -24,18 +39,50 @@ import {
   type VitalsFormValues,
 } from '../components/VitalsFields';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { useSiteLocations } from '../hooks/useSiteLocations';
+import {
+  addAllergy,
+  icdSelectData,
+  listEncounterConditions,
+  listPatientAllergies,
+  loadVisitHistory,
+  setEncounterStatus,
+  transferEncounterLocation,
+  type VisitHistory,
+} from '../lib/clinical';
 import { isKskEncounter } from '../lib/encounter-kind';
+import { submitDonThuocQgForEncounter } from '../lib/lien-thong';
+import { clinicRoomsOnly, locationSelectLabel } from '../lib/locations';
+import { listMedicalPatterns, type MedicalPattern } from '../lib/medical-pattern';
+import { TOA_MAU_SEED } from '../lib/toa-mau';
+import { loadVpLimits } from '../lib/vp-limits';
 import { createMedicationOrder, createServiceOrder } from '../lib/orders';
 import { encounterDoiTuong, hasWaitingPaymentTag } from '../lib/payment-gate';
-import { priceSelectData } from '../lib/price-catalog';
+import { catalogItem, medCatalogSelectData, priceByCode, priceSelectData } from '../lib/price-catalog';
 import { checkMedicationAlerts } from '../lib/rx-alerts';
-import { loadVitalsForEncounter, saveVitals, vitalsToFormStrings } from '../lib/vitals';
-import { submitDonThuocQgForEncounter } from '../lib/lien-thong';
+import { siteMeta } from '../lib/site-meta';
 import {
+  answersFromSpecialtyQr,
+  loadSpecialtyPhieu,
+  saveSpecialtyPhieu,
+  setEncounterSpecialty,
+  specialtyFromEncounter,
+  specialtyItems,
+  SPECIALTY_OPTIONS,
+  type SpecialtyAnswers,
+  type SpecialtyCode,
+} from '../lib/specialty-exam';
+import {
+  completeTruyenDich,
+  listTruyenDich,
+  recordTruyenDich,
+} from '../lib/truyen-dich';
+import { loadVitalsForEncounter, saveVitals, vitalsToFormStrings } from '../lib/vitals';
+import {
+  completeSttTasksForEncounter,
   finishEncounter,
   getEncounterFinishBlockers,
   revokeServiceOrder,
-  completeSttTasksForEncounter,
 } from '../lib/workflow';
 
 export function ExamPage(): React.JSX.Element {
@@ -43,6 +90,8 @@ export function ExamPage(): React.JSX.Element {
   const medplum = useMedplum();
   const navigate = useNavigate();
   const { site } = useActiveSite();
+  const { locations } = useSiteLocations(site);
+  const clinicOptions = useMemo(() => clinicRoomsOnly(locations), [locations]);
 
   const [encounter, setEncounter] = useState<Encounter>();
   const [vitalsForm, setVitalsForm] = useState<VitalsFormValues>(emptyVitalsForm);
@@ -50,19 +99,35 @@ export function ExamPage(): React.JSX.Element {
   const [icdDisplay, setIcdDisplay] = useState('');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const [conditions, setConditions] = useState<Condition[]>([]);
+  const [transferLocId, setTransferLocId] = useState<string | null>(null);
 
   const [orders, setOrders] = useState<ServiceRequest[]>([]);
   const [meds, setMeds] = useState<MedicationRequest[]>([]);
   const [orderCode, setOrderCode] = useState('XN-HUYET-HOC');
   const [orderName, setOrderName] = useState('Công thức máu');
   const [orderCat, setOrderCat] = useState<string | null>('xn');
-  const [medName, setMedName] = useState('');
+  const [medCode, setMedCode] = useState<string | null>('PARACETAMOL-500MG-FAKE');
   const [medDose, setMedDose] = useState('Uống 1 viên × 2 lần/ngày sau ăn');
   const [medQty, setMedQty] = useState('10');
+  const [loiDan, setLoiDan] = useState('');
+  const [toaLoai, setToaLoai] = useState<string | null>('tay-y');
+  const [allergies, setAllergies] = useState<AllergyIntolerance[]>([]);
+  const [allergyText, setAllergyText] = useState('');
+  const [history, setHistory] = useState<VisitHistory>();
+  const [specialty, setSpecialty] = useState<string | null>(null);
+  const [specAnswers, setSpecAnswers] = useState<SpecialtyAnswers>({});
+  const [specQr, setSpecQr] = useState<QuestionnaireResponse>();
+  const [infusions, setInfusions] = useState<MedicationAdministration[]>([]);
+  const [infDungDich, setInfDungDich] = useState('NaCl 0.9%');
+  const [infMl, setInfMl] = useState<string>('500');
+  const [infTocDo, setInfTocDo] = useState('40 giọt/phút');
+  const [patterns, setPatterns] = useState<MedicalPattern[]>([]);
+  const [patternId, setPatternId] = useState<string | null>(null);
 
   const reloadOrders = useCallback(async () => {
     if (!encounterId || !site?.organizationId) return;
-    const [sr, mr] = await Promise.all([
+    const [sr, mr, inf] = await Promise.all([
       medplum.searchResources('ServiceRequest', {
         encounter: `Encounter/${encounterId}`,
         _compartment: `Organization/${site.organizationId}`,
@@ -73,10 +138,47 @@ export function ExamPage(): React.JSX.Element {
         _compartment: `Organization/${site.organizationId}`,
         _count: 50,
       }),
+      listTruyenDich(medplum, encounterId, site.organizationId),
     ]);
     setOrders(sr);
     setMeds(mr);
+    setInfusions(inf);
   }, [medplum, encounterId, site?.organizationId]);
+
+  useEffect(() => {
+    if (!encounterId || !specialty) {
+      setSpecAnswers({});
+      setSpecQr(undefined);
+      return;
+    }
+    let cancelled = false;
+    loadSpecialtyPhieu(medplum, encounterId, specialty as SpecialtyCode)
+      .then((qr) => {
+        if (cancelled) return;
+        setSpecQr(qr);
+        setSpecAnswers(answersFromSpecialtyQr(qr));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSpecQr(undefined);
+          setSpecAnswers({});
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [medplum, encounterId, specialty]);
+
+  useEffect(() => {
+    if (!site?.organizationId) return;
+    let cancelled = false;
+    void listMedicalPatterns(medplum, site).then((rows) => {
+      if (!cancelled) setPatterns(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [medplum, site]);
 
   useEffect(() => {
     if (!encounterId || !site?.organizationId) return;
@@ -86,12 +188,33 @@ export function ExamPage(): React.JSX.Element {
         const enc = await medplum.readResource('Encounter', encounterId);
         if (cancelled) return;
         setEncounter(enc);
+        const spec = specialtyFromEncounter(enc);
+        if (!cancelled) setSpecialty(spec || null);
         const vitals = await loadVitalsForEncounter(medplum, encounterId, site.organizationId);
         if (cancelled) return;
         setVitalsForm({
           chiefComplaint: enc.reasonCode?.[0]?.text || '',
           ...vitalsToFormStrings(vitals),
         });
+        if (enc.id && site?.organizationId) {
+          const conds = await listEncounterConditions(medplum, enc.id, site.organizationId);
+          if (!cancelled) setConditions(conds);
+        }
+        const curLoc = enc.location?.[0]?.location?.reference?.replace(/^Location\//, '');
+        if (!cancelled && curLoc) setTransferLocId(curLoc);
+        if (enc.subject?.reference && site) {
+          const [al, hist] = await Promise.all([
+            listPatientAllergies(medplum, enc.subject.reference),
+            loadVisitHistory(medplum, {
+              patientRef: enc.subject.reference,
+              site,
+              excludeEncounterId: enc.id,
+            }),
+          ]);
+          if (cancelled) return;
+          setAllergies(al);
+          setHistory(hist);
+        }
       } catch (err) {
         showNotification({ color: 'red', message: (err as Error).message });
       }
@@ -99,7 +222,7 @@ export function ExamPage(): React.JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [medplum, encounterId, site?.organizationId]);
+  }, [medplum, encounterId, site]);
 
   useEffect(() => {
     void reloadOrders();
@@ -116,9 +239,7 @@ export function ExamPage(): React.JSX.Element {
           : encounter.reasonCode,
         meta: {
           ...encounter.meta,
-          accounts: encounter.meta?.accounts?.length
-            ? encounter.meta.accounts
-            : [site.organizationRef],
+          accounts: encounter.meta?.accounts,
         },
       });
       setEncounter(updated);
@@ -129,7 +250,7 @@ export function ExamPage(): React.JSX.Element {
       const subject = encounter.subject;
 
       if (icdCode.trim()) {
-        await medplum.createResource<Condition>({
+        const created = await medplum.createResource<Condition>({
           resourceType: 'Condition',
           clinicalStatus: {
             coding: [
@@ -151,8 +272,11 @@ export function ExamPage(): React.JSX.Element {
           },
           subject,
           encounter: { reference: `Encounter/${encounter.id}` },
-          meta: { accounts: [site.organizationRef] },
+          meta: siteMeta(site),
         });
+        setConditions((prev) => [...prev, created]);
+        setIcdCode('');
+        setIcdDisplay('');
       }
 
       if (note.trim()) {
@@ -163,7 +287,7 @@ export function ExamPage(): React.JSX.Element {
           encounter: { reference: `Encounter/${encounter.id}` },
           summary: note.trim(),
           date: new Date().toISOString(),
-          meta: { accounts: [site.organizationRef] },
+          meta: siteMeta(site),
         });
       }
 
@@ -196,12 +320,39 @@ export function ExamPage(): React.JSX.Element {
     const patient = patientRef();
     if (!patient || !site || !orderCat || !encounter) return;
     try {
+      const { values: lim } = await loadVpLimits(medplum, site);
+      const code = orderCode.trim() || 'DV';
+      const sameToday = orders.filter((o) => {
+        const c = o.code?.coding?.[0]?.code || '';
+        const day = (o.authoredOn || '').slice(0, 10);
+        return c === code && day === new Date().toISOString().slice(0, 10);
+      });
+      if (sameToday.length >= lim.maxSameServicePerDay) {
+        showNotification({
+          color: 'orange',
+          message: `VP_GioiHanChiDinhCungDV: tối đa ${lim.maxSameServicePerDay} lần/ngày`,
+        });
+        return;
+      }
+      if (lim.minMinutesBetween > 0 && sameToday.length) {
+        const last = sameToday
+          .map((o) => Date.parse(o.authoredOn || ''))
+          .filter((n) => !Number.isNaN(n))
+          .sort((a, b) => b - a)[0];
+        if (last && Date.now() - last < lim.minMinutesBetween * 60_000) {
+          showNotification({
+            color: 'orange',
+            message: `VP_GioiHanThoiGianChiDinh: chờ ≥ ${lim.minMinutesBetween} phút`,
+          });
+          return;
+        }
+      }
       await createServiceOrder(medplum, {
         site,
         patient,
         encounter: { reference: `Encounter/${encounter.id}` },
         encounterResource: encounter,
-        code: orderCode.trim() || 'DV',
+        code,
         display: orderName.trim() || orderCode,
         category: orderCat as 'xn' | 'cdha' | 'thu-thuat',
       });
@@ -218,11 +369,13 @@ export function ExamPage(): React.JSX.Element {
 
   const addMed = async (): Promise<void> => {
     const patient = patientRef();
-    if (!patient || !site || !medName.trim() || !encounter) return;
+    const item = catalogItem(medCode || undefined);
+    const medLabel = item?.label || medCode || '';
+    if (!patient || !site || !medLabel || !encounter) return;
     try {
       const alerts = await checkMedicationAlerts(medplum, {
         patientRef: patient.reference,
-        medicationName: medName.trim(),
+        medicationName: medLabel,
         encounterId: encounter.id,
         organizationId: site.organizationId,
       });
@@ -246,16 +399,20 @@ export function ExamPage(): React.JSX.Element {
         patient,
         encounter: { reference: `Encounter/${encounter.id}` },
         encounterResource: encounter,
-        medication: medName.trim(),
+        medication: medLabel,
+        medicationCode: item?.code || medCode || undefined,
         dosage: medDose.trim() || 'Theo chỉ định',
         quantity: Number(medQty) || undefined,
+        unitPriceVnd: item ? priceByCode(item.code) : undefined,
+        loiDan: loiDan.trim() || undefined,
+        toaLoai: (toaLoai as 'tay-y' | 'dong-y' | 'mua-ngoai') || 'tay-y',
       });
       const needPay = encounterDoiTuong(encounter) === '2' || !encounterDoiTuong(encounter);
       showNotification({
         color: 'teal',
         message: needPay ? 'Đã kê toa · chờ thu tiền trước khi cấp phát' : 'Đã thêm thuốc',
       });
-      setMedName('');
+      setLoiDan('');
       void reloadOrders();
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
@@ -312,6 +469,25 @@ export function ExamPage(): React.JSX.Element {
     }
   };
 
+  const transferRoom = async (): Promise<void> => {
+    if (!encounter || !transferLocId) return;
+    const loc = locations.find((l) => l.id === transferLocId);
+    if (!loc) {
+      showNotification({ color: 'red', message: 'Chọn phòng hợp lệ' });
+      return;
+    }
+    try {
+      const updated = await transferEncounterLocation(medplum, encounter, loc);
+      setEncounter(updated);
+      showNotification({
+        color: 'teal',
+        message: `Đã chuyển phòng → ${loc.name} (His_KB_ChuyenPhongThucHien)`,
+      });
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
+
   if (!encounter) {
     return <Text>Đang tải Encounter…</Text>;
   }
@@ -326,187 +502,683 @@ export function ExamPage(): React.JSX.Element {
     );
   }
 
+  const printBar = (
+    <Group>
+      <Button loading={saving} onClick={() => void save()}>
+        Lưu hồ sơ (F5)
+      </Button>
+      <Button variant="light" onClick={() => void sendToAncillary()}>
+        Cho BN đi CLS / thu ngân
+      </Button>
+      <Button variant="light" color="teal" onClick={() => void finish()}>
+        Khóa hồ sơ (R5)
+      </Button>
+      <Button
+        variant="default"
+        onClick={() => {
+          openPrintHtml(
+            renderPhieuKhamHtml({
+              cskcbName: site?.organizationRef.display || 'Việt Hương',
+              patientName: encounter.subject?.display || '',
+              room: encounter.location?.[0]?.location?.display,
+              icd: conditions[0]
+                ? `${conditions[0].code?.coding?.[0]?.code || ''} ${conditions[0].code?.text || ''}`
+                : icdCode
+                  ? `${icdCode} ${icdDisplay}`
+                  : undefined,
+              note: note || vitalsForm.chiefComplaint,
+            })
+          );
+        }}
+      >
+        In phiếu khám
+      </Button>
+      <Button
+        variant="default"
+        disabled={!orders.length}
+        onClick={() => {
+          openPrintHtml(
+            renderChiDinhHtml({
+              cskcbName: site?.organizationRef.display || 'Việt Hương',
+              patientName: encounter.subject?.display || '',
+              lines: orders.map((o) => ({
+                category: o.category?.[0]?.text,
+                name: o.code?.text || '',
+                price: priceByCode(o.code?.coding?.[0]?.code),
+              })),
+            })
+          );
+        }}
+      >
+        In chỉ định
+      </Button>
+      <Button
+        variant="default"
+        disabled={!meds.length}
+        onClick={() => {
+          openPrintHtml(
+            renderToaThuocHtml({
+              cskcbName: site?.organizationRef.display || 'Việt Hương',
+              patientName: encounter.subject?.display || '',
+              lines: meds.map((m) => ({
+                name: m.medicationCodeableConcept?.text || '',
+                dose: m.dosageInstruction?.[0]?.text,
+                qty: m.dispenseRequest?.quantity?.value,
+              })),
+            })
+          );
+        }}
+      >
+        In toa
+      </Button>
+      <Button variant="default" onClick={() => navigate('/hang-doi')}>
+        Hàng đợi
+      </Button>
+      <Button variant="subtle" onClick={() => navigate('/hsba')}>
+        Tra cứu HSBA
+      </Button>
+    </Group>
+  );
+
   return (
-    <Stack gap="md" maw={800}>
+    <Stack gap="md">
       <div>
-        <Title order={2}>Khám chữa bệnh</Title>
+        <Title order={2}>Hồ sơ ngoại trú</Title>
         <Text c="dimmed" size="sm">
-          {encounter.subject?.display || encounter.subject?.reference} · Encounter/{encounter.id} ·{' '}
-          {site?.organizationRef.display}
+          WinSoft HoSoNgoaiTru_KB · {encounter.subject?.display || encounter.subject?.reference} ·{' '}
+          Encounter/{encounter.id} · {site?.organizationRef.display} · phòng{' '}
+          {encounter.location?.[0]?.location?.display || '—'} · {encounter.status}
         </Text>
       </div>
 
-      <VitalsFields value={vitalsForm} onChange={setVitalsForm} />
-
-      <Group grow>
-        <TextInput
-          label="Mã ICD-10"
-          placeholder="J06.9"
-          value={icdCode}
-          onChange={(e) => setIcdCode(e.currentTarget.value)}
-        />
-        <TextInput
-          label="Tên chẩn đoán"
-          placeholder="Viêm đường hô hấp trên cấp"
-          value={icdDisplay}
-          onChange={(e) => setIcdDisplay(e.currentTarget.value)}
-        />
-      </Group>
-      <Textarea
-        label="Diễn biến / ghi chú"
-        minRows={3}
-        value={note}
-        onChange={(e) => setNote(e.currentTarget.value)}
-      />
-
       <Group>
-        <Button loading={saving} onClick={() => void save()}>
-          Lưu hồ sơ
-        </Button>
-        <Button variant="light" onClick={() => void sendToAncillary()}>
-          Cho BN đi CLS / thu ngân
-        </Button>
-        <Button variant="light" color="teal" onClick={() => void finish()}>
-          Khóa hồ sơ (R5)
-        </Button>
-        <Button variant="default" onClick={() => navigate('/hang-doi')}>
-          Hàng đợi
-        </Button>
-      </Group>
-
-      <Divider label="Chỉ định" labelPosition="left" />
-      <Group align="flex-end" grow>
+        {encounter.status === 'in-progress' || encounter.status === 'arrived' ? null : (
+          <Button
+            size="xs"
+            variant="light"
+            onClick={async () => {
+              try {
+                const u = await setEncounterStatus(medplum, encounter, 'arrived');
+                setEncounter(u);
+                showNotification({ color: 'teal', message: 'BN đã đến (arrived)' });
+              } catch (err) {
+                showNotification({ color: 'red', message: (err as Error).message });
+              }
+            }}
+          >
+            Đánh dấu đã đến
+          </Button>
+        )}
         <Select
-          label="Loại"
-          data={[
-            { value: 'xn', label: 'Xét nghiệm' },
-            { value: 'cdha', label: 'CĐHA' },
-            { value: 'thu-thuat', label: 'Thủ thuật' },
-          ]}
-          value={orderCat}
-          onChange={setOrderCat}
-        />
-        <Select
-          label="Bảng giá DV"
+          size="xs"
+          label="Chuyển phòng (His_KB_ChuyenPhongThucHien)"
+          data={clinicOptions.map((l) => ({
+            value: l.id as string,
+            label: locationSelectLabel(l, site),
+          }))}
+          value={transferLocId}
+          onChange={setTransferLocId}
           searchable
-          data={priceSelectData(orderCat === 'cdha' ? 'cdha' : orderCat === 'xn' ? 'xn' : undefined)}
-          value={orderCode}
-          onChange={(v) => {
-            if (!v) return;
-            setOrderCode(v);
-            const hit = priceSelectData().find((p) => p.value === v);
-            if (hit) setOrderName(hit.label.split(' — ')[0] || v);
-          }}
+          w={280}
         />
-        <TextInput label="Tên DV" value={orderName} onChange={(e) => setOrderName(e.currentTarget.value)} />
-        <Button onClick={() => void addOrder()}>Thêm</Button>
-      </Group>
-      <Table>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>Loại</Table.Th>
-            <Table.Th>Dịch vụ</Table.Th>
-            <Table.Th>TT</Table.Th>
-            <Table.Th />
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {orders.map((o) => (
-            <Table.Tr key={o.id}>
-              <Table.Td>{o.category?.[0]?.text || '—'}</Table.Td>
-              <Table.Td>{o.code?.text || o.code?.coding?.[0]?.display}</Table.Td>
-              <Table.Td>
-                {o.status}
-                {hasWaitingPaymentTag(o) ? ' · chờ thu' : ''}
-              </Table.Td>
-              <Table.Td>
-                {o.status === 'active' && (
-                  <Button size="xs" variant="subtle" color="red" onClick={() => void cancelOrder(o)}>
-                    Hủy
-                  </Button>
-                )}
-              </Table.Td>
-            </Table.Tr>
-          ))}
-          {orders.length === 0 && (
-            <Table.Tr>
-              <Table.Td colSpan={4}>
-                <Text c="dimmed" size="sm">
-                  Chưa có chỉ định
-                </Text>
-              </Table.Td>
-            </Table.Tr>
-          )}
-        </Table.Tbody>
-      </Table>
-
-      <Divider label="Toa thuốc" labelPosition="left" />
-      <Group align="flex-end" grow>
-        <TextInput
-          label="Thuốc"
-          placeholder="Paracetamol 500mg"
-          value={medName}
-          onChange={(e) => setMedName(e.currentTarget.value)}
-        />
-        <TextInput label="Cách dùng" value={medDose} onChange={(e) => setMedDose(e.currentTarget.value)} />
-        <TextInput label="SL" w={80} value={medQty} onChange={(e) => setMedQty(e.currentTarget.value)} />
-        <Button onClick={() => void addMed()}>Thêm</Button>
-      </Group>
-      <Table>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>Thuốc</Table.Th>
-            <Table.Th>Cách dùng</Table.Th>
-            <Table.Th>SL</Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {meds.map((m) => (
-            <Table.Tr key={m.id}>
-              <Table.Td>
-                {m.medicationCodeableConcept?.text}
-                {hasWaitingPaymentTag(m) ? ' · chờ thu' : ''}
-              </Table.Td>
-              <Table.Td>{m.dosageInstruction?.[0]?.text}</Table.Td>
-              <Table.Td>{m.dispenseRequest?.quantity?.value ?? '—'}</Table.Td>
-            </Table.Tr>
-          ))}
-          {meds.length === 0 && (
-            <Table.Tr>
-              <Table.Td colSpan={3}>
-                <Text c="dimmed" size="sm">
-                  Chưa kê thuốc
-                </Text>
-              </Table.Td>
-            </Table.Tr>
-          )}
-        </Table.Tbody>
-      </Table>
-      {meds.length > 0 && encounterId && (
-        <Button
-          variant="light"
-          loading={saving}
-          onClick={async () => {
-            if (!site) return;
-            setSaving(true);
-            try {
-              const r = await submitDonThuocQgForEncounter(medplum, site, encounterId);
-              showNotification({
-                color: r.ok ? 'teal' : 'red',
-                title: r.remoteId || 'Đơn thuốc QG',
-                message: r.message,
-              });
-              void reloadOrders();
-            } catch (err) {
-              showNotification({ color: 'red', message: (err as Error).message });
-            } finally {
-              setSaving(false);
-            }
-          }}
-        >
-          Gửi stub Đơn thuốc quốc gia
+        <Button size="xs" variant="light" mt={18} onClick={() => void transferRoom()}>
+          Chuyển
         </Button>
-      )}
+        <Select
+          size="xs"
+          label="Chuyên khoa (His_KB_ChuyenKhoaKB)"
+          clearable
+          data={SPECIALTY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+          value={specialty}
+          onChange={(v) => {
+            setSpecialty(v);
+            if (!encounter || !site) return;
+            void (async () => {
+              try {
+                const updated = await setEncounterSpecialty(
+                  medplum,
+                  encounter,
+                  (v as SpecialtyCode) || null
+                );
+                setEncounter(updated);
+                showNotification({
+                  color: 'teal',
+                  message: v ? `Chuyên khoa ${v}` : 'Đã bỏ chuyên khoa',
+                });
+              } catch (err) {
+                showNotification({ color: 'red', message: (err as Error).message });
+              }
+            })();
+          }}
+          w={200}
+        />
+      </Group>
+
+      {printBar}
+
+      <Tabs defaultValue="kham">
+        <Tabs.List>
+          <Tabs.Tab value="kham">Khám / sinh hiệu</Tabs.Tab>
+          <Tabs.Tab value="chandoan">Chẩn đoán (His_ChanDoan)</Tabs.Tab>
+          <Tabs.Tab value="chuyenkhoa">MAT / RHM / TMH</Tabs.Tab>
+          <Tabs.Tab value="truyendich">Truyền dịch</Tabs.Tab>
+          <Tabs.Tab value="chidinh">Chỉ định DVKT</Tabs.Tab>
+          <Tabs.Tab value="toa">Toa thuốc</Tabs.Tab>
+          <Tabs.Tab value="lichsu">Lịch sử</Tabs.Tab>
+        </Tabs.List>
+
+        <Tabs.Panel value="kham" pt="md">
+          <Stack gap="md" maw={800}>
+            <VitalsFields value={vitalsForm} onChange={setVitalsForm} />
+            <Divider label="Dị ứng" labelPosition="left" />
+            <Text size="sm">
+              {allergies.length
+                ? allergies.map((a) => a.code?.text || '—').join(' · ')
+                : 'Chưa ghi nhận dị ứng'}
+            </Text>
+            <Group align="flex-end">
+              <TextInput
+                label="Thêm dị ứng thuốc"
+                placeholder="Penicillin"
+                value={allergyText}
+                onChange={(e) => setAllergyText(e.currentTarget.value)}
+                style={{ flex: 1 }}
+              />
+              <Button
+                onClick={async () => {
+                  const patient = patientRef();
+                  if (!patient || !site || !allergyText.trim()) return;
+                  try {
+                    const a = await addAllergy(medplum, {
+                      site,
+                      patient,
+                      substance: allergyText.trim(),
+                      criticality: 'high',
+                    });
+                    setAllergies((prev) => [...prev, a]);
+                    setAllergyText('');
+                    showNotification({ color: 'teal', message: 'Đã ghi dị ứng' });
+                  } catch (err) {
+                    showNotification({ color: 'red', message: (err as Error).message });
+                  }
+                }}
+              >
+                Thêm
+              </Button>
+            </Group>
+            <Select
+              label="Mẫu diễn biến (MedicalPattern)"
+              clearable
+              searchable
+              data={patterns.map((p) => ({
+                value: p.id || p.code,
+                label: `${p.code} — ${p.name}`,
+              }))}
+              value={patternId}
+              onChange={(v) => {
+                setPatternId(v);
+                const hit = patterns.find((p) => (p.id || p.code) === v);
+                if (hit?.body) setNote(hit.body);
+              }}
+              w={360}
+            />
+            <Textarea
+              label="Diễn biến / ghi chú (KB_GhiTomTat_HSBA)"
+              minRows={3}
+              value={note}
+              onChange={(e) => setNote(e.currentTarget.value)}
+            />
+            <Button loading={saving} onClick={() => void save()} style={{ alignSelf: 'flex-start' }}>
+              Lưu sinh hiệu / ghi chú
+            </Button>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="chandoan" pt="md">
+          <Stack gap="md" maw={800}>
+            <Group grow>
+              <Select
+                label="ICD-10 thường gặp"
+                searchable
+                clearable
+                data={icdSelectData()}
+                value={icdCode || null}
+                onChange={(v) => {
+                  setIcdCode(v || '');
+                  const hit = icdSelectData().find((i) => i.value === v);
+                  if (hit) setIcdDisplay(hit.label.split(' — ').slice(1).join(' — '));
+                }}
+              />
+              <TextInput
+                label="Tên chẩn đoán"
+                placeholder="Viêm đường hô hấp trên cấp"
+                value={icdDisplay}
+                onChange={(e) => setIcdDisplay(e.currentTarget.value)}
+              />
+            </Group>
+            <Button loading={saving} onClick={() => void save()} style={{ alignSelf: 'flex-start' }}>
+              Thêm chẩn đoán
+            </Button>
+            <Table striped>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Mã</Table.Th>
+                  <Table.Th>Tên</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {conditions.map((c) => (
+                  <Table.Tr key={c.id}>
+                    <Table.Td>{c.code?.coding?.[0]?.code || '—'}</Table.Td>
+                    <Table.Td>{c.code?.text || c.code?.coding?.[0]?.display || '—'}</Table.Td>
+                  </Table.Tr>
+                ))}
+                {conditions.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={2}>
+                      <Text c="dimmed" size="sm">
+                        Chưa có Condition trên Encounter này.
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="chuyenkhoa" pt="md">
+          <Stack gap="md" maw={720}>
+            <Text size="sm" c="dimmed">
+              WinSoft HoSoNgoaiTru_MAT / RHM / TMH · DieuChinh_* — chọn chuyên khoa trên thanh công
+              cụ rồi nhập phiếu
+            </Text>
+            {!specialty ? (
+              <Text c="dimmed">Chọn chuyên khoa MAT / RHM / TMH ở thanh trên để mở phiếu.</Text>
+            ) : (
+              <>
+                <Text fw={600}>
+                  {SPECIALTY_OPTIONS.find((o) => o.value === specialty)?.label} (
+                  {SPECIALTY_OPTIONS.find((o) => o.value === specialty)?.winsoft})
+                </Text>
+                {specialtyItems(specialty as SpecialtyCode).map((item) => (
+                  <TextInput
+                    key={item.linkId}
+                    label={item.text}
+                    value={specAnswers[item.linkId] || ''}
+                    onChange={(e) =>
+                      setSpecAnswers((prev) => ({ ...prev, [item.linkId]: e.currentTarget.value }))
+                    }
+                  />
+                ))}
+                <Button
+                  loading={saving}
+                  onClick={async () => {
+                    if (!encounter?.id || !site || !encounter.subject?.reference || !specialty) {
+                      return;
+                    }
+                    setSaving(true);
+                    try {
+                      const saved = await saveSpecialtyPhieu(medplum, {
+                        site,
+                        patient: {
+                          reference: encounter.subject.reference,
+                          display: encounter.subject.display,
+                        },
+                        encounter: { reference: `Encounter/${encounter.id}` },
+                        specialty: specialty as SpecialtyCode,
+                        answers: specAnswers,
+                        existing: specQr,
+                      });
+                      setSpecQr(saved);
+                      showNotification({ color: 'teal', message: 'Đã lưu phiếu chuyên khoa' });
+                    } catch (err) {
+                      showNotification({ color: 'red', message: (err as Error).message });
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  Lưu phiếu chuyên khoa
+                </Button>
+              </>
+            )}
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="truyendich" pt="md">
+          <Stack gap="md" maw={720}>
+            <Text size="sm" c="dimmed">
+              WinSoft KB_TruyenDich · KB_ThucHienTruyenDich · KB_PhieuTheoDoiTruyenDich
+            </Text>
+            <Group grow align="flex-end">
+              <TextInput
+                label="Dung dịch"
+                value={infDungDich}
+                onChange={(e) => setInfDungDich(e.currentTarget.value)}
+              />
+              <TextInput label="Thể tích (ml)" value={infMl} onChange={(e) => setInfMl(e.currentTarget.value)} />
+              <TextInput
+                label="Tốc độ"
+                value={infTocDo}
+                onChange={(e) => setInfTocDo(e.currentTarget.value)}
+              />
+              <Button
+                onClick={async () => {
+                  if (!encounter?.id || !site || !encounter.subject?.reference) return;
+                  try {
+                    await recordTruyenDich(medplum, {
+                      site,
+                      patient: {
+                        reference: encounter.subject.reference,
+                        display: encounter.subject.display,
+                      },
+                      encounter: { reference: `Encounter/${encounter.id}` },
+                      dungDich: infDungDich,
+                      theTichMl: Number(infMl) || undefined,
+                      tocDo: infTocDo,
+                    });
+                    showNotification({ color: 'teal', message: 'Đã ghi truyền dịch' });
+                    void reloadOrders();
+                  } catch (err) {
+                    showNotification({ color: 'red', message: (err as Error).message });
+                  }
+                }}
+              >
+                Bắt đầu
+              </Button>
+            </Group>
+            <Table>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Dung dịch</Table.Th>
+                  <Table.Th>Liều / tốc độ</Table.Th>
+                  <Table.Th>TT</Table.Th>
+                  <Table.Th />
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {infusions.map((a) => (
+                  <Table.Tr key={a.id}>
+                    <Table.Td>{a.medicationCodeableConcept?.text}</Table.Td>
+                    <Table.Td>{a.dosage?.text || '—'}</Table.Td>
+                    <Table.Td>{a.status}</Table.Td>
+                    <Table.Td>
+                      {a.status === 'in-progress' && (
+                        <Button
+                          size="xs"
+                          variant="light"
+                          onClick={async () => {
+                            await completeTruyenDich(medplum, a);
+                            void reloadOrders();
+                          }}
+                        >
+                          Kết thúc
+                        </Button>
+                      )}
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+                {infusions.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="sm">
+                        Chưa có buổi truyền dịch
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="chidinh" pt="md">
+          <Stack gap="md" maw={900}>
+            <Text size="sm" c="dimmed">
+              WinSoft KB_ChiDinhDichVu · His_DeleteDVKTKhongThucHien (nút Hủy)
+            </Text>
+            <Group align="flex-end" grow>
+              <Select
+                label="Loại"
+                data={[
+                  { value: 'xn', label: 'Xét nghiệm' },
+                  { value: 'cdha', label: 'CĐHA' },
+                  { value: 'thu-thuat', label: 'Thủ thuật' },
+                ]}
+                value={orderCat}
+                onChange={setOrderCat}
+              />
+              <Select
+                label="Bảng giá DV (VP_DMDichVu)"
+                searchable
+                data={priceSelectData(
+                  orderCat === 'cdha' ? 'cdha' : orderCat === 'xn' ? 'xn' : undefined
+                )}
+                value={orderCode}
+                onChange={(v) => {
+                  if (!v) return;
+                  setOrderCode(v);
+                  const hit = priceSelectData().find((p) => p.value === v);
+                  if (hit) setOrderName(hit.label.split(' — ')[0] || v);
+                }}
+              />
+              <TextInput
+                label="Tên DV"
+                value={orderName}
+                onChange={(e) => setOrderName(e.currentTarget.value)}
+              />
+              <Button onClick={() => void addOrder()}>Thêm</Button>
+            </Group>
+            <Table>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Loại</Table.Th>
+                  <Table.Th>Dịch vụ</Table.Th>
+                  <Table.Th>TT</Table.Th>
+                  <Table.Th />
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {orders.map((o) => (
+                  <Table.Tr key={o.id}>
+                    <Table.Td>{o.category?.[0]?.text || '—'}</Table.Td>
+                    <Table.Td>{o.code?.text || o.code?.coding?.[0]?.display}</Table.Td>
+                    <Table.Td>
+                      {o.status}
+                      {hasWaitingPaymentTag(o) ? ' · chờ thu' : ''}
+                    </Table.Td>
+                    <Table.Td>
+                      {o.status === 'active' && (
+                        <Button
+                          size="xs"
+                          variant="subtle"
+                          color="red"
+                          onClick={() => void cancelOrder(o)}
+                        >
+                          Hủy
+                        </Button>
+                      )}
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+                {orders.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="sm">
+                        Chưa có chỉ định
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="toa" pt="md">
+          <Stack gap="md" maw={900}>
+            <Text size="sm" c="dimmed">
+              WinSoft KB_KeToaThuoc · DongY · MuaNgoai · His_LoiDan · DiUngThuoc
+            </Text>
+            <Group align="flex-end" grow>
+              <Select
+                label="Toa mẫu (Duoc_ToaMau / DMToaMau)"
+                clearable
+                data={TOA_MAU_SEED.map((t) => ({
+                  value: t.code,
+                  label: `${t.code} — ${t.name}`,
+                }))}
+                onChange={(v) => {
+                  const mau = TOA_MAU_SEED.find((t) => t.code === v);
+                  if (!mau?.lines[0]) return;
+                  setToaLoai(mau.toaLoai);
+                  setMedCode(mau.lines[0].medCode);
+                  setMedDose(mau.lines[0].dose);
+                  setMedQty(mau.lines[0].qty);
+                }}
+                w={260}
+              />
+              <Select
+                label="Loại toa"
+                data={[
+                  { value: 'tay-y', label: 'Tây y' },
+                  { value: 'dong-y', label: 'Đông y (KB_KeToaThuoc_DongY)' },
+                  { value: 'mua-ngoai', label: 'Mua ngoài' },
+                ]}
+                value={toaLoai}
+                onChange={setToaLoai}
+                w={200}
+              />
+              <Select
+                label="Thuốc (mã kho)"
+                searchable
+                data={medCatalogSelectData()}
+                value={medCode}
+                onChange={setMedCode}
+              />
+              <TextInput
+                label="Cách dùng"
+                value={medDose}
+                onChange={(e) => setMedDose(e.currentTarget.value)}
+              />
+              <TextInput
+                label="SL"
+                w={80}
+                value={medQty}
+                onChange={(e) => setMedQty(e.currentTarget.value)}
+              />
+              <Button onClick={() => void addMed()}>Thêm</Button>
+            </Group>
+            <TextInput
+              label="Lời dặn BN (His_LoiDan)"
+              placeholder="Uống sau ăn, tái khám…"
+              value={loiDan}
+              onChange={(e) => setLoiDan(e.currentTarget.value)}
+            />
+            <Table>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Thuốc</Table.Th>
+                  <Table.Th>Cách dùng</Table.Th>
+                  <Table.Th>Lời dặn</Table.Th>
+                  <Table.Th>SL</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {meds.map((m) => (
+                  <Table.Tr key={m.id}>
+                    <Table.Td>
+                      {m.medicationCodeableConcept?.text}
+                      {m.category?.[0]?.text ? ` · ${m.category[0].text}` : ''}
+                      {hasWaitingPaymentTag(m) ? ' · chờ thu' : ''}
+                    </Table.Td>
+                    <Table.Td>{m.dosageInstruction?.[0]?.text}</Table.Td>
+                    <Table.Td>{m.note?.[0]?.text?.replace(/^Lời dặn:\s*/i, '') || '—'}</Table.Td>
+                    <Table.Td>{m.dispenseRequest?.quantity?.value ?? '—'}</Table.Td>
+                  </Table.Tr>
+                ))}
+                {meds.length === 0 && (
+                  <Table.Tr>
+                    <Table.Td colSpan={4}>
+                      <Text c="dimmed" size="sm">
+                        Chưa kê thuốc
+                      </Text>
+                    </Table.Td>
+                  </Table.Tr>
+                )}
+              </Table.Tbody>
+            </Table>
+            {meds.length > 0 && encounterId && (
+              <Button
+                variant="light"
+                loading={saving}
+                onClick={async () => {
+                  if (!site) return;
+                  setSaving(true);
+                  try {
+                    const r = await submitDonThuocQgForEncounter(medplum, site, encounterId);
+                    showNotification({
+                      color: r.ok ? 'teal' : 'red',
+                      title: r.remoteId || 'Đơn thuốc QG',
+                      message: r.message,
+                    });
+                    void reloadOrders();
+                  } catch (err) {
+                    showNotification({ color: 'red', message: (err as Error).message });
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                Gửi stub Đơn thuốc quốc gia
+              </Button>
+            )}
+          </Stack>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="lichsu" pt="md">
+          <Stack gap="sm" maw={800}>
+            <Text size="sm" c="dimmed">
+              Lịch sử tại cơ sở (GetHistoryPatients / KB_ShowHistoryReceive)
+            </Text>
+            {history?.encounters?.length ? (
+              history.encounters.slice(0, 8).map((e) => (
+                <Text key={e.id} size="sm">
+                  {(e.period?.start || '').slice(0, 10)} · {e.status} ·{' '}
+                  {e.reasonCode?.[0]?.text || e.location?.[0]?.location?.display || '—'}
+                  {e.id && (
+                    <Button
+                      size="compact-xs"
+                      variant="subtle"
+                      ml="xs"
+                      onClick={() => navigate(`/kham/${e.id}`)}
+                    >
+                      Mở
+                    </Button>
+                  )}
+                </Text>
+              ))
+            ) : (
+              <Text c="dimmed" size="sm">
+                Chưa có đợt khám trước.
+              </Text>
+            )}
+            {history?.conditions?.length ? (
+              <>
+                <Divider label="Chẩn đoán cũ" labelPosition="left" />
+                <Text size="sm">
+                  {history.conditions
+                    .slice(0, 8)
+                    .map((c) => c.code?.text || c.code?.coding?.[0]?.code)
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+              </>
+            ) : null}
+          </Stack>
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   );
 }

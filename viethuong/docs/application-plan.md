@@ -1,6 +1,8 @@
 # Application plan — HIS Việt Hương
 
-**Status:** Phase 0–**7a done** (báo cáo ưu tiên · print HTML · migrate dry-run) — go-live/178 mẫu / SQL Server thật deferred  
+**Status:** Phase 0–**7a done**; **KCB DV (mục tiêu A)** hardened 2026-11-23 — see `docs/decisions/kcb-dv-golive.md`  
+**Nguyên tắc (2026-11-23): giống WinSoft 100% trước, bổ sung sau** → [parity/README.md](./parity/README.md)  
+**Dữ liệu WinSoft (2026-11-23):** dùng lại qua cầu nối theo cơ sở, xây dần server mới → [decisions/legacy-data-bridge.md](./decisions/legacy-data-bridge.md)  
 **Source of truth (full):** [ke-hoach-chuc-nang-winsoft.md](./ke-hoach-chuc-nang-winsoft.md)  
 **Flows:** [flows.md](./flows.md)  
 **Decisions:** [tenancy](./decisions/tenancy-design.md), [access](./decisions/access-control.md), [reception-stt](./decisions/reception-stt.md), [payment-gate](./decisions/payment-gate.md), [encounter-lifecycle](./decisions/encounter-lifecycle.md), [cls-phase2](./decisions/cls-phase2.md), [phase3](./decisions/phase3-vienphi-duoc.md), [phase4](./decisions/phase4-bhyt-xml130.md), [phase5](./decisions/phase5-lien-thong-qg.md), [phase6](./decisions/phase6-mo-rong.md), [phase7](./decisions/phase7-bao-cao-migrate.md)

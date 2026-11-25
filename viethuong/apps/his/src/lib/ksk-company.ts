@@ -1,10 +1,35 @@
 import type { MedplumClient } from '@medplum/core';
-import type { Contract, Organization } from '@medplum/fhirtypes';
+import type { Contract, Encounter, Organization } from '@medplum/fhirtypes';
+import { isKskEncounter } from './encounter-kind';
 import { KSK_CONTRACT_SYSTEM } from './ksk';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const KSK_CUSTOMER_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/org-type';
 export const KSK_GOI_SYSTEM = 'https://viethuong.vn/fhir/sid/ksk-goi';
+
+/** Gói KSK stub (KSK_DMGoiKSK) — cấu hình đầy đủ theo CSKCB sau. */
+export const KSK_GOI_OPTIONS = [
+  { value: 'co-ban', label: 'Gói cơ bản' },
+  { value: 'tieu-chuan', label: 'Gói tiêu chuẩn' },
+  { value: 'nang-cao', label: 'Gói nâng cao' },
+  { value: 'lai-xe', label: 'Gói lái xe / nghề đặc thù' },
+];
+
+/** Hàng đợi hồ sơ KSK tại cơ sở (HoSoNgoaiTru_KSK_CTy). */
+export async function listKskEncounters(
+  medplum: MedplumClient,
+  site: ActiveSite,
+  opts?: { count?: number }
+): Promise<Encounter[]> {
+  if (!site.organizationId) return [];
+  const list = await medplum.searchResources('Encounter', {
+    _compartment: `Organization/${site.organizationId}`,
+    _sort: '-date',
+    _count: opts?.count ?? 80,
+  });
+  return list.filter(isKskEncounter);
+}
 
 export async function upsertKskCompany(
   medplum: MedplumClient,
@@ -35,7 +60,7 @@ export async function upsertKskCompany(
       ? [{ system: 'https://viethuong.vn/fhir/sid/mst', value: opts.taxCode }]
       : undefined,
     partOf: site.organizationRef,
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   };
 
   if (existing?.id) {
@@ -86,7 +111,7 @@ export async function createKskContract(
       },
     ],
     meta: {
-      accounts: [site.organizationRef],
+      ...siteMeta(site),
       tag: [{ system: KSK_CUSTOMER_SYSTEM, code: 'hop-dong-ksk' }],
     },
   });
@@ -113,5 +138,32 @@ export async function listKskContracts(
     _compartment: `Organization/${site.organizationId}`,
     _sort: '-_lastUpdated',
     _count: 40,
+  });
+}
+
+export type KskCongNoRow = {
+  contractId: string;
+  soHd: string;
+  company?: string;
+  giaTri: number;
+  goi?: string;
+};
+
+/** WinSoft KSK_BC_CongNo / TheoDoiCongNoKH — stub từ Contract.valuedItem. */
+export async function loadKskCongNo(
+  medplum: MedplumClient,
+  site: ActiveSite
+): Promise<KskCongNoRow[]> {
+  const contracts = await listKskContracts(medplum, site);
+  return contracts.map((c) => {
+    const asset = c.term?.[0]?.asset?.[0];
+    const giaTri = asset?.valuedItem?.[0]?.unitPrice?.value || 0;
+    return {
+      contractId: c.id || '',
+      soHd: c.identifier?.[0]?.value || c.title || '',
+      company: c.subject?.[0]?.display || c.subject?.[0]?.reference,
+      giaTri,
+      goi: asset?.type?.[0]?.coding?.[0]?.code || c.term?.[0]?.offer?.text,
+    };
   });
 }

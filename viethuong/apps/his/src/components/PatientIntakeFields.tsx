@@ -12,6 +12,8 @@ export type PatientIntakeValues = {
   birthDate: string;
   gender: string | null;
   phone: string;
+  /** Địa chỉ (QR CCCD / His_CapNhatThongTinBN) */
+  address?: string;
 };
 
 function patientLabel(p: Patient): string {
@@ -45,6 +47,7 @@ export function PatientIntakeFields(props: {
       gender: p.gender || 'unknown',
       phone: p.telecom?.find((t) => t.system === 'phone')?.value || '',
       cccd: p.identifier?.find((id) => id.system === CCCD_SYSTEM)?.value || '',
+      address: p.address?.[0]?.text || p.address?.[0]?.line?.join(', ') || '',
     });
     setHits([]);
   };
@@ -57,6 +60,7 @@ export function PatientIntakeFields(props: {
       birthDate: '',
       gender: 'unknown',
       phone: '',
+      address: '',
     });
   };
 
@@ -198,6 +202,12 @@ export function PatientIntakeFields(props: {
           onChange={(e) => patch({ phone: e.currentTarget.value })}
         />
       </Group>
+      <TextInput
+        label="Địa chỉ"
+        description="His_CapNhatThongTinBN · tự điền từ QR CCCD"
+        value={value.address || ''}
+        onChange={(e) => patch({ address: e.currentTarget.value })}
+      />
     </Stack>
   );
 }

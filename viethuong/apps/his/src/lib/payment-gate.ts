@@ -1,3 +1,4 @@
+import type { MedplumClient } from '@medplum/core';
 import type { ChargeItem, Coding, Encounter, MedicationRequest, Meta, ServiceRequest } from '@medplum/fhirtypes';
 import { DOI_TUONG_SYSTEM } from './site';
 
@@ -61,4 +62,34 @@ export function isWorklistReady(sr: ServiceRequest | MedicationRequest): boolean
 
 export function chargeLinkedRef(charge: ChargeItem): string | undefined {
   return charge.supportingInformation?.[0]?.reference;
+}
+
+/**
+ * Chặn thực hiện CLS/cấp thuốc khi còn tag chờ thu, hoặc (DV) còn ChargeItem billable
+ * gắn supportingInformation → resource. Không thay Bot server-side; bắt buộc mọi workbench gọi.
+ */
+export async function assertPaymentCleared(
+  medplum: MedplumClient,
+  resource: ServiceRequest | MedicationRequest,
+  encounter?: Encounter
+): Promise<void> {
+  if (!needsPaymentBeforePerform(encounter)) {
+    return;
+  }
+  if (hasWaitingPaymentTag(resource)) {
+    throw new Error('Chưa thanh toán — còn tag chờ thu (flows R1/R3)');
+  }
+  if (!resource.id) return;
+  const ref = `${resource.resourceType}/${resource.id}`;
+  const encRef = resource.encounter?.reference || (encounter?.id ? `Encounter/${encounter.id}` : undefined);
+  if (!encRef) return;
+  const charges = await medplum.searchResources('ChargeItem', {
+    context: encRef,
+    status: 'billable',
+    _count: 50,
+  });
+  const linked = charges.filter((c) => chargeLinkedRef(c) === ref);
+  if (linked.length > 0) {
+    throw new Error('Chưa thanh toán — còn ChargeItem billable gắn chỉ định/toa');
+  }
 }

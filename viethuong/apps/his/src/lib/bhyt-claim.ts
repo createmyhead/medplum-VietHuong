@@ -12,7 +12,7 @@ import type {
   Patient,
   Reference,
 } from '@medplum/fhirtypes';
-import { splitBangKe, type BhytLine } from '@viethuong/bhyt-calc';
+import { benefitRateFromCard, splitBangKe, type BhytLine } from '@viethuong/bhyt-calc';
 import {
   buildXml130,
   summarizeBhytReport,
@@ -26,6 +26,7 @@ import {
 } from '@viethuong/xml130';
 import { BHYT_CARD_SYSTEM } from './bhyt';
 import { DOI_TUONG_SYSTEM, type ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const CHECKIN_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/bhyt-checkin';
 export const CLAIM_XML_SYSTEM = 'https://viethuong.vn/fhir/sid/xml130-malik';
@@ -93,9 +94,7 @@ export async function stubCheckIn130(
     identifier: identifiers,
     meta: {
       ...encounter.meta,
-      accounts: encounter.meta?.accounts?.length
-        ? encounter.meta.accounts
-        : [site.organizationRef],
+      accounts: encounter.meta?.accounts,
       tag: tags,
     },
   });
@@ -133,7 +132,7 @@ export async function stubCheckIn130(
         context: { encounter: [{ reference: `Encounter/${encounter.id}` }] },
         identifier: [{ system: CLAIM_XML_SYSTEM, value: `${maLk}-checkin` }],
         meta: {
-          accounts: [site.organizationRef],
+          ...siteMeta(site),
           tag: [{ system: CHECKIN_SYSTEM, code: 'checkin-xml', display: 'XML0 stub' }],
         },
       });
@@ -239,12 +238,12 @@ export async function loadBangKe(
   const maLk = maLkFromEncounter(encounter) || encounter.id || '';
 
   const optional: Xml130OptionalDocs = {
-    tomTat: clinicalNotes ? { tomTat: clinicalNotes } : undefined,
+    tomTat: clinicalNotes ? { qtBenhly: clinicalNotes, tomtatKq: clinicalNotes } : undefined,
     raVien:
       encounter.status === 'finished'
         ? {
             ngayRa: encounter.period?.end,
-            tinhTrang: 'Ra viện / kết thúc khám (stub)',
+            chanDoanRv: 'Ra viện / kết thúc khám (stub)',
           }
         : undefined,
   };
@@ -270,6 +269,8 @@ export function toXmlInput(bundle: BangKeBundle, site: ActiveSite): Xml130Input 
     bundle.coverage?.subscriberId ||
     bundle.coverage?.identifier?.find((i) => i.system === BHYT_CARD_SYSTEM)?.value;
   const maDkbd = bundle.coverage?.class?.[0]?.value;
+  /** WinSoft ReportBHYT.RateBHYT — % mức hưởng từ RateBHYT catalog */
+  const mucHuongPct = Math.round(benefitRateFromCard(maThe, bundle.dungTuyen) * 100);
 
   return {
     maLk: bundle.maLk,
@@ -291,12 +292,20 @@ export function toXmlInput(bundle: BangKeBundle, site: ActiveSite): Xml130Input 
       .map((c) => {
         const name = c.code?.text || 'DV';
         const isThuoc = /paracetamol|amoxicillin|thuốc|mg/i.test(name);
+        const soLuong = c.quantity?.value || 1;
+        const donGia = c.priceOverride?.value || 0;
+        const thanhTien = donGia * soLuong;
+        const tBhtt = Math.round((thanhTien * mucHuongPct) / 100);
         return {
           maDichVu: c.code?.coding?.[0]?.code || name.slice(0, 20),
           tenDichVu: name,
-          soLuong: c.quantity?.value || 1,
-          donGia: c.priceOverride?.value || 0,
-          thanhTien: (c.priceOverride?.value || 0) * (c.quantity?.value || 1),
+          soLuong,
+          donGia,
+          thanhTien,
+          mucHuong: mucHuongPct,
+          tyLeTtBh: 100,
+          tBhtt,
+          tBncct: thanhTien - tBhtt,
           loai: (isThuoc
             ? 'thuoc'
             : name.includes('Công khám') || name.includes('Khám')
@@ -343,7 +352,7 @@ async function upsertClaimForMaLk(
       meta: {
         ...existing.meta,
         ...body.meta,
-        accounts: [site.organizationRef],
+        ...siteMeta(site),
         tag: body.meta?.tag,
       },
     });
@@ -416,7 +425,7 @@ export async function buildAndStoreXml130(
       },
     ],
     meta: {
-      accounts: [site.organizationRef],
+      ...siteMeta(site),
       tag: [statusTag(status, hasError ? 'Lỗi validator' : 'Sẵn sàng gửi')],
     },
   });
@@ -440,7 +449,7 @@ export async function buildAndStoreXml130(
       related: [{ reference: `Claim/${claim.id}` }],
     },
     identifier: [{ system: CLAIM_XML_SYSTEM, value: bundle.maLk }],
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
 
   return { xml, issues, claim, doc };
@@ -471,6 +480,26 @@ export async function listClaims(
   });
 }
 
+/** WinSoft GDBH_DSChinhSuaHSBADaGuiBV01 — mở lại Claim đã gửi để chỉnh. */
+export async function reopenSubmittedClaim(
+  medplum: MedplumClient,
+  claim: Claim,
+  site: ActiveSite
+): Promise<Claim> {
+  if (claimStatusOf(claim) !== 'submitted' && claimStatusOf(claim) !== 'rejected') {
+    throw new Error('Chỉ mở Claim đã gửi / từ chối');
+  }
+  return medplum.updateResource<Claim>({
+    ...claim,
+    status: 'active',
+    meta: {
+      ...claim.meta,
+      ...siteMeta(site),
+      tag: [statusTag('ready', 'Mở lại để chỉnh (GDBH_DSChinhSuaHSBADaGuiBV01)')],
+    },
+  });
+}
+
 /** Stub gửi cổng — ClaimResponse + trạng thái submitted. */
 export async function stubSubmitClaim(
   medplum: MedplumClient,
@@ -492,14 +521,14 @@ export async function stubSubmitClaim(
       ? 'Từ chối stub — sửa nguồn rồi sinh lại'
       : `Tiếp nhận giám định stub · TXN-${Date.now()}`,
     request: { reference: `Claim/${claim.id}` },
-    meta: { accounts: [site.organizationRef] },
+    meta: siteMeta(site),
   });
   await medplum.updateResource<Claim>({
     ...claim,
     status: 'active',
     meta: {
       ...claim.meta,
-      accounts: [site.organizationRef],
+      ...siteMeta(site),
       tag: [statusTag(reject ? 'rejected' : 'submitted', response.disposition)],
     },
   });

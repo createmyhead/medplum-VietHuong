@@ -94,6 +94,7 @@ const ROLES = [
       'Observation',
       'ServiceRequest',
       'MedicationRequest',
+      'ChargeItem',
       'AllergyIntolerance',
       'ClinicalImpression',
       'Composition',
@@ -198,7 +199,8 @@ const ROLES = [
   {
     code: 'quan-tri-coso',
     name: 'Quản trị cơ sở',
-    resources: ['Resource'],
+    // Mọi tài nguyên trong %organization; ghi membership chỉ qua Bot staff-admin
+    resources: ['Resource', 'Practitioner', 'PractitionerRole', 'Organization', 'Location'],
   },
 ];
 
@@ -218,14 +220,16 @@ function buildAccessPolicy(role) {
       return {
         resourceType: 'Organization',
         criteria: 'Organization?_id=%organization',
-        readonly: true,
+        // QT cơ sở sửa His_ThongTinPK; role khác chỉ đọc
+        readonly: role.code !== 'quan-tri-coso',
       };
     }
     if (resourceType === 'Location') {
       return {
         resourceType: 'Location',
         criteria: 'Location?organization=%organization',
-        readonly: true,
+        // QT cơ sở CRUD His_DMKhoaphong
+        readonly: role.code !== 'quan-tri-coso',
       };
     }
     if (resourceType === 'Device') {
@@ -287,6 +291,11 @@ function buildAccessPolicy(role) {
     { resourceType: 'AccessPolicy', readonly: true }
   );
 
+  // QT cơ sở / staff: execute Bot staff-admin (không ghi ProjectMembership trực tiếp)
+  if (role.code === 'quan-tri-coso' || role.code === 'quan-tri-he-thong') {
+    resource.push({ resourceType: 'Bot', readonly: true });
+  }
+
   // Tránh trùng nếu role đã khai báo Practitioner / PractitionerRole
   if (!role.resources.includes('PractitionerRole')) {
     resource.push({ resourceType: 'PractitionerRole', readonly: true });
@@ -295,6 +304,8 @@ function buildAccessPolicy(role) {
   return {
     resourceType: 'AccessPolicy',
     name: `VH ${role.code} — ${role.name} (theo cơ sở)`,
+    // Server stamps meta.accounts on create from membership %organization (P0-1).
+    compartment: { reference: 'Organization/%organization' },
     resource,
   };
 }
@@ -424,6 +435,7 @@ async function main() {
       { resourceType: 'AccessPolicy' },
       { resourceType: 'ProjectMembership' },
       { resourceType: 'UserConfiguration' },
+      { resourceType: 'Bot' },
     ],
   };
   const sysAdmin = await upsertByIdentifier(medplum, 'AccessPolicy', '', 'quan-tri-he-thong', sysAdminBody, 'name');

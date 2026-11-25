@@ -8,6 +8,7 @@ import {
   type ParsedOru,
 } from '@viethuong/connect';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 const BARCODE_SYSTEM = 'https://viethuong.vn/fhir/sid/specimen-barcode';
 
@@ -116,7 +117,7 @@ export async function applyOruToOrder(
       basedOn: [{ reference: `ServiceRequest/${serviceRequest.id}` }],
       note: [{ text: `Connect: ${opts.profile.name}` }],
       meta: {
-        accounts: [opts.site.organizationRef],
+        ...siteMeta(opts.site),
         tag: [
           {
             system: 'https://viethuong.vn/fhir/CodeSystem/connect',
@@ -146,7 +147,7 @@ export async function applyOruToOrder(
     specimen: specimen ? [createReference(specimen)] : undefined,
     result: observations.map((o) => createReference(o)),
     conclusion: `Nhận từ máy ${opts.profile.name} (Connect)`,
-    meta: { accounts: [opts.site.organizationRef] },
+    meta: siteMeta(opts.site),
   });
 
   return { report, observations, parsed };

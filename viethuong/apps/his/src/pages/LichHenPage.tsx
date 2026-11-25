@@ -96,12 +96,13 @@ export function LichHenPage(): React.JSX.Element {
       <div>
         <Title order={2}>Lịch hẹn</Title>
         <Text c="dimmed" size="sm">
-          Đặt tại quầy · chỉ tạo Slot khi đã book (không Slot giờ trống)
+          WinSoft Hen_QLyLichHen · App_LichHenKB · His_ChonBacSiLichLamViec ·{' '}
+          {site?.organizationRef.display || '—'}
         </Text>
       </div>
 
       <Alert color="gray">
-        Đặt lịch online / app BN dùng cùng API. Nhắc hẹn SMS → tab CSKH.
+        Slot chỉ tạo khi book. Online/app dùng cùng API. Nhắc hẹn → `/cskh`.
       </Alert>
 
       <Group align="flex-end">
@@ -116,11 +117,15 @@ export function LichHenPage(): React.JSX.Element {
         <TextInput label="Ngày" type="date" value={day} onChange={(e) => setDay(e.currentTarget.value)} />
         <TextInput label="Giờ" type="time" value={time} onChange={(e) => setTime(e.currentTarget.value)} />
         <TextInput label="Phút" value={minutes} onChange={(e) => setMinutes(e.currentTarget.value)} />
-        <TextInput label="Bác sĩ" value={bs} onChange={(e) => setBs(e.currentTarget.value)} />
+        <TextInput
+          label="Bác sĩ (His_ChonBacSiLichLamViec)"
+          value={bs}
+          onChange={(e) => setBs(e.currentTarget.value)}
+        />
       </Group>
       <TextInput label="Lý do" value={reason} onChange={(e) => setReason(e.currentTarget.value)} />
       <Button loading={loading} onClick={() => void book()}>
-        Đặt lịch
+        Đặt lịch (Hen_QLyLichHen)
       </Button>
 
       <Table withTableBorder striped>

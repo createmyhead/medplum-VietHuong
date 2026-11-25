@@ -8,8 +8,14 @@ import type {
   ServiceRequest,
 } from '@medplum/fhirtypes';
 import { needsPaymentBeforePerform, withWaitingPaymentTag } from './payment-gate';
-import { priceByCode, priceByLabel } from './price-catalog';
+import {
+  catalogItem,
+  MED_STOCK_SYSTEM,
+  priceByCode,
+  priceByLabel,
+} from './price-catalog';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export async function createServiceOrder(
   medplum: MedplumClient,
@@ -55,9 +61,7 @@ export async function createServiceOrder(
     subject: opts.patient,
     encounter: opts.encounter,
     authoredOn: new Date().toISOString(),
-    meta: waitPay
-      ? withWaitingPaymentTag({ accounts: [opts.site.organizationRef] })
-      : { accounts: [opts.site.organizationRef] },
+    meta: waitPay ? withWaitingPaymentTag(siteMeta(opts.site)) : siteMeta(opts.site),
   });
 
   if (waitPay && sr.id) {
@@ -78,7 +82,7 @@ export async function createServiceOrder(
         currency: 'VND',
       },
       supportingInformation: [{ reference: `ServiceRequest/${sr.id}` }],
-      meta: { accounts: [opts.site.organizationRef] },
+      meta: siteMeta(opts.site),
     });
   }
 
@@ -93,37 +97,62 @@ export async function createMedicationOrder(
     encounter: Reference<Encounter> | { reference: string };
     encounterResource?: Encounter;
     medication: string;
+    medicationCode?: string;
     dosage: string;
     quantity?: number;
     unitPriceVnd?: number;
+    /** His_LoiDan — lời dặn BN gắn MedicationRequest.note */
+    loiDan?: string;
+    /** KB_KeToaThuoc_DongY / MuaNgoai / tay-y */
+    toaLoai?: 'tay-y' | 'dong-y' | 'mua-ngoai';
   }
 ): Promise<MedicationRequest> {
   const waitPay = needsPaymentBeforePerform(opts.encounterResource);
   const qty = opts.quantity ?? 1;
+  const cat = catalogItem(opts.medicationCode || opts.medication);
+  const code = cat?.code || opts.medicationCode;
+  const label = cat?.label || opts.medication;
+  const toaLoai = opts.toaLoai || 'tay-y';
+  const toaLabel =
+    toaLoai === 'dong-y' ? 'Đông y' : toaLoai === 'mua-ngoai' ? 'Mua ngoài' : 'Tây y';
 
   const mr = await medplum.createResource<MedicationRequest>({
     resourceType: 'MedicationRequest',
     status: 'active',
     intent: 'order',
-    medicationCodeableConcept: { text: opts.medication },
+    category: [
+      {
+        coding: [
+          {
+            system: 'https://viethuong.vn/fhir/CodeSystem/toa-loai',
+            code: toaLoai,
+            display: toaLabel,
+          },
+        ],
+        text: toaLabel,
+      },
+    ],
+    medicationCodeableConcept: {
+      text: label,
+      coding: code ? [{ system: MED_STOCK_SYSTEM, code, display: label }] : undefined,
+    },
     subject: opts.patient,
     encounter: opts.encounter,
     authoredOn: new Date().toISOString(),
     dosageInstruction: [{ text: opts.dosage }],
+    note: opts.loiDan?.trim() ? [{ text: `Lời dặn: ${opts.loiDan.trim()}` }] : undefined,
     dispenseRequest:
       opts.quantity != null
         ? { quantity: { value: opts.quantity, unit: 'viên' } }
         : undefined,
-    meta: waitPay
-      ? withWaitingPaymentTag({ accounts: [opts.site.organizationRef] })
-      : { accounts: [opts.site.organizationRef] },
+    meta: waitPay ? withWaitingPaymentTag(siteMeta(opts.site)) : siteMeta(opts.site),
   });
 
   if (waitPay && mr.id) {
     await medplum.createResource<ChargeItem>({
       resourceType: 'ChargeItem',
       status: 'billable',
-      code: mr.medicationCodeableConcept || { text: opts.medication },
+      code: mr.medicationCodeableConcept || { text: label },
       subject: opts.patient,
       context: opts.encounter,
       occurrenceDateTime: new Date().toISOString(),
@@ -131,13 +160,29 @@ export async function createMedicationOrder(
       priceOverride: {
         value:
           (opts.unitPriceVnd ??
-            priceByLabel(opts.medication) ??
+            (code ? priceByCode(code) : undefined) ??
+            priceByLabel(label) ??
             3000) * qty,
         currency: 'VND',
       },
       supportingInformation: [{ reference: `MedicationRequest/${mr.id}` }],
-      meta: { accounts: [opts.site.organizationRef] },
+      meta: siteMeta(opts.site),
     });
+  }
+
+  if (mr.id && opts.site.cskcbCode && code && qty > 0) {
+    try {
+      const { reserveStock } = await import('./core-api');
+      await reserveStock({
+        cskcbCode: opts.site.cskcbCode,
+        medicationCode: code,
+        qty,
+        refFhir: `MedicationRequest/${mr.id}`,
+      });
+    } catch (err) {
+      // Soft-fail reserve so kê toa vẫn được khi kho trống — UI nhận cảnh báo từ caller nếu cần
+      console.warn('reserveStock', (err as Error).message);
+    }
   }
 
   return mr;

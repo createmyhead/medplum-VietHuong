@@ -3,6 +3,7 @@ import { showNotification } from '@mantine/notifications';
 import React, { useMemo } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { useStaffModules } from '../hooks/useStaffModules';
 import { useStaffRole } from '../hooks/useStaffRole';
 import { canSeeNav, NAV_ITEMS } from '../lib/roles';
 import { SITES } from '../sites';
@@ -12,11 +13,12 @@ export function HomePage(): React.JSX.Element {
   const { site, allSites, isSystemWide, setWorkingCskcbCode, loading, catalogError } =
     useActiveSite();
   const { role } = useStaffRole();
+  const { modules } = useStaffModules();
   const needSite = Boolean((location.state as { needSite?: boolean } | null)?.needSite);
 
   const shortcuts = useMemo(
-    () => NAV_ITEMS.filter((i) => i.path !== '/' && canSeeNav(role, i)),
-    [role]
+    () => NAV_ITEMS.filter((i) => i.path !== '/' && canSeeNav(role, i, modules)),
+    [role, modules]
   );
 
   const canWork = Boolean(site?.organizationId && site?.cskcbCode);

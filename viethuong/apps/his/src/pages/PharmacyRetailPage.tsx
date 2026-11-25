@@ -20,6 +20,7 @@ import {
   listStock,
   medicationCodeFromMr,
   postCashReceipt,
+  returnStock,
   type StockRow,
 } from '../lib/core-api';
 
@@ -33,6 +34,9 @@ export function PharmacyRetailPage(): React.JSX.Element {
   const [qty, setQty] = useState<number | string>(10);
   const [customer, setCustomer] = useState('Khách lẻ');
   const [busy, setBusy] = useState(false);
+  const [retCode, setRetCode] = useState('');
+  const [retLot, setRetLot] = useState('');
+  const [retQty, setRetQty] = useState<number | string>(1);
 
   const reload = useCallback(async () => {
     if (!site?.cskcbCode) return;
@@ -124,6 +128,33 @@ export function PharmacyRetailPage(): React.JSX.Element {
     }
   };
 
+  const onReturn = async (): Promise<void> => {
+    if (!site?.cskcbCode || !retCode.trim() || !retLot.trim()) return;
+    const q = Number(retQty);
+    if (!(q > 0)) return;
+    setBusy(true);
+    try {
+      const r = await returnStock({
+        cskcbCode: site.cskcbCode,
+        warehouseCode: 'le',
+        medicationCode: retCode.trim(),
+        lotNumber: retLot.trim(),
+        qty: q,
+        reason: 'BAN_LE_HOAN',
+      });
+      showNotification({
+        color: 'teal',
+        title: 'Hoàn trả bán lẻ',
+        message: r.docNumber,
+      });
+      void reload();
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!site?.organizationId) return <Text>Cần đăng nhập theo cơ sở.</Text>;
 
   return (
@@ -132,7 +163,7 @@ export function PharmacyRetailPage(): React.JSX.Element {
         <div>
           <Title order={2}>Bán lẻ nhà thuốc</Title>
           <Text c="dimmed" size="sm">
-            Xuất FEFO + phiếu thu PT · CSKCB {site.cskcbCode}
+            WinSoft Duoc_XuatBanLe · HoanTraThuoc · FEFO + PT · CSKCB {site.cskcbCode}
           </Text>
         </div>
         <Button variant="default" onClick={() => navigate('/duoc/kho')}>
@@ -163,6 +194,16 @@ export function PharmacyRetailPage(): React.JSX.Element {
       <Button loading={busy} disabled={!coreOk || !medCode} onClick={() => void onSale()}>
         Bán & thu tiền
       </Button>
+
+      <Title order={4}>Hoàn trả thuốc bán lẻ (Duoc_XuatBanLe_HoanTraThuoc)</Title>
+      <Group grow align="flex-end">
+        <TextInput label="Mã" value={retCode} onChange={(e) => setRetCode(e.currentTarget.value)} />
+        <TextInput label="Lô" value={retLot} onChange={(e) => setRetLot(e.currentTarget.value)} />
+        <NumberInput label="SL" value={retQty} onChange={setRetQty} min={1} />
+        <Button variant="light" color="orange" loading={busy} disabled={!coreOk || !retCode} onClick={() => void onReturn()}>
+          Nhận hoàn
+        </Button>
+      </Group>
 
       <Text size="xs" c="dimmed">
         Mã nội bộ ví dụ: {medicationCodeFromMr('Paracetamol 500mg (fake)')}

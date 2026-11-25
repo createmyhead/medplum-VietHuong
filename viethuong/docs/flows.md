@@ -463,6 +463,8 @@ flowchart TD
 
 ## 11. Phần B – Khám sức khỏe (theo quy định BYT)
 
+> ⚠️ **2026-11-23:** giai đoạn hiện tại làm KSK **giống WinSoft hoàn toàn**. Các luồng 11.1–11.5 bên dưới (theo TT 25/2026) dùng cho giai đoạn **Sau parity**. Luồng KSK giống WinSoft sẽ vẽ lại sau khi có ảnh màn hình `KSK_*`.
+
 **Căn cứ** (bắt buộc đối chiếu văn bản gốc trước khi dựng biểu mẫu; nội dung dưới đây tổng hợp từ nguồn thứ cấp):
 - **TT 32/2023/TT-BYT**: KSK tại Điều 31–38, mẫu giấy tại Phụ lục XXIV, khám phụ sản cho lao động nữ tại Phụ lục XXV. Được **sửa đổi bởi TT 25/2026/TT-BYT** (ban hành 30/6/2026). Phần sửa đổi về mẫu giấy và nội dung khám có hiệu lực **01/7/2026**, phần còn lại từ 15/8/2026. → Biểu mẫu phải theo **mẫu mới** của TT 25/2026.
 - Các mẫu theo nhóm tuổi: Mẫu 01 (trẻ < 6 tuổi), Mẫu 02 (6 đến < 18 tuổi), mẫu cho người ≥ 18 tuổi, Mẫu 04 (KSK tâm thần). Mẫu KSK định kỳ dùng riêng. Ba mẫu theo tuổi khớp với 3 mã mẫu `18/19/20` của cổng KSK BYT trong tài liệu schema (QĐ 2062).

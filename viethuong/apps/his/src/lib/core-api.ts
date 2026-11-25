@@ -1,11 +1,23 @@
-/** Client viethuong-core (GĐ3 kho + phiếu thu). */
+/** Client viethuong-core (GĐ3 kho + phiếu thu). Bearer Medplum token bắt buộc. */
 
 const CORE_URL = import.meta.env.VIETHUONG_CORE_URL || 'http://localhost:4100';
 
+let accessTokenProvider: (() => string | undefined) | undefined;
+
+/** Wire from App: setCoreAccessTokenProvider(() => medplum.getAccessToken()). */
+export function setCoreAccessTokenProvider(fn: (() => string | undefined) | undefined): void {
+  accessTokenProvider = fn;
+}
+
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body) headers['content-type'] = 'application/json';
+  const token = accessTokenProvider?.();
+  if (token) headers.authorization = `Bearer ${token}`;
+
   const res = await fetch(`${CORE_URL}${path}`, {
     method,
-    headers: body ? { 'content-type': 'application/json' } : undefined,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   const json = (await res.json().catch(() => ({}))) as T & { error?: string };
@@ -15,6 +27,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   return json;
 }
 
+/** Tồn kho — cột snake_case + alias WinSoft procView_SoLuongTonKho. */
 export type StockRow = {
   medication_code: string;
   medication_name: string | null;
@@ -24,6 +37,14 @@ export type StockRow = {
   unit_cost: string | number;
   sell_price: string | number;
   warehouse_code: string;
+  /** WinSoft aliases từ GET /stock */
+  ItemCode?: string;
+  ItemName?: string | null;
+  Shipment?: string;
+  DateEnd?: string | null;
+  TotalQuantityEnd?: string | number;
+  UnitPrice?: string | number;
+  SalesPrice?: string | number;
 };
 
 export type IssueAllocation = {
@@ -40,6 +61,13 @@ export async function coreHealth(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export async function postDocNumber(
+  cskcbCode: string,
+  docType: string
+): Promise<{ docNumber: string }> {
+  return req('POST', '/doc-numbers', { cskcbCode, docType });
 }
 
 export async function listStock(cskcbCode: string, warehouseCode = 'le'): Promise<StockRow[]> {
@@ -121,6 +149,34 @@ export async function adjustStock(input: {
   return req('POST', '/stock/adjust', input);
 }
 
+/** Hoàn trả NCC (Duoc_HoanTraNCC). */
+export async function returnStockNcc(input: {
+  cskcbCode: string;
+  warehouseCode?: string;
+  medicationCode: string;
+  lotNumber: string;
+  qty: number;
+  nccName?: string;
+}): Promise<{ docNumber: string; prev: number; next: number; nccName?: string }> {
+  return req('POST', '/stock/return-ncc', input);
+}
+
+/** Chuyển kho FEFO (Duoc_XuatChuyenKho / ChuyenKho / HoanTraKho). */
+export async function transferStock(input: {
+  cskcbCode: string;
+  fromWarehouse: string;
+  toWarehouse: string;
+  medicationCode: string;
+  qty: number;
+}): Promise<{
+  docNumber: string;
+  fromWarehouse: string;
+  toWarehouse: string;
+  allocations: { lotNumber: string; qty: number }[];
+}> {
+  return req('POST', '/stock/transfer', input);
+}
+
 export async function stockNxt(
   cskcbCode: string,
   from?: string,
@@ -144,7 +200,17 @@ export async function stockNxt(
   return req('GET', `/stock/nxt?${q}`);
 }
 
-export function medicationCodeFromMr(text?: string): string {
+/** Ưu tiên mã kho trên coding; fallback slug từ tên. */
+export function medicationCodeFromMr(
+  text?: string,
+  coding?: { system?: string; code?: string }[]
+): string {
+  const stock = coding?.find(
+    (c) => c.system === 'https://viethuong.vn/fhir/CodeSystem/thuoc-kho' && c.code
+  )?.code;
+  if (stock) return stock;
+  const anyCode = coding?.find((c) => c.code)?.code;
+  if (anyCode && /^[A-Z0-9][A-Z0-9_-]+$/i.test(anyCode)) return anyCode.toUpperCase();
   const t = (text || 'THUOC').toUpperCase();
   const ascii = t
     .normalize('NFD')
@@ -266,4 +332,37 @@ export async function reportExpiry(
     'GET',
     `/reports/expiry?cskcbCode=${encodeURIComponent(cskcbCode)}&withinDays=${withinDays}`
   );
+}
+
+/** Reserve qty on prescribe (M4) — soft hold until dispense/cancel. */
+export async function reserveStock(input: {
+  cskcbCode: string;
+  warehouseCode?: string;
+  medicationCode: string;
+  qty: number;
+  refFhir?: string;
+}): Promise<{ docNumber: string; reserved: number }> {
+  return req('POST', '/stock/reserve', input);
+}
+
+export async function releaseReserve(input: {
+  cskcbCode: string;
+  warehouseCode?: string;
+  medicationCode: string;
+  qty: number;
+  refFhir?: string;
+}): Promise<{ docNumber: string }> {
+  return req('POST', '/stock/release-reserve', input);
+}
+
+export async function returnStock(input: {
+  cskcbCode: string;
+  warehouseCode?: string;
+  medicationCode: string;
+  lotNumber: string;
+  qty: number;
+  refFhir?: string;
+  reason?: string;
+}): Promise<{ docNumber: string }> {
+  return req('POST', '/stock/return', input);
 }

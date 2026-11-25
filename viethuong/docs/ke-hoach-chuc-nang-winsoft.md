@@ -3,7 +3,7 @@
 > **Phạm vi:** Hệ thống Việt Hương gồm 4 cơ sở: PKĐK Việt Hương CN Tân Phú (75440), PKĐK Việt Hương – Định Quán (75298), PKĐK Việt Hương Phú Túc (75461) và PKĐK Việt Hương Vĩnh Cửu (75466).
 > **Nền tảng:** Medplum (server 5.2.17, commit `5da0aa972`), FHIR R4.
 > **Đối chiếu với:** e.Medical (`e.Medical.exe`, `eClinic*.dll`). Phần mềm này có khoảng 930 form và khoảng 180 mẫu báo cáo XML/REPX.
-> **Ngày lập:** 2026-11-18.
+> **Ngày lập:** 2026-11-18. Đã tổ chức lại theo **2 luồng**: KCB (theo WinSoft) và KSK (theo quy định BYT).
 > **Trạng thái quyết định:** `đề xuất` là kiến nghị chưa chốt, `mở` là câu hỏi chưa trả lời, `đã chốt` là việc người dùng đã xác nhận. Tài liệu này do AI soạn, nên mọi quyết định đều đang ở trạng thái **đề xuất** cho đến khi anh/chị xác nhận.
 > **Sơ đồ luồng nghiệp vụ:** xem `flows.md` cùng thư mục. File này có cả phần rà soát R1–R7, bổ sung thu tiền trước CLS, cấp phát sau thanh toán và hủy/hoàn.
 > **Tham chiếu:** `AGENTS.md`, `packages/docs/static/ai/medplum-rules.md`, `packages/docs/static/ai/planning.md`, `packages/docs/content/docs/decision-guides/*`.
@@ -12,39 +12,48 @@
 
 ## Mục lục
 
-1. [Tổng quan và nguyên tắc](#1-tổng-quan-và-nguyên-tắc)
+Tài liệu gồm 4 phần: **Phần I** là nền tảng dùng chung; **Phần II** là Luồng A – Khám chữa bệnh (theo WinSoft); **Phần III** là Luồng B – Khám sức khỏe (theo quy định BYT); **Phần IV** là phần tích hợp, báo cáo, triển khai cho cả hai luồng.
+
+**PHẦN I – NỀN TẢNG CHUNG**
+1. [Tổng quan và nguyên tắc](#1-tổng-quan-và-nguyên-tắc), trong đó có 1.3 Hai luồng nghiệp vụ
 2. [Kiến trúc tổng thể](#2-kiến-trúc-tổng-thể)
 3. [Tổ chức đa cơ sở và phân quyền](#3-tổ-chức-đa-cơ-sở-và-phân-quyền)
 4. [Danh mục dùng chung (terminology)](#4-danh-mục-dùng-chung-terminology)
-5. [Các phân hệ chức năng](#5-các-phân-hệ-chức-năng)
-   - 5.1 Tiếp đón, cấp STT, màn hình LCD
-   - 5.2 Khám bệnh và hồ sơ ngoại trú
-   - 5.3 Chỉ định dịch vụ kỹ thuật
-   - 5.4 Xét nghiệm (LIS)
-   - 5.5 Chẩn đoán hình ảnh, thăm dò chức năng (RIS/PACS)
-   - 5.6 Kê toa thuốc
-   - 5.7 Dược và kho
-   - 5.8 Viện phí và thu ngân
-   - 5.9 BHYT: tiếp đón, giám định, XML 130
-   - 5.10 Phẫu thuật thủ thuật, VLTL/PHCN, YHCT
-   - 5.11 Khám sức khỏe công ty (KSK hợp đồng)
-   - 5.12 Tiêm chủng
-   - 5.13 Hẹn khám, đặt lịch online, app bệnh nhân
-   - 5.14 CSKH: SMS, email, ưu đãi, người giới thiệu
-   - 5.15 Giấy tờ: chuyển tuyến, nghỉ hưởng BHXH, ra viện, hội chẩn, tử vong
-   - 5.16 Dược lâm sàng: ADR, ATC, ABC/VEN
+
+**PHẦN II – LUỒNG A: KHÁM CHỮA BỆNH (theo WinSoft)**
+
+5. [Các phân hệ khám chữa bệnh](#5-luồng-a--các-phân-hệ-khám-chữa-bệnh)
+   - 5.1 Tiếp đón, STT, LCD · 5.2 Khám bệnh, hồ sơ ngoại trú · 5.3 Chỉ định DVKT · 5.4 Xét nghiệm · 5.5 CĐHA
+   - 5.6 Kê toa · 5.7 Dược, kho · 5.8 Viện phí, thu ngân · 5.9 BHYT, XML 130 · 5.10 PTTT, VLTL, YHCT
+   - 5.12 Tiêm chủng · 5.13 Hẹn khám · 5.14 CSKH · 5.15 Giấy tờ · 5.16 Dược lâm sàng
+   - 5.17 SKSS, bệnh truyền nhiễm, TNTT, hoạt động KCB · 5.18 App quản lý, tiện ích
+   - (5.11 đã chuyển sang Luồng B)
+
+**PHẦN III – LUỒNG B: KHÁM SỨC KHỎE (theo quy định BYT)**
+
+5B. [Khám sức khỏe](#phần-iii--luồng-b-khám-sức-khỏe-theo-quy-định-bộ-y-tế)
+   - 5B.1 Căn cứ pháp lý · 5B.2 Các loại KSK · 5B.3 Vai trò · 5B.4 Danh mục, cấu hình · 5B.5 Mô hình FHIR
+   - 5B.6 Nghiệp vụ chi tiết · 5B.7 Quy tắc kiểm soát · 5B.8 Ký số, liên thông · 5B.9 Thu tiền
+   - 5B.10 Báo cáo · 5B.11 Giao diện · 5B.12 Dữ liệu cũ · 5B.13 Lộ trình · 5B.14 Câu hỏi mở
+
+**PHẦN IV – TÍCH HỢP, BÁO CÁO, TRIỂN KHAI (cả hai luồng)**
+
 6. [Liên thông bên ngoài](#6-liên-thông-bên-ngoài)
 7. [Báo cáo và in ấn](#7-báo-cáo-và-in-ấn)
 8. [Chuyển đổi dữ liệu từ iHIS (SQL Server)](#8-chuyển-đổi-dữ-liệu-từ-ihis-sql-server)
 9. [Hạ tầng, triển khai, bảo mật](#9-hạ-tầng-triển-khai-bảo-mật)
 10. [Lộ trình và tiêu chí nghiệm thu](#10-lộ-trình-và-tiêu-chí-nghiệm-thu)
 11. [Câu hỏi mở](#11-câu-hỏi-mở)
-12. [Phụ lục A: Bảng map form e.Medical sang phân hệ mới](#phụ-lục-a-bảng-map-form-emedical-sang-phân-hệ-mới)
-13. [Phụ lục B: Map báo cáo](#phụ-lục-b-map-báo-cáo)
-14. [Phụ lục C: Cấu trúc repo đề xuất](#phụ-lục-c-cấu-trúc-repo-đề-xuất)
-15. [Phụ lục D: Schema WinSoft và map sang Medplum/FHIR](#phụ-lục-d-schema-winsoft-và-map-sang-medplumfhir)
+
+**PHỤ LỤC** (cùng với file **`winsoft-danh-muc-chuc-nang.md`**: danh mục đầy đủ 670 form/menu WinSoft → luồng/phân hệ/giai đoạn)
+- [A: Bảng map form e.Medical](#phụ-lục-a-bảng-map-form-emedical-sang-phân-hệ-mới)
+- [B: Map báo cáo](#phụ-lục-b-map-báo-cáo)
+- [C: Cấu trúc repo](#phụ-lục-c-cấu-trúc-repo-đề-xuất)
+- [D: Schema WinSoft và map sang FHIR](#phụ-lục-d-schema-winsoft-và-map-sang-medplumfhir)
 
 ---
+
+# PHẦN I – NỀN TẢNG CHUNG
 
 ## 1. Tổng quan và nguyên tắc
 
@@ -63,6 +72,8 @@
 
 ### 1.2 Nguyên tắc (`đề xuất`)
 
+0. **`Đã chốt` (2026-11-23): Giống WinSoft 100% trước, bổ sung sau.** Mọi chức năng làm đúng như WinSoft/e.Medical đang chạy. Những gì WinSoft không có được chuyển sang giai đoạn "Sau parity", trừ phần bắt buộc về pháp lý và bảo mật. Định nghĩa 5 lớp "giống 100%", cách đối soát, và danh sách hạng mục tạm hoãn nằm ở **`docs/parity/README.md`**. Danh mục chức năng: `docs/parity/winsoft-chuc-nang.csv`. Đặc tả mẫu in/báo cáo: `docs/parity/mau-in-bao-cao.md`.
+
 1. **Không sửa lõi Medplum.** `AGENTS.md` yêu cầu giữ tùy biến trong repo ứng dụng riêng. Mọi chức năng mới đặt trong `viethuong/` (xem Phụ lục C). Nhờ vậy vẫn cập nhật được upstream Medplum.
    - 14 file đang sửa trong `packages/react` và `packages/app` (i18n, Header, Navbar…) nên tách ra gói `@viethuong/i18n` và component bọc riêng.
 2. **FHIR R4 trước, ngoài FHIR sau.** Dữ liệu lâm sàng, hành chính và danh mục để trong FHIR. Riêng **sổ cái kho** và **sổ cái thu chi** cần giao dịch nguyên tử và tổng hợp nhanh. Phần này đề xuất đặt ở một service phụ có Postgres riêng (xem 2.2), liên kết sang FHIR qua id.
@@ -70,6 +81,21 @@
 4. **Không bịa mã.** Mã ICD-10, mã DVKT, mã thuốc BHYT, mã nhóm chi phí… chỉ được lấy từ file danh mục chính thức của BYT/BHXH. Chỗ nào chưa có thì ghi `TODO-VERIFY`.
 5. **File đính kèm** (ảnh nội soi, PDF kết quả) phải lưu qua `createAttachment`/`Binary`, không nhúng base64.
 6. **Phân quyền bằng AccessPolicy**, không lọc dữ liệu ở tầng giao diện.
+
+### 1.3 Hai luồng nghiệp vụ (`đã chốt`, 2026-11-18)
+
+| | **Luồng A – Khám chữa bệnh** (Phần II) | **Luồng B – Khám sức khỏe** (Phần III) |
+|---|---|---|
+| Chuẩn nghiệp vụ | Theo e.Medical/WinSoft | Theo quy định BYT (TT 32/2023 sửa đổi bởi TT 25/2026, TT 36/2024…) |
+| Mục đích | Chẩn đoán, điều trị | Đánh giá/phân loại sức khỏe, cấp Giấy KSK |
+| Thanh toán | BHYT + dịch vụ | Cá nhân / công ty, **không BHYT** |
+| Đầu ra | Toa, kết quả, XML 130 | Giấy KSK ký số, báo cáo công ty, liên thông |
+| Ứng dụng | `apps/his` | `apps/ksk` |
+| `Encounter.serviceType` | `kcb` | `ksk-*` |
+
+**Dùng chung (Phần I + một số phân hệ Luồng A):** Patient, phân quyền theo cơ sở, danh mục, XN/CĐHA (5.4, 5.5), thu ngân/quyển sổ/hóa đơn (5.8), ký số, hạ tầng.
+
+**Không dùng chung:** biểu mẫu, quy tắc kết luận, hàng đợi, dãy số chứng từ, báo cáo, liên thông. Luồng B không dùng BHYT/XML 130, kê toa, kho dược.
 
 ---
 
@@ -165,6 +191,7 @@ Tham chiếu: `decision-guides/tenancy-design.md`, `decision-guides/access-contr
 | Thu ngân | ChargeItem, Invoice, viethuong-core/thu chi |
 | Giám định BHYT | Đọc toàn bộ hồ sơ của đợt khám, chạy Bot xuất XML |
 | Quản trị cơ sở | Mọi thứ trong `%organization` |
+| *(Luồng B)* Tiếp đón KSK, điều phối đoàn, BS chuyên khoa KSK, **người kết luận KSK**, phát hành/ký số, phụ trách liên thông KSK | Xem 5B.3 |
 | Quản trị hệ thống | Toàn Project |
 
 Mỗi ProjectMembership gắn một AccessPolicy có tham số `%organization` để giới hạn quyền theo cơ sở.
@@ -216,7 +243,11 @@ Tất cả danh mục được nạp bằng **CodeSystem/ValueSet** hoặc bằn
 
 ---
 
-## 5. Các phân hệ chức năng
+# PHẦN II – LUỒNG A: KHÁM CHỮA BỆNH (theo WinSoft)
+
+## 5. Luồng A – Các phân hệ khám chữa bệnh
+
+> Nghiệp vụ làm theo e.Medical/WinSoft đang chạy. Sơ đồ: `flows.md` Phần A (mục 1–10). Các phân hệ 5.4 (XN), 5.5 (CĐHA), 5.8 (thu ngân) cũng phục vụ Luồng B.
 
 Mỗi phân hệ được trình bày theo cùng một khung: **Chức năng cần có**, **Mô hình FHIR**, **Logic/Bot**, **Giao diện**, **Ghi chú**.
 
@@ -560,34 +591,9 @@ cash_ledger(id, receipt_book_id, receipt_no, encounter_fhir_id, invoice_fhir_id,
 - `CarePlan` cho liệu trình VLTL/YHCT; mỗi buổi là một `Procedure` (`basedOn` trỏ CarePlan).
 - CodeSystem huyệt và vùng cơ thể. `PlanDefinition` cho phác đồ huyệt.
 
-### 5.11 Khám sức khỏe (luồng B, tách khỏi KCB)
+### 5.11 (Đã chuyển) Khám sức khỏe → Luồng B
 
-> **`Đã chốt` (2026-11-18):** hệ thống có 2 luồng.
-> - **KCB** làm theo WinSoft.
-> - **KSK** làm theo quy định BYT: TT 32/2023/TT-BYT sửa đổi bởi TT 25/2026/TT-BYT (mẫu giấy mới từ 01/7/2026), TT 36/2024/TT-BYT (lái xe), và thông tư ngành đặc thù.
->
-> Gồm KSK cá nhân theo mẫu tuổi, KSK định kỳ/đoàn, KSK theo yêu cầu (không phân loại), KSK lái xe (ký số, liên thông Cổng giám định BHYT). Sơ đồ ở `flows.md` Phần B (mục 11). Phần dưới đây mô tả riêng mảng KSK hợp đồng công ty.
-
-**Form e.Medical:** `KSK_*` (khoảng 30 form):
-- Công ty, hợp đồng, gói: `KSK_Company`, `KSK_HopDong`, `KSK_DanhSachHopDong`, `KSK_DMGoiKSK`, `KSK_ChucVu`, `KSK_DMPhongNhanVienCongTy`
-- Nhân viên, duyệt: `KSK_ThemMoiNhanVien_FileExcel`, `KSK_DuyetHS_KSK_NhanVien`, `KSK_DuyetChiTietGoiDVNhanVien`
-- Kết quả, đồng bộ: `KSK_Lab_*`, `KSK_InHoSoTraKetQua`, `KSK_DongBoHIS`
-- Thanh toán, báo cáo: `KSK_PayContract`, `KSK_BC_*`
-- Khác: `HoSoNgoaiTru_KSK_CTy`, `KBSo_KSK_ThongKe_DVKSK`.
-
-**Chức năng cần có:**
-- Danh mục công ty, hợp đồng (giá trị, thời hạn, gói theo chức vụ/giới tính).
-- Import danh sách nhân viên từ Excel. Tạo hàng loạt Patient và Encounter.
-- Khám theo đoàn: phiếu khám có các khối khám theo mẫu TT 32/2023 hoặc TT 14/2013 (chọn đúng mẫu), phân loại sức khỏe.
-- Chỉ định thêm ngoài gói (bệnh nhân tự trả).
-- In hồ sơ trả kết quả hàng loạt. Tổng hợp bệnh lý theo công ty. Theo dõi công nợ công ty.
-
-**Mô hình FHIR:**
-- `Organization` (công ty, `type = khach-hang-ksk`).
-- `Contract` (hợp đồng), `InsurancePlan` hoặc `PlanDefinition` (gói KSK).
-- `Encounter` (`type = KSK`, `account` trỏ Account công ty).
-- `Questionnaire` cho phiếu KSK theo thông tư.
-- `Account` + `Invoice` cho công nợ.
+Toàn bộ KSK (cá nhân, định kỳ/đoàn, theo yêu cầu, lái xe…) đã chuyển sang **Phần III – Luồng B**. Không còn xử lý KSK trong Luồng A.
 
 ### 5.12 Tiêm chủng
 
@@ -653,7 +659,328 @@ App bệnh nhân có thể khởi đầu từ `examples/foomedical`.
 - Phân tích ABC/VEN/ma trận, chỉ số kê đơn, tỷ lệ kháng sinh: là truy vấn báo cáo trên kho dữ liệu (mục 7). Không cần màn hình nhập liệu.
 - Phân loại VEN cho từng thuốc: extension trên `Medication`.
 
+### 5.17 Sổ sách và báo cáo y tế công: SKSS, bệnh truyền nhiễm, tai nạn thương tích, hoạt động KCB
+
+**WinSoft:**
+- SKSS: `KBSoDe`/`KBSode`, `KBSoKhamThai`, `KBSoPhaThai`; menu `KB_SKSS`, `SoSinhDe`, `SoKhamThai`, `SoPhaThai`
+- Bệnh truyền nhiễm: `BC_DMDC_BenhTruyenNhiem`; menu `KB_BTNGD`
+- Tai nạn thương tích: `KB_ThongTinTNTT`, `His_DMTNTT`, `KB_TK_DanhsachTNTT`; menu `KB_TNTT`, `TK_DS_TNTT`
+- Hoạt động KCB: `KB_BC_TK_KCB_7925_TT_142013`, `KB_BC_TK_KCB_TT_142013_New2020`; menu `KB_HDKCB`, `TK_KCB_ThongTu14_2013`.
+
+**Chức năng cần có:**
+- **SKSS:**
+  - Khám thai: tuổi thai, ngày dự sinh, lần khám, xét nghiệm thai.
+  - Sổ đẻ, sổ phá thai, kế hoạch hóa gia đình (nếu có).
+  - Đây cũng là **nguồn dữ liệu cho liên thông SKBMTE/SKSS** (6.5) mà anh/chị đang phụ trách. Dữ liệu phải nhập có cấu trúc ngay khi khám, không phải gõ lại để báo cáo.
+- **Bệnh truyền nhiễm:** khi bác sĩ chẩn đoán ICD thuộc danh mục bệnh truyền nhiễm phải báo cáo, hệ thống cảnh báo và tạo phiếu báo cáo. Có báo cáo định kỳ theo biểu mẫu y tế dự phòng.
+- **Tai nạn thương tích:** khi Encounter có lý do là tai nạn thương tích, ghi nhận nguyên nhân, nơi xảy ra, bộ phận bị thương; thống kê theo biểu mẫu.
+- **Hoạt động KCB:** số lượt khám, cơ cấu bệnh tật (ICD) theo biểu mẫu thống kê hiện hành. WinSoft đang dùng TT 14/2013 nên **phải kiểm tra văn bản thay thế**.
+
+**Mô hình FHIR:**
+- Khám thai: `Observation` (category `pregnancy`), `Condition` (thai kỳ), `EpisodeOfCare` (theo dõi thai kỳ).
+- Thủ thuật sản khoa: `Procedure`.
+- Báo cáo bệnh truyền nhiễm: `Communication`/`DocumentReference`. Danh sách ICD phải báo cáo lưu trong `ValueSet`.
+- Tai nạn thương tích: Questionnaire riêng → `Observation`.
+- Báo cáo tổng hợp: sinh từ kho dữ liệu (mục 7).
+
+### 5.18 App quản lý và tiện ích khác
+
+**WinSoft:**
+- App quản lý xem doanh thu: `App_LienThong_ThongKeDoanhThuNgay`, menu `BC_AppMobile_LTBaoCaoTKDTNgay` (DLL `winsoftAppMobile.dll`)
+- Phiếu giữ xe: `VP_PhieuGiuXe`
+- Thống kê nhanh tiếp nhận: `TiepNhan_ThongKeNhanh`.
+
+**Chức năng cần có:**
+- **Dashboard quản lý** (web, dùng tốt trên điện thoại): doanh thu ngày, lượt khám, KSK, theo từng cơ sở và toàn chuỗi. Phân quyền theo vai trò ban giám đốc.
+- **Phiếu giữ xe**: in kèm phiếu STT nếu cơ sở còn dùng.
+- Mục `AmountVirtual` trên menu WinSoft chưa rõ chức năng → hỏi người dùng (danh mục chức năng).
+
+> **Danh mục đầy đủ:** toàn bộ 670 mục (form + menu) của WinSoft được map trong `winsoft-danh-muc-chuc-nang.md` (bản theo dõi: `winsoft-chuc-nang.csv`).
+
 ---
+
+# PHẦN III – LUỒNG B: KHÁM SỨC KHỎE (theo quy định Bộ Y tế)
+
+> ⚠️ **Cập nhật 2026-11-23 (P-2):** giai đoạn hiện tại làm **KSK giống WinSoft hoàn toàn** (form `KSK_*`, `HoSoNgoaiTru_KSK_CTy`, KSK công ty). Nội dung Phần III dưới đây (mẫu TT 25/2026, `apps/ksk`, V1–V10, ký số, liên thông cổng) chuyển sang **giai đoạn Sau parity**. Xem `docs/parity/README.md` mục 1b.
+
+> **`Đã chốt` (2026-11-18):** KSK là một luồng nghiệp vụ riêng. Luồng này **không** làm theo WinSoft mà làm theo các quy định của BYT. Sơ đồ ở `flows.md` Phần B (mục 11).
+>
+> Luồng B **dùng lại từ Phần I và Luồng A**:
+> - Hồ sơ bệnh nhân (Patient)
+> - Phân quyền theo cơ sở
+> - Xét nghiệm, CĐHA (5.4, 5.5)
+> - Thu ngân, quyển sổ, hóa đơn điện tử (5.8)
+> - Danh mục dịch vụ, giá
+>
+> Luồng B **có riêng**: biểu mẫu, quy tắc kết luận, giấy KSK, ký số, liên thông, báo cáo, hàng đợi, dãy số. Luồng B **không dính** BHYT/XML 130, kê toa hay kho dược (trừ VTTH cho CLS).
+
+## 5B.1 Căn cứ pháp lý
+
+> ⚠️ Bảng dưới đây tổng hợp từ nguồn thứ cấp (tháng 11/2026). Trước khi dựng từng biểu mẫu, **phải đối chiếu văn bản gốc và phụ lục mẫu**, rồi ghi số hiệu và ngày hiệu lực vào `Questionnaire.version`/`effectivePeriod`.
+
+| Văn bản | Nội dung dùng cho hệ thống | Ghi chú |
+|---|---|---|
+| Luật Khám bệnh, chữa bệnh 15/2023/QH15; NĐ 96/2023/NĐ-CP | Cơ sở pháp lý chung về KSK | |
+| **TT 32/2023/TT-BYT**, chương KSK (Điều 31–38) | Nguyên tắc KSK, chi phí, hồ sơ (Điều 34), nội dung khám (Điều 36), cấp và lưu giấy (Điều 38) | Giấy cấp 01 bản cho người khám, 01 bản lưu tại cơ sở. Giá trị theo Điều 38 (thường 12 tháng kể từ ngày ký kết luận) |
+| **TT 25/2026/TT-BYT** (30/6/2026), sửa đổi TT 32/2023 | **Thay các mẫu tại Phụ lục XXIV**, sửa nội dung khám (Điều 36) | Phần mẫu giấy và nội dung khám có hiệu lực 01/7/2026, phần còn lại từ 15/8/2026. **Hệ thống chỉ làm theo mẫu mới** |
+| TT 32/2023, Phụ lục XXIV | Mẫu 01 (trẻ < 6 tuổi), Mẫu 02 (6 đến < 18 tuổi), mẫu cho người ≥ 18 tuổi, Mẫu 04 (KSK tâm thần), mẫu KSK định kỳ | Số hiệu chính xác của từng mẫu sau TT 25/2026: `TODO-VERIFY` |
+| TT 32/2023, Phụ lục XXV | Danh mục khám chuyên khoa phụ sản cho lao động nữ khi KSK định kỳ | |
+| **TT 36/2024/TT-BYT** (hiệu lực 01/01/2025) | KSK người lái xe, người điều khiển xe máy chuyên dùng; KSK định kỳ lái xe ô tô; CSDL sức khỏe người lái xe | 3 nhóm tiêu chuẩn theo hạng bằng. Giấy có giá trị 12 tháng |
+| CV 874/BYT-KCB (2023) và các văn bản Đề án 06 | Ký số và chuyển dữ liệu **giấy KSK lái xe** lên **Cổng giám định BHYT** | Cần đặc tả kỹ thuật bản tin và chứng thư số |
+| QĐ 2062 (theo tài liệu schema nội bộ) | Cổng KSK BYT nhận **phiếu KSK Phụ lục 01**, mã mẫu `18`/`19`/`20` theo tuổi | Cần file `MAP-KSK-VS-DB-SCHEMA.md` và đặc tả cổng. Đối chiếu số hiệu QĐ: `TODO-VERIFY` |
+| QĐ 1266/QĐ-BYT (2020), TT 22/2017/TT-BYT, TT 42/2025/TT-BYT… | KSK cán bộ, thuyền viên, người điều khiển phương tiện đường sắt… | **Chỉ làm khi cơ sở được phép và có nhu cầu** (giai đoạn sau) |
+| TT 53/2017/TT-BYT | Thời hạn lưu trữ hồ sơ KSK | Áp dụng cho chính sách lưu trữ |
+
+## 5B.2 Các loại KSK hệ thống hỗ trợ
+
+| Mã loại (`Encounter.serviceType`) | Loại KSK | Mẫu | Phân loại sức khỏe? | Liên thông | Giai đoạn |
+|---|---|---|---|---|---|
+| `ksk-nguoi-lon` | KSK người từ đủ 18 tuổi (đi làm, đi học, hồ sơ) | Mẫu ≥ 18 tuổi (PL XXIV, TT 25/2026) | Có | Cổng KSK BYT, mẫu `20`* | B1 |
+| `ksk-theo-yeu-cau` | KSK theo yêu cầu (một vài chuyên khoa) | Phiếu theo yêu cầu | **Không**, chỉ kết luận từng chuyên khoa | Không | B1 |
+| `ksk-dinh-ky` | KSK định kỳ người lao động (cá nhân hoặc đoàn) | Mẫu KSK định kỳ + PL XXV (nữ) | Có | Theo quy định* | B2 |
+| `ksk-lai-xe` | KSK lái xe, xe máy chuyên dùng | Mẫu TT 36/2024 | Kết luận **đủ / không đủ** theo nhóm 1/2/3 | **Cổng giám định BHYT**, ký số | B3 |
+| `ksk-6-18` | KSK người từ 6 đến dưới 18 tuổi | Mẫu 02 | Có | Cổng KSK BYT, mẫu `19`* | B4 |
+| `ksk-duoi-6` | KSK trẻ dưới 6 tuổi | Mẫu 01 | Theo mẫu | Cổng KSK BYT, mẫu `18`* | B4 |
+| `ksk-tam-than` | KSK tâm thần | Mẫu 04 | Theo mẫu | `TODO-VERIFY` | B4 (nếu cơ sở được phép) |
+| `ksk-nganh-*` | Ngành đặc thù | Theo thông tư ngành | Theo thông tư | Theo thông tư | Sau B4, tùy nhu cầu |
+
+\* Cách map mã mẫu `18/19/20` của cổng sang mẫu nào phải xác nhận lại từ đặc tả cổng (câu hỏi KB-4).
+
+## 5B.3 Vai trò và phân quyền riêng của KSK
+
+Các vai trò dưới đây bổ sung cho bảng 3.2. Mọi vai trò vẫn bị giới hạn theo cơ sở (`%organization`). Thay cho cờ `Employee.PermissionModule_KSK` của WinSoft.
+
+| Vai trò | Quyền chính | Ghi chú |
+|---|---|---|
+| Tiếp đón KSK | Patient, Encounter `ksk-*`, QuestionnaireResponse (phần tự khai), Media (ảnh chân dung), Task hàng đợi KSK | Không thấy Encounter KCB nếu không cần (tùy chọn) |
+| Điều phối đoàn KSK | Contract, Group, Account công ty; xem tiến độ cả đoàn | |
+| Bác sĩ chuyên khoa KSK | Ghi kết quả và phân loại **chuyên khoa mình** trong QuestionnaireResponse | Ghi lại người khám và thời gian từng khối (Provenance) |
+| **Người kết luận KSK** | Kết luận, phân loại sức khỏe, ký giấy | Điều kiện người kết luận phải theo quy định (`TODO-VERIFY`). Lưu thành `PractitionerRole` code `nguoi-ket-luan-ksk` + `qualification`, có thể giới hạn theo loại KSK (ví dụ chỉ lái xe) |
+| Ký số / phát hành giấy | Gọi dịch vụ ký số, phát hành, hủy giấy | Có thể trùng với người kết luận |
+| Phụ trách liên thông KSK | Xem hàng đợi gửi cổng, gửi lại, xử lý lỗi | |
+| Quản lý KSK cơ sở | Toàn bộ dữ liệu KSK của cơ sở, báo cáo, hủy giấy | |
+
+## 5B.4 Danh mục và cấu hình riêng của KSK
+
+| Danh mục | Biểu diễn | Ghi chú |
+|---|---|---|
+| **Biểu mẫu KSK** (mỗi mẫu, mỗi phiên bản thông tư) | `Questionnaire` (`url` cố định, `version` = số thông tư + ngày hiệu lực, `effectivePeriod`) | Hồ sơ cũ giữ tham chiếu đúng phiên bản. Không bao giờ sửa một Questionnaire đã dùng; muốn đổi thì tạo phiên bản mới |
+| **Bộ khám bắt buộc** theo mẫu (chuyên khoa + CLS) | `PlanDefinition` → `ActivityDefinition` | Ví dụ: XN ma túy cho lái xe; phụ sản cho nữ (định kỳ) |
+| Tiêu chuẩn phân loại sức khỏe | `CodeSystem` `…/phan-loai-suc-khoe` | Giá trị theo văn bản hiện hành: `TODO-VERIFY` |
+| Nhóm tiêu chuẩn lái xe và hạng bằng | `CodeSystem` `…/nhom-tieu-chuan-lai-xe` (1/2/3) + `ConceptMap` hạng bằng → nhóm | Theo TT 36/2024 |
+| Kết luận lái xe | `CodeSystem` (đủ / không đủ / đủ có điều kiện nếu có) | `TODO-VERIFY` |
+| Gói KSK và giá | `PlanDefinition` (gói) + `ChargeItemDefinition` | Dùng chung bảng giá của 5.8, nhưng **không có giá BHYT** |
+| Dãy số giấy KSK | viethuong-core `doc_sequence(organization, loai_ksk, nam)` | Riêng từng cơ sở, từng loại; cấp số nguyên tử khi phát hành |
+| Mẫu in | Template HTML theo đúng khổ/bố cục của mẫu quy định, có ô ảnh để đóng dấu giáp lai | `packages/print-templates/ksk/*` |
+
+## 5B.5 Mô hình dữ liệu FHIR
+
+```text
+Encounter (serviceType = ksk-*, serviceProvider = cơ sở, account = Account cá nhân hoặc công ty)
+ ├─ QuestionnaireResponse (questionnaire = mẫu@version)   ← toàn bộ phiếu: tự khai + từng chuyên khoa + kết luận
+ │    └─ (trích sang) Observation: sinh hiệu, thị lực, thính lực… để thống kê và tái sử dụng
+ ├─ ServiceRequest (theo PlanDefinition của mẫu) → DiagnosticReport/Observation (XN, CĐHA dùng chung luồng A)
+ ├─ Media (ảnh chân dung, securityContext = Encounter)
+ ├─ Provenance (ai khám khối nào, khi nào; chữ ký người kết luận)
+ ├─ Composition "Giấy KSK"
+ │    identifier = số giấy (dãy số 5B.4); status final; attester = người kết luận
+ │    relatesTo.replaces → Giấy cũ khi hủy rồi cấp lại
+ ├─ DocumentReference (PDF đã ký số, docStatus final; hash/serial chứng thư)
+ └─ Task (liên thông cổng: requested → completed/failed, output = mã tiếp nhận)
+
+KSK đoàn:
+Organization (công ty, type = khach-hang-ksk) ─ Contract (hợp đồng) ─ Group (danh sách NV) ─ Account (công nợ)
+```
+
+**Quy tắc lưu trữ:**
+- Toàn bộ nội dung phiếu nằm trong **một** `QuestionnaireResponse` theo đúng cấu trúc mẫu, để in lại và liên thông chính xác.
+- Các chỉ số cần thống kê được trích sang `Observation`. Chọn **một** cơ chế trích: SDC `templateExtract` **hoặc** Bot. Không dùng cả hai, tránh ghi trùng.
+
+## 5B.6 Nghiệp vụ chi tiết
+
+### 5B.6.1 KSK cá nhân (≥ 18 tuổi, 6–18 tuổi, dưới 6 tuổi)
+
+1. **Tiếp đón KSK:**
+   - Quét CCCD, chụp ảnh chân dung (webcam).
+   - Chọn mục đích. Hệ thống **tự chọn mẫu** theo tuổi và mục đích (`flows.md` 11.1). Nhân viên không được chọn sai nhóm tuổi.
+   - Với trẻ em: ghi thông tin người giám hộ (`RelatedPerson`).
+2. **Phần tự khai:** người khám tự khai tiền sử trên máy tính bảng/kiosk, hoặc tiếp đón nhập theo lời khai. Người khám xác nhận (ký trên màn hình hoặc ký trên giấy in).
+3. **Thu tiền trước:** cá nhân đóng trọn gói tại thu ngân (dùng 5.8, đối tượng KSK, không BHYT).
+4. **Khám theo khối:**
+   - Hệ thống sinh danh sách khối khám và CLS bắt buộc của mẫu.
+   - Màn hình **điều phối** hiển thị người khám đã/chưa qua khối nào. Người khám đi theo thứ tự phòng trống.
+5. **Bác sĩ chuyên khoa:** chỉ nhập phần của chuyên khoa mình trên cùng phiếu. Mỗi phần ghi người khám và thời gian.
+6. **CLS:** dùng luồng XN/CĐHA của Luồng A. Kết quả tự điền vào phiếu.
+7. **Kết luận:** người kết luận chỉ mở được hồ sơ khi đã đủ khối bắt buộc (5B.7). Sau đó phân loại sức khỏe theo tiêu chuẩn.
+8. **Phát hành:**
+   - Cấp số giấy, dựng `Composition`, render PDF đúng mẫu.
+   - **Ký số**.
+   - In giấy, dán ảnh, đóng dấu giáp lai.
+   - Giao 01 bản cho người khám, lưu 01 bản.
+9. **Liên thông:** nếu loại giấy thuộc diện phải gửi cổng thì gửi (5B.8).
+
+### 5B.6.2 KSK định kỳ và KSK đoàn (hợp đồng công ty)
+
+**Form e.Medical tương ứng:**
+- Công ty, hợp đồng, gói: `KSK_Company`, `KSK_HopDong`, `KSK_DanhSachHopDong`, `KSK_DMGoiKSK`, `KSK_ChucVu`, `KSK_DMPhongNhanVienCongTy`
+- Nhân viên, duyệt: `KSK_ThemMoiNhanVien_FileExcel`, `KSK_DuyetHS_KSK_NhanVien`, `KSK_DuyetChiTietGoiDVNhanVien`
+- Kết quả, in, đồng bộ: `KSK_Lab_*`, `KSK_InHoSoTraKetQua`, `KSK_DongBoHIS`
+- Thanh toán, báo cáo: `KSK_PayContract`, `KSK_BC_*`
+- Khác: `HoSoNgoaiTru_KSK_CTy`, `KBSo_KSK_ThongKe_DVKSK`.
+
+Các form này chỉ dùng để tham khảo màn hình. **Nội dung khám làm theo mẫu BYT**, không theo WinSoft.
+
+**Chức năng cần có:**
+- **Hợp đồng:**
+  - Công ty, số người, giá trị, thời hạn.
+  - Gói theo giới tính, độ tuổi, vị trí công việc (có thể thêm xét nghiệm nghề nghiệp).
+  - Hình thức khám tại phòng khám hoặc lưu động.
+  - Người phụ trách hợp đồng.
+- **Danh sách nhân viên:**
+  - Import Excel. Hệ thống tự ghép Patient theo CCCD, nếu không có CCCD thì ghép theo họ tên + ngày sinh và báo nghi trùng.
+  - Gán gói tự động theo giới/tuổi/vị trí. Nữ tự thêm khám phụ sản theo PL XXV.
+- **Ngày khám:**
+  - In sẵn phiếu và barcode theo danh sách.
+  - Tiếp đón theo STT đoàn. Bảng **tiến độ đoàn** (bao nhiêu người đã xong từng khối).
+- **Ngoài gói:** chỉ định thêm thì người khám tự trả (thu ngay) hoặc công ty trả (người phụ trách hợp đồng duyệt).
+- **Kết quả:**
+  - Kết luận, phân loại từng người. In sổ/giấy hàng loạt, ký số hàng loạt.
+  - **Báo cáo tổng hợp cho công ty**: phân loại sức khỏe, tỷ lệ bệnh lý theo nhóm, danh sách cần khám chuyên sâu.
+- **Quyết toán:** nghiệm thu số người thực khám, `Invoice` gửi công ty, hóa đơn điện tử, theo dõi công nợ.
+
+**Lưu động (nếu có):** tạo "điểm khám" tạm (`Location` type `luu-dong`). **Câu hỏi mở KB-6:** có cần nhập liệu khi mất mạng không.
+
+### 5B.6.3 KSK theo yêu cầu
+
+- Chỉ khám các chuyên khoa người khám yêu cầu. Mỗi chuyên khoa có kết luận riêng. **Không phân loại sức khỏe** (Điều 36 sửa đổi).
+- Hệ thống **khóa trường phân loại** trên mẫu này để không phân loại nhầm.
+
+### 5B.6.4 KSK lái xe (TT 36/2024)
+
+- Chọn **hạng bằng**. Hệ thống tự suy ra **nhóm tiêu chuẩn** (1/2/3) và bộ khám bắt buộc, trong đó có xét nghiệm ma túy theo quy định. Nồng độ cồn chỉ làm khi có chỉ định.
+- Kết luận đủ hoặc không đủ điều kiện theo nhóm. Giấy có giá trị 12 tháng.
+- **Ký số bắt buộc** trước khi gửi **Cổng giám định BHYT** (luồng `flows.md` 11.4). Chỉ coi là hoàn tất khi có mã tiếp nhận.
+- Hủy giấy đã gửi: phải gửi thông báo hủy lên cổng nếu đặc tả có hỗ trợ (`TODO-VERIFY`).
+
+### 5B.6.5 KSK tâm thần, ngành đặc thù
+
+- Chỉ bật khi cơ sở **đủ điều kiện** theo quy định. Cấu hình bật/tắt **theo từng cơ sở** (`HealthcareService` của cơ sở chỉ liệt kê các loại KSK được phép).
+- Mẫu và bộ khám theo văn bản ngành. Làm sau giai đoạn B4.
+
+## 5B.7 Quy tắc kiểm soát
+
+Bot `bot-ksk-validate` chạy trước khi kết luận và trước khi phát hành giấy:
+
+| # | Quy tắc | Mức |
+|---|---|---|
+| V1 | Mẫu khớp tuổi tại ngày khám và khớp mục đích | Chặn |
+| V2 | Đủ **mọi** khối chuyên khoa và CLS bắt buộc theo `PlanDefinition` của mẫu | Chặn kết luận |
+| V3 | Mỗi khối chuyên khoa có người khám đủ điều kiện (PractitionerRole/CCHN đúng chuyên khoa) | Chặn |
+| V4 | Người kết luận có vai trò `nguoi-ket-luan-ksk` hợp lệ cho loại KSK đó | Chặn |
+| V5 | Có ảnh chân dung (với mẫu yêu cầu ảnh) | Chặn phát hành |
+| V6 | KSK theo yêu cầu: trường phân loại sức khỏe phải trống | Chặn |
+| V7 | Lái xe: hạng bằng → nhóm tiêu chuẩn nhất quán; có kết quả XN bắt buộc | Chặn |
+| V8 | Giấy đã ký số: không cho sửa. Chỉ được hủy (có lý do) rồi cấp giấy mới | Chặn |
+| V9 | Người khám đã có giấy cùng loại còn hiệu lực ở cơ sở này | Cảnh báo |
+| V10 | Hồ sơ KSK chưa thu đủ tiền (cá nhân) hoặc chưa thuộc hợp đồng hiệu lực (đoàn) | Chặn phát hành |
+
+## 5B.8 Ký số và liên thông
+
+| Kênh | Dữ liệu | Thời điểm | Bot |
+|---|---|---|---|
+| **Cổng giám định BHYT** | Giấy KSK lái xe đã ký số | Ngay sau khi ký | `bot-ksk-laixe` |
+| **Cổng KSK BYT** (Phụ lục 01, mẫu `18/19/20`) | Phiếu KSK theo tuổi | Sau khi phát hành (tùy quy định) | `bot-ksk-byt` |
+| VNeID / sổ sức khỏe điện tử | Theo lộ trình quy định | `TODO-VERIFY` | Sau |
+| Dịch vụ ký số | PDF giấy KSK | Khi phát hành | `bot-ky-so` (dùng chung với 5.15) |
+
+**Lợi thế so với WinSoft:** schema iHIS cho thấy WinSoft **không có bảng phiếu KSK đủ trường**, phải ghép tạm từ `p_130_xml1` + `SurviveSign` + `ClinicInformation`. Trên Medplum, `QuestionnaireResponse` đã có đủ toàn bộ trường của mẫu, nên bản tin liên thông được sinh trực tiếp và đầy đủ.
+
+**Quy tắc chung:**
+- Mọi lần gửi đều lưu request/response.
+- Gửi lỗi thì tạo `Task` để gửi lại.
+- Không tự đoán định dạng; chỉ làm theo đặc tả chính thức.
+
+## 5B.9 Thu tiền và công nợ KSK
+
+- Đối tượng **KSK**: không bao giờ dùng Coverage BHYT. Bot chặn nếu có ai gắn Coverage BHYT vào Encounter `ksk-*`.
+- **Cá nhân:** thu trọn gói trước khi khám (cổng thanh toán, `flows.md` 4). Chỉ định thêm thì thu thêm.
+- **Đoàn:** mọi ChargeItem tính vào `Account` của hợp đồng. Phần ngoài gói do NV tự trả thì vào Account cá nhân.
+- Đơn giá và gói lấy từ bảng giá KSK riêng. Hóa đơn điện tử xuất cho cá nhân hoặc công ty.
+- **Theo dõi doanh thu KSK tách khỏi KCB** trong mọi báo cáo.
+
+## 5B.10 Báo cáo KSK
+
+| Báo cáo | Nguồn | Ghi chú |
+|---|---|---|
+| Sổ KSK (danh sách người khám, loại, kết luận, số giấy) | Encounter + Composition | Đáp án đối chiếu: SP `p_baocao_view_tk_dvksk_soksk` của iHIS |
+| Thống kê giấy KSK đã cấp / hủy / cấp lại theo loại, theo người kết luận | Composition | Phục vụ thanh tra |
+| Tình trạng liên thông (đã gửi / lỗi / chờ) | Task | Theo ngày |
+| Báo cáo tổng hợp sức khỏe cho công ty | QuestionnaireResponse + Observation | Theo hợp đồng |
+| Tiến độ đoàn | Task / ServiceRequest | Realtime trong ngày khám |
+| Doanh thu, công nợ KSK | ChargeItem / Invoice / viethuong-core | Tách khỏi KCB |
+| Báo cáo gửi cơ quan quản lý (nếu được yêu cầu, ví dụ danh sách cơ sở/khối lượng KSK lái xe) | Tổng hợp | Theo biểu mẫu từng đợt |
+
+## 5B.11 Giao diện riêng
+
+| Màn hình | Người dùng | Điểm chính |
+|---|---|---|
+| Tiếp đón KSK | Tiếp đón KSK | Quét CCCD, chụp ảnh, chọn mục đích, tự chọn mẫu, in phiếu |
+| Kiosk tự khai | Người khám | Phần tiền sử, ký xác nhận |
+| Bảng điều phối | Điều phối/tiếp đón | Ai đang ở khối nào, khối nào đang trống, cảnh báo người chờ lâu |
+| Khám chuyên khoa KSK | BS chuyên khoa | Chỉ mở phần chuyên khoa của mình trên phiếu; xem kết quả CLS |
+| Kết luận KSK | Người kết luận | Xem toàn phiếu, chạy validator, phân loại, ký |
+| Phát hành và in | Ký số/phát hành | Ký hàng loạt, in đúng mẫu, hủy/cấp lại |
+| Quản lý hợp đồng/đoàn | Điều phối đoàn | Hợp đồng, import NV, tiến độ, báo cáo công ty |
+| Liên thông KSK | Phụ trách liên thông | Hàng đợi, gửi lại, lỗi |
+
+Đề xuất làm thành **một ứng dụng riêng** `apps/ksk`. Ứng dụng dùng chung thư viện component với `apps/his` nhưng có menu và luồng riêng. Như vậy người dùng KSK không phải đi qua giao diện KCB.
+
+## 5B.12 Dữ liệu KSK cũ trong iHIS
+
+| Nguồn iHIS | Tình trạng | Xử lý |
+|---|---|---|
+| `bn_ksk` | Danh sách người, không phải phiếu khám | Migrate thành Patient (ghép theo `MABN_PM`). Không tạo phiếu |
+| `PatientReceive.KSK_*` | Probe 2026-07-31: **chưa có hồ sơ gắn cờ** | Không cần migrate |
+| `ServicePackage.isGoiKSK`, `SuggestedServiceReceipt.KSK_*` | Gói và chỉ định KSK | Tham khảo để dựng gói/giá. Không migrate lịch sử |
+| `SurviveSign`, `View_HSBA_Medical` | Sinh hiệu | Theo Phụ lục D |
+| `p_baocao_view_tk_dvksk_soksk` | Sổ KSK | Dùng làm đáp án đối chiếu báo cáo sổ KSK |
+
+**Kết luận:** dữ liệu KSK cũ rất ít, nên Luồng B gần như **khởi đầu sạch**. Đây là lý do có thể cho Luồng B chạy thật sớm (5B.13).
+
+## 5B.13 Lộ trình riêng của Luồng B
+
+Luồng B chạy **song song** với Luồng A sau Giai đoạn 0. Cần ít nhất 1 lập trình viên chuyên cho Luồng B.
+
+| GĐ | Nội dung | Phụ thuộc | Thời gian ước | Tiêu chí nghiệm thu |
+|---|---|---|---|---|
+| **B1** | `apps/ksk` khung; mẫu ≥ 18 tuổi + KSK theo yêu cầu; tự chọn mẫu; phiếu một QuestionnaireResponse; validator V1–V6; kết luận; in đúng mẫu; thu tiền cá nhân | GĐ 0. XN/CĐHA: ban đầu **nhập tay kết quả**, chưa cần nối máy | 2 tháng | 20 hồ sơ thử in ra giống mẫu TT 25/2026; không kết luận được khi thiếu khối; KSK theo yêu cầu không phân loại được |
+| **B2** | Hợp đồng, import NV, gói tự động, PL XXV, bảng điều phối đoàn, in và ký hàng loạt, báo cáo công ty, công nợ | B1, thu ngân cơ bản (5.8) | 1,5 tháng | Đoàn thử 50 người: import → khám → kết luận → báo cáo công ty → Invoice, không sai người |
+| **B3** | KSK lái xe: hạng bằng → nhóm, XN bắt buộc, **ký số**, `bot-ksk-laixe` gửi Cổng giám định BHYT | B1; chứng thư số; đặc tả cổng | 1–1,5 tháng | Gửi thử thành công trên môi trường thử; giấy đã ký không sửa được |
+| **B4** | Mẫu 01, Mẫu 02; cổng KSK BYT (`bot-ksk-byt`); Mẫu 04 tâm thần (nếu được phép); toàn bộ báo cáo KSK | B1; đặc tả cổng KSK BYT | 1–1,5 tháng | Liên thông thử thành công cho đủ 3 mẫu tuổi |
+
+**Tổng Luồng B:** khoảng 5,5–6,5 tháng.
+
+**Đề xuất go-live sớm:** đưa Luồng B vào dùng thật tại một cơ sở ngay sau B1/B2, trong khi KCB vẫn chạy trên WinSoft.
+- Ưu điểm: có kết quả sớm; WinSoft vốn yếu ở mảng KSK; không đụng BHYT.
+- Nhược điểm: trong một giai đoạn sẽ có 2 hệ thống song song (hồ sơ bệnh nhân, thu ngân tách). Chấp nhận được vì thu tiền KSK đã tách riêng.
+- **Câu hỏi mở KB-7.**
+
+## 5B.14 Câu hỏi mở của Luồng B
+
+| # | Câu hỏi | Chặn |
+|---|---|---|
+| KB-1 | Mỗi cơ sở đang và sẽ làm những loại KSK nào (người lớn, trẻ em, định kỳ, lái xe, tâm thần, ngành)? Có giấy phép/đủ điều kiện cho loại nào? | 5B.2, 5B.6.5 |
+| KB-2 | Ai là người kết luận KSK ở từng cơ sở? Có giới hạn theo loại KSK không? | 5B.3, V4 |
+| KB-3 | Bản gốc TT 25/2026 + các mẫu Phụ lục XXIV mới (file Word/PDF) để dựng biểu mẫu chính xác | B1 |
+| KB-4 | Đặc tả cổng KSK BYT (QĐ 2062, Phụ lục 01, mã mẫu 18/19/20) và file `MAP-KSK-VS-DB-SCHEMA.md` | B4 |
+| KB-5 | Đặc tả bản tin giấy KSK lái xe lên Cổng giám định BHYT + chứng thư số của cơ sở/người kết luận đang dùng | B3 |
+| KB-6 | Có khám đoàn lưu động không? Có cần nhập offline không? | B2 |
+| KB-7 | Đồng ý go-live Luồng B trước, song song với WinSoft cho KCB? | 5B.13 |
+| KB-8 | Ảnh chân dung: chụp tại chỗ hay nhận ảnh người khám mang theo (scan)? | B1 |
+
+---
+
+# PHẦN IV – TÍCH HỢP, BÁO CÁO, TRIỂN KHAI (cả hai luồng)
 
 ## 6. Liên thông bên ngoài
 
@@ -674,7 +1001,8 @@ Mỗi lần gọi API đều phải ghi log: lưu request/response vào `AuditEv
 | 6.9 | **Ngân hàng / VietQR** | Thanh toán chuyển khoản, đối soát | Webhook từ ngân hàng hoặc cổng thanh toán (PayOS, SePay…) |
 | 6.10 | **Lab gửi ngoài** | Gửi mẫu và nhận kết quả từ lab đối tác | HL7/FHIR hoặc file, tùy đối tác |
 | 6.11 | **HSBA đồng bộ cloud** (`HSBA_Synchronize`, `imgHISCloud.png`) | Lưu trữ hồ sơ | Không cần nữa vì Medplum đã là trung tâm dữ liệu |
-| 6.12 | **Cổng KSK BYT (QĐ 2062): phiếu KSK Phụ lục 01** | Liên thông giấy khám sức khỏe. Có 3 mẫu theo tuổi, cổng BYT đánh mã mẫu là `18`, `19`, `20` | iHIS **không có bảng phiếu đủ trường**, hiện phải ghép tạm từ `p_130_xml1` + `SurviveSign` + `ClinicInformation`. Trên Medplum, phiếu KSK là `Questionnaire`/`QuestionnaireResponse` có đủ trường (mục 5.11), nên Bot sinh được bản tin đầy đủ. Cần tài liệu đặc tả của cổng và file `MAP-KSK-VS-DB-SCHEMA.md` |
+| 6.12 | *(Luồng B)* **Cổng KSK BYT (QĐ 2062): phiếu KSK Phụ lục 01** | Liên thông giấy khám sức khỏe. Có 3 mẫu theo tuổi, cổng BYT đánh mã mẫu là `18`, `19`, `20` | iHIS **không có bảng phiếu đủ trường**, hiện phải ghép tạm từ `p_130_xml1` + `SurviveSign` + `ClinicInformation`. Trên Medplum, phiếu KSK là `Questionnaire`/`QuestionnaireResponse` có đủ trường (mục 5.11), nên Bot sinh được bản tin đầy đủ. Cần tài liệu đặc tả của cổng và file `MAP-KSK-VS-DB-SCHEMA.md` |
+| 6.13 | *(Luồng B)* **Cổng giám định BHYT: giấy KSK lái xe** | Liên thông giấy KSK lái xe đã ký số (TT 36/2024, CV 874/BYT-KCB) | Xem 5B.6.4, 5B.8 và `flows.md` 11.4 |
 
 > **Không đoán endpoint hay định dạng.** Mỗi liên thông phải có tài liệu kỹ thuật chính thức từ cơ quan quản lý hoặc nhà cung cấp, và được kiểm thử trên môi trường thử nghiệm trước khi chạy thật.
 
@@ -696,6 +1024,7 @@ Mỗi lần gọi API đều phải ghi log: lưu request/response vào `AuditEv
 | **Báo cáo BHYT** | 19/20/21/79a/80a, bảng kê BV01, chi phí theo ICD | Sinh từ chính dữ liệu XML 130 đã tạo, đảm bảo số liệu khớp với hồ sơ đã gửi |
 | **Báo cáo kho** | NXT chi tiết/tổng hợp, thẻ kho, tồn tối thiểu, hạn dùng, lãi suất | SQL trên Postgres của viethuong-core |
 | **Doanh thu / quản trị** | Doanh thu ngày, theo BS chỉ định/thực hiện, theo dịch vụ, theo thu ngân, pivot | Dashboard (Metabase / Apache Superset) + export Excel |
+| **KSK (Luồng B)** | Sổ KSK, giấy đã cấp/hủy, báo cáo sức khỏe cho công ty, tiến độ đoàn, doanh thu KSK | Xem 5B.10. Luôn tách khỏi số liệu KCB |
 | **Dược lâm sàng** | ABC/VEN, ATC, kháng sinh, chỉ số kê đơn | SQL/Python trên warehouse |
 
 ### 7.3 Kho dữ liệu báo cáo
@@ -708,6 +1037,8 @@ Mỗi lần gọi API đều phải ghi log: lưu request/response vào `AuditEv
 ---
 
 ## 8. Chuyển đổi dữ liệu từ iHIS (SQL Server)
+
+> **Cập nhật 2026-11-23:** đổi từ "migrate một lần" sang **cầu nối dữ liệu WinSoft theo từng cơ sở**: `legacy-gateway` chỉ đọc, staging, đồng bộ liên tục, chuyển dần từng phân hệ (L0–L4). Identifier phải có mã cơ sở. Hệ thống mới **không ghi** vào CSDL WinSoft. Xem `docs/decisions/legacy-data-bridge.md`.
 
 Tham chiếu: `decision-guides/data-migration.md`, `docs/migration`.
 
@@ -743,24 +1074,52 @@ Tham chiếu: `decision-guides/data-migration.md`, `docs/migration`.
 
 ## 10. Lộ trình và tiêu chí nghiệm thu
 
-Thời gian ước lượng cho đội **2–3 lập trình viên full-stack**. Đây là ước lượng thô và cần điều chỉnh sau giai đoạn 0.
+Thời gian ước lượng cho đội **3–4 lập trình viên full-stack**: 2–3 người cho Luồng A, ít nhất 1 người cho Luồng B. Đây là ước lượng thô, cần điều chỉnh sau giai đoạn 0.
 
-| Giai đoạn | Nội dung | Thời gian ước | Tiêu chí nghiệm thu chính |
-|---|---|---|---|
-| **0. Nền tảng** | Tách repo `viethuong/`, gói i18n, tự host Medplum, Organization/Location 4 cơ sở, AccessPolicy, import danh mục (ICD, hành chính, DVKT, giá, thuốc), viethuong-core khung | 1–2 tháng | Đăng nhập theo cơ sở; nhân viên cơ sở A không xem được dữ liệu cơ sở B (nếu chốt như vậy); danh mục khớp số dòng với e.Medical |
-| **1. Lâm sàng lõi** | Tiếp đón (QR CCCD, thông tuyến), STT/LCD, khám bệnh, chẩn đoán, chỉ định, hồ sơ ngoại trú KB + 1 chuyên khoa, in phiếu | 2–3 tháng | Đi trọn một đợt khám dịch vụ từ tiếp đón đến kết thúc dưới 3 phút thao tác; thông tuyến trả kết quả đúng trên môi trường thử |
-| **2. CLS** | LIS (1 máy XN qua Agent), CĐHA (siêu âm + capture web, X-quang DICOM + OHIF) | 2 tháng | Kết quả từ máy XN tự về đúng bệnh nhân; in kết quả siêu âm có ảnh |
-| **3. Viện phí + Dược** | Bảng giá, ChargeItem, thu tiền, quyển sổ, tạm ứng, hóa đơn điện tử; kho (nhập/xuất/cấp phát theo toa/bán lẻ/kiểm kê), kê toa đầy đủ cảnh báo | 3–4 tháng | Tồn kho không âm khi 2 người xuất đồng thời; NXT khớp; phiếu thu không nhảy số |
-| **4. BHYT** | Tính chi phí BHYT, check-in, XML 130 đủ bảng, validator, gửi giám định, báo cáo 19/20/21/79a/80a, BV01 | 2–3 tháng | 100 hồ sơ thật (ẩn danh) tạo XML giống e.Medical; gửi thử thành công trên cổng thử nghiệm |
-| **5. Liên thông QG** | Đơn thuốc QG, Dược QG, SKBMTE/SKSS, nghỉ hưởng BHXH + ký số | 1–2 tháng | Đơn thuốc nhận được mã; phiếu nhập/xuất lên Dược QG thành công |
-| **6. Mở rộng** | KSK công ty, PTTT, VLTL, YHCT, tiêm chủng, CSKH SMS, app bệnh nhân, đặt lịch online, ADR/ABC/VEN | 3–4 tháng | Theo từng phân hệ |
-| **7. Báo cáo + Chuyển đổi** | Kho báo cáo, toàn bộ báo cáo ưu tiên, migrate dữ liệu iHIS, chạy song song, go-live từng cơ sở | 2–3 tháng (song song từ GĐ 3) | Đối soát số liệu khớp; ký biên bản nghiệm thu từng cơ sở |
+```mermaid
+gantt
+    dateFormat YYYY-MM
+    axisFormat %m/%y
+    title Hai luồng chạy song song sau Giai đoạn 0 (mốc tương đối)
+    section Nền tảng
+    GĐ0 Nền tảng chung            :g0, 2027-01, 2M
+    section Luồng A – KCB
+    A1 Lâm sàng lõi               :a1, after g0, 3M
+    A2 CLS                        :a2, after a1, 2M
+    A3 Viện phí + Dược            :a3, after a2, 4M
+    A4 BHYT XML 130               :a4, after a3, 3M
+    A5 Liên thông QG              :a5, after a4, 2M
+    A6 Mở rộng                    :a6, after a5, 3M
+    section Luồng B – KSK
+    B1 KSK người lớn + theo yêu cầu :b1, after g0, 2M
+    B2 KSK đoàn / định kỳ         :b2, after b1, 45d
+    B3 KSK lái xe + ký số         :b3, after b2, 45d
+    B4 Trẻ em, tâm thần, cổng BYT :b4, after b3, 45d
+    section Chung
+    Báo cáo + chuyển đổi + go-live :r1, after a3, 6M
+```
 
-**Tổng ước lượng:** khoảng 14–20 tháng để đạt tương đương e.Medical. Go-live đề xuất tại **một cơ sở thí điểm** (ví dụ Phú Túc), sau đó mở rộng ra các cơ sở còn lại.
+*Mốc 01/2027 chỉ để minh họa thứ tự, chưa phải ngày cam kết.*
+
+| Giai đoạn | Luồng | Nội dung | Thời gian ước | Tiêu chí nghiệm thu chính |
+|---|---|---|---|---|
+| **0. Nền tảng** | Chung | Tách repo `viethuong/`, gói i18n, tự host Medplum, Organization/Location 4 cơ sở, **AccessPolicy theo cơ sở**, import danh mục, viethuong-core khung, thu ngân/quyển sổ cơ bản | 1–2 tháng | Nhân viên cơ sở A không xem được dữ liệu cơ sở B; danh mục khớp số dòng với e.Medical |
+| **A1. Lâm sàng lõi** | A | Tiếp đón (QR CCCD, thông tuyến), STT/LCD, khám bệnh, chẩn đoán, chỉ định, hồ sơ ngoại trú KB + 1 chuyên khoa, in phiếu | 2–3 tháng | Đi trọn một đợt khám dịch vụ dưới 3 phút thao tác; thông tuyến đúng trên môi trường thử |
+| **A2. CLS** | A (B dùng lại) | LIS (1 máy XN qua Agent), CĐHA (capture web, DICOM + OHIF) | 2 tháng | Kết quả máy XN tự về đúng bệnh nhân; in kết quả siêu âm có ảnh |
+| **A3. Viện phí + Dược** | A | Bảng giá, ChargeItem, thu tiền, tạm ứng, hóa đơn điện tử; kho; kê toa đầy đủ cảnh báo | 3–4 tháng | Tồn kho không âm khi xuất đồng thời; NXT khớp; phiếu thu không nhảy số |
+| **A4. BHYT** | A | Tính chi phí BHYT, check-in, XML 130, validator, gửi giám định, báo cáo 19/20/21/79a/80a, BV01 | 2–3 tháng | XML khớp `p_130_xml*` trên ≥ 500 MA_LK; gửi thử thành công |
+| **A5. Liên thông QG** | A | Đơn thuốc QG, Dược QG (GPP), **SKSS (5.17) + liên thông SKBMTE/SKSS**, nghỉ hưởng BHXH + ký số | 1–2 tháng | Đơn thuốc nhận mã; phiếu nhập/xuất lên Dược QG thành công |
+| **A6. Mở rộng** | A | PTTT, VLTL, YHCT, tiêm chủng, CSKH, app bệnh nhân, đặt lịch, ADR/ABC/VEN/sai sót thuốc, báo cáo y tế công (5.17), app quản lý (5.18) | 3–4 tháng | Theo từng phân hệ |
+| **B1–B4** | B | Xem **5B.13** | 5,5–6,5 tháng (song song với A1–A3) | Xem 5B.13 |
+| **R. Báo cáo + Chuyển đổi** | Chung | Kho báo cáo, báo cáo ưu tiên, migrate iHIS, chạy song song, go-live từng cơ sở | 2–3 tháng (song song từ A3) | Đối soát số liệu khớp; nghiệm thu từng cơ sở |
+
+**Tổng ước lượng:** Luồng A khoảng 14–20 tháng để tương đương e.Medical. **Luồng B có thể dùng thật sau khoảng 3,5–4 tháng** (GĐ0 + B1 + B2), nếu chấp nhận câu hỏi KB-7.
+
+**Điều kiện nghiệm thu "giống WinSoft 100%" (xem `docs/parity/README.md`, 5 lớp):** mọi mục trong `winsoft-chuc-nang.csv` thuộc giai đoạn đó phải ở trạng thái *Xong* hoặc *Không làm (có lý do được duyệt)*.
 
 **Kiểm tra trước mỗi lần bàn giao:**
 - `npm run build` và type-check
-- Test đơn vị cho `bhyt-calc`, `xml130`, kho
+- Test đơn vị cho `bhyt-calc`, `xml130`, kho, validator KSK (V1–V10)
 - Test phân quyền (đăng nhập bằng tài khoản từng vai trò)
 - Đối soát với dữ liệu e.Medical.
 
@@ -782,10 +1141,13 @@ Thời gian ước lượng cho đội **2–3 lập trình viên full-stack**. 
 | Q10 | Quy mô đội phát triển và thời hạn mong muốn? | 10 |
 | Q11 | Phòng khám có dịch vụ HIV, sinh, lao, giám định y khoa không (để biết có cần XML 6/9/10/12/15)? | 5.9 |
 | Q12 | Có liên thông Hệ thống tiêm chủng quốc gia không? | 5.12 |
+| KB-1…KB-8 | Câu hỏi riêng của Luồng B | Xem **5B.14** |
 
 ---
 
 ## Phụ lục A: Bảng map form e.Medical sang phân hệ mới
+
+> Bảng dưới đây chỉ là tóm tắt theo nhóm. **Danh mục đầy đủ từng form và từng mục menu** (670 mục) nằm trong `winsoft-danh-muc-chuc-nang.md`, kèm file CSV để theo dõi tiến độ.
 
 Nhóm theo tiền tố tên form (lấy từ `e.Medical.exe`):
 
@@ -801,7 +1163,7 @@ Nhóm theo tiền tố tên form (lấy từ `e.Medical.exe`):
 | `VP_*` (thu tiền, quyển sổ, giá, gói, doanh thu), `His_DSUuDai*`, `His_DSChuongTrinhKM*`, `ConfirmDiscount*`, `LyDoHuyPhieuThu`, `NoInvoice` | 55 | 5.8 Viện phí |
 | `BHYT_*`, `GDBH_*`, `ConfirmPatientBV01*`, `ConfirmReportBV01*`, `BC_BHYT_*`, `His_ChiPhiBHYTTra`, `His_ImportFileXML` | 30 | 5.9 BHYT |
 | `PTTT_*`, `VLTL_*`, `YHCT_*`, `EkipPTTT` | 25 | 5.10 |
-| `KSK_*`, `StartupMedical_CongTy` | 30 | 5.11 KSK |
+| `KSK_*`, `StartupMedical_CongTy` | 30 | **Luồng B** (5B.6.2). Chỉ tham khảo màn hình; nội dung theo mẫu BYT |
 | `TiemChung_*`, `DuyetCapTiemChung`, `ImmMenuTimes` | 4 | 5.12 Tiêm chủng |
 | `App_*`, `His_SchedulesForDoctor`, `His_ChonBacSiLichLamViec`, `His_View_DSHenKhamBenhOnline` | 6 | 5.13 Hẹn khám |
 | `CSKH*`, `KB_SendSMSContent`, `EntryEmail`, `His_NguoiGioiThieu` | 6 | 5.14 CSKH |
@@ -848,7 +1210,8 @@ Nguồn là thư mục `e.Medical/xml/` (178 file). Mỗi báo cáo cần ghi r�
 ```
 viethuong/
 ├── apps/
-│   ├── his/                 # Ứng dụng chính (khởi đầu từ examples/medplum-provider)
+│   ├── his/                 # Luồng A – KCB (khởi đầu từ examples/medplum-provider)
+│   ├── ksk/                 # Luồng B – Khám sức khỏe (ứng dụng riêng, dùng chung component)
 │   ├── kiosk-stt/           # Cấp STT
 │   ├── lcd-display/         # Màn hình gọi số
 │   └── patient-portal/      # App/web bệnh nhân (từ examples/foomedical)
@@ -858,6 +1221,7 @@ viethuong/
 │   ├── bhyt-thong-tuyen/
 │   ├── bhyt-checkin-130/
 │   ├── xml130-build/  xml130-validate/  xml130-submit/
+│   ├── ksk-validate/  ksk-laixe/  ksk-byt/  ky-so/
 │   ├── donthuoc-qg/  duoc-qg/  skbmte-skss/
 │   ├── hoadon-dientu/  sms-zns/
 │   ├── lis-hl7-inbound/
@@ -868,7 +1232,8 @@ viethuong/
 │   ├── bhyt-calc/           # Tính chi phí BHYT (thuần TS, test kỹ)
 │   ├── xml130/              # Mapper FHIR -> XML 130/4750 + validator
 │   ├── terminology/         # Script import danh mục Excel -> CodeSystem/Medication/...
-│   ├── print-templates/     # Mẫu in HTML
+│   ├── ksk-forms/           # Questionnaire/PlanDefinition các mẫu KSK theo thông tư (có phiên bản) + validator V1–V10
+│   ├── print-templates/     # Mẫu in HTML (KCB + giấy KSK)
 │   └── fhir-profiles/       # StructureDefinition/extension VN (FSH)
 ├── migration/
 │   └── ihis-to-fhir/        # Script chuyển dữ liệu iHIS

@@ -1,8 +1,9 @@
 import type { MedplumClient } from '@medplum/core';
 import type { Encounter, Location, Patient, Reference, Task } from '@medplum/fhirtypes';
 import { STT_CODE, STT_CODE_SYSTEM, type ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
-const CORE_URL = import.meta.env.VIETHUONG_CORE_URL || 'http://localhost:4100';
+export { STT_CODE, STT_CODE_SYSTEM };
 
 /** STT trong ngày thường 1…9999; bỏ qua giá trị rác (timestamp % …). */
 function parseSttValue(raw?: string): number | undefined {
@@ -23,8 +24,8 @@ function todayUtc(): string {
 }
 
 /**
- * Số thứ tự trong ngày theo cơ sở (mã CSKCB).
- * Ưu tiên viethuong-core (sequence theo ngày); fallback = max(STT hôm nay) + 1.
+ * Số thứ tự trong ngày theo cơ sở (mã CSKCB) qua viethuong-core (atomic).
+ * Không fallback max+1 (tránh trùng số khi 2 quầy song song).
  */
 export async function nextSttNumber(
   medplum: MedplumClient,
@@ -33,42 +34,18 @@ export async function nextSttNumber(
 ): Promise<string> {
   const day = todayUtc();
   const cskcb = site.cskcbCode;
-
-  if (cskcb) {
-    try {
-      const res = await fetch(`${CORE_URL}/doc-numbers`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ cskcbCode: cskcb, docType: `STT-${day}` }),
-      });
-      if (res.ok) {
-        const body = (await res.json()) as { docNumber: string };
-        const n = parseCoreDocNumber(body.docNumber);
-        if (n != null) return String(n);
-      }
-    } catch {
-      // fall through
-    }
+  if (!cskcb) {
+    throw new Error('Thiếu mã CSKCB — không cấp STT');
   }
 
-  if (!site.organizationId) {
-    return '1';
+  void medplum; // keep signature; core uses App Bearer provider
+  const { postDocNumber } = await import('./core-api');
+  const body = await postDocNumber(cskcb, `STT-${day}`);
+  const n = parseCoreDocNumber(body.docNumber);
+  if (n == null) {
+    throw new Error(`STT core trả số không hợp lệ: ${body.docNumber}`);
   }
-
-  const list = await medplum.searchResources('Task', {
-    code: `${STT_CODE_SYSTEM}|${STT_CODE}`,
-    'authored-on': `ge${day}`,
-    _compartment: `Organization/${site.organizationId}`,
-    _count: 200,
-  });
-
-  let max = 0;
-  for (const task of list) {
-    const raw = task.identifier?.find((id) => id.system === `${STT_CODE_SYSTEM}/number`)?.value;
-    const n = parseSttValue(raw);
-    if (n != null && n > max) max = n;
-  }
-  return String(max + 1);
+  return String(n);
 }
 
 export async function createSttTask(
@@ -100,7 +77,7 @@ export async function createSttTask(
     encounter: encounterRef,
     location: { reference: `Location/${location.id}`, display: location.name },
     meta: {
-      accounts: [site.organizationRef],
+      ...siteMeta(site),
       tag: [
         { system: STT_CODE_SYSTEM, code: kind || 'KCB', display: kind || 'KCB' },
         ...(tags || []),

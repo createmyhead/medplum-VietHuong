@@ -1,0 +1,671 @@
+﻿STT,Tên trong WinSoft,Loại,Luồng,Mục kế hoạch,Phân hệ,Giai đoạn,Cách làm trên Medplum,Ghi chú,Trạng thái
+1,ChangePass,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+2,His_GioiHanPhong_Module,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,Giới hạn phòng/module theo user,Lớp1
+3,His_Login,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+4,His_MenuHIS,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,Menu theo quyền → menu app theo AccessPolicy,Lớp1
+5,His_PhanQuyen,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+6,His_Staff,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+7,His_ViTriNhanVien,Form,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+8,ChangePass,Menu,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+9,PhanQuyen,Menu,Chung,3,"Đăng nhập, người dùng, phân quyền",0,AccessPolicy theo cơ sở + ProjectMembership; quản lý user Medplum,,Lớp1
+10,BackupDatabase,Form,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",Sao lưu DB → backup Postgres/PITR,Lớp1
+11,His_CauHinhHeThong,Form,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+12,His_Config,Form,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+13,His_ThongTinPK,Form,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+14,ReportEditGeneral,Form,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",Sửa mẫu báo cáo → trình sửa mẫu in HTML,Lớp1
+15,CategoryAttach,Menu,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+16,MenuUnitOfService,Menu,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+17,TemplateBM05,Menu,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",Mẫu biểu BM05 – cần xác minh,Lớp1
+18,ThongSoHeThong,Menu,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+19,ThongTinPK,Menu,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,"Cấu hình app, backup hạ tầng, mẫu in HTML",,Lớp1
+20,His_DMKhoaphong,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+21,His_DMPXa,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+22,His_DMQuanHuyen,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+23,His_DMTinhThanh,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+24,His_DMVietTat,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+25,His_DM_CDICD10_YHHD,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+26,His_DSLyDoVaoVien,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+27,His_DanToc,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+28,His_DanhMucCCHN,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+29,His_DonViTinh,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+30,His_ImportFileExcel,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+31,His_NgheNghiep,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+32,His_QuocTich,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+33,His_TrieuChung,Form,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+34,DM_PK_KhaiBaoVietTat,Menu,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+35,DanToc,Menu,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+36,ICD10,Menu,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+37,TrieuChungBenh,Menu,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+38,VietTat,Menu,Chung,4,Danh mục dùng chung,0,CodeSystem/ValueSet + script import Excel,,Lớp1
+39,HSBA_Synchronize,Form,Chung,6.11,Đồng bộ HSBA cloud (Medplum thay thế),0,Không làm lại – dữ liệu đã tập trung trên Medplum,Đồng bộ HSBA lên cloud – Medplum thay thế,Lớp1
+40,Chonphongkham,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+41,His_CapNhatThongTinBN,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+42,His_CapSTTKL_Kham,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+43,His_DSUuTien,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+44,His_DoiTuong,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+45,His_GetSetCardBHYT,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+46,His_GopMaHSBA,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",Gộp hồ sơ trùng (Patient merge),Lớp1
+47,His_KiemTra_QRCCCD,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",Đọc QR CCCD,Lớp1
+48,His_ManHinhSTT_LCD,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",LCD gọi số → apps lcd-display,Lớp1
+49,His_ManHinhSTT_LCD2DaySo,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",LCD 2 dãy số,Lớp1
+50,His_QuetBHYT_CCCD,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+51,His_TiepDonBHYT_New_130_02Cap,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime","Màn hình tiếp đón chính (BHYT + dịch vụ, QĐ 130)",Lớp1
+52,His_TraTheBHYT_CMND,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+53,KB_ShowHistoryReceive,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+54,PatientDetail,Form,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+55,DKKCB,Menu,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",Đăng ký KCB,Lớp1
+56,DoiTuongUuTien,Menu,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+57,PhongKham,Menu,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+58,TiepNhan_NhanBenh,Menu,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",,Lớp1
+59,TiepNhan_ThongKeNhanh,Menu,A,5.1,"Tiếp đón, STT, LCD",A1,"Patient, Coverage, Encounter, Task STT, LCD realtime",Thống kê nhanh tiếp nhận (dashboard),Lớp1
+60,BaoCao_TKeLuotKhamBenh,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+61,BaoCao_ThongKeBenhNhan,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+62,Config_DauHieuSinhTon,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",Cấu hình sinh hiệu bắt buộc,Lớp1
+63,His_ChanDoan,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+64,His_HSBA_HoSo,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+65,His_HSBA_TraCuu,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",Tra cứu HSBA,Lớp1
+66,His_KB_ChuyenKhoaKB,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+67,His_KB_ChuyenPhongThucHien,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+68,His_TheoDoiSinhTon,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+69,His_ViewDeptOfPatient,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+70,HoSoNgoaiTru_DieuChinh_KB,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+71,HoSoNgoaiTru_DieuChinh_MAT,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+72,HoSoNgoaiTru_DieuChinh_RHM,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+73,HoSoNgoaiTru_DieuChinh_TMH,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+74,HoSoNgoaiTru_FileHoSo,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+75,HoSoNgoaiTru_KB,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+76,HoSoNgoaiTru_MAT,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+77,HoSoNgoaiTru_PhieuKham,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+78,HoSoNgoaiTru_RHM,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+79,HoSoNgoaiTru_TMH,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+80,KBSoKhamBenh,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+81,KBTKeSoLuongBenh,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+82,KB_ChiTietDieuTriBN,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+83,KB_DSDongHSBA_ChuaThanhToanVP,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",Hồ sơ đóng nhưng chưa thanh toán,Lớp1
+84,KB_GhiTomTat_HSBA,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+85,KB_Huy_DongHS_DKKham,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+86,KB_Huy_HoSoDKKB,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+87,KB_InDanhSachHoSoNgoaiTru,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+88,KB_PhieuChamSoc_AllowDate,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+89,KB_PhieuDieuTri_AllowDate,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+90,KB_PhieuDieuTri_DSDaNhap,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+91,KB_PhieuPhanUngThuoc,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+92,KB_PhieuTheoDoiTruyenDich,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+93,KB_PhongLuu,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+94,KB_PivotTKeTheoBSY,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+95,KB_TK_ThoiGianLV_BS_KTV,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+96,KB_ThucHienTruyenDich,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+97,KB_TomTatHSSKCaNhan,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",Tóm tắt hồ sơ sức khỏe cá nhân,Lớp1
+98,KB_ViewChiTiet_ICD10_ICD10KT,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",Xem ICD chính/kèm theo,Lớp1
+99,KB_ViewContent,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+100,MedicalPattern,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+101,Rpt_DSDotDieuTri,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+102,Rpt_KetQuaDieuTri,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+103,TheoDoiDauHieuSinhTon,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+104,ThongKeTheoCa,Form,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+105,Diagnosis,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+106,HSBA_TraCuu,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+107,KB_HoSoKhamBenh,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+108,KB_InDSHoSoNgoaiTru,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+109,KB_LuuBenh,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+110,KB_TKTheoBSY,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+111,KB_TKTheoCa,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+112,KB_TruyenDich,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+113,SoKhamBenh,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+114,TKLuotKhamBenh,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+115,TK_DS_ThoiGianLV_BS_KTV,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+116,TKeDaily,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+117,rptThongkeKB,Menu,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,"Encounter, Condition, Observation, Questionnaire chuyên khoa, báo cáo khám",,Lớp1
+118,ChuyenDoiDoiTuong_DVKT_Thuoc,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+119,His_CDTheoPK,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+120,His_DeleteDVKTKhongThucHien,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+121,His_LimitForService,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+122,KB_ChiDinhDichVu,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+123,KB_ChiDinhDichVu_Hen,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+124,KB_ChiDinhDichVu_Truoc,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+125,PopupCancelServiceDetail,Form,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,ServiceRequest + bot-kiem-tra-chi-dinh + ChargeItem,,Lớp1
+126,ChonLoaiXN,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+127,ConfirmDiscount_NguoiGuiMau,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+128,His_NguoiGuiMau,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+129,KBSoXetNghiem,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+130,LabPatternAttach,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+131,Lab_BoXetNghiem,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+132,Lab_DMDonViDo,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+133,Lab_DMOngChuaMau,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+134,Lab_DSBenhNhanGuiMau,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+135,Lab_DS_XuatVTTH_TuTruc,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+136,Lab_DanhSachLayMau_KQ,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+137,Lab_DiaglogKetQuaXNHistory,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+138,Lab_HenTraKetQua,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+139,Lab_LayMau_KetQua_New,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+140,Lab_LoaiTraKetQuaXN,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+141,Lab_MapDichVu_OngMau,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+142,Lab_MapMachine,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,Map chỉ số máy → ConceptMap,Lớp1
+143,Lab_MauKQXN,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+144,Lab_PopLabResult,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+145,Lab_ThongSoXN,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+146,Lab_XuatVTTH_HoaChat,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+147,Rpt_DSGuiMauXN,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+148,XN_BC_ThongKeDoanhThu,Form,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+149,BoXN,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+150,CLS_XuatVTTH,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+151,DMDCXN_QD6061,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,Danh mục XN theo QĐ 6061 – xác minh văn bản,Lớp1
+152,DMMapSample_DV,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+153,DMOngChuaMau,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+154,DonViDo,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+155,Machine,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,Danh mục máy XN → Device,Lớp1
+156,MapTypeResult,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+157,NhapKQXN,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+158,SoXN,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+159,TKGuiMauXetNghiem,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+160,ThongSoXN,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+161,XN_DM_DMLoaiXN,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+162,XN_DM_DMNhomXN,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+163,XN_DSLayMau_KQ,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+164,XN_KetQua,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+165,XN_LayMau,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+166,XN_LayMau_KetQua,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+167,XN_XNDSGuiMau,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+168,bcxn_TKeTaiChinh,Menu,A,5.4,Xét nghiệm (dùng chung cho B),A2,ServiceRequest/Specimen/Observation/DiagnosticReport + Agent HL7,,Lớp1
+169,CapTure,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+170,CaptureDocument,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",Chụp/scan tài liệu BN,Lớp1
+171,CapturePatient,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+172,ChonPhong_MayThucHien,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+173,HIS_XemChiTietAnh,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+174,His_KB_ChuyenPhongDocTraKQ,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+175,His_MauMoTa,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+176,KBSoCDHA,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+177,OpenFileDicom,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",Mở file DICOM → OHIF,Lớp1
+178,Pacs_CTScanner,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+179,Pacs_DanhMucMay,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+180,Pacs_DienTim_TDCN,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+181,Pacs_DoMatDoXuong,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+182,Pacs_KhaiBaoSoLuongFilm,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+183,Pacs_MRI,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+184,Pacs_NoiSoiGeneral,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+185,Pacs_OpenFileSave,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+186,Pacs_SieuAmGeneral,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+187,Pacs_XQuang,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+188,Pacs_XQuang_Browser,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",Duyệt ảnh X-quang → OHIF,Lớp1
+189,ViewImage,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+190,ViewImage_Edit,Form,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+191,CDHA_DienTim,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+192,CDHA_DoMatDoXuong,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+193,CDHA_MRI,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+194,CDHA_NoiSoi,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+195,CDHA_SieuAm,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+196,CDHA_XQuang,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+197,MauMoTa,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+198,Pacs_KhaiBaoSoLuongFilm,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+199,Scanner,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",Scan giấy tờ → DocumentReference,Lớp1
+200,SoCDHA,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+201,XQuang,Menu,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,"DicomStudy/OHIF, Media (capture web), DiagnosticReport",,Lớp1
+202,DiUngThuoc,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+203,HIS_KeToaThuocTuTruc_PK,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+204,HIS_KeToaThuocTuTruc_VTTH_CLS,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),Xuất VTTH tủ trực cho CLS,Lớp1
+205,His_LoiDan,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+206,His_XemToaThuocCu,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+207,His_XemToaThuocCu_YHCT,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+208,KB_DiUng,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+209,KB_KeToaThuoc,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+210,KB_KeToaThuoc_DongY,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+211,KB_KeToaThuoc_MuaNgoai,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+212,KB_KeToaThuoc_TrucTiep,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+213,KB_XuatThuocTuTruc_BN,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+214,PL_KeToaThuoc,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+215,ThongKeDuyetToaBS,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+216,ThongKeToaBS,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+217,ToaBacSiPK,Form,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+218,BCThongKeToaThuocKhongNhan,Menu,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+219,DMToaMau,Menu,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+220,KB_XuatThuocTuTruc,Menu,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+221,LoiDan,Menu,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+222,TKToaThuocBS,Menu,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+223,TKToathuoc,Menu,A,5.6,Kê toa thuốc,A3,MedicationRequest + cảnh báo (DetectedIssue),,Lớp1
+224,BaoCao_NXT_CT,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+225,BaoCao_NXT_TH,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+226,BaoCao_NXT_TH_DuyetBV01,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+227,BaoCao_ThongKeThuocSuDung,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+228,BaoCao_TonToiThieu,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+229,ChonKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+230,ChonKho_Multi,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+231,ChonKho_Phong,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+232,CoSoTuTruc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+233,DDDonViTinh,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+234,Duoc_BCThuocKhangSinh,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+235,Duoc_BangKeChiTietThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+236,Duoc_BangKeThuocTuTruc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+237,Duoc_BangKeThuocXB,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+238,Duoc_BaoCaoLaiSuat,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+239,Duoc_CachDung,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+240,Duoc_CapNhatToaThuocBanLe,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+241,Duoc_CapPhatToa,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+242,Duoc_CapPhatToaDongY,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+243,Duoc_CapPhatToa_TayY_DongY,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+244,Duoc_ChotSoLieuKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+245,Duoc_ChotSoLieuKhoChiTiet,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+246,Duoc_DMChuyenMon,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+247,Duoc_DMDuongDung,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+248,Duoc_DMThuoc_VTTH,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+249,Duoc_DanhMucDonViThau,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+250,Duoc_DanhMucKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+251,Duoc_DanhSachDuyetThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+252,Duoc_DieuChinhSoLuongKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+253,Duoc_DinhMucHoaChatXN,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+254,Duoc_DuTruKhoCap,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+255,Duoc_DuTruKhoCapDuyet,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+256,Duoc_HangSanXuat,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+257,Duoc_HoanTraKhoChan,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+258,Duoc_HoanTraNCC,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+259,Duoc_HoanTra_DuyetPhieuHT,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+260,Duoc_HoanTra_LapPhieuHT,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+261,Duoc_KiemKeKho_ChuyenTon,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+262,Duoc_NhaCungCap,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+263,Duoc_NhapKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+264,Duoc_NuocSanXuat,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+265,Duoc_PhanLoaiThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+266,Duoc_PhanNhomThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+267,Duoc_ShipmentDateEnd,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",Cảnh báo lô sắp hết hạn,Lớp1
+268,Duoc_TTHoatChat,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+269,Duoc_TheKhoChiTiet,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+270,Duoc_ThongKeSoNhapHang,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+271,Duoc_ThongKeThuocXuatHaoPhiKhoaPhong,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+272,Duoc_ThongKeToaDuyetKhongCapPhat,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+273,Duoc_ToaMau,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+274,Duoc_XemTonTreo,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",Tồn treo (đã kê chưa xuất),Lớp1
+275,Duoc_XuatBanLe_HoanTraThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+276,Duoc_XuatBanLe_KeToa,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+277,Duoc_XuatBanLe_KeToa_DongY_PhieuThu,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+278,Duoc_XuatBanLe_KeToa_PhieuThu,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+279,Duoc_XuatBanLe_PhieuThu,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+280,Duoc_XuatChuyenKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+281,Duoc_XuatHaoPhiKhoaPhong,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+282,Duoc_XuatSuDungNoiBo,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+283,DuyetToaThuocBHYT,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+284,DuyetToaThuocDongY,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+285,DuyetToa_BHYT_DV_DongY_MultiKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+286,DuyetToa_BHYT_DV_MultiKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+287,THBangKeNhapXuatThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+288,TKeBanThuoc,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+289,TheKho,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+290,UpdateInventory,Form,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",Cập nhật tồn → viethuong-core,Lớp1
+291,BaoCaoHaoPhiKP,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+292,BaoCaoKhangSinh,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+293,BaoCaoThongKeSoNhapHang,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+294,ChuyenKho,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+295,CoSoTuTruc,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+296,DMCachDung,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+297,DMDVT,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+298,DMDuongDung,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+299,DMKho,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+300,DMPhanLoai,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+301,DMPhanNhom,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+302,DMThuoc,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+303,DMThuocChuyenMon,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+304,DM_DonViThau,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+305,DinhMucHoaChat,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+306,HD_Losx,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",Hóa đơn / lô sản xuất thuốc,Lớp1
+307,HSX,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+308,HoanTraKho,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+309,HoanTraNCC,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+310,KeToaNhaThuoc,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+311,NCC,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+312,NSX,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+313,NT_KeToa,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+314,NT_KeToa_InPhieu,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+315,NT_NhanHoanTraThuoc,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+316,NT_XuatKho_InPhieu,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+317,NXTChiTiet,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+318,NXTTongHop,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+319,NXTTongHop_NguonDuyetBHYT,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+320,NhapKho,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+321,THThongKeNhap,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+322,TKDuyetToaThuocBS,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+323,TKThuocXB,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+324,TKThuoctutruc,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+325,TheKho,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+326,TonToiThieu,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+327,XNDuyetVTTH,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+328,XuatDuocNoiBo,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+329,XuatKho_InPhieu,Menu,A,5.7,"Dược, kho, nhà thuốc",A3,"viethuong-core (ledger, lô, FEFO) + MedicationDispense/SupplyDelivery",,Lớp1
+330,BaoCao_ThongKeDoanhThu,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+331,ConfirmDiscountDoctorDone,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+332,ConfirmDiscountDoctorPointed,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+333,ConfirmDiscountIntro,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+334,DelPhieu,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+335,His_ChiTietUuDai,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Chi tiết ưu đãi,Lớp1
+336,His_DMNhomIn_Thuoc_VienPhi,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+337,His_DSChuongTrinhKM,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+338,His_DSChuongTrinhKMChiTiet,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+339,His_DSUuDaiTuSi,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Ưu đãi tu sĩ,Lớp1
+340,His_DSUuDai_NhanGiftCode,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Gift code,Lớp1
+341,His_ViewXacNhan_NhanGiftCode,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+342,KB_ChiDinhDichVu_UuDai,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+343,LyDoHuyPhieuThu,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+344,NoInvoice,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Không xuất hóa đơn / ghi chú hóa đơn,Lớp1
+345,VP_BangKeChiPhiDV_TienKhamKeToan,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+346,VP_BangKeHDNgay,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+347,VP_BangKeHDTamUng,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+348,VP_BangKeTrongNgay,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+349,VP_ChonQuyenSo,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+350,VP_DMDichVu,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+351,VP_DMGia,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+352,VP_DMGoi,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+353,VP_DMLoai,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+354,VP_DMNhom,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+355,VP_DMNhomCK_BYT,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Nhóm chuyên khoa BYT,Lớp1
+356,VP_DMNhomHeThong,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+357,VP_DoanhSoKhoaPhong,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+358,VP_DoanhThuBSChiDinh,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+359,VP_DoanhThuBSThucHien,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+360,VP_DoanhThuBS_KhamBenh_ChiDinh,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+361,VP_DoanhThuTheoDV,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+362,VP_DoanhThu_GoiKham,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+363,VP_GioiHanChiDinhCungDV,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+364,VP_GioiHanThoiGianChiDinh,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+365,VP_KhaiBaoDVKTBatBuocKetQua,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+366,VP_KhaiBaoGhiChuDVKT,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+367,VP_KhaiBao_MaChiSo_CLS,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+368,VP_KhaiBao_ThoiGianThucHienDVKT,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+369,VP_MapChiTietDVKT_KhuyenMai,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+370,VP_MapDVThanhToanDot,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Thanh toán theo đợt,Lớp1
+371,VP_MapDanhMucMayCLS,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+372,VP_PhieuThuTien,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+373,VP_PhieuThuTienTamUng,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+374,VP_PhieuThuTien_KT,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+375,VP_QuyenSo,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+376,VP_ThongKeDoanhThuNgay,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+377,VP_ThongKeDoanhThuTheoUser,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+378,VP_TinhTien,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+379,VP_VTTHKemTheo,Form,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+380,AmountVirtual,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Chưa rõ nghĩa (số tiền ảo?) – cần hỏi người dùng,Lớp1
+381,BangKeHD,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+382,BangKeTrongNgay,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+383,DMLoaiVP,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+384,GioihanChidinh,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+385,GoiVP,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+386,KB_KhuyenMai,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+387,KhaiBaoChiTiet_ChuongTrinhUuDai,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+388,KhaiBaoChuongTrinhUuDai,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+389,KhaiBaoDanhSachNhanGiftCode,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+390,KhaiBaoDanhSachUuDai,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+391,Khaibaogia,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+392,LoaiVP,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+393,NhomIn,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+394,NhomVP,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+395,NhomVP_HT,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+396,TKeDoanhThu,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+397,TU_BaoCao,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Báo cáo tạm ứng,Lớp1
+398,VP_CanhBaoGhiChuDV,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+399,VP_GioiHanDVKTChiDinhCung,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+400,VP_GioiHanTGChiDinh,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+401,VP_KhaiBaoDVKTBatBuocCoKQ,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+402,VP_KhaiBaoMaChiSo_CLS,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+403,VP_KhaiBaoQSo,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+404,VP_MapDanhMucMayCLS,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+405,VP_NhomCKBYT,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+406,VP_NhomInDVKT,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+407,VP_PhieuThu,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+408,VP_PhieuThuTamUng,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+409,VP_ThoiGianThucHienDVKT,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",,Lớp1
+410,VP_XuatHDDT,Menu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,"ChargeItem/Invoice + viethuong-core (quyển sổ, cash_ledger) + HĐĐT",Xuất hóa đơn điện tử,Lớp1
+411,BC_BHYT_19_20_21_79_80_TE,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+412,BC_BHYT_BangKeDVThem_BV01,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+413,BC_BHYT_TKChiPhiKCB_ICD,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+414,BHYT_ChiTietKQCLS,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+415,BHYT_ChiTietKQXN,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+416,BHYT_DienBienLamSang,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+417,BHYT_QD130_DanhSach_CheckIn,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Check-in QĐ 130 khi tiếp nhận,Lớp1
+418,BHYT_UploadHSGDBHYT,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+419,BHYT_UploadHSGDBHYT_130,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Gửi XML 130 lên cổng giám định,Lớp1
+420,BHYT_UploadHSGDBHYT_130_HSSK_VNeID,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Gửi dữ liệu HSSK/VNeID,Lớp1
+421,ConfirmPatientBV01_KhamBenh_130,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+422,ConfirmPatientBV01_KhamBenh_130_DaInBV01,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+423,ConfirmPatientBV01_TrungGio_DVKT,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Cảnh báo trùng giờ DVKT (validator),Lớp1
+424,ConfirmPatientBV01_VP_130,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+425,ConfirmReportBV01_CapNhat_NgayVaoRa,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+426,ConfirmReportBV01_GDBH_130,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+427,Duoc_DMThuocBHYT,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+428,Duoc_DMThuoc_VTTH_BHYT,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+429,GDBH_CapNhatHSGuiGD,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+430,GDBH_CapNhat_ThuocDuyetBv01,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+431,GDBH_DSChinhSuaHSBADaGuiBV01,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+432,GDBH_DanhSach,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+433,GDBH_DanhSachBenhNhanTachToaThuoc,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Tách toa BHYT/dịch vụ,Lớp1
+434,GDBH_UploadALL,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+435,GDBH_UploadALL_QD130,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+436,GetHistoryPatients,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+437,His_BC_Popupdate,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+438,His_BC_Popupdate_QTBHYT,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+439,His_ChiPhiBHYTTra,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+440,His_DMDungTuyen,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+441,His_DMKhoaphongBHYT,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+442,His_DMQuyenLoi,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+443,His_ImportFileXML,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Import XML (danh mục/hồ sơ) → script import,Lớp1
+444,His_KCBBD,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+445,His_KiemTraThongTuyenBHYT,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Tra cứu thông tuyến cổng BHXH → Bot,Lớp1
+446,His_TiLeBHYT,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+447,His_ViewHistorySerialBHYT,Form,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+448,VP_DMDichVuBHYT,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+449,VP_DMNhomBHYT,Form,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+450,BHYT_DMDV,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+451,BHYT_DMKP,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+452,BHYT_DMNhomBHYT,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+453,BHYT_DMPTTT,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+454,BHYT_DMThuoc,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+455,BHYT_DSChinhSuaHSBA,Menu,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+456,DMQuyenLoi,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+457,GioiHanBHYTChiTra,Menu,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Giới hạn BHYT chi trả theo DV/thuốc,Lớp1
+458,KhaiBaoDMDungTuyen,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,,Lớp1
+459,NhanTraBHYT,Menu,A,5.9,"BHYT, giám định, XML 130",A4,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Nhận/trả thẻ BHYT,Lớp1
+460,ThauBHYT,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Thông tin thầu thuốc BHYT,Lớp1
+461,TiLeCoQuanBHYT,Menu,A,5.9,"BHYT, giám định, XML 130",0,Bot BHYT + @viethuong/xml130 + bhyt-calc; danh mục BHYT ở Phần I,Tỷ lệ thanh toán theo cơ quan BHYT,Lớp1
+462,His_DM_CDICD10_YHCT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+463,HoSoNgoaiTru_YHCT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+464,KBSo_PhauThuat,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+465,KB_PhieuLuongGia_PHCN,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",Phiếu lượng giá PHCN,Lớp1
+466,KB_VLTL_XemThongSoKyThuat,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+467,PTTT_DMLoai,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+468,PTTT_EkipPTTT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+469,PTTT_MauTuongTrinhPTTT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+470,PTTT_ThucHien,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+471,VLTL_DMCuongDo,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+472,VLTL_MapThongSoKT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+473,VLTL_PTTT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+474,VLTL_ThucHien,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+475,VLTL_ThucHien_Old,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",—,"Procedure, CarePlan, CodeSystem huyệt/vùng",Bản cũ – không làm lại,Không làm
+476,VLTL_VungDieuTri_Ben,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+477,VLTL_VungDieuTri_ViTri,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+478,VP_KhaiBaoDVKT_PTTTXM5,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+479,VungRang,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",Sơ đồ răng (RHM),Lớp1
+480,YHCT_DMHuyetCoThe,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+481,YHCT_DM_VungCoThe,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+482,YHCT_MapDVKT_PhacDoHuyet,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+483,YHCT_PTTT,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+484,YHCT_ThucHien,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+485,YHCT_VLTL_ThucHien_Orthers,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+486,YHCT_View_PhacDoHuyet,Form,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+487,PTTT_ThuThuat,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+488,PTTT_TuongTrinh,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+489,SoThuThuat,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+490,ThuThuat,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+491,VLTL,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+492,VLTL_CuongDo,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+493,VLTL_ThongSoKT,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+494,VLTL_VungDieuTri_Ben,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+495,VLTL_VungDieuTri_ViTri,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+496,VP_KhaiBaoDVKT_PTTTXML5,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+497,YHCT,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+498,YHCT_DMHuyet,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+499,YHCT_DMTheBenh,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",Danh mục thể bệnh YHCT,Lớp1
+500,YHCT_DM_VungCoThe,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+501,YHCT_KhaiMau_DBThucHien,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+502,YHCT_MapDVKT_PhatDoHuyet,Menu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,"Procedure, CarePlan, CodeSystem huyệt/vùng",,Lớp1
+503,DuyetCapTiemChung,Form,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+504,ImmMenuTimes,Form,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+505,KB_TKeDanhSachHenTiemChung,Form,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+506,TiemChung_ThucHien,Form,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+507,KB_TimVaccin,Menu,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+508,TC_LichTC,Menu,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+509,TC_TiemChung,Menu,A,5.12,Tiêm chủng,A6,"Immunization, ImmunizationRecommendation, kho vaccine",,Lớp1
+510,App_ChiTietHenKB,Form,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+511,App_LichHenKB,Form,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+512,His_ChonBacSiLichLamViec,Form,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+513,His_SchedulesForDoctor,Form,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+514,His_View_DSHenKhamBenhOnline,Form,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+515,HSBA_Online,Menu,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",HSBA online – app bệnh nhân (5.13),Lớp1
+516,Hen_QLyLichHen,Menu,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+517,KH_DSDangKyKham,Menu,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+518,LichKhamBS,Menu,A,5.13,"Hẹn khám, đặt lịch online, app",A6,"Schedule/Appointment, react-scheduling, app bệnh nhân",,Lớp1
+519,CSKHListSendSMS,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+520,CSKH_DSBenhNhanTiepNhan,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+521,EntryEmail,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+522,HSBA_SendEmail,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+523,His_NguoiGioiThieu,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+524,KB_RelationPatient,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,Quan hệ người thân → RelatedPerson,Lớp1
+525,KB_SendSMSContent,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+526,MenuRelationPatient,Form,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,Quan hệ người thân,Lớp1
+527,KH_SendMail,Menu,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+528,KH_SendSMS,Menu,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,Communication + Bot SMS/ZNS/email,,Lớp1
+529,BC_KB_SoNghiHuongBHXH,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+530,His_ChuyenVien,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+531,His_DMDonVi_CapGiayNghiHuongBHXH,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+532,KB_BienBanHoiChan,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+533,KB_BienBanTuVong,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+534,KB_GiayXinRaVien,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+535,KB_InGiayChuyenTuyen,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+536,KB_ToaGhiThongTinNghiBHXH,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+537,Rpt_DSChuyenVien,Form,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+538,KB_TKChuyenVien,Menu,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+539,SoNghiHuongBHXH,Menu,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,Composition + DocumentReference + ký số,,Lớp1
+540,CacPhanTichLienQuanABC,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+541,Duoc_ATC_ICD10,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+542,Duoc_DMATC,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+543,PTABCVENbyChungLoai,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+544,PTABCVENbyValue,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+545,PTABCbyChungLoai,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+546,PTABCbyValue,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+547,PatientsADR,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+548,PhanTich,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+549,PhanTichABC,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+550,PhanTichADR,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+551,PhanTichATC,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+552,PhanTichChiSoGeneral,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+553,PhanTichChiSoKeDon,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+554,PhanTichChiSoSuDungTrongBenhVien,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+555,PhanTichChiSoSuDungTrongBenhVienTungNgay,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+556,PhanTichChiSoToanDien,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+557,PhanTichMaTranABCVEN,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+558,PhanTichNABC,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+559,PhanTichSST,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,Phân tích sai sót thuốc,Lớp1
+560,PhanTichTyLeSuDungThuocNoiVaNgoai,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+561,PhanTichTyLeSuDungThuocNoiVaNgoaiByValue,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+562,PhanTichVENbyChungLoai,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+563,PhanTichVenByTime,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+564,PhanTichVenbyValue,Form,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+565,DMATC,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+566,DMATC_ICD,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+567,PTADR,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+568,PTVenABC_PTABC,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+569,PTVenABC_PTChiSo,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+570,PTVenABC_PTVenABC,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,,Lớp1
+571,SaiSotThuoc,Menu,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,Báo cáo trên kho dữ liệu; ADR/sai sót = AdverseEvent,Báo cáo sai sót thuốc (AdverseEvent),Lớp1
+572,DonThuocQG_LTDonThuocPK,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+573,DonThuocQG_LTDonThuocPK_KeDon,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+574,DuocQG_DMThuoc_KetNoiDuocQG,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+575,DuocQG_LTDuocQG_DonThuocPK,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+576,DuocQG_LTDuocQG_PhieuNhap,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+577,DuocQG_LTDuocQG_PhieuXuat,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+578,DuocQG_LTDuocQG_ToaThuocBanLe,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+579,DuocQG_Map_DMThuoc_DuocQG,Form,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,Map danh mục thuốc ↔ Dược QG (Items_DuocQG_Map),Lớp1
+580,DQG_DMThuoc,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+581,DQG_LTDonThuoc,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+582,DQG_LTHoaDonBanLeGPP,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,Liên thông hóa đơn bán lẻ nhà thuốc GPP,Lớp1
+583,DQG_LTPhieuNhapGPP,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+584,DQG_LTPhieuXuatGPP,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+585,DQG_MapDanhMucThuocHIS,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+586,DuocQG_DonThuoc,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+587,DuocQG_MapDanhMucThuocHIS,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+588,LKDuLieuQG_LTDonThuoc,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+589,LTDuocQG_DMThuoc,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+590,LTDuocQG_LienThongPhieuNhapTuCoSoGPP,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+591,LTDuocQG_LienThongPhieuXuatTuCoSoGPP,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+592,LTDuocQG_ToaThuocBanLe,Menu,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,Bot liên thông + sync_queue; map mã thuốc,,Lớp1
+593,KBSoDe,Form,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+594,KBSoKhamThai,Form,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+595,KBSoPhaThai,Form,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+596,KBSode,Form,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+597,KB_SKSS,Menu,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Sổ/báo cáo SKSS → liên thông SKBMTE/SKSS (6.5),Lớp1
+598,SoKhamThai,Menu,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+599,SoPhaThai,Menu,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+600,SoSinhDe,Menu,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+601,BC_DMDC_BenhTruyenNhiem,Form,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Báo cáo bệnh truyền nhiễm,Lớp1
+602,His_DMTNTT,Form,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Danh mục tai nạn thương tích,Lớp1
+603,KB_BC_TK_KCB_7925_TT_142013,Form,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Thống kê KCB TT 14/2013 – kiểm tra còn hiệu lực,Lớp1
+604,KB_BC_TK_KCB_TT_142013_New2020,Form,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Thống kê KCB theo TT 14/2013 (bản 2020) – kiểm tra còn hiệu lực,Lớp1
+605,KB_TK_DanhsachTNTT,Form,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+606,KB_ThongTinTNTT,Form,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Ghi nhận tai nạn thương tích,Lớp1
+607,KB_BTNGD,Menu,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Báo cáo bệnh truyền nhiễm gây dịch,Lớp1
+608,KB_HDKCB,Menu,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Báo cáo hoạt động KCB,Lớp1
+609,KB_TNTT,Menu,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+610,TK_DS_TNTT,Menu,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,,Lớp1
+611,TK_KCB_ThongTu14_2013,Menu,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,Bot tổng hợp + báo cáo theo biểu mẫu quy định; liên thông nếu có,Thống kê KCB TT 14/2013 – kiểm tra còn hiệu lực,Lớp1
+612,App_LienThong_ThongKeDoanhThuNgay,Form,A,5.18,"App quản lý, tiện ích khác",A6,Tiện ích riêng / dashboard quản lý,Liên thông doanh thu ngày lên app quản lý,Lớp1
+613,VP_PhieuGiuXe,Form,A,5.18,"App quản lý, tiện ích khác",A6,Tiện ích riêng / dashboard quản lý,In phiếu giữ xe (tiện ích),Lớp1
+614,BC_AppMobile_LTBaoCaoTKDTNgay,Menu,A,5.18,"App quản lý, tiện ích khác",A6,Tiện ích riêng / dashboard quản lý,Liên thông doanh thu ngày lên app quản lý,Lớp1
+615,HoSoNgoaiTru_KSK_CTy,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",Phiếu KSK công ty → mẫu KSK định kỳ BYT,Lớp1
+616,KBSo_KSK_ThongKe_DVKSK,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+617,KB_ChiDinhDichVu_KSK_CDThem,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+618,KSK_BC_BangKe_ChiPhiPhatSinhHangNgay,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+619,KSK_BC_DSNVChiDinhCLSThem,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+620,KSK_BC_DSNhanVienChuaDuyetHSKham,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+621,KSK_BC_DanhSachKSKTQ,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+622,KSK_BC_SoXetNghiem,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+623,KSK_BC_TheoDoiCongNoKH,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+624,KSK_BC_TongHopKQCLS_BenhLy,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+625,KSK_ChucVu,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+626,KSK_Company,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+627,KSK_DMGoiKSK,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+628,KSK_DMPhongNhanVienCongTy,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+629,KSK_DMPhongThucHien_DVKT,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+630,KSK_DanhSachHopDong,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+631,KSK_DanhSachKSK_TienSuBenh,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+632,KSK_DongBoHIS,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",Đồng bộ KSK↔HIS – không cần (cùng hệ thống),Lớp1
+633,KSK_DuyetChiTietGoiDVNhanVien,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+634,KSK_DuyetHS_KSK_NhanVien,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+635,KSK_HopDong,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+636,KSK_InHoSoTraKetQua,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",In hồ sơ KSK → Giấy KSK theo mẫu TT 25/2026 + ký số,Lớp1
+637,KSK_Lab_DiaglogKetQuaXNHistory,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+638,KSK_Lab_KetQuaNew_Result,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+639,KSK_Lab_LayMau,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+640,KSK_Lab_TemplateResult,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+641,KSK_NhapTienSuBenhChiTiet,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+642,KSK_PayContract,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+643,KSK_ThemMoiNhanVien_FileExcel,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+644,StartupMedical_CongTy,Form,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",Khởi tạo KSK công ty,Lớp1
+645,KB_KSK_TienSuBenh,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+646,KSK_BC_CongNo,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+647,KSK_BC_DSChiPhiPhatSinh,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+648,KSK_BC_DSKQXetNghiem,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+649,KSK_BC_DSNVXepTheoPL,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+650,KSK_BC_DSNV_ChuaDuyetHS,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+651,KSK_BC_DSNV_KSKTongQuat,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+652,KSK_DMChucVu,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+653,KSK_DMGoiKSK,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+654,KSK_DMPhong,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+655,KSK_DongBo_DMHIS,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",Đồng bộ danh mục KSK↔HIS – không cần,Lớp1
+656,KSK_InHoSoKetQua,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+657,KSK_KhaiBaoHD,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+658,KSK_XN_LayMau,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+659,KSK_XN_TraKQ,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+660,TK_CDDV_KSK,Menu,B,5B,Khám sức khỏe,B1–B2,"Làm lại THEO MẪU BYT (TT 32/2023 sửa đổi TT 25/2026, TT 36/2024); form WinSoft chỉ tham khảo màn hình",,Lớp1
+661,App_ChiTietHenKB_CreateControl,Form,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+662,ExcelPathName,Form,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+663,ExcelTest,Form,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+664,TestControl,Form,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+665,TheEndReceive,Form,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+666,WaitingProcess,Form,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+667,Edit,Menu,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+668,Exit,Menu,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+669,Logout,Menu,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm
+670,XuatExcel,Menu,—,—,Thành phần giao diện / test (không phải chức năng),—,Không chuyển (thành phần giao diện/test),,Không làm

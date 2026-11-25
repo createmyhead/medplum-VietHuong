@@ -1,9 +1,12 @@
 import http from 'node:http';
 import { URL } from 'node:url';
 import pg from 'pg';
+import { corsHeaders, resolveCaller, resolveCskcb } from './auth.mjs';
 
 const port = Number(process.env.PORT || 4100);
 const databaseUrl = process.env.DATABASE_URL || 'postgres://viethuong:viethuong@localhost:5433/viethuong_core';
+/** Dev-only: skip Bearer when MEDPLUM unreachable. Never set in production. */
+const AUTH_OPTIONAL = process.env.CORE_AUTH_OPTIONAL === '1';
 
 const pool = new pg.Pool({ connectionString: databaseUrl, max: 5 });
 
@@ -32,47 +35,66 @@ async function nextDocNumber(client, cskcbCode, docType) {
   return `${docType}-${cskcbCode}-${year}-${n}`;
 }
 
-function sendJson(res, status, body) {
+function sendJson(req, res, status, body) {
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
-    'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET,POST,OPTIONS',
-    'access-control-allow-headers': 'content-type',
+    ...corsHeaders(req),
   });
-  res.end(JSON.stringify(body));
+  res.end(status === 204 ? '' : JSON.stringify(body ?? {}));
 }
 
 const server = http.createServer(async (req, res) => {
+  const reply = (status, body) => sendJson(req, res, status, body);
   try {
     if (req.method === 'OPTIONS') {
-      return sendJson(res, 204, {});
+      return reply(204, {});
     }
 
     const url = new URL(req.url || '/', `http://localhost:${port}`);
     const pathName = url.pathname;
 
     if (req.method === 'GET' && pathName === '/health') {
-      return sendJson(res, 200, { ok: true, service: 'viethuong-core', phase: '7' });
+      return reply(200, { ok: true, service: 'viethuong-core', phase: '7', auth: !AUTH_OPTIONAL });
+    }
+
+    let caller = await resolveCaller(req, pool);
+    if (!caller && AUTH_OPTIONAL) {
+      caller = { isSystemWide: true, organizationIds: [], cskcbCodes: [] };
+    }
+    if (!caller) {
+      return reply(401, { error: 'Authorization Bearer (Medplum access token) required' });
+    }
+
+    function cskcbOrForbid(requested) {
+      return resolveCskcb(caller, requested);
     }
 
     if (req.method === 'GET' && pathName === '/sites') {
+      if (caller.isSystemWide) {
+        const { rows } = await pool.query(
+          'SELECT cskcb_code, name, fhir_org_id FROM site ORDER BY cskcb_code'
+        );
+        return reply(200, rows);
+      }
       const { rows } = await pool.query(
-        'SELECT cskcb_code, name, fhir_org_id FROM site ORDER BY cskcb_code'
+        'SELECT cskcb_code, name, fhir_org_id FROM site WHERE cskcb_code = ANY($1::text[]) ORDER BY cskcb_code',
+        [caller.cskcbCodes]
       );
-      return sendJson(res, 200, rows);
+      return reply(200, rows);
     }
 
     if (req.method === 'POST' && pathName === '/doc-numbers') {
       const body = await readJson(req);
-      if (!body.cskcbCode || !body.docType) {
-        return sendJson(res, 400, { error: 'cskcbCode and docType required' });
+      const cskcbCode = resolveCskcb(caller, body.cskcbCode);
+      if (!cskcbCode || !body.docType) {
+        return reply(400, { error: 'docType required; cskcbCode must match membership site' });
       }
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        const docNumber = await nextDocNumber(client, body.cskcbCode, body.docType);
+        const docNumber = await nextDocNumber(client, cskcbCode, body.docType);
         await client.query('COMMIT');
-        return sendJson(res, 201, { docNumber });
+        return reply(201, { docNumber, cskcbCode, createdBy: caller.profileRef || caller.email });
       } catch (err) {
         await client.query('ROLLBACK');
         throw err;
@@ -83,35 +105,41 @@ const server = http.createServer(async (req, res) => {
 
     // --- GĐ3: Kho ---
     if (req.method === 'GET' && pathName === '/warehouses') {
-      const cskcb = url.searchParams.get('cskcbCode');
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
+      if (!cskcb) return reply(403, { error: 'cskcbCode required' });
       const { rows } = await pool.query(
         `SELECT id, code, name, wh_type FROM warehouse WHERE cskcb_code = $1 ORDER BY code`,
         [cskcb]
       );
-      return sendJson(res, 200, rows);
+      return reply( 200, rows);
     }
 
     if (req.method === 'GET' && pathName === '/stock') {
-      const cskcb = url.searchParams.get('cskcbCode');
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       const wh = url.searchParams.get('warehouseCode') || 'le';
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      const itemCode = url.searchParams.get('itemCode') || url.searchParams.get('medicationCode') || '';
+      if (!cskcb) return reply(403, { error: 'cskcbCode not allowed for membership' });
+      // WinSoft procView_SoLuongTonKho: ItemCode, ItemName, DateEnd, TotalQuantityEnd, Shipment, UnitPrice, SalesPrice
       const { rows } = await pool.query(
-        `SELECT medication_code, medication_name, lot_number, expiry_date,
+        `SELECT medication_code AS "ItemCode", medication_name AS "ItemName",
+                lot_number AS "Shipment", expiry_date AS "DateEnd",
+                qty_on_hand AS "TotalQuantityEnd",
+                unit_cost AS "UnitPrice", sell_price AS "SalesPrice",
+                medication_code, medication_name, lot_number, expiry_date,
                 qty_on_hand, unit_cost, sell_price, warehouse_code
          FROM inventory_lot
          WHERE cskcb_code = $1 AND warehouse_code = $2 AND qty_on_hand > 0
-         ORDER BY medication_code, expiry_date NULLS LAST`,
-        [cskcb, wh]
+           AND ($3 = '' OR medication_code = $3)
+         ORDER BY medication_name NULLS LAST, expiry_date NULLS LAST`,
+        [cskcb, wh, itemCode]
       );
-      return sendJson(res, 200, rows);
+      return reply( 200, rows);
     }
 
     /** Nhập kho NCC (tăng tồn + ledger). */
     if (req.method === 'POST' && pathName === '/stock/receive') {
       const body = await readJson(req);
       const {
-        cskcbCode,
         warehouseCode = 'le',
         medicationCode,
         medicationName,
@@ -121,8 +149,9 @@ const server = http.createServer(async (req, res) => {
         unitCost = 0,
         sellPrice = 0,
       } = body;
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
       if (!cskcbCode || !medicationCode || !lotNumber || !(qty > 0)) {
-        return sendJson(res, 400, { error: 'cskcbCode, medicationCode, lotNumber, qty>0 required' });
+        return reply(403, { error: 'cskcb allowed + medicationCode, lotNumber, qty>0 required' });
       }
       const client = await pool.connect();
       try {
@@ -159,7 +188,7 @@ const server = http.createServer(async (req, res) => {
           [cskcbCode, warehouseCode, medicationCode, lotNumber, qty, docNumber]
         );
         await client.query('COMMIT');
-        return sendJson(res, 201, { docNumber, medicationCode, lotNumber, qty });
+        return reply( 201, { docNumber, medicationCode, lotNumber, qty });
       } catch (err) {
         await client.query('ROLLBACK');
         throw err;
@@ -175,14 +204,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathName === '/stock/issue') {
       const body = await readJson(req);
       const {
-        cskcbCode,
         warehouseCode = 'le',
         medicationCode,
         qty,
         refFhir,
       } = body;
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
       if (!cskcbCode || !medicationCode || !(qty > 0)) {
-        return sendJson(res, 400, { error: 'cskcbCode, medicationCode, qty>0 required' });
+        return reply(403, { error: 'cskcb allowed + medicationCode, qty>0 required' });
       }
       const client = await pool.connect();
       try {
@@ -214,7 +243,7 @@ const server = http.createServer(async (req, res) => {
         }
         if (remain > 0) {
           await client.query('ROLLBACK');
-          return sendJson(res, 409, {
+          return reply( 409, {
             error: `Không đủ tồn FEFO (thiếu ${remain})`,
             medicationCode,
             requested: qty,
@@ -230,7 +259,7 @@ const server = http.createServer(async (req, res) => {
           );
         }
         await client.query('COMMIT');
-        return sendJson(res, 201, { docNumber, medicationCode, allocations });
+        return reply( 201, { docNumber, medicationCode, allocations });
       } catch (err) {
         await client.query('ROLLBACK');
         throw err;
@@ -243,15 +272,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathName === '/stock/adjust') {
       const body = await readJson(req);
       const {
-        cskcbCode,
         warehouseCode = 'le',
         medicationCode,
         lotNumber,
         qtyOnHand,
         reason = 'KIEM_KE',
       } = body;
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
       if (!cskcbCode || !medicationCode || !lotNumber || qtyOnHand == null || qtyOnHand < 0) {
-        return sendJson(res, 400, { error: 'cskcbCode, medicationCode, lotNumber, qtyOnHand>=0 required' });
+        return reply(403, { error: 'cskcb allowed + medicationCode, lotNumber, qtyOnHand>=0 required' });
       }
       const client = await pool.connect();
       try {
@@ -264,7 +293,7 @@ const server = http.createServer(async (req, res) => {
         );
         if (!rows.length) {
           await client.query('ROLLBACK');
-          return sendJson(res, 404, { error: 'Không thấy lô' });
+          return reply( 404, { error: 'Không thấy lô' });
         }
         const prev = Number(rows[0].qty_on_hand);
         const next = Number(qtyOnHand);
@@ -289,7 +318,176 @@ const server = http.createServer(async (req, res) => {
           ]
         );
         await client.query('COMMIT');
-        return sendJson(res, 201, { docNumber, prev, next, reason });
+        return reply( 201, { docNumber, prev, next, reason });
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+
+    /**
+     * Hoàn trả NCC (WinSoft Duoc_HoanTraNCC) — giảm tồn lô, ghi HOAN_NCC.
+     * Body: { cskcbCode, warehouseCode?, medicationCode, lotNumber, qty, nccName? }
+     */
+    if (req.method === 'POST' && pathName === '/stock/return-ncc') {
+      const body = await readJson(req);
+      const {
+        warehouseCode = 'le',
+        medicationCode,
+        lotNumber,
+        qty,
+        nccName = '',
+      } = body;
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
+      if (!cskcbCode || !medicationCode || !lotNumber || !(qty > 0)) {
+        return reply(403, { error: 'cskcb + medicationCode + lotNumber + qty>0 required' });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query(
+          `SELECT id, qty_on_hand FROM inventory_lot
+           WHERE cskcb_code=$1 AND warehouse_code=$2 AND medication_code=$3 AND lot_number=$4
+           FOR UPDATE`,
+          [cskcbCode, warehouseCode, medicationCode, lotNumber]
+        );
+        if (!rows.length) {
+          await client.query('ROLLBACK');
+          return reply(404, { error: 'Không thấy lô' });
+        }
+        const prev = Number(rows[0].qty_on_hand);
+        if (qty > prev) {
+          await client.query('ROLLBACK');
+          return reply(400, { error: `Tồn ${prev} < SL hoàn ${qty}` });
+        }
+        const next = prev - Number(qty);
+        await client.query(`UPDATE inventory_lot SET qty_on_hand = $1 WHERE id = $2`, [
+          next,
+          rows[0].id,
+        ]);
+        const docNumber = await nextDocNumber(client, cskcbCode, 'HOAN_NCC');
+        await client.query(
+          `INSERT INTO stock_movement
+             (cskcb_code, warehouse_code, medication_code, lot_number, qty_in, qty_out, doc_type, doc_number)
+           VALUES ($1,$2,$3,$4,0,$5,'HOAN_NCC',$6)`,
+          [cskcbCode, warehouseCode, medicationCode, lotNumber, qty, docNumber]
+        );
+        await client.query('COMMIT');
+        return reply(201, { docNumber, prev, next, nccName: nccName || undefined });
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+
+    /**
+     * Chuyển kho FEFO (WinSoft Duoc_XuatChuyenKho / ChuyenKho / HoanTraKho).
+     * Body: { cskcbCode, fromWarehouse, toWarehouse, medicationCode, qty }
+     */
+    if (req.method === 'POST' && pathName === '/stock/transfer') {
+      const body = await readJson(req);
+      const {
+        fromWarehouse = 'chan',
+        toWarehouse = 'le',
+        medicationCode,
+        qty,
+      } = body;
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
+      if (
+        !cskcbCode ||
+        !medicationCode ||
+        !(qty > 0) ||
+        !fromWarehouse ||
+        !toWarehouse ||
+        fromWarehouse === toWarehouse
+      ) {
+        return reply(403, {
+          error: 'cskcb + medicationCode + qty>0 + from≠to warehouse required',
+        });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows: lots } = await client.query(
+          `SELECT id, lot_number, expiry_date, qty_on_hand, medication_name, unit_cost, sell_price
+           FROM inventory_lot
+           WHERE cskcb_code = $1 AND warehouse_code = $2 AND medication_code = $3 AND qty_on_hand > 0
+           ORDER BY expiry_date NULLS LAST, created_at
+           FOR UPDATE`,
+          [cskcbCode, fromWarehouse, medicationCode]
+        );
+        let remain = Number(qty);
+        const allocations = [];
+        for (const lot of lots) {
+          if (remain <= 0) break;
+          const take = Math.min(Number(lot.qty_on_hand), remain);
+          await client.query(
+            `UPDATE inventory_lot SET qty_on_hand = qty_on_hand - $1 WHERE id = $2`,
+            [take, lot.id]
+          );
+          await client.query(
+            `INSERT INTO inventory_lot
+               (cskcb_code, warehouse_code, medication_code, medication_name, lot_number,
+                expiry_date, qty_on_hand, unit_cost, sell_price)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+             ON CONFLICT (cskcb_code, warehouse_code, medication_code, lot_number)
+             DO UPDATE SET
+               qty_on_hand = inventory_lot.qty_on_hand + EXCLUDED.qty_on_hand,
+               medication_name = COALESCE(EXCLUDED.medication_name, inventory_lot.medication_name)`,
+            [
+              cskcbCode,
+              toWarehouse,
+              medicationCode,
+              lot.medication_name || medicationCode,
+              lot.lot_number,
+              lot.expiry_date || null,
+              take,
+              Number(lot.unit_cost) || 0,
+              Number(lot.sell_price) || 0,
+            ]
+          );
+          allocations.push({
+            lotNumber: lot.lot_number,
+            expiryDate: lot.expiry_date,
+            qty: take,
+          });
+          remain -= take;
+        }
+        if (remain > 0) {
+          await client.query('ROLLBACK');
+          return reply(409, {
+            error: `Không đủ tồn kho nguồn (thiếu ${remain})`,
+            medicationCode,
+            fromWarehouse,
+          });
+        }
+        const docNumber = await nextDocNumber(client, cskcbCode, 'CHUYEN_KHO');
+        for (const a of allocations) {
+          await client.query(
+            `INSERT INTO stock_movement
+               (cskcb_code, warehouse_code, medication_code, lot_number, qty_in, qty_out, doc_type, doc_number)
+             VALUES ($1,$2,$3,$4,0,$5,'CHUYEN_KHO_OUT',$6)`,
+            [cskcbCode, fromWarehouse, medicationCode, a.lotNumber, a.qty, docNumber]
+          );
+          await client.query(
+            `INSERT INTO stock_movement
+               (cskcb_code, warehouse_code, medication_code, lot_number, qty_in, qty_out, doc_type, doc_number)
+             VALUES ($1,$2,$3,$4,$5,0,'CHUYEN_KHO_IN',$6)`,
+            [cskcbCode, toWarehouse, medicationCode, a.lotNumber, a.qty, docNumber]
+          );
+        }
+        await client.query('COMMIT');
+        return reply(201, {
+          docNumber,
+          medicationCode,
+          fromWarehouse,
+          toWarehouse,
+          allocations,
+        });
       } catch (err) {
         await client.query('ROLLBACK');
         throw err;
@@ -300,10 +498,10 @@ const server = http.createServer(async (req, res) => {
 
     /** Báo cáo NXT (nhập/xuất/tồn theo movement). */
     if (req.method === 'GET' && pathName === '/stock/nxt') {
-      const cskcb = url.searchParams.get('cskcbCode');
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       const from = url.searchParams.get('from') || new Date().toISOString().slice(0, 10);
       const to = url.searchParams.get('to') || from;
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      if (!cskcb) return reply(403, { error: 'cskcbCode not allowed for membership' });
       const { rows } = await pool.query(
         `SELECT medication_code, lot_number, doc_type, doc_number,
                 qty_in, qty_out, at, warehouse_code
@@ -320,14 +518,13 @@ const server = http.createServer(async (req, res) => {
         summary[k].qtyIn += Number(r.qty_in);
         summary[k].qtyOut += Number(r.qty_out);
       }
-      return sendJson(res, 200, { from, to, lines: rows, summary: Object.values(summary) });
+      return reply( 200, { from, to, lines: rows, summary: Object.values(summary) });
     }
 
     // --- GĐ3: Viện phí / phiếu thu / tạm ứng / hoàn ---
     if (req.method === 'POST' && pathName === '/cash/receipt') {
       const body = await readJson(req);
       const {
-        cskcbCode,
         amount,
         encounterId,
         invoiceId,
@@ -336,8 +533,9 @@ const server = http.createServer(async (req, res) => {
         symbol,
         bookType = 'thu',
       } = body;
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
       if (!cskcbCode || !(amount > 0)) {
-        return sendJson(res, 400, { error: 'cskcbCode and amount>0 required' });
+        return reply(403, { error: 'cskcb allowed and amount>0 required' });
       }
       const sym = symbol || (bookType === 'tam_ung' ? 'TU' : bookType === 'hoan' ? 'HT' : 'PT');
       const direction = bookType === 'hoan' ? 'O' : 'I';
@@ -353,13 +551,13 @@ const server = http.createServer(async (req, res) => {
         );
         if (!books.length) {
           await client.query('ROLLBACK');
-          return sendJson(res, 400, { error: `Chưa có quyển sổ ${sym}/${bookType}` });
+          return reply( 400, { error: `Chưa có quyển sổ ${sym}/${bookType}` });
         }
         const book = books[0];
         const next = Number(book.current_no) + 1;
         if (next > Number(book.to_no)) {
           await client.query('ROLLBACK');
-          return sendJson(res, 409, { error: 'Quyển sổ đã hết số' });
+          return reply( 409, { error: 'Quyển sổ đã hết số' });
         }
         await client.query(`UPDATE receipt_book SET current_no = $1 WHERE id = $2`, [
           next,
@@ -390,7 +588,7 @@ const server = http.createServer(async (req, res) => {
           ]
         );
         await client.query('COMMIT');
-        return sendJson(res, 201, {
+        return reply( 201, {
           receiptNo,
           docNumber,
           amount,
@@ -408,8 +606,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathName === '/cash/today') {
-      const cskcb = url.searchParams.get('cskcbCode');
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
+      if (!cskcb) return reply(403, { error: 'cskcbCode required' });
       const { rows } = await pool.query(
         `SELECT doc_number, amount, method, patient_display, posted_at, status, direction, book_type
          FROM cash_ledger
@@ -418,15 +616,15 @@ const server = http.createServer(async (req, res) => {
          LIMIT 100`,
         [cskcb]
       );
-      return sendJson(res, 200, rows);
+      return reply( 200, rows);
     }
 
     /** Số dư tạm ứng theo Encounter (TU vào − HT ra). */
     if (req.method === 'GET' && pathName === '/cash/advance-balance') {
-      const cskcb = url.searchParams.get('cskcbCode');
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       const encounterId = url.searchParams.get('encounterId');
       if (!cskcb || !encounterId) {
-        return sendJson(res, 400, { error: 'cskcbCode and encounterId required' });
+        return reply(403, { error: 'cskcbCode/encounterId required or not allowed' });
       }
       const { rows } = await pool.query(
         `SELECT
@@ -440,7 +638,7 @@ const server = http.createServer(async (req, res) => {
       const advances = Number(rows[0].advances);
       const refunds = Number(rows[0].refunds);
       const paid = Number(rows[0].paid);
-      return sendJson(res, 200, {
+      return reply( 200, {
         advances,
         refunds,
         paid,
@@ -450,10 +648,10 @@ const server = http.createServer(async (req, res) => {
 
     // --- GĐ5: sync_queue liên thông QG ---
     if (req.method === 'GET' && pathName === '/sync/queue') {
-      const cskcb = url.searchParams.get('cskcbCode');
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       const status = url.searchParams.get('status');
       const channel = url.searchParams.get('channel');
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      if (!cskcb) return reply(403, { error: 'cskcbCode not allowed for membership' });
       const params = [cskcb];
       let sql = `SELECT id, channel, ref_type, ref_id, status, remote_id, message, attempts, created_at, updated_at, payload_json
          FROM sync_queue WHERE cskcb_code = $1`;
@@ -467,20 +665,21 @@ const server = http.createServer(async (req, res) => {
       }
       sql += ' ORDER BY created_at DESC LIMIT 100';
       const { rows } = await pool.query(sql, params);
-      return sendJson(res, 200, rows);
+      return reply( 200, rows);
     }
 
     if (req.method === 'POST' && pathName === '/sync/enqueue') {
       const body = await readJson(req);
-      if (!body.cskcbCode || !body.channel) {
-        return sendJson(res, 400, { error: 'cskcbCode and channel required' });
+      const enqueueCskcb = cskcbOrForbid(body.cskcbCode);
+      if (!enqueueCskcb || !body.channel) {
+        return reply(403, { error: 'cskcb allowed and channel required' });
       }
       const { rows } = await pool.query(
         `INSERT INTO sync_queue (cskcb_code, channel, ref_type, ref_id, payload_json, status, remote_id, message, attempts)
          VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9)
          RETURNING id, channel, status, remote_id, message, created_at`,
         [
-          body.cskcbCode,
+          enqueueCskcb,
           body.channel,
           body.refType || null,
           body.refId || null,
@@ -491,12 +690,12 @@ const server = http.createServer(async (req, res) => {
           body.attempts ?? 0,
         ]
       );
-      return sendJson(res, 201, rows[0]);
+      return reply( 201, rows[0]);
     }
 
     if (req.method === 'POST' && pathName === '/sync/update') {
       const body = await readJson(req);
-      if (!body.id) return sendJson(res, 400, { error: 'id required' });
+      if (!body.id) return reply( 400, { error: 'id required' });
       const { rows } = await pool.query(
         `UPDATE sync_queue
          SET status = COALESCE($2, status),
@@ -516,13 +715,13 @@ const server = http.createServer(async (req, res) => {
           body.payload != null ? JSON.stringify(body.payload) : null,
         ]
       );
-      if (!rows[0]) return sendJson(res, 404, { error: 'not found' });
-      return sendJson(res, 200, rows[0]);
+      if (!rows[0]) return reply( 404, { error: 'not found' });
+      return reply( 200, rows[0]);
     }
 
     if (req.method === 'GET' && pathName === '/sync/stats') {
-      const cskcb = url.searchParams.get('cskcbCode');
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
+      if (!cskcb) return reply(403, { error: 'cskcbCode required' });
       const { rows } = await pool.query(
         `SELECT channel, status, COUNT(*)::int AS n
          FROM sync_queue WHERE cskcb_code = $1
@@ -530,20 +729,20 @@ const server = http.createServer(async (req, res) => {
          ORDER BY channel, status`,
         [cskcb]
       );
-      return sendJson(res, 200, { cskcbCode: cskcb, rows });
+      return reply( 200, { cskcbCode: cskcb, rows });
     }
 
     if (req.method === 'GET' && pathName === '/sync/item') {
       const id = url.searchParams.get('id');
-      if (!id) return sendJson(res, 400, { error: 'id required' });
+      if (!id) return reply( 400, { error: 'id required' });
       const { rows } = await pool.query(
         `SELECT id, cskcb_code, channel, ref_type, ref_id, status, remote_id, message, attempts,
                 created_at, updated_at, payload_json
          FROM sync_queue WHERE id = $1`,
         [id]
       );
-      if (!rows[0]) return sendJson(res, 404, { error: 'not found' });
-      return sendJson(res, 200, rows[0]);
+      if (!rows[0]) return reply( 404, { error: 'not found' });
+      return reply( 200, rows[0]);
     }
 
     // —— Map Dược QG ——
@@ -552,13 +751,13 @@ const server = http.createServer(async (req, res) => {
         `SELECT medication_code, ma_duoc_qg, ten_thuoc, updated_at
          FROM duoc_qg_map ORDER BY medication_code`
       );
-      return sendJson(res, 200, rows);
+      return reply( 200, rows);
     }
 
     if (req.method === 'POST' && pathName === '/duoc-qg/map') {
       const body = await readJson(req);
       if (!body.medicationCode || !body.maDuocQg) {
-        return sendJson(res, 400, { error: 'medicationCode and maDuocQg required' });
+        return reply( 400, { error: 'medicationCode and maDuocQg required' });
       }
       const { rows } = await pool.query(
         `INSERT INTO duoc_qg_map (medication_code, ma_duoc_qg, ten_thuoc)
@@ -570,14 +769,14 @@ const server = http.createServer(async (req, res) => {
          RETURNING medication_code, ma_duoc_qg, ten_thuoc, updated_at`,
         [String(body.medicationCode).toUpperCase(), body.maDuocQg, body.tenThuoc || null]
       );
-      return sendJson(res, 200, rows[0]);
+      return reply( 200, rows[0]);
     }
 
     // --- GĐ7: báo cáo ---
     if (req.method === 'GET' && pathName === '/reports/revenue') {
-      const cskcb = url.searchParams.get('cskcbCode');
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       const day = url.searchParams.get('day') || new Date().toISOString().slice(0, 10);
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      if (!cskcb) return reply(403, { error: 'cskcbCode not allowed for membership' });
       const { rows } = await pool.query(
         `SELECT book_type, direction, COUNT(*)::int AS n, COALESCE(SUM(amount),0)::float AS total
          FROM cash_ledger
@@ -592,13 +791,13 @@ const server = http.createServer(async (req, res) => {
       const chi = rows
         .filter((r) => r.direction === 'O')
         .reduce((s, r) => s + Number(r.total), 0);
-      return sendJson(res, 200, { cskcbCode: cskcb, day, lines: rows, thu, chi, net: thu - chi });
+      return reply( 200, { cskcbCode: cskcb, day, lines: rows, thu, chi, net: thu - chi });
     }
 
     if (req.method === 'GET' && pathName === '/reports/expiry') {
-      const cskcb = url.searchParams.get('cskcbCode');
+      const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       const withinDays = Number(url.searchParams.get('withinDays') || 180);
-      if (!cskcb) return sendJson(res, 400, { error: 'cskcbCode required' });
+      if (!cskcb) return reply(403, { error: 'cskcbCode not allowed for membership' });
       const { rows } = await pool.query(
         `SELECT medication_code, medication_name, lot_number, expiry_date, qty_on_hand,
                 (expiry_date - CURRENT_DATE) AS days_to_expiry, warehouse_code
@@ -609,13 +808,129 @@ const server = http.createServer(async (req, res) => {
          LIMIT 200`,
         [cskcb, withinDays]
       );
-      return sendJson(res, 200, { cskcbCode: cskcb, withinDays, rows });
+      return reply( 200, { cskcbCode: cskcb, withinDays, rows });
     }
 
-    sendJson(res, 404, { error: 'not found' });
+    // --- KCB DV: reserve / release / return ---
+    if (req.method === 'POST' && pathName === '/stock/reserve') {
+      const body = await readJson(req);
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
+      const warehouseCode = body.warehouseCode || 'le';
+      const { medicationCode, qty, refFhir } = body;
+      if (!cskcbCode || !medicationCode || !(qty > 0)) {
+        return reply(403, { error: 'cskcb + medicationCode + qty>0 required' });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows: lots } = await client.query(
+          `SELECT COALESCE(SUM(qty_on_hand),0)::float AS on_hand FROM inventory_lot
+           WHERE cskcb_code=$1 AND warehouse_code=$2 AND medication_code=$3`,
+          [cskcbCode, warehouseCode, medicationCode]
+        );
+        const { rows: held } = await client.query(
+          `SELECT COALESCE(SUM(qty),0)::float AS held FROM stock_reserve
+           WHERE cskcb_code=$1 AND warehouse_code=$2 AND medication_code=$3 AND status='held'`,
+          [cskcbCode, warehouseCode, medicationCode]
+        );
+        const available = Number(lots[0].on_hand) - Number(held[0].held);
+        if (available < Number(qty)) {
+          await client.query('ROLLBACK');
+          return reply(409, { error: `Không đủ tồn để giữ (còn ${available})`, medicationCode });
+        }
+        const docNumber = await nextDocNumber(client, cskcbCode, 'GIU_KHO');
+        await client.query(
+          `INSERT INTO stock_reserve (cskcb_code, warehouse_code, medication_code, qty, ref_fhir, status)
+           VALUES ($1,$2,$3,$4,$5,'held')`,
+          [cskcbCode, warehouseCode, medicationCode, qty, refFhir || null]
+        );
+        await client.query('COMMIT');
+        return reply(201, { docNumber, reserved: Number(qty) });
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+
+    if (req.method === 'POST' && pathName === '/stock/release-reserve') {
+      const body = await readJson(req);
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
+      const warehouseCode = body.warehouseCode || 'le';
+      if (!cskcbCode || !body.medicationCode) {
+        return reply(403, { error: 'cskcb + medicationCode required' });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        let remain = Number(body.qty || 0);
+        const { rows } = await client.query(
+          `SELECT id, qty FROM stock_reserve
+           WHERE cskcb_code=$1 AND warehouse_code=$2 AND medication_code=$3 AND status='held'
+             AND ($4::text IS NULL OR ref_fhir = $4)
+           ORDER BY created_at FOR UPDATE`,
+          [cskcbCode, warehouseCode, body.medicationCode, body.refFhir || null]
+        );
+        for (const row of rows) {
+          if (remain <= 0 && body.qty) break;
+          await client.query(
+            `UPDATE stock_reserve SET status='released', updated_at=now() WHERE id=$1`,
+            [row.id]
+          );
+          remain -= Number(row.qty);
+        }
+        const docNumber = await nextDocNumber(client, cskcbCode, 'HUY_GIU');
+        await client.query('COMMIT');
+        return reply(201, { docNumber });
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+
+    if (req.method === 'POST' && pathName === '/stock/return') {
+      const body = await readJson(req);
+      const cskcbCode = cskcbOrForbid(body.cskcbCode);
+      const warehouseCode = body.warehouseCode || 'le';
+      const { medicationCode, lotNumber, qty, refFhir, reason } = body;
+      if (!cskcbCode || !medicationCode || !lotNumber || !(qty > 0)) {
+        return reply(403, { error: 'cskcb + medicationCode + lotNumber + qty>0 required' });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(
+          `INSERT INTO inventory_lot
+             (cskcb_code, warehouse_code, medication_code, medication_name, lot_number, qty_on_hand, unit_cost, sell_price)
+           VALUES ($1,$2,$3,$3,$4,$5,0,0)
+           ON CONFLICT (cskcb_code, warehouse_code, medication_code, lot_number)
+           DO UPDATE SET qty_on_hand = inventory_lot.qty_on_hand + EXCLUDED.qty_on_hand`,
+          [cskcbCode, warehouseCode, medicationCode, lotNumber, qty]
+        );
+        const docNumber = await nextDocNumber(client, cskcbCode, 'HOAN_THUOC');
+        await client.query(
+          `INSERT INTO stock_movement
+             (cskcb_code, warehouse_code, medication_code, lot_number, qty_in, qty_out, doc_type, doc_number, ref_fhir)
+           VALUES ($1,$2,$3,$4,$5,0,'HOAN_THUOC',$6,$7)`,
+          [cskcbCode, warehouseCode, medicationCode, lotNumber, qty, docNumber, refFhir || reason || null]
+        );
+        await client.query('COMMIT');
+        return reply(201, { docNumber });
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+
+    reply( 404, { error: 'not found' });
   } catch (err) {
     console.error(err);
-    sendJson(res, 500, { error: err.message || 'internal error' });
+    reply( 500, { error: err.message || 'internal error' });
   }
 });
 

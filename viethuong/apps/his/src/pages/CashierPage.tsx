@@ -4,6 +4,7 @@ import {
   Button,
   Group,
   NumberInput,
+  Select,
   Stack,
   Table,
   Text,
@@ -14,8 +15,20 @@ import { showNotification } from '@mantine/notifications';
 import type { ChargeItem, Encounter } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useState } from 'react';
+import { openPrintHtml, renderPhieuThuHtml } from '@viethuong/print-templates';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { advanceBalance, listCashToday, postCashReceipt } from '../lib/core-api';
+import { isFeatureEnabled } from '../lib/feature-flags';
+import { refundCharges } from '../lib/refunds';
+import {
+  applyUuDaiAmount,
+  findProgramByGift,
+  listUuDaiPrograms,
+  saveUuDaiProgram,
+  type UuDaiProgram,
+} from '../lib/uu-dai';
+import { issueHddtStub } from '../lib/hddt';
+import { loadVpLimits, saveVpLimits, type VpLimitConfig } from '../lib/vp-limits';
 import {
   ensureEncounterCharges,
   listBillableEncounterIds,
@@ -50,6 +63,19 @@ export function CashierPage(): React.JSX.Element {
   const [queue, setQueue] = useState<
     { encounterId: string; subject?: string; billableCount: number; totalVnd: number }[]
   >([]);
+  const [payMethod, setPayMethod] = useState<string | null>('tien-mat');
+  const [quyenSo, setQuyenSo] = useState<string | null>('PT');
+  const showVietQr = isFeatureEnabled('vietqr_payos');
+  const [programs, setPrograms] = useState<UuDaiProgram[]>([]);
+  const [programId, setProgramId] = useState<string | null>(null);
+  const [giftCode, setGiftCode] = useState('');
+  const [uuPercent, setUuPercent] = useState(0);
+  const [ctCode, setCtCode] = useState('KM-DEMO');
+  const [ctName, setCtName] = useState('Giảm 10% dịch vụ');
+  const [ctPercent, setCtPercent] = useState<number | string>(10);
+  const [ctGift, setCtGift] = useState('VH10');
+  const [vpLimits, setVpLimits] = useState<VpLimitConfig>();
+  const [vpBasicId, setVpBasicId] = useState<string>();
 
   const reloadQueue = useCallback(async () => {
     if (!site?.organizationId) {
@@ -58,6 +84,11 @@ export function CashierPage(): React.JSX.Element {
     }
     try {
       setQueue(await listBillableEncounterIds(medplum, site));
+      try {
+        setPrograms(await listUuDaiPrograms(medplum, site));
+      } catch {
+        setPrograms([]);
+      }
       if (site.cskcbCode) {
         try {
           setReceipts(await listCashToday(site.cskcbCode));
@@ -75,6 +106,19 @@ export function CashierPage(): React.JSX.Element {
     const t = window.setInterval(() => void reloadQueue(), 12000);
     return () => window.clearInterval(t);
   }, [reloadQueue]);
+
+  useEffect(() => {
+    if (!site?.organizationId) return;
+    let cancelled = false;
+    void loadVpLimits(medplum, site).then((r) => {
+      if (cancelled) return;
+      setVpLimits(r.values);
+      setVpBasicId(r.basic?.id);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [medplum, site]);
 
   const refreshAdvance = async (eid: string): Promise<void> => {
     if (!site?.cskcbCode) return;
@@ -106,6 +150,20 @@ export function CashierPage(): React.JSX.Element {
     }
   };
 
+  const applyGift = (): void => {
+    const hit = findProgramByGift(programs, giftCode);
+    if (!hit) {
+      showNotification({ color: 'yellow', message: 'Gift code không khớp CT nào' });
+      return;
+    }
+    setProgramId(hit.id || hit.code);
+    setUuPercent(hit.percent);
+    showNotification({
+      color: 'teal',
+      message: `Áp ${hit.name} (−${hit.percent}%)`,
+    });
+  };
+
   const markPaid = async (): Promise<void> => {
     if (!site?.cskcbCode) {
       showNotification({ color: 'red', message: 'Thiếu mã CSKCB' });
@@ -114,6 +172,9 @@ export function CashierPage(): React.JSX.Element {
     try {
       const toPay = charges.filter((c) => c.status === 'billable');
       let amount = sumChargesVnd(toPay);
+      if (uuPercent > 0) {
+        amount = applyUuDaiAmount(amount, uuPercent);
+      }
       const credit = advBal?.balance || 0;
       if (credit > 0 && amount > 0) {
         const use = Math.min(credit, amount);
@@ -125,10 +186,10 @@ export function CashierPage(): React.JSX.Element {
           cskcbCode: site.cskcbCode,
           amount,
           encounterId: encounter?.id,
-          method: 'tien-mat',
+          method: payMethod || 'tien-mat',
           patientDisplay: encounter?.subject?.display,
           bookType: 'thu',
-          symbol: 'PT',
+          symbol: quyenSo || 'PT',
         });
         receiptNo = receipt.receiptNo;
       }
@@ -140,6 +201,57 @@ export function CashierPage(): React.JSX.Element {
         title: receiptNo ? `Phiếu ${receiptNo}` : 'Đã thu (trừ tạm ứng)',
         message: 'Mở khóa CLS/toa (R1/R3)',
       });
+      if (receiptNo && site) {
+        try {
+          openPrintHtml(
+            renderPhieuThuHtml({
+              cskcbName: site.organizationRef.display || 'Việt Hương',
+              receiptNo,
+              patientName: encounter?.subject?.display || '',
+              amount: amount > 0 ? amount : sumChargesVnd(toPay),
+              method:
+                payMethod === 'chuyen-khoan'
+                  ? 'Chuyển khoản'
+                  : payMethod === 'the'
+                    ? 'Thẻ'
+                    : 'Tiền mặt',
+              lines: toPay.map((c) => ({
+                name: c.code?.text || 'Hạng mục',
+                amount: c.priceOverride?.value || 0,
+              })),
+            })
+          );
+        } catch {
+          /* popup blocked */
+        }
+      }
+      void reloadQueue();
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
+
+  const refundPaid = async (): Promise<void> => {
+    if (!site?.cskcbCode || !encounter?.id) return;
+    const billed = charges.filter((c) => c.status === 'billed');
+    if (!billed.length) {
+      showNotification({ color: 'orange', message: 'Không có dòng đã thu để hoàn' });
+      return;
+    }
+    const reason = window.prompt('Lý do hoàn tiền (bắt buộc):');
+    if (!reason?.trim()) return;
+    const amount = sumChargesVnd(billed);
+    try {
+      const r = await refundCharges(medplum, {
+        site,
+        encounterId: encounter.id,
+        charges: billed,
+        amount,
+        patientDisplay: encounter.subject?.display,
+        reason: reason.trim(),
+      });
+      showNotification({ color: 'teal', title: r.receiptNo, message: 'Đã hoàn tiền' });
+      await load(encounter.id);
       void reloadQueue();
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
@@ -188,9 +300,11 @@ export function CashierPage(): React.JSX.Element {
   return (
     <Stack gap="md" maw={960}>
       <div>
-        <Title order={2}>Thu ngân</Title>
+        <Title order={2}>Thu ngân / viện phí</Title>
         <Text c="dimmed" size="sm">
-          {site.organizationRef.display} · CSKCB {site.cskcbCode || '—'} · PT / TU / HT (GĐ3)
+          WinSoft VP_ThuTien · bảng kê · PT / TU / HT · {site.organizationRef.display} · CSKCB{' '}
+          {site.cskcbCode || '—'}
+          {!showVietQr ? ' · VietQR ẩn (sau parity)' : ''}
         </Text>
       </div>
 
@@ -319,18 +433,105 @@ export function CashierPage(): React.JSX.Element {
       </Table>
 
       {charges.length > 0 && (
-        <Group justify="space-between">
-          <Text fw={700} size="lg">
-            Tổng: {total.toLocaleString('vi-VN')} ₫
-            {unpaid.length ? ` · còn ${unpaid.length} dòng chưa thu` : ' · đã thu đủ'}
-            {advBal && advBal.balance > 0
-              ? ` · trừ tạm ứng còn thu ${Math.max(0, sumChargesVnd(unpaid) - advBal.balance).toLocaleString('vi-VN')}₫`
-              : ''}
-          </Text>
-          <Button color="teal" disabled={!unpaid.length} onClick={() => void markPaid()}>
-            Thu tiền / ghi sổ PT
-          </Button>
-        </Group>
+        <Stack gap="sm">
+          <Group align="flex-end">
+            <Select
+              label="CT ưu đãi (KhaiBaoChuongTrinhUuDai)"
+              clearable
+              data={programs.map((p) => ({
+                value: p.id || p.code,
+                label: `${p.name} (−${p.percent}%)`,
+              }))}
+              value={programId}
+              onChange={(v) => {
+                setProgramId(v);
+                const p = programs.find((x) => (x.id || x.code) === v);
+                setUuPercent(p?.percent || 0);
+              }}
+              w={280}
+            />
+            <TextInput
+              label="Gift code"
+              value={giftCode}
+              onChange={(e) => setGiftCode(e.currentTarget.value)}
+              w={140}
+            />
+            <Button variant="light" onClick={applyGift}>
+              Áp gift
+            </Button>
+          </Group>
+          <Group grow>
+            <Select
+              label="Hình thức thanh toán (VP_ThuTien)"
+              data={[
+                { value: 'tien-mat', label: 'Tiền mặt' },
+                { value: 'chuyen-khoan', label: 'Chuyển khoản' },
+                { value: 'the', label: 'Thẻ' },
+                ...(showVietQr ? [{ value: 'vietqr', label: 'VietQR (PayOS)' }] : []),
+              ]}
+              value={payMethod}
+              onChange={setPayMethod}
+            />
+            <Select
+              label="Quyển sổ (VP_ChonQuyenSo / VP_QuyenSo)"
+              data={[
+                { value: 'PT', label: 'PT — Phiếu thu' },
+                { value: 'PT2', label: 'PT2 — Quyển 2' },
+                { value: 'BL', label: 'BL — Bán lẻ' },
+              ]}
+              value={quyenSo}
+              onChange={setQuyenSo}
+            />
+          </Group>
+          <Group justify="space-between">
+            <Text fw={700} size="lg">
+              Tổng: {total.toLocaleString('vi-VN')} ₫
+              {uuPercent > 0
+                ? ` · sau ưu đãi ${applyUuDaiAmount(total, uuPercent).toLocaleString('vi-VN')}₫ (−${uuPercent}%)`
+                : ''}
+              {unpaid.length ? ` · còn ${unpaid.length} dòng chưa thu` : ' · đã thu đủ'}
+              {advBal && advBal.balance > 0
+                ? ` · trừ tạm ứng còn thu ${Math.max(0, applyUuDaiAmount(sumChargesVnd(unpaid), uuPercent) - advBal.balance).toLocaleString('vi-VN')}₫`
+                : ''}
+            </Text>
+            <Group>
+              <Button
+                variant="default"
+                disabled={!charges.some((c) => c.status === 'billed')}
+                onClick={() => void refundPaid()}
+              >
+                Hoàn tiền (đã thu)
+              </Button>
+              <Button color="teal" disabled={!unpaid.length} onClick={() => void markPaid()}>
+                Thu tiền / ghi sổ PT
+              </Button>
+              <Button
+                variant="light"
+                disabled={!encounter || !charges.some((c) => c.status === 'billed')}
+                onClick={async () => {
+                  if (!site || !encounter) return;
+                  try {
+                    const billed = charges.filter((c) => c.status === 'billed');
+                    const b = await issueHddtStub(medplum, site, {
+                      encounter,
+                      amountVnd: sumChargesVnd(billed),
+                      patientDisplay: encounter.subject?.display,
+                    });
+                    showNotification({
+                      color: 'teal',
+                      title: 'HDDT stub (VP_XuatHDDT)',
+                      message: b.code?.text || b.id,
+                    });
+                  } catch (err) {
+                    showNotification({ color: 'red', message: (err as Error).message });
+                  }
+                }}
+              >
+                Xuất HDDT
+              </Button>
+            </Group>
+          </Group>
+        </Stack>
       )}
 
       {receipts.length > 0 && (
@@ -365,6 +566,105 @@ export function CashierPage(): React.JSX.Element {
           </Table>
         </>
       )}
+
+      {vpLimits && (
+        <>
+          <Title order={4} mt="md">
+            Giới hạn chỉ định / nhóm in (VP_GioiHan* · NoInvoice · NhomIn)
+          </Title>
+          <Group grow align="flex-end">
+            <NumberInput
+              label="Max cùng DV/ngày"
+              value={vpLimits.maxSameServicePerDay}
+              onChange={(v) =>
+                setVpLimits({
+                  ...vpLimits,
+                  maxSameServicePerDay: typeof v === 'number' ? v : vpLimits.maxSameServicePerDay,
+                })
+              }
+              min={1}
+            />
+            <NumberInput
+              label="Phút tối thiểu giữa 2 chỉ định"
+              value={vpLimits.minMinutesBetween}
+              onChange={(v) =>
+                setVpLimits({
+                  ...vpLimits,
+                  minMinutesBetween: typeof v === 'number' ? v : vpLimits.minMinutesBetween,
+                })
+              }
+              min={0}
+            />
+            <TextInput
+              label="Nhóm in mặc định"
+              value={vpLimits.nhomInDefault}
+              onChange={(e) =>
+                setVpLimits({ ...vpLimits, nhomInDefault: e.currentTarget.value })
+              }
+            />
+            <Select
+              label="NoInvoice"
+              data={[
+                { value: '0', label: 'Bắt buộc có HĐ/PT' },
+                { value: '1', label: 'Cho phép không HĐ' },
+              ]}
+              value={vpLimits.allowNoInvoice ? '1' : '0'}
+              onChange={(v) =>
+                setVpLimits({ ...vpLimits, allowNoInvoice: v === '1' })
+              }
+            />
+            <Button
+              onClick={async () => {
+                if (!site || !vpLimits) return;
+                try {
+                  const existing = vpBasicId
+                    ? await medplum.readResource('Basic', vpBasicId)
+                    : undefined;
+                  const saved = await saveVpLimits(medplum, site, vpLimits, existing);
+                  setVpBasicId(saved.id);
+                  showNotification({ color: 'teal', message: 'Đã lưu giới hạn VP' });
+                } catch (err) {
+                  showNotification({ color: 'red', message: (err as Error).message });
+                }
+              }}
+            >
+              Lưu VP limits
+            </Button>
+          </Group>
+        </>
+      )}
+
+      <Title order={4} mt="md">
+        Khai báo CT ưu đãi (stub)
+      </Title>
+      <Group grow align="flex-end">
+        <TextInput label="Mã CT" value={ctCode} onChange={(e) => setCtCode(e.currentTarget.value)} />
+        <TextInput label="Tên" value={ctName} onChange={(e) => setCtName(e.currentTarget.value)} />
+        <NumberInput label="% giảm" value={ctPercent} onChange={setCtPercent} min={0} max={100} />
+        <TextInput label="Gift" value={ctGift} onChange={(e) => setCtGift(e.currentTarget.value)} />
+        <Button
+          onClick={async () => {
+            if (!site) return;
+            try {
+              await saveUuDaiProgram(medplum, site, {
+                code: ctCode,
+                name: ctName,
+                percent: Number(ctPercent) || 0,
+                giftCode: ctGift,
+              });
+              showNotification({ color: 'teal', message: 'Đã lưu CT ưu đãi' });
+              void reloadQueue();
+            } catch (err) {
+              showNotification({ color: 'red', message: (err as Error).message });
+            }
+          }}
+        >
+          Lưu CT
+        </Button>
+      </Group>
+      <Text size="xs" c="dimmed">
+        {programs.length} CT · His_DSUuDai / GiftCode
+      </Text>
     </Stack>
   );
 }

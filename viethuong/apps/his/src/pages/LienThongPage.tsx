@@ -291,15 +291,16 @@ export function LienThongPage(): React.JSX.Element {
   return (
     <Stack gap="md">
       <div>
-        <Title order={2}>Liên thông quốc gia</Title>
+        <Title order={2}>Liên thông quốc gia / giấy tờ</Title>
         <Text c="dimmed" size="sm">
-          Đơn thuốc QG · Dược QG · SKBMTE/SKSS · Nghỉ BHXH · Chuyển tuyến · retry hàng đợi
+          WinSoft DonThuocQG · DuocQG · His_ChuyenVien · SoNghiHuongBHXH · KB_SKSS · stub · Core:{' '}
+          {coreOk ? 'online' : 'offline'} · map {listDuocQgMaps().filter((m) => m.source === 'builtin').length}+
+          {mapRows.length}
         </Text>
       </div>
 
-      <Alert color="gray" title="GĐ5 — stub (Q5 mở)">
-        Không gọi API thật. Core: {coreOk ? 'online' : 'offline'}. Map builtin:{' '}
-        {listDuocQgMaps().filter((m) => m.source === 'builtin').length} · DB: {mapRows.length}
+      <Alert color="gray" title="A5 — stub (không gọi API thật)">
+        Hàng đợi sync · Đơn thuốc QG · Dược QG · SKBMTE/SKSS · Nghỉ BHXH · Chuyển tuyến
       </Alert>
 
       {stats.length > 0 && (

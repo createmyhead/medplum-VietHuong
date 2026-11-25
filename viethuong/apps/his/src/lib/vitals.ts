@@ -1,6 +1,7 @@
 import type { MedplumClient } from '@medplum/core';
 import type { Encounter, Observation, Patient, Reference } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 const LOINC = 'http://loinc.org';
 
@@ -68,7 +69,7 @@ export async function saveVitals(
       encounter: opts.encounter as Reference<Encounter>,
       effectiveDateTime: now,
       valueQuantity: { value, unit: def.unit, system: 'http://unitsofmeasure.org', code: def.unit },
-      meta: { accounts: [opts.site.organizationRef] },
+      meta: siteMeta(opts.site),
     });
     created.push(obs);
   }
@@ -114,7 +115,7 @@ export async function saveVitals(
           },
         },
       ],
-      meta: { accounts: [opts.site.organizationRef] },
+      meta: siteMeta(opts.site),
     });
     created.push(bp);
   }

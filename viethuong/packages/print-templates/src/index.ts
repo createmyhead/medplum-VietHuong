@@ -1,5 +1,5 @@
 /**
- * Mẫu in HTML tối thiểu (GĐ7) — mở cửa sổ in trình duyệt.
+ * Mẫu in HTML KCB dịch vụ — mở cửa sổ in trình duyệt.
  */
 
 export type PrintPhieuKham = {
@@ -22,6 +22,33 @@ export type PrintToaThuoc = {
   at?: string;
 };
 
+export type PrintStt = {
+  cskcbName: string;
+  stt: string;
+  patientName: string;
+  room?: string;
+  kind?: string;
+  at?: string;
+};
+
+export type PrintChiDinh = {
+  cskcbName: string;
+  patientName: string;
+  doctor?: string;
+  lines: { category?: string; name: string; price?: number }[];
+  at?: string;
+};
+
+export type PrintPhieuThu = {
+  cskcbName: string;
+  receiptNo: string;
+  patientName: string;
+  amount: number;
+  method?: string;
+  lines?: { name: string; amount: number }[];
+  at?: string;
+};
+
 function shell(title: string, body: string): string {
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -33,10 +60,12 @@ function shell(title: string, body: string): string {
     h1 { font-size: 16pt; text-align: center; margin: 0 0 4px; }
     h2 { font-size: 13pt; text-align: center; font-weight: normal; margin: 0 0 16px; }
     .meta { margin-bottom: 12px; }
+    .stt-big { font-size: 48pt; text-align: center; font-weight: bold; margin: 24px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td { border: 1px solid #333; padding: 4px 6px; text-align: left; }
     .sign { margin-top: 28px; display: flex; justify-content: space-between; }
     .sign div { width: 40%; text-align: center; }
+    .right { text-align: right; }
     @media print { body { margin: 10mm; } .no-print { display: none; } }
   </style>
 </head>
@@ -96,6 +125,70 @@ export function renderToaThuocHtml(p: PrintToaThuoc): string {
        <tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody>
      </table>
      <div class="sign"><div></div><div>Bác sĩ kê đơn</div></div>`
+  );
+}
+
+export function renderSttHtml(p: PrintStt): string {
+  return shell(
+    `STT ${p.stt}`,
+    `<h1>${escapeHtml(p.cskcbName)}</h1>
+     <h2>SỐ THỨ TỰ${p.kind ? ` · ${escapeHtml(p.kind)}` : ''}</h2>
+     <div class="stt-big">${escapeHtml(p.stt)}</div>
+     <div class="meta" style="text-align:center">
+       <div><b>${escapeHtml(p.patientName)}</b></div>
+       <div>${escapeHtml(p.room || '')}</div>
+       <div>${escapeHtml(p.at || new Date().toLocaleString('vi-VN'))}</div>
+     </div>`
+  );
+}
+
+export function renderChiDinhHtml(p: PrintChiDinh): string {
+  const rows = p.lines
+    .map(
+      (l, i) =>
+        `<tr><td>${i + 1}</td><td>${escapeHtml(l.category || '')}</td><td>${escapeHtml(l.name)}</td><td class="right">${l.price != null ? l.price.toLocaleString('vi-VN') : ''}</td></tr>`
+    )
+    .join('');
+  return shell(
+    'Phiếu chỉ định',
+    `<h1>${escapeHtml(p.cskcbName)}</h1>
+     <h2>PHIẾU CHỈ ĐỊNH CLS / DVKT</h2>
+     <div class="meta">
+       <div><b>Họ tên:</b> ${escapeHtml(p.patientName)}</div>
+       <div><b>Bác sĩ:</b> ${escapeHtml(p.doctor || '—')}</div>
+       <div><b>Ngày:</b> ${escapeHtml(p.at || new Date().toLocaleString('vi-VN'))}</div>
+     </div>
+     <table>
+       <thead><tr><th>STT</th><th>Loại</th><th>Dịch vụ</th><th>Đơn giá</th></tr></thead>
+       <tbody>${rows || '<tr><td colspan="4">—</td></tr>'}</tbody>
+     </table>
+     <div class="sign"><div></div><div>Bác sĩ chỉ định</div></div>`
+  );
+}
+
+export function renderPhieuThuHtml(p: PrintPhieuThu): string {
+  const rows = (p.lines || [])
+    .map(
+      (l, i) =>
+        `<tr><td>${i + 1}</td><td>${escapeHtml(l.name)}</td><td class="right">${l.amount.toLocaleString('vi-VN')}</td></tr>`
+    )
+    .join('');
+  return shell(
+    'Phiếu thu',
+    `<h1>${escapeHtml(p.cskcbName)}</h1>
+     <h2>PHIẾU THU</h2>
+     <div class="meta">
+       <div><b>Số:</b> ${escapeHtml(p.receiptNo)}</div>
+       <div><b>Họ tên:</b> ${escapeHtml(p.patientName)}</div>
+       <div><b>Hình thức:</b> ${escapeHtml(p.method || 'Tiền mặt')}</div>
+       <div><b>Ngày:</b> ${escapeHtml(p.at || new Date().toLocaleString('vi-VN'))}</div>
+     </div>
+     <table>
+       <thead><tr><th>STT</th><th>Nội dung</th><th>Số tiền</th></tr></thead>
+       <tbody>${rows || `<tr><td>1</td><td>Thanh toán</td><td class="right">${p.amount.toLocaleString('vi-VN')}</td></tr>`}</tbody>
+     </table>
+     <p style="text-align:right;font-size:14pt;margin-top:12px"><b>Tổng: ${p.amount.toLocaleString('vi-VN')} đ</b></p>
+     <div class="sign"><div>Người nộp</div><div>Thu ngân</div></div>`
   );
 }
 

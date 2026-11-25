@@ -1,6 +1,7 @@
 import type { MedplumClient } from '@medplum/core';
 import type { Immunization, Patient, Reference } from '@medplum/fhirtypes';
 import type { ActiveSite } from './site';
+import { siteMeta } from './site-meta';
 
 export const TIEM_CHUNG_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/tiem-chung';
 
@@ -42,7 +43,7 @@ export async function recordImmunization(
     encounter: opts.encounterId ? { reference: `Encounter/${opts.encounterId}` } : undefined,
     note: opts.note ? [{ text: opts.note }] : undefined,
     meta: {
-      accounts: [opts.site.organizationRef],
+      ...siteMeta(opts.site),
       tag: [{ system: TIEM_CHUNG_SYSTEM, code: 'recorded' }],
     },
   });

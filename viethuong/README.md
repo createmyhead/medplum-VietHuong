@@ -23,6 +23,38 @@ npm run seed:orgs
 #   npm run dev:core  → http://localhost:4100
 ```
 
+## Chạy bằng Docker (một lệnh)
+
+Yêu cầu: **Docker Desktop** đang chạy (Compose ≥ 2.24).
+
+```bat
+cd viethuong
+docker-up.cmd            REM build + bật toàn bộ (lần đầu 5–10 phút)
+docker-up.cmd -NoBuild   REM bật nhanh khi code không đổi
+docker-up.cmd -Seed      REM bật + seed cơ sở/AccessPolicy/tài khoản demo (DB mới)
+docker-down.cmd          REM tắt (GIỮ dữ liệu)
+```
+
+Hoặc: `npm run docker:up` · `docker:up:fast` · `docker:down` · `docker:logs` · `docker:ps` · `docker:seed`.
+
+| Dịch vụ | URL |
+|---|---|
+| HIS | http://localhost:3010 |
+| Kiosk STT / LCD gọi số | http://localhost:3011 · http://localhost:3012 |
+| Medplum API | http://localhost:8103 |
+| viethuong-core / legacy-gateway | http://localhost:4100/health · http://localhost:4110/health |
+
+**Ghi chú:**
+- `docker-up` tự dừng stack kiểu cũ (Node chạy tay, `infra/docker-compose.core.yml`) để không trùng cổng. **Không xóa dữ liệu.**
+- Dữ liệu được giữ:
+  - Postgres Medplum: volume `medplum-viethuong_medplum-postgres-data` (cùng volume với `docker compose up` ở thư mục gốc).
+  - Postgres core: volume `infra_viethuong_core_pg` (đổi bằng biến `CORE_PG_VOLUME` nếu tên volume cũ khác; xem `docker volume ls`).
+  - File đính kèm: `../packages/server/binary`.
+- `viethuong/.env` (tự tạo lần đầu, không commit) chứa `MEDPLUM_PROJECT_ID` lấy từ `apps/his/.env`. Đổi project hoặc URL thì sửa file này rồi chạy lại `docker-up.cmd` (cần build lại web).
+- legacy-gateway đọc thông tin kết nối WinSoft từ `services/legacy-gateway/.env` (không đưa vào image). Container phải truy cập được IP VPN của server WinSoft; nếu không kết nối được thì chạy riêng legacy-gateway bằng `npm run dev:legacy` trên máy.
+- Medplum server dùng image `medplum/medplum-server:5.2.17` (cùng phiên bản mã nguồn). Đổi bằng biến `MEDPLUM_SERVER_IMAGE` trong `.env`.
+- Cách chạy cũ (mở từng cửa sổ Node, có hot-reload khi sửa code) vẫn dùng được: `npm run dev:all`.
+
 ## Workspaces
 
 | Path | Package |

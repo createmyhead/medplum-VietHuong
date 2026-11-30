@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/.env
+**/.env.local
+!apps/his/.env.defaults
+eMedical_MaNguon
+docs
+**/*.log
+.git
+.cursor
+migration/ihis-to-fhir/out-*.json

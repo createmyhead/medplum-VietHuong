@@ -1,0 +1,194 @@
+# HIS Việt Hương — toàn bộ stack bằng Docker
+#
+#   Bật:   docker-up.cmd        (hoặc: npm run docker:up)
+#   Tắt:   docker-down.cmd      (hoặc: npm run docker:down)
+#   Log:   npm run docker:logs
+#   Seed:  npm run docker:seed  (lần đầu, DB Medplum trống)
+#
+# Cổng:  HIS 3010 · Kiosk STT 3011 · LCD 3012 · Medplum API 8103
+#        core 4100 · legacy-gateway 4110 · Postgres Medplum 5432 · Redis 6379 · Postgres core 5433
+#
+# Tên project = tên project Docker cũ ở thư mục gốc (medplum-VietHuong) để DÙNG LẠI
+# volume dữ liệu Medplum đang có (medplum-viethuong_medplum-postgres-data).
+name: medplum-viethuong
+
+x-node-app: &node-app
+  build:
+    context: .
+    dockerfile: docker/app.Dockerfile
+  restart: unless-stopped
+
+services:
+  # ---------- Medplum ----------
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medplum
+      POSTGRES_PASSWORD: medplum
+    volumes:
+      - ../postgres/postgres.conf:/usr/local/etc/postgres/postgres.conf:ro
+      - ../postgres/:/docker-entrypoint-initdb.d/:ro
+      - medplum-postgres-data:/var/lib/postgresql/data
+    command: postgres -c config_file=/usr/local/etc/postgres/postgres.conf
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U medplum']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: valkey/valkey:8.1.11
+    restart: unless-stopped
+    command: valkey-server --requirepass medplum
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'valkey-cli', '-a', 'medplum', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  medplum-server:
+    # Cùng phiên bản với mã nguồn (packages/server 5.2.17). Đổi bằng biến MEDPLUM_SERVER_IMAGE nếu cần.
+    image: ${MEDPLUM_SERVER_IMAGE:-medplum/medplum-server:5.2.17}
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: ['env']
+    ports:
+      - '8103:8103'
+    environment:
+      MEDPLUM_PORT: 8103
+      MEDPLUM_BASE_URL: 'http://localhost:8103/'
+      MEDPLUM_APP_BASE_URL: 'http://localhost:3010/'
+      MEDPLUM_STORAGE_BASE_URL: 'http://localhost:8103/storage/'
+      MEDPLUM_DATABASE_HOST: postgres
+      MEDPLUM_DATABASE_PORT: 5432
+      MEDPLUM_DATABASE_DBNAME: medplum
+      MEDPLUM_DATABASE_USERNAME: medplum
+      MEDPLUM_DATABASE_PASSWORD: medplum
+      MEDPLUM_REDIS_HOST: redis
+      MEDPLUM_REDIS_PORT: 6379
+      MEDPLUM_REDIS_PASSWORD: medplum
+      MEDPLUM_BINARY_STORAGE: 'file:./binary/'
+      MEDPLUM_SUPPORT_EMAIL: '"Medplum" <support@medplum.com>'
+      MEDPLUM_MAX_JSON_SIZE: '1mb'
+      MEDPLUM_MAX_BATCH_SIZE: '50mb'
+      MEDPLUM_VM_CONTEXT_BOTS_ENABLED: 'true'
+      MEDPLUM_DEFAULT_BOT_RUNTIME_VERSION: 'vmcontext'
+      MEDPLUM_ALLOWED_ORIGINS: '*'
+    volumes:
+      # File đính kèm (Binary) mà server dev đã lưu trước đây
+      - ../packages/server/binary:/usr/src/medplum/binary
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:8103/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # ---------- viethuong-core (kho, thu chi, số chứng từ) ----------
+  viethuong-core-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: viethuong
+      POSTGRES_PASSWORD: viethuong
+      POSTGRES_DB: viethuong_core
+    ports:
+      - '5433:5432'
+    volumes:
+      - viethuong_core_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U viethuong -d viethuong_core']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  core:
+    <<: *node-app
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: core
+    depends_on:
+      viethuong-core-db: { condition: service_healthy }
+      medplum-server: { condition: service_healthy }
+    environment:
+      PORT: 4100
+      DATABASE_URL: postgres://viethuong:viethuong@viethuong-core-db:5432/viethuong_core
+      MEDPLUM_BASE_URL: http://medplum-server:8103
+      CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010,http://localhost:3011,http://localhost:3012
+    ports:
+      - '4100:4100'
+
+  # ---------- legacy-gateway (đọc CSDL WinSoft, chỉ đọc) ----------
+  legacy-gateway:
+    <<: *node-app
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: legacy
+    depends_on:
+      medplum-server: { condition: service_healthy }
+    # Thông tin kết nối WinSoft (LEGACY_DQ_*): giữ trong file này, KHÔNG commit.
+    env_file:
+      - path: services/legacy-gateway/.env
+        required: false
+    environment:
+      PORT: 4110
+      MEDPLUM_BASE_URL: http://medplum-server:8103
+      CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
+    ports:
+      - '4110:4110'
+
+  # ---------- Giao diện: HIS, kiosk STT, LCD (nginx) ----------
+  web:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: web
+      args:
+        MEDPLUM_BASE_URL: ${MEDPLUM_BASE_URL:-http://localhost:8103/}
+        MEDPLUM_PROJECT_ID: ${MEDPLUM_PROJECT_ID:-}
+        VIETHUONG_CORE_URL: ${VIETHUONG_CORE_URL:-http://localhost:4100}
+        VIETHUONG_LEGACY_URL: ${VIETHUONG_LEGACY_URL:-http://localhost:4110}
+    restart: unless-stopped
+    depends_on:
+      - medplum-server
+    ports:
+      - '3010:3010'
+      - '3011:3011'
+      - '3012:3012'
+
+  # ---------- Seed (chạy tay: npm run docker:seed) ----------
+  seed:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: tools
+    profiles: ['tools']
+    depends_on:
+      medplum-server: { condition: service_healthy }
+    environment:
+      MEDPLUM_BASE_URL: http://medplum-server:8103/
+      MEDPLUM_EMAIL: ${MEDPLUM_EMAIL:-admin@example.com}
+      MEDPLUM_PASSWORD: ${MEDPLUM_PASSWORD:-medplum_admin}
+      MEDPLUM_PROJECT_ID: ${MEDPLUM_PROJECT_ID:-}
+      VIETHUONG_CORE_URL: http://core:4100
+    command: ['sh', '-c', 'node scripts/seed-orgs.mjs && node scripts/seed-demo-users.mjs']
+
+volumes:
+  # Trùng tên volume của docker-compose.yml ở thư mục gốc (cùng project name) → giữ dữ liệu cũ.
+  medplum-postgres-data:
+  viethuong_core_pg:
+    # Volume cũ khi chạy `docker compose -f infra/docker-compose.core.yml` (project "infra").
+    name: ${CORE_PG_VOLUME:-infra_viethuong_core_pg}

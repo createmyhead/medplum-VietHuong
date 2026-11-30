@@ -42,7 +42,9 @@ cd medplum-VietHuong\viethuong
 6. Build và bật HIS, Kiosk, LCD.
 
 Tùy chọn: `setup.cmd -Demo` (thêm dữ liệu demo) · `setup.cmd -Reseed` (seed lại) · `setup.cmd -NoBuild`.
-Lần sau chỉ cần `docker-up.cmd -NoBuild`. Muốn đọc dữ liệu WinSoft thì điền `LEGACY_DQ_*` vào `services/legacy-gateway/.env` rồi chạy lại.
+Lần sau chỉ cần `.\docker-up.cmd -NoBuild`.
+
+**Kết nối WinSoft:** lần đầu, `setup.cmd` hỏi kết nối SQL (chỉ đọc) của từng cơ sở. Nó thử kết nối trước, đúng mới lưu vào `services/legacy-gateway/.env` (không commit), nên lần sau không phải nhập lại trên màn đăng nhập. Muốn sửa hoặc thêm cơ sở thì chạy `.\cau-hinh-winsoft.cmd`. Mỗi cơ sở dùng biến riêng `LEGACY_<mã CSKCB>_*`, không dùng chung.
 
 ## Chạy bằng Docker (một lệnh)
 
@@ -75,6 +77,34 @@ Hoặc: `npm run docker:up` · `docker:up:fast` · `docker:down` · `docker:logs
 - legacy-gateway đọc thông tin kết nối WinSoft từ `services/legacy-gateway/.env` (không đưa vào image). Container phải truy cập được IP VPN của server WinSoft; nếu không kết nối được thì chạy riêng legacy-gateway bằng `npm run dev:legacy` trên máy.
 - Medplum server dùng image `medplum/medplum-server:5.2.17` (cùng phiên bản mã nguồn). Đổi bằng biến `MEDPLUM_SERVER_IMAGE` trong `.env`.
 - Cách chạy cũ (mở từng cửa sổ Node, có hot-reload khi sửa code) vẫn dùng được: `npm run dev:all`.
+
+## DB cho máy dev
+
+### 1. Sync CSDL WinSoft về SQL Server dev
+
+```powershell
+.\sync-winsoft.cmd                 # hỏi cơ sở cần sync
+.\sync-winsoft.cmd -Site 75461     # 1 cơ sở (nhiều: -Site 75461,75440)
+.\sync-winsoft.cmd -Mode live      # gateway đọc lại WinSoft thật
+.\sync-winsoft.cmd -Mode dev       # gateway đọc bản sao dev
+```
+
+- Nguồn là kết nối đã lưu bằng `cau-hinh-winsoft.cmd`, đi qua VPN. Nên dùng **user SQL chỉ đọc** (`db_datareader` + `VIEW DEFINITION`). Script chỉ chạy SELECT, đọc kiểu READ UNCOMMITTED để không khóa WinSoft đang chạy.
+- Đích là SQL Server 2022 Developer trong Docker (`winsoft-<mã>`, cổng máy 14340 / 14398 / 14361 / 14366, user `sa`). Mật khẩu `sa` tự sinh một lần, lưu ở `viethuong/.env` (`WINSOFT_DEV_SA_PASSWORD`).
+- Chép `iHIS_VietHuong`, `iLAB_VietHuong`, `winsoftBase` (DB nào không có thì bỏ qua): bảng kèm khóa chính, rồi function / view / procedure. Không chép trigger. `winsoft_Img` chỉ chép khi thêm `-WithImages`.
+- Mỗi lần sync là làm mới toàn bộ (DROP + CREATE). Bị ngắt giữa chừng thì chạy lại với `-SkipExisting`. Chỉ một số bảng: `-Tables "^Patient|^Tiep"`. Log nằm ở `.bootstrap/sync-winsoft-*.log`.
+- Sync xong, gateway tự chuyển sang bản sao dev cho các cơ sở đã sync (các cơ sở khác vẫn đọc WinSoft thật). `docker-up.cmd` tự bật lại container SQL dev (`COMPOSE_PROFILES` trong `.env`).
+- **Dữ liệu bệnh nhân thật, không ẩn danh.** Chỉ dùng trên máy dev nội bộ.
+
+### 2. Xuất / nhập DB của hệ thống mới giữa các máy
+
+```powershell
+.\db-export.cmd                    # → .dbdumps\viethuong-db-<thời gian>.zip
+.\db-import.cmd                    # nhập file mới nhất trong .dbdumps\ (GHI ĐÈ DB hiện tại)
+.\db-import.cmd -File D:\x.zip
+```
+
+Gói gồm DB Medplum, DB viethuong-core, file đính kèm (Binary) và project ID. Nhập xong, script xóa cache Redis, đặt `MEDPLUM_PROJECT_ID`, đánh dấu đã seed rồi build lại web. File zip có dữ liệu bệnh nhân và tài khoản: `.dbdumps/` đã gitignore, chỉ chuyển qua kênh nội bộ.
 
 ## Workspaces
 

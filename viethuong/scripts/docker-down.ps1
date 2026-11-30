@@ -5,5 +5,5 @@
 $ErrorActionPreference = 'Continue'
 $Vh = Split-Path $PSScriptRoot -Parent
 Set-Location $Vh
-docker compose --profile tools down
+docker compose --profile tools --profile winsoft-75440 --profile winsoft-75298 --profile winsoft-75461 --profile winsoft-75466 down
 Write-Host 'Da tat. Du lieu van con trong volume Docker.' -ForegroundColor Green

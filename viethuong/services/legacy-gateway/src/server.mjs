@@ -9,6 +9,8 @@ import {
   authRateLimit,
   winsoftAuthConfigured,
   winsoftLoginToMedplum,
+  isDevCopySite,
+  sqlConfigForCskcb,
 } from './winsoft-auth.mjs';
 import {
   bv01Detail,
@@ -22,6 +24,7 @@ import {
 } from './winsoft-data.mjs';
 
 const port = Number(process.env.PORT || 4110);
+const MA_CSKCB_SYSTEM = 'https://viethuong.vn/fhir/sid/ma-cskcb';
 const MEDPLUM_BASE = (process.env.MEDPLUM_BASE_URL || 'http://localhost:8103').replace(/\/$/, '');
 const AUTH_OPTIONAL = process.env.LEGACY_AUTH_OPTIONAL === '1';
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:3010,http://127.0.0.1:3010')
@@ -80,76 +83,62 @@ async function resolveCaller(req) {
   const membership = me.membership || me.projectMembership || {};
   const email =
     me.profile?.telecom?.find?.((t) => t.system === 'email')?.value || me.login?.email;
+  // Cơ sở của người gọi = tham số `organization` trên ProjectMembership → mã CSKCB
+  const orgIds = [];
+  for (const a of membership.access || []) {
+    for (const p of a.parameter || []) {
+      const ref = p?.name === 'organization' ? p.valueReference?.reference || '' : '';
+      if (ref.startsWith('Organization/')) orgIds.push(ref.slice('Organization/'.length));
+    }
+  }
+  const sites = [];
+  for (const id of orgIds) {
+    try {
+      const r = await fetch(`${MEDPLUM_BASE}/fhir/R4/Organization/${encodeURIComponent(id)}`, {
+        headers: { authorization: `Bearer ${token}`, accept: 'application/fhir+json' },
+      });
+      if (!r.ok) continue;
+      const org = await r.json();
+      const code = org.identifier?.find?.((x) => x.system === MA_CSKCB_SYSTEM)?.value;
+      if (code) sites.push(String(code));
+    } catch {
+      /* bỏ qua org lỗi */
+    }
+  }
   const caller = {
     at: Date.now(),
     ok: true,
     email,
     admin: !!membership.admin,
+    sites,
+    // Không có tham số organization (quản trị hệ thống) hoặc admin project → toàn chuỗi
+    siteWide: !!membership.admin || orgIds.length === 0,
   };
   tokenCache.set(token, caller);
   return caller;
 }
 
-function envDefaults() {
-  return {
-    host: process.env.LEGACY_DQ_HOST || '',
-    port: Number(process.env.LEGACY_DQ_PORT || 1433),
-    database: process.env.LEGACY_DQ_DATABASE || 'iHIS_VietHuong',
-    user: process.env.LEGACY_DQ_USER || '',
-    password: process.env.LEGACY_DQ_PASSWORD || '',
-    encrypt: process.env.LEGACY_DQ_ENCRYPT === 'true',
-    cskcbCode: '75298',
-    label: 'Định Quán',
-  };
-}
 
-function buildConfig(body = {}) {
-  const d = envDefaults();
-  const host = String(body.host || d.host || '').trim();
-  const database = String(body.database || d.database || '').trim();
-  const user = String(body.user || d.user || '').trim();
-  const password =
-    body.password != null && String(body.password) !== '' ? String(body.password) : d.password;
-  const bodyPort = body.port != null ? Number(body.port) : NaN;
-  // Form hay gửi 1433 — giữ port env Định Quán (vd 52329) nếu body chỉ là mặc định
-  const portNum =
-    Number.isFinite(bodyPort) && bodyPort > 0 && (bodyPort !== 1433 || !d.port || d.port === 1433)
-      ? bodyPort
-      : Number(d.port) || 1433;
-  const encrypt = body.encrypt != null ? !!body.encrypt : d.encrypt;
-  if (!host || !database || !user) {
-    return { error: 'Thiếu host / database / user' };
+/**
+ * Kết nối SQL theo CƠ SỞ của người gọi (không mặc định Định Quán).
+ * - Mã CSKCB: body.cskcbCode, nếu trống thì cơ sở đầu tiên của người gọi.
+ * - Nhân viên theo cơ sở chỉ được đọc CSDL WinSoft của cơ sở mình (403 nếu khác).
+ * - Host/user/password: theo cấu hình server của cơ sở đó (hoặc bản sao dev), form có thể ghi đè tạm.
+ */
+function buildConfig(body = {}, caller) {
+  const code = String(body.cskcbCode || caller?.sites?.[0] || '').trim();
+  if (!code) return { error: 'Thiếu mã CSKCB (cơ sở)', status: 400 };
+  if (caller && !caller.siteWide && !(caller.sites || []).includes(code)) {
+    return { error: `Không có quyền đọc dữ liệu WinSoft của cơ sở ${code}`, status: 403 };
   }
-  if (!password) {
-    return { error: 'Thiếu mật khẩu (nhập form hoặc LEGACY_DQ_PASSWORD)' };
-  }
-  return {
-    config: {
-      server: host,
-      port: portNum,
-      database,
-      user,
-      password,
-      options: {
-        encrypt,
-        trustServerCertificate: true,
-        enableArithAbort: true,
-        /** Chỉ đọc — ApplicationIntent */
-        readOnlyIntent: true,
-        connectTimeout: CONNECT_TIMEOUT_MS,
-        requestTimeout: QUERY_TIMEOUT_MS,
-      },
-      pool: { max: 1, min: 0, idleTimeoutMillis: 1000 },
-    },
-    meta: {
-      host,
-      port: portNum,
-      database,
-      user,
-      encrypt,
-      cskcbCode: String(body.cskcbCode || d.cskcbCode),
-    },
-  };
+  return sqlConfigForCskcb(code, {
+    host: body.host,
+    port: body.port,
+    database: body.database,
+    user: body.user,
+    password: body.password,
+    encrypt: body.encrypt,
+  });
 }
 
 async function withPool(sqlConfig, fn) {
@@ -239,9 +228,12 @@ const server = http.createServer(async (req, res) => {
           'patients-search',
           'patients-receives',
         ],
-        winsoftLogin: {
-          '75298': winsoftAuthConfigured('75298'),
-        },
+        winsoftSource: Object.fromEntries(
+          ['75440', '75298', '75461', '75466'].map((c) => [c, isDevCopySite(c) ? 'dev-copy' : 'live'])
+        ),
+        winsoftLogin: Object.fromEntries(
+          ['75440', '75298', '75461', '75466'].map((c) => [c, winsoftAuthConfigured(c)])
+        ),
       });
     }
 
@@ -298,16 +290,18 @@ const server = http.createServer(async (req, res) => {
       let caller = await resolveCaller(req);
       if (!caller && AUTH_OPTIONAL) caller = { ok: true, admin: true };
       if (!caller) return reply(401, { error: 'Authorization Bearer required' });
-      const d = envDefaults();
+      const url0 = new URL(req.url || '/', 'http://x');
+      const built = buildConfig({ cskcbCode: url0.searchParams.get('cskcbCode') || undefined }, caller);
+      if (built.error && built.status === 403) return reply(403, { error: built.error });
+      const meta = built.meta || {};
       return reply(200, {
-        host: d.host,
-        port: d.port,
-        database: d.database,
-        user: d.user,
-        encrypt: d.encrypt,
-        cskcbCode: d.cskcbCode,
-        label: d.label,
-        hasEnvPassword: !!d.password,
+        host: meta.host || '',
+        port: meta.port || 1433,
+        database: meta.database || 'iHIS_VietHuong',
+        user: meta.user || '',
+        encrypt: !!meta.encrypt,
+        cskcbCode: meta.cskcbCode || caller.sites?.[0] || '',
+        hasEnvPassword: !built.error,
       });
     }
 
@@ -317,8 +311,8 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathName === '/legacy/test') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) => PREVIEWS.ping.run(pool));
@@ -353,8 +347,8 @@ const server = http.createServer(async (req, res) => {
           error: `action không hợp lệ. Cho phép: ${Object.keys(PREVIEWS).join(', ')}`,
         });
       }
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) => preview.run(pool));
@@ -384,8 +378,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — hàng đợi tiếp nhận hôm nay (PatientReceive). */
     if (req.method === 'POST' && pathName === '/legacy/queue/today') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>
@@ -414,8 +408,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — thống kê phòng hôm nay (Chưa / Đã / Tổng). */
     if (req.method === 'POST' && pathName === '/legacy/queue/dept-stats') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) => deptStatsToday(pool));
@@ -442,8 +436,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — danh mục Department (phòng WinSoft). */
     if (req.method === 'POST' && pathName === '/legacy/departments') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>
@@ -472,8 +466,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — danh sách Employee (bác sĩ / người TH / KTV). */
     if (req.method === 'POST' && pathName === '/legacy/employees') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>
@@ -502,8 +496,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — BHYT Kiểm duyệt BV01 danh sách. */
     if (req.method === 'POST' && pathName === '/legacy/bv01/list') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>
@@ -532,8 +526,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — BHYT Kiểm duyệt BV01 chi tiết. */
     if (req.method === 'POST' && pathName === '/legacy/bv01/detail') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>
@@ -563,8 +557,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — tra cứu Patients (tên / mã / CCCD / SĐT). */
     if (req.method === 'POST' && pathName === '/legacy/patients/search') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) => searchPatients(pool, body.q));
@@ -592,8 +586,8 @@ const server = http.createServer(async (req, res) => {
     /** L1 — lịch sử tiếp nhận theo PatientCode. */
     if (req.method === 'POST' && pathName === '/legacy/patients/receives') {
       const body = await readJson(req);
-      const built = buildConfig(body);
-      if (built.error) return reply(400, { error: built.error });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>

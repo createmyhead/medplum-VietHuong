@@ -32,18 +32,53 @@ export function authRateLimit(ip) {
   return row.n <= RATE_MAX;
 }
 
-/** Cấu hình SQL theo CSKCB — hiện ưu tiên Định Quán (75298) từ LEGACY_DQ_*. */
+/**
+ * Cấu hình SQL theo CSKCB — mỗi cơ sở dùng biến của CHÍNH cơ sở đó:
+ *   LEGACY_<mã CSKCB>_HOST / _PORT / _DATABASE / _USER / _PASSWORD / _ENCRYPT
+ *   (Định Quán 75298 nhận thêm tiền tố cũ LEGACY_DQ_*).
+ * KHÔNG dùng cấu hình của cơ sở khác (tránh đăng nhập/đọc nhầm CSDL cơ sở khác).
+ */
+/**
+ * Chế độ dev (LEGACY_USE_DEV_COPY=1): cơ sở đã sync (WINSOFT_DEV_SITES) đọc bản sao trên
+ * container SQL Server `winsoft-<mã CSKCB>` (sync-winsoft.cmd) thay vì server phòng khám.
+ */
+function devCopyValue(code, key) {
+  if (process.env.LEGACY_USE_DEV_COPY !== '1') return undefined;
+  const sites = String(process.env.WINSOFT_DEV_SITES || '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (!sites.includes(code)) return undefined;
+  if (key === 'HOST') return `winsoft-${code}`;
+  if (key === 'PORT') return '1433';
+  if (key === 'USER') return 'sa';
+  if (key === 'PASSWORD') return process.env.WINSOFT_DEV_SA_PASSWORD || undefined;
+  if (key === 'ENCRYPT') return 'false';
+  return undefined; // DATABASE: giữ tên DB gốc
+}
+
+export function isDevCopySite(cskcbCode) {
+  return devCopyValue(String(cskcbCode || '').trim(), 'HOST') !== undefined;
+}
+
+function envForSite(code, key) {
+  const dev = devCopyValue(code, key);
+  if (dev !== undefined) return dev;
+  const prefixes = code === '75298' ? ['LEGACY_75298_', 'LEGACY_DQ_'] : [`LEGACY_${code}_`];
+  for (const p of prefixes) {
+    const v = process.env[`${p}${key}`];
+    if (v != null && v !== '') return v;
+  }
+  return undefined;
+}
+
 export function sqlConfigForCskcb(cskcbCode, bodyOverride = {}) {
   const code = String(cskcbCode || '').trim();
-  const prefix =
-    code === '75298'
-      ? 'LEGACY_DQ_'
-      : `LEGACY_${code}_`;
-  const envHost = process.env[`${prefix}HOST`] || process.env.LEGACY_DQ_HOST || '';
-  const envDatabase = process.env[`${prefix}DATABASE`] || process.env.LEGACY_DQ_DATABASE || 'iHIS_VietHuong';
-  const envUser = process.env[`${prefix}USER`] || process.env.LEGACY_DQ_USER || '';
-  const envPassword = process.env[`${prefix}PASSWORD`] || process.env.LEGACY_DQ_PASSWORD || '';
-  const envPort = Number(process.env[`${prefix}PORT`] || process.env.LEGACY_DQ_PORT || 1433) || 1433;
+  const envHost = envForSite(code, 'HOST') || '';
+  const envDatabase = envForSite(code, 'DATABASE') || 'iHIS_VietHuong';
+  const envUser = envForSite(code, 'USER') || '';
+  const envPassword = envForSite(code, 'PASSWORD') || '';
+  const envPort = Number(envForSite(code, 'PORT') || 1433) || 1433;
 
   const host = String(bodyOverride.host || envHost || '').trim();
   const database = String(bodyOverride.database || envDatabase || 'iHIS_VietHuong').trim();
@@ -61,13 +96,13 @@ export function sqlConfigForCskcb(cskcbCode, bodyOverride = {}) {
   const encrypt =
     bodyOverride.encrypt != null
       ? !!bodyOverride.encrypt
-      : (process.env[`${prefix}ENCRYPT`] || process.env.LEGACY_DQ_ENCRYPT) === 'true';
+      : envForSite(code, 'ENCRYPT') === 'true';
 
   if (!host || !user || !password) {
     return {
       error:
         `Chưa cấu hình SQL cho CSKCB ${code || '?'}. ` +
-        `Đặt LEGACY_DQ_HOST/USER/PASSWORD (Định Quán) hoặc gửi host/user/password trên form DB WinSoft.`,
+        `Chạy .\\cau-hinh-winsoft.cmd (hoặc đặt LEGACY_${code}_HOST/USER/PASSWORD trong services/legacy-gateway/.env).`,
     };
   }
 

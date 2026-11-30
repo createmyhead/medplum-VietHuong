@@ -6,6 +6,7 @@
 #     -Demo      seed them du lieu demo (kho thuoc, du lieu gia, bot quan tri nhan vien)
 #     -Reseed    chay lai seed du da seed truoc do
 #     -NoBuild   khong build lai image (khi code khong doi)
+#     -ConfigWinsoft  nhap lai ket noi SQL WinSoft (mac dinh chi hoi khi chua co co so nao)
 #
 #  Yeu cau: Git + Docker Desktop. KHONG can cai Node (moi thu chay trong container).
 #  Cac buoc:
@@ -16,7 +17,7 @@
 #     5. Lay project ID -> seed co so, AccessPolicy, tai khoan demo (lan dau)
 #     6. Build + bat giao dien HIS / Kiosk / LCD voi project ID
 # =====================================================================
-param([switch]$Demo, [switch]$Reseed, [switch]$NoBuild)
+param([switch]$Demo, [switch]$Reseed, [switch]$NoBuild, [switch]$ConfigWinsoft)
 
 # 'Continue': docker ghi thong bao ra stderr; kiem tra loi bang $LASTEXITCODE
 $ErrorActionPreference = 'Continue'
@@ -137,6 +138,13 @@ if (-not (Wait-Http 'http://localhost:4100/health' 180 'core')) {
 Step 5 'Lay project ID + seed du lieu nen...'
 $seedRun = @('compose', '--profile', 'tools', 'run', '--rm', '-T', 'seed')
 if (-not $NoBuild) { & docker compose --profile tools build seed *> $null }
+
+# Ket noi SQL WinSoft tung co so - luu vao services\legacy-gateway\.env (chi hoi lan dau)
+if ($ConfigWinsoft) {
+  & "$PSScriptRoot\config-winsoft.ps1"
+} else {
+  & "$PSScriptRoot\config-winsoft.ps1" -OnlyIfEmpty
+}
 $out = & docker @seedRun node scripts/print-project-id.mjs 2>&1
 $line = $out | Where-Object { $_ -match '^PROJECT_ID=' } | Select-Object -Last 1
 if (-not $line) { $out | ForEach-Object { Write-Host "   $_" }; Fail 'Khong lay duoc project ID (dang nhap admin@example.com that bai?)' }
@@ -181,6 +189,7 @@ Write-Host '  Medplum API  http://localhost:8103   (admin@example.com / medplum_
 Write-Host '  Core         http://localhost:4100/health'
 Write-Host '  Legacy       http://localhost:4110/health'
 Write-Host ''
+Write-Host '  Ket noi WinSoft: .\cau-hinh-winsoft.cmd (luu tren server, khong phai nhap lai)'
 Write-Host '  Tai khoan demo: xem bang in ra o buoc seed (mat khau mac dinh trong scripts/seed-demo-users.mjs)'
 Write-Host '  Lan sau chi can: .\docker-up.cmd -NoBuild   |   Tat: .\docker-down.cmd   |   Log: docker compose logs -f'
 Write-Host '================================================' -ForegroundColor Green

@@ -12,6 +12,22 @@
 # volume dữ liệu Medplum đang có (medplum-viethuong_medplum-postgres-data).
 name: medplum-viethuong
 
+# SQL Server dev — bản sao CSDL WinSoft của từng cơ sở (sync-winsoft.cmd). Giữ nguyên tên DB gốc
+# (SP WinSoft gọi chéo winsoft_Img) nên mỗi cơ sở 1 instance. Chỉ bật khi sync (profile).
+x-winsoft-dev: &winsoft-dev
+  image: ${WINSOFT_DEV_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+  restart: unless-stopped
+  environment:
+    ACCEPT_EULA: 'Y'
+    MSSQL_PID: Developer
+    MSSQL_SA_PASSWORD: ${WINSOFT_DEV_SA_PASSWORD:-ChuaDat_ChaySyncWinsoft1}
+  healthcheck:
+    test: ['CMD-SHELL', '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b -o /dev/null']
+    interval: 10s
+    timeout: 10s
+    retries: 30
+    start_period: 30s
+
 x-node-app: &node-app
   build:
     context: .
@@ -147,6 +163,10 @@ services:
       PORT: 4110
       MEDPLUM_BASE_URL: http://medplum-server:8103
       CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
+      # Đọc bản sao WinSoft trên máy dev thay vì server phòng khám (sync-winsoft.cmd -Mode dev)
+      LEGACY_USE_DEV_COPY: ${LEGACY_USE_DEV_COPY:-0}
+      WINSOFT_DEV_SITES: ${WINSOFT_DEV_SITES:-}
+      WINSOFT_DEV_SA_PASSWORD: ${WINSOFT_DEV_SA_PASSWORD:-}
     ports:
       - '4110:4110'
 
@@ -178,7 +198,11 @@ services:
     profiles: ['tools']
     depends_on:
       medplum-server: { condition: service_healthy }
+    env_file:
+      - path: services/legacy-gateway/.env
+        required: false
     environment:
+      WINSOFT_DEV_SA_PASSWORD: ${WINSOFT_DEV_SA_PASSWORD:-}
       MEDPLUM_BASE_URL: http://medplum-server:8103/
       MEDPLUM_EMAIL: ${MEDPLUM_EMAIL:-admin@example.com}
       MEDPLUM_PASSWORD: ${MEDPLUM_PASSWORD:-medplum_admin}
@@ -186,9 +210,46 @@ services:
       VIETHUONG_CORE_URL: http://core:4100
     command: ['sh', '-c', 'node scripts/seed-orgs.mjs && node scripts/seed-demo-users.mjs']
 
+  # ---------- Bản sao WinSoft trên máy dev (sync-winsoft.cmd) ----------
+  winsoft-75440:
+    <<: *winsoft-dev
+    profiles: ['winsoft-75440']
+    ports:
+      - '14340:1433'
+    volumes:
+      - winsoft_75440:/var/opt/mssql
+
+  winsoft-75298:
+    <<: *winsoft-dev
+    profiles: ['winsoft-75298']
+    ports:
+      - '14398:1433'
+    volumes:
+      - winsoft_75298:/var/opt/mssql
+
+  winsoft-75461:
+    <<: *winsoft-dev
+    profiles: ['winsoft-75461']
+    ports:
+      - '14361:1433'
+    volumes:
+      - winsoft_75461:/var/opt/mssql
+
+  winsoft-75466:
+    <<: *winsoft-dev
+    profiles: ['winsoft-75466']
+    ports:
+      - '14366:1433'
+    volumes:
+      - winsoft_75466:/var/opt/mssql
+
 volumes:
   # Trùng tên volume của docker-compose.yml ở thư mục gốc (cùng project name) → giữ dữ liệu cũ.
   medplum-postgres-data:
   viethuong_core_pg:
     # Volume cũ khi chạy `docker compose -f infra/docker-compose.core.yml` (project "infra").
     name: ${CORE_PG_VOLUME:-infra_viethuong_core_pg}
+  winsoft_75440:
+  winsoft_75298:
+  winsoft_75461:
+  winsoft_75466:

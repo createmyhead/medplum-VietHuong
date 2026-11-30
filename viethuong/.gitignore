@@ -18,3 +18,6 @@ eMedical_MaNguon/
 
 # setup.cmd: danh dau da seed (theo may)
 .bootstrap/
+
+# db-export.cmd: ban xuat DB (co du lieu benh nhan) - KHONG commit
+.dbdumps/

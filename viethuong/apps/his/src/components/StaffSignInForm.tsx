@@ -72,7 +72,7 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
           `${import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110'}/health`
         ).then((r) => r.json());
         if (!cancelled) {
-          setWinsoftReady(!!h?.winsoftLogin?.[cskcbCode] || !!h?.winsoftLogin?.['75298']);
+          setWinsoftReady(!!h?.winsoftLogin?.[cskcbCode]);
         }
       } catch {
         if (!cancelled) setWinsoftReady(false);
@@ -129,12 +129,17 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
         cskcbCode,
         username,
         password,
-        host: sqlHost.trim() || undefined,
-        port: Number(sqlPort) || 1433,
-        database: sqlDatabase.trim() || undefined,
-        sqlUser: sqlUser.trim() || undefined,
-        sqlPassword: sqlPassword || undefined,
-        encrypt: readLegacyConnSaved()?.encrypt,
+        // Cơ sở đã cấu hình SQL trên server (setup / cau-hinh-winsoft) → chỉ gửi mã CSKCB
+        ...(winsoftReady
+          ? {}
+          : {
+              host: sqlHost.trim() || undefined,
+              port: Number(sqlPort) || 1433,
+              database: sqlDatabase.trim() || undefined,
+              sqlUser: sqlUser.trim() || undefined,
+              sqlPassword: sqlPassword || undefined,
+              encrypt: readLegacyConnSaved()?.encrypt,
+            }),
       });
       if (!result.ok) {
         setError(result.error || 'Đăng nhập WinSoft thất bại');
@@ -314,41 +319,50 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
                 <Stack gap="xs">
                   {winsoftReady === false && (
                     <Alert color="yellow" p="xs">
-                      Chưa có LEGACY_DQ_* trên gateway — nhập kết nối SQL bên dưới (user chỉ đọc), rồi
-                      tài khoản Employee WinSoft.
+                      Cơ sở này chưa lưu kết nối SQL WinSoft trên server. Nhập tạm bên dưới (user chỉ đọc),
+                      hoặc chạy <b>{".\\cau-hinh-winsoft.cmd"}</b> trong thư mục viethuong để lưu lâu dài.
                     </Alert>
                   )}
-                  <TextInput
-                    label="SQL Host"
-                    placeholder="100.x.x.x"
-                    value={sqlHost}
-                    onChange={(e) => setSqlHost(e.currentTarget.value)}
-                  />
-                  <Group grow>
+                  {winsoftReady === true && (
+                    <Alert color="teal" p="xs">
+                      Đã lưu kết nối SQL WinSoft của cơ sở này trên server — chỉ cần tài khoản Employee.
+                    </Alert>
+                  )}
+                  {winsoftReady !== true && (
+                    <>
                     <TextInput
-                      label="Port"
-                      value={sqlPort}
-                      onChange={(e) => setSqlPort(e.currentTarget.value)}
+                      label="SQL Host"
+                      placeholder="100.x.x.x"
+                      value={sqlHost}
+                      onChange={(e) => setSqlHost(e.currentTarget.value)}
                     />
-                    <TextInput
-                      label="Database"
-                      value={sqlDatabase}
-                      onChange={(e) => setSqlDatabase(e.currentTarget.value)}
-                    />
-                  </Group>
-                  <Group grow>
-                    <TextInput
-                      label="SQL User"
-                      value={sqlUser}
-                      onChange={(e) => setSqlUser(e.currentTarget.value)}
-                    />
-                    <PasswordInput
-                      label="SQL Password"
-                      description="Không lưu — chỉ dùng lúc đăng nhập"
-                      value={sqlPassword}
-                      onChange={(e) => setSqlPassword(e.currentTarget.value)}
-                    />
-                  </Group>
+                    <Group grow>
+                      <TextInput
+                        label="Port"
+                        value={sqlPort}
+                        onChange={(e) => setSqlPort(e.currentTarget.value)}
+                      />
+                      <TextInput
+                        label="Database"
+                        value={sqlDatabase}
+                        onChange={(e) => setSqlDatabase(e.currentTarget.value)}
+                      />
+                    </Group>
+                    <Group grow>
+                      <TextInput
+                        label="SQL User"
+                        value={sqlUser}
+                        onChange={(e) => setSqlUser(e.currentTarget.value)}
+                      />
+                      <PasswordInput
+                        label="SQL Password"
+                        description="Không lưu — chỉ dùng lúc đăng nhập"
+                        value={sqlPassword}
+                        onChange={(e) => setSqlPassword(e.currentTarget.value)}
+                      />
+                    </Group>
+                    </>
+                  )}
                 </Stack>
               )}
               <TextInput

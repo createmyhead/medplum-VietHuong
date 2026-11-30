@@ -82,4 +82,4 @@ Write-Host '  Medplum API  http://localhost:8103'
 Write-Host '  Core         http://localhost:4100/health'
 Write-Host '  Legacy       http://localhost:4110/health'
 Write-Host ''
-Write-Host 'Log: npm run docker:logs   |   Tat: npm run docker:down' -ForegroundColor DarkGray
+Write-Host 'Log: docker compose logs -f   |   Tat: .\docker-down.cmd' -ForegroundColor DarkGray

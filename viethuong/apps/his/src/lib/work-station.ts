@@ -70,9 +70,9 @@ export function workStationFromPath(pathname: string): {
   kind: WorkStationKind;
   title: string;
 } | null {
-  if (pathname.startsWith('/tiep-don')) {
-    return { moduleKey: 'tiep-don', kind: 'clinic', title: 'Tiếp nhận' };
-  }
+  // WinSoft: Tiếp nhận › Nhận bệnh mở thẳng frmHis_TiepDonBHYT_New_130_02Cap,
+  // KHÔNG qua frmChonphongkham — phòng khám + bác sĩ chọn trên form cho từng BN.
+  // (Chỉ Khám bệnh, Lưu bệnh, Truyền dịch, XN, CĐHA, PT-TT, Tiêm chủng, YHCT-VLTL mới chọn phòng.)
   if (pathname.startsWith('/hang-doi') || pathname.startsWith('/kham')) {
     return { moduleKey: 'kham', kind: 'clinic', title: 'Khám bệnh' };
   }

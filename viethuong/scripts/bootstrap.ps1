@@ -53,7 +53,7 @@ function Set-EnvValue($file, $key, $value) {
 # ---------------------------------------------------------------------
 Step 1 'Kiem tra Docker...'
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-  Fail 'Chua cai Docker Desktop. Tai tai https://www.docker.com/products/docker-desktop/ roi chay lai setup.cmd'
+  Fail 'Chua cai Docker Desktop. Tai tai https://www.docker.com/products/docker-desktop/ roi chay lai .\setup.cmd'
 }
 docker info *> $null
 if ($LASTEXITCODE -ne 0) {
@@ -69,7 +69,7 @@ if ($LASTEXITCODE -ne 0) {
     }
     if (-not $ok) { Fail 'Docker Desktop chua san sang. Mo Docker Desktop, cho bieu tuong chuyen xanh roi chay lai.' }
   } else {
-    Fail 'Docker chua chay. Mo Docker Desktop roi chay lai setup.cmd'
+    Fail 'Docker chua chay. Mo Docker Desktop roi chay lai .\setup.cmd'
   }
 }
 $cv = (docker compose version --short) 2>$null
@@ -182,5 +182,5 @@ Write-Host '  Core         http://localhost:4100/health'
 Write-Host '  Legacy       http://localhost:4110/health'
 Write-Host ''
 Write-Host '  Tai khoan demo: xem bang in ra o buoc seed (mat khau mac dinh trong scripts/seed-demo-users.mjs)'
-Write-Host '  Lan sau chi can: docker-up.cmd -NoBuild   |   Tat: docker-down.cmd   |   Log: docker compose logs -f'
+Write-Host '  Lan sau chi can: .\docker-up.cmd -NoBuild   |   Tat: .\docker-down.cmd   |   Log: docker compose logs -f'
 Write-Host '================================================' -ForegroundColor Green

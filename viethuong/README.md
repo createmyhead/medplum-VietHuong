@@ -89,7 +89,8 @@ Hoặc: `npm run docker:up` · `docker:up:fast` · `docker:down` · `docker:logs
 .\sync-winsoft.cmd -Mode dev       # gateway đọc bản sao dev
 ```
 
-- Nguồn là kết nối đã lưu bằng `cau-hinh-winsoft.cmd`, đi qua VPN. Nên dùng **user SQL chỉ đọc** (`db_datareader` + `VIEW DEFINITION`). Script chỉ chạy SELECT, đọc kiểu READ UNCOMMITTED để không khóa WinSoft đang chạy.
+- Chọn cơ sở xong, script hỏi server SQL nguồn (IP VPN, port, DB, user, mật khẩu). Nhập server nào thì sync DB của server đó; Enter để giữ kết nối đã lưu. Script thử kết nối trước, lỗi thì cho nhập lại; nhập server mới thì hỏi có lưu làm kết nối của cơ sở không. Bỏ qua bước hỏi: `-NoPrompt`.
+- Kết nối đi qua VPN. Nên dùng **user SQL chỉ đọc** (`db_datareader` + `VIEW DEFINITION`). Script chỉ chạy SELECT, đọc kiểu READ UNCOMMITTED để không khóa WinSoft đang chạy.
 - Đích là SQL Server 2022 Developer trong Docker (`winsoft-<mã>`, cổng máy 14340 / 14398 / 14361 / 14366, user `sa`). Mật khẩu `sa` tự sinh một lần, lưu ở `viethuong/.env` (`WINSOFT_DEV_SA_PASSWORD`).
 - Chép `iHIS_VietHuong`, `iLAB_VietHuong`, `winsoftBase` (DB nào không có thì bỏ qua): bảng kèm khóa chính, rồi function / view / procedure. Không chép trigger. `winsoft_Img` chỉ chép khi thêm `-WithImages`.
 - Mỗi lần sync là làm mới toàn bộ (DROP + CREATE). Bị ngắt giữa chừng thì chạy lại với `-SkipExisting`. Chỉ một số bảng: `-Tables "^Patient|^Tiep"`. Log nằm ở `.bootstrap/sync-winsoft-*.log`.

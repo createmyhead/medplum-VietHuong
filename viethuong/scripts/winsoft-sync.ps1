@@ -5,6 +5,7 @@
 #   .\sync-winsoft.cmd -Site 75461 -Tables "^Patient|^Tiep"   chi sync bang khop regex
 #   .\sync-winsoft.cmd -Site 75461 -WithImages                kem CSDL anh winsoft_Img (rat nang)
 #   .\sync-winsoft.cmd -Site 75461 -SkipExisting              chay tiep lan sync bi ngat (bo qua bang da co du lieu)
+#   .\sync-winsoft.cmd -Site 75461 -NoPrompt  dung luon ket noi da luu, khong hoi
 #   .\sync-winsoft.cmd -Mode live           gateway doc lai CSDL WinSoft that (khong sync)
 #   .\sync-winsoft.cmd -Mode dev            gateway doc ban sao dev (khong sync)
 #
@@ -23,7 +24,8 @@ param(
   [switch]$SkipExisting,
   [switch]$SkipModules,
   [switch]$NoBuild,
-  [switch]$NoSwitch
+  [switch]$NoSwitch,
+  [switch]$NoPrompt
 )
 
 $ErrorActionPreference = 'Continue'
@@ -119,12 +121,87 @@ function Test-Configured($code) {
   return $false
 }
 
+function Get-Src($code, $key) {
+  $prefixes = @("LEGACY_${code}_")
+  if ($code -eq '75298') { $prefixes += 'LEGACY_DQ_' }
+  foreach ($p in $prefixes) { if ($legacy["$p$key"]) { return $legacy["$p$key"] } }
+  return ''
+}
+
+function Quote-Env($v) {
+  if ($v -notmatch "'") { return "'$v'" }
+  return '"' + ($v -replace '"', '\"') + '"'
+}
+
+function Save-Site($code, $vals) {
+  # Ghi de ket noi da luu cua co so (giong cau-hinh-winsoft.cmd), UTF-8 khong BOM
+  if (-not (Test-Path $legacyEnv)) { Copy-Item (Join-Path $Vh 'services\legacy-gateway\.env.example') $legacyEnv }
+  $prefixes = @("LEGACY_${code}_")
+  if ($code -eq '75298') { $prefixes += 'LEGACY_DQ_' }
+  $lines = @(Get-Content $legacyEnv -Encoding UTF8 | ForEach-Object { $_.TrimStart([char]0xFEFF) } | Where-Object {
+      $t = $_.Trim(); $keep = $true
+      foreach ($p in $prefixes) { if ($t.StartsWith($p) -or $t.StartsWith("# $p")) { $keep = $false } }
+      $keep
+    })
+  $lines += "# --- WinSoft SQL co so $code (sync-winsoft $(Get-Date -Format s)) ---"
+  foreach ($k in 'HOST', 'PORT', 'DATABASE', 'USER', 'PASSWORD', 'ENCRYPT') { $lines += "LEGACY_${code}_$k=$(Quote-Env $vals[$k])" }
+  [IO.File]::WriteAllLines($legacyEnv, [string[]]$lines, (New-Object Text.UTF8Encoding $false))
+}
+
+# Hoi ket noi SQL nguon cho 1 co so (Enter = giu gia tri da luu), thu ket noi, tra ve hashtable hoac $null
+function Read-SourceConn($code) {
+  $cur = @{
+    HOST = (Get-Src $code 'HOST'); PORT = (Get-Src $code 'PORT'); DATABASE = (Get-Src $code 'DATABASE')
+    USER = (Get-Src $code 'USER'); PASSWORD = (Get-Src $code 'PASSWORD'); ENCRYPT = (Get-Src $code 'ENCRYPT')
+  }
+  if (-not $cur.PORT) { $cur.PORT = '1433' }
+  if (-not $cur.DATABASE) { $cur.DATABASE = 'iHIS_VietHuong' }
+  if (-not $cur.USER) { $cur.USER = 'db_remote' }
+  if (-not $cur.ENCRYPT) { $cur.ENCRYPT = 'false' }
+  if ($NoPrompt) { return $cur }
+  while ($true) {
+    Write-Host "Ket noi SQL WinSoft NGUON cua co so $code (Enter = giu gia tri trong [ ]):" -ForegroundColor Cyan
+    $h = Read-Host "   SQL Server / IP VPN$(if ($cur.HOST) { " [$($cur.HOST)]" })"; if (-not $h) { $h = $cur.HOST }
+    if (-not $h) { Write-Host '   Bat buoc nhap server.' -ForegroundColor Red; continue }
+    $port = Read-Host "   Port [$($cur.PORT)]"; if (-not $port) { $port = $cur.PORT }
+    $db = Read-Host "   Database chinh [$($cur.DATABASE)]"; if (-not $db) { $db = $cur.DATABASE }
+    $user = Read-Host "   SQL User (chi doc) [$($cur.USER)]"; if (-not $user) { $user = $cur.USER }
+    $sec = Read-Host "   SQL Password$(if ($cur.PASSWORD -and $h -eq $cur.HOST) { ' [Enter = mat khau da luu]' })" -AsSecureString
+    $pw = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+    if (-not $pw -and $h -eq $cur.HOST) { $pw = $cur.PASSWORD }
+    $conn = @{ HOST = $h; PORT = $port; DATABASE = $db; USER = $user; PASSWORD = $pw; ENCRYPT = $cur.ENCRYPT }
+
+    Write-Host "   Dang thu ket noi $h,$port ..." -ForegroundColor DarkGray
+    $env:TEST_SQL_HOST = $h; $env:TEST_SQL_PORT = $port; $env:TEST_SQL_DATABASE = $db
+    $env:TEST_SQL_USER = $user; $env:TEST_SQL_PASSWORD = $pw; $env:TEST_SQL_ENCRYPT = $conn.ENCRYPT
+    $out = & docker compose --profile tools run --rm -T --no-deps `
+      -e TEST_SQL_HOST -e TEST_SQL_PORT -e TEST_SQL_DATABASE -e TEST_SQL_USER -e TEST_SQL_PASSWORD -e TEST_SQL_ENCRYPT `
+      seed node scripts/test-sql.mjs 2>&1
+    Remove-Item Env:TEST_SQL_PASSWORD -ErrorAction SilentlyContinue
+    $res = ($out | Where-Object { "$_" -match '^(OK|ERR) ' } | Select-Object -Last 1)
+    if ("$res" -match '^OK ') {
+      Write-Host "   Ket noi OK ($res)" -ForegroundColor Green
+      $changed = ($h -ne $cur.HOST) -or ($port -ne $cur.PORT) -or ($db -ne $cur.DATABASE) -or ($user -ne $cur.USER) -or ($pw -ne $cur.PASSWORD)
+      if ($changed) {
+        $sv = Read-Host '   Luu lam ket noi WinSoft cua co so nay (gateway dung khi -Mode live)? (y/N)'
+        if ($sv -match '^[yY]') { Save-Site $code $conn; Write-Host '   da luu vao services\legacy-gateway\.env' -ForegroundColor DarkGray }
+      }
+      return $conn
+    }
+    Write-Host "   Ket noi THAT BAI: $res" -ForegroundColor Red
+    Write-Host '   Kiem tra VPN, IP, port, user/mat khau.' -ForegroundColor Red
+    $again = Read-Host '   Nhap lai? (Y/n)'
+    if ($again -match '^[nN]') { return $null }
+    $cur.HOST = $h; $cur.PORT = $port; $cur.DATABASE = $db; $cur.USER = $user
+  }
+}
+
 if (-not $Site) {
   Write-Host 'Chon co so can sync (go so, nhieu co so cach nhau dau phay):' -ForegroundColor Cyan
   $i = 0; $keys = @($AllSites.Keys)
   foreach ($k in $keys) {
     $i++
-    $st = $(if (Test-Configured $k) { 'da cau hinh' } else { 'CHUA cau hinh ket noi' })
+    $st = $(if (Test-Configured $k) { "da luu: $(Get-Src $k 'HOST')" } else { 'chua luu ket noi - se nhap' })
     Write-Host "  $i) $k  $($AllSites[$k])  ($st)"
   }
   $ans = Read-Host 'Lua chon'
@@ -135,7 +212,7 @@ if (-not $Site) {
 $Site = @($Site | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($s in $Site) {
   if (-not $AllSites.Contains($s)) { Fail "Ma co so khong hop le: $s (75440 | 75298 | 75461 | 75466)" }
-  if (-not (Test-Configured $s)) { Fail "Co so $s chua co ket noi WinSoft. Chay .\cau-hinh-winsoft.cmd truoc." }
+  if ($NoPrompt -and -not (Test-Configured $s)) { Fail "Co so $s chua co ket noi WinSoft da luu - bo -NoPrompt de nhap." }
 }
 
 # ---------------------------------------------------------------- mat khau sa (sinh 1 lan)
@@ -161,6 +238,8 @@ foreach ($s in $Site) {
   $svc = "winsoft-$s"
   Write-Host ''
   Write-Host "=== [$s] $($AllSites[$s]) ===" -ForegroundColor Cyan
+  $src = Read-SourceConn $s
+  if (-not $src) { Write-Host "   [$s] bo qua (khong co ket noi nguon)." -ForegroundColor Yellow; continue }
   Write-Host "Bat SQL Server dev ($svc, cong may $($HostPort[$s]))..." -ForegroundColor Green
   & docker compose --profile $svc up -d $svc
   if ($LASTEXITCODE -ne 0) { Write-Host "   khong bat duoc $svc" -ForegroundColor Red; continue }
@@ -178,7 +257,11 @@ foreach ($s in $Site) {
     continue
   }
 
-  $argsList = @('compose', '--profile', 'tools', 'run', '--rm', '-T', '--no-deps', 'seed', 'node', 'scripts/winsoft-sync.mjs', '--site', $s)
+  # Ket noi nguon truyen qua bien moi truong (khong lo mat khau tren dong lenh)
+  foreach ($k in 'HOST', 'PORT', 'DATABASE', 'USER', 'PASSWORD', 'ENCRYPT') { Set-Item "Env:SYNC_SRC_$k" $src[$k] }
+  $argsList = @('compose', '--profile', 'tools', 'run', '--rm', '-T', '--no-deps',
+    '-e', 'SYNC_SRC_HOST', '-e', 'SYNC_SRC_PORT', '-e', 'SYNC_SRC_DATABASE', '-e', 'SYNC_SRC_USER', '-e', 'SYNC_SRC_PASSWORD', '-e', 'SYNC_SRC_ENCRYPT',
+    'seed', 'node', 'scripts/winsoft-sync.mjs', '--site', $s)
   if ($Db) { $argsList += @('--db', $Db) }
   if ($Tables) { $argsList += @('--tables', $Tables) }
   if ($WithImages) { $argsList += '--with-images' }
@@ -196,6 +279,7 @@ foreach ($s in $Site) {
     if ($line -match 'SYNC_DONE') { $done = $true }
     Write-Host $line
   }
+  Remove-Item Env:SYNC_SRC_PASSWORD -ErrorAction SilentlyContinue
   if ($done) { $okSites += $s } else { Write-Host "   [$s] sync KHONG thanh cong - xem log." -ForegroundColor Red }
 }
 

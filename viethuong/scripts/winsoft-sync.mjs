@@ -166,6 +166,9 @@ export function parseArgs(argv) {
 }
 
 export function sourceEnv(code, key, env = process.env) {
+  // Kết nối nhập tay lúc chạy sync-winsoft.cmd (SYNC_SRC_*) được ưu tiên hơn kết nối đã lưu
+  const direct = env[`SYNC_SRC_${key}`];
+  if (direct != null && direct !== '') return direct;
   const prefixes = code === '75298' ? ['LEGACY_75298_', 'LEGACY_DQ_'] : [`LEGACY_${code}_`];
   for (const p of prefixes) {
     const v = env[`${p}${key}`];

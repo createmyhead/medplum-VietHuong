@@ -46,7 +46,7 @@ if (-not (Test-Path $envFile)) {
     'VIETHUONG_CORE_URL=http://localhost:4100'
     'VIETHUONG_LEGACY_URL=http://localhost:4110'
     '# MEDPLUM_SERVER_IMAGE=medplum/medplum-server:5.2.17'
-  ) | Set-Content -Path $envFile -Encoding UTF8
+  ) | Set-Content -Path $envFile -Encoding ASCII
   Write-Host "   da tao .env (MEDPLUM_PROJECT_ID=$projectId)" -ForegroundColor DarkGray
 }
 

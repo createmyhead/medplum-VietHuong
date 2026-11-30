@@ -23,6 +23,27 @@ npm run seed:orgs
 #   npm run dev:core  → http://localhost:4100
 ```
 
+## Máy mới / bản clone mới: 1 lệnh
+
+Cần cài: **Git** + **Docker Desktop** (không cần Node).
+
+```bat
+git clone https://github.com/createmyhead/medplum-VietHuong.git
+cd medplum-VietHuong\viethuong
+setup.cmd
+```
+
+`setup.cmd` tự làm theo thứ tự:
+1. Kiểm tra Docker và tự mở Docker Desktop nếu chưa chạy.
+2. Tạo `.env` (và `services/legacy-gateway/.env` lấy từ file mẫu).
+3. Bật các DB.
+4. Bật Medplum API (tự migrate DB) và core (tự migrate DB core).
+5. Lấy project ID, rồi seed cơ sở, AccessPolicy và tài khoản demo (chỉ chạy lần đầu).
+6. Build và bật HIS, Kiosk, LCD.
+
+Tùy chọn: `setup.cmd -Demo` (thêm dữ liệu demo) · `setup.cmd -Reseed` (seed lại) · `setup.cmd -NoBuild`.
+Lần sau chỉ cần `docker-up.cmd -NoBuild`. Muốn đọc dữ liệu WinSoft thì điền `LEGACY_DQ_*` vào `services/legacy-gateway/.env` rồi chạy lại.
+
 ## Chạy bằng Docker (một lệnh)
 
 Yêu cầu: **Docker Desktop** đang chạy (Compose ≥ 2.24).

@@ -30,7 +30,7 @@ Cần cài: **Git** + **Docker Desktop** (không cần Node).
 ```bat
 git clone https://github.com/createmyhead/medplum-VietHuong.git
 cd medplum-VietHuong\viethuong
-setup.cmd
+.\setup.cmd      REM PowerShell (VS Code Terminal) phải có .\ ; trong cmd gõ setup.cmd
 ```
 
 `setup.cmd` tự làm theo thứ tự:
@@ -50,7 +50,7 @@ Yêu cầu: **Docker Desktop** đang chạy (Compose ≥ 2.24).
 
 ```bat
 cd viethuong
-docker-up.cmd            REM build + bật toàn bộ (lần đầu 5–10 phút)
+.\docker-up.cmd          REM build + bật toàn bộ (lần đầu 5–10 phút)
 docker-up.cmd -NoBuild   REM bật nhanh khi code không đổi
 docker-up.cmd -Seed      REM bật + seed cơ sở/AccessPolicy/tài khoản demo (DB mới)
 docker-down.cmd          REM tắt (GIỮ dữ liệu)

@@ -49,8 +49,6 @@ function Set-EnvValue($file, $key, $value) {
   if (-not $found) { $lines += "$key=$value" }
   Set-Content -Path $file -Value $lines -Encoding ASCII
 }
-$compose = @('compose')
-$build = if ($NoBuild) { @() } else { @('--build') }
 
 # ---------------------------------------------------------------------
 Step 1 'Kiem tra Docker...'
@@ -115,12 +113,16 @@ if (Test-Path "$Vh\infra\docker-compose.core.yml") {
 
 # ---------------------------------------------------------------------
 Step 3 'Bat database (Postgres Medplum :5432, Redis :6379, Postgres core :5433)...'
-& docker @compose up -d postgres redis viethuong-core-db
+docker compose up -d postgres redis viethuong-core-db
 if ($LASTEXITCODE -ne 0) { Fail 'Khong bat duoc database. Kiem tra cong 5432/5433/6379 co dang bi chiem khong.' }
 
 # ---------------------------------------------------------------------
 Step 4 'Bat Medplum API + core + legacy-gateway (lan dau: tai image + migrate DB, 3-10 phut)...'
-& docker @compose up -d @build medplum-server core legacy-gateway
+if ($NoBuild) {
+  docker compose up -d medplum-server core legacy-gateway
+} else {
+  docker compose up -d --build medplum-server core legacy-gateway
+}
 if ($LASTEXITCODE -ne 0) { Fail 'docker compose loi khi bat backend. Xem: docker compose logs medplum-server core' }
 Write-Host '   cho Medplum API migrate + khoi dong' -NoNewline
 if (-not (Wait-Http 'http://localhost:8103/healthcheck' 600 'Medplum API')) {
@@ -165,11 +167,11 @@ if ($Reseed -or -not (Test-Path $marker)) {
 # ---------------------------------------------------------------------
 Step 6 'Build + bat giao dien HIS / Kiosk / LCD...'
 # Luon build lai web vi project ID duoc dong vao luc build
-& docker @compose up -d --build web
+docker compose up -d --build web
 if ($LASTEXITCODE -ne 0) { Fail 'Build giao dien loi. Xem thong bao o tren.' }
 Wait-Http 'http://localhost:3010' 60 'HIS' | Out-Null
 
-& docker @compose ps
+docker compose ps
 Write-Host ''
 Write-Host '================= DA CHAY XONG =================' -ForegroundColor Green
 Write-Host '  HIS          http://localhost:3010'

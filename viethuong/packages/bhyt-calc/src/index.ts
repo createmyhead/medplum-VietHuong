@@ -26,19 +26,54 @@ export type BhytShareResult = {
 export { lookupRateBhyt, RATE_BHYT_CATALOG, type RateBhytRow } from './rate-bhyt-catalog.ts';
 
 /**
- * Mức hưởng theo 3 ký tự đầu mã thẻ (RateBHYT.RateCard).
- * RateTrue = đúng tuyến (%), RateFalse = trái tuyến (%). WinSoft RateFalse thường = 0
- * → khi trái tuyến và RateFalse=0 dùng max(40%, RateTrue-20) như quy tắc cũ.
+ * Tỷ lệ BHYT theo đúng quy tắc WinSoft (frmHis_TiepDonBHYT_New_130_02Cap.GetCardInfo):
+ * - Khóa = 2 ký tự mã đối tượng + 1 ký tự mức hưởng (RateBHYT.RateCard, ví dụ "DN4").
+ * - Không trái tuyến: BHYT = RateTrue, Sở Y tế = SYT_TT.
+ * - Trái tuyến + (giấy chuyển viện hoặc cấp cứu): BHYT = RateTrue, SYT = 0.
+ * - Trái tuyến, không giấy/cấp cứu: BHYT = RateFalse (có thể 0), SYT = 0.
+ * - Nhãn: "Đ.Tuyến" nếu nơi ĐKBĐ = mã KCBBD của cơ sở, "Th.Tuyến" nếu khác, "Tr.Tuyến" khi trái tuyến.
+ * Kiểm tra khi lưu (WinSoft): BHYT + SYT trong (0, 100]; nếu quyền lợi ≠ "3" (miễn cùng chi trả)
+ * thì BHYT phải = RateTrue (trừ trường hợp trái tuyến dùng RateFalse ở màn hình).
+ */
+export type WinsoftRateInput = {
+  maThe?: string;
+  traiTuyen?: boolean;
+  giayChuyenVien?: boolean;
+  capCuu?: boolean;
+  /** Mã nơi ĐKBĐ trên thẻ */
+  maKcbbd?: string;
+  /** Mã KCBBD của cơ sở đang khám (ClinicInformation.KCBBDCode) */
+  maKcbbdCoSo?: string;
+};
+export type WinsoftRateResult = {
+  found: boolean;
+  bhytPct: number;
+  sytPct: number;
+  nhan: 'Đ.Tuyến' | 'Th.Tuyến' | 'Tr.Tuyến' | '';
+};
+
+export function winsoftRate(input: WinsoftRateInput): WinsoftRateResult {
+  const row = lookupRateBhyt(input.maThe);
+  if (!row) return { found: false, bhytPct: 0, sytPct: 0, nhan: '' };
+  const norm = (x?: string) => (x || '').trim().replace(/-/g, '');
+  const dungNoi = !!input.maKcbbdCoSo && norm(input.maKcbbd) === norm(input.maKcbbdCoSo);
+  if (input.traiTuyen) {
+    if (input.giayChuyenVien || input.capCuu) {
+      return { found: true, bhytPct: row.rateTrue, sytPct: 0, nhan: dungNoi ? 'Đ.Tuyến' : 'Th.Tuyến' };
+    }
+    return { found: true, bhytPct: row.rateFalse, sytPct: 0, nhan: 'Tr.Tuyến' };
+  }
+  return { found: true, bhytPct: row.rateTrue, sytPct: row.sytTt ?? 0, nhan: dungNoi ? 'Đ.Tuyến' : 'Th.Tuyến' };
+}
+
+/**
+ * Tương thích API cũ: tỷ lệ (0–1) phần BHYT.
+ * `dungTuyen=false` = trái tuyến KHÔNG có giấy chuyển viện/cấp cứu → RateFalse (theo WinSoft, có thể 0).
+ * Không tìm thấy mã đầu thẻ → 0 (WinSoft báo "Mã đầu thẻ chưa được khai báo", không cho tiếp đón BHYT).
  */
 export function benefitRateFromCard(maThe?: string, dungTuyen = true): number {
-  const row = lookupRateBhyt(maThe);
-  if (row) {
-    if (dungTuyen) return row.rateTrue / 100;
-    if (row.rateFalse > 0) return row.rateFalse / 100;
-    return Math.max(0.4, row.rateTrue / 100 - 0.2);
-  }
-  if (!maThe) return dungTuyen ? 0.8 : 0.6;
-  return dungTuyen ? 0.8 : 0.6;
+  const r = winsoftRate({ maThe, traiTuyen: !dungTuyen });
+  return r.found ? r.bhytPct / 100 : 0;
 }
 
 export function calcBhytShare(input: BhytShareInput): BhytShareResult {

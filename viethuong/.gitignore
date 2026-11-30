@@ -12,3 +12,6 @@ coverage/
 .vite/
 *.tsbuildinfo
 migration/ihis-to-fhir/out-*.json
+
+# Mã nguồn WinSoft dịch ngược: KHÔNG commit (bản quyền WinSoft, có thể chứa thông tin đăng nhập)
+eMedical_MaNguon/

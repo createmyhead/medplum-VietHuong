@@ -1,0 +1,822 @@
+﻿Form,Tên hiển thị (menu/tab),Tiêu đề gốc trong mã,Đường dẫn menu,Luồng,Mục kế hoạch,Phân hệ,Giai đoạn,Số cột lưới,Số SP,File nguồn,Trạng thái
+AsfForm,AsfForm,AsfForm,,,,(chưa phân loại),,0,0,e.Medical/winHIS.ViewPopup/AsfForm.cs,Chưa làm
+UscThumbnailImage,,,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS/UscThumbnailImage.cs,Chưa làm
+frmApp_ChiTietHenKB,,,,A,5.13,"Hẹn khám, đặt lịch online, app",A6,0,4,e.Medical/winHIS.Entry/frmApp_ChiTietHenKB.cs,Chưa làm
+frmApp_ChiTietHenKB_CreateControl,,,,—,—,Thành phần giao diện / test (không phải chức năng),—,0,2,e.Medical/winHIS.Entry/frmApp_ChiTietHenKB_CreateControl.cs,Chưa làm
+frmApp_LichHenKB,His | Quản lý lịch hẹn,THÔNG TIN HẸN KHÁM BỆNH,Tiếp nhận › Tiếp nhận - Nhận bệnh › Hẹn Khám Bệnh › Quản Lý Lịch Hẹn,A,5.13,"Hẹn khám, đặt lịch online, app",A6,29,4,e.Medical/winHIS.Entry/frmApp_LichHenKB.cs,Chưa làm
+frmApp_LienThong_ThongKeDoanhThuNgay,App | Liên thông thống kê doanh thu tổng hợp,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao07 › Báo cáo AppMobile › Liên thông báo cáo doanh thu ngày lên AppMobile,A,5.18,"App quản lý, tiện ích khác",A6,14,0,e.Medical/winHIS.Statistics/frmApp_LienThong_ThongKeDoanhThuNgay.cs,Chưa làm
+frmBC_BHYT_19_20_21_79_80_TE,BC | BH Mẫu 19_20_21_79,"Báo cáo BHYT 19, 20, 21, 79, 80, TE","Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 19, 20, 21, 79a",A,5.9,"BHYT, giám định, XML 130",A4,0,9,e.Medical/winHIS.ViewPopup/frmBC_BHYT_19_20_21_79_80_TE.cs,Chưa làm
+frmBC_BHYT_BangKeDVThem_BV01,BHYT - Danh Sách DVKT Chỉ Định Từ Duyệt BV01,Thống Kê Danh Sách DVKT Chỉ Định Thêm Kiểm Duyệt BV01,Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Danh sách BN chỉ định DVKT từ kiểm duyệt BV01,A,5.9,"BHYT, giám định, XML 130",A4,11,0,e.Medical/winHIS.Statistics/frmBC_BHYT_BangKeDVThem_BV01.cs,Chưa làm
+frmBC_BHYT_TKChiPhiKCB_ICD,BC | BH TK Chi Phí KCB ICD,"Báo cáo BHYT 19, 20, 21, 79, 80, TE",Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Thống kê chi phí KCB theo ICD,A,5.9,"BHYT, giám định, XML 130",A4,0,2,e.Medical/winHIS.ViewPopup/frmBC_BHYT_TKChiPhiKCB_ICD.cs,Chưa làm
+frmBC_DMDC_BenhTruyenNhiem,Map ICD10 THEO BỆNH TRUYỀN NHIỄM,Map ICD10 THEO BỆNH TRUYỀN NHIỄM,,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,4,0,e.Medical/winHIS.ViewPopup/frmBC_DMDC_BenhTruyenNhiem.cs,Chưa làm
+frmBC_KB_SoNghiHuongBHXH,BC | Sổ nghỉ hưởng BHXH (MS 07-GNO),Tình hình tiêm chủng,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Sổ nghỉ việc hưởng BHXH (MS 07-GNO),A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,17,1,e.Medical/winHIS.Statistics/frmBC_KB_SoNghiHuongBHXH.cs,Chưa làm
+frmBHYT_ChiTietKQCLS,CHI TIẾT KẾT QUẢ CẬN LÂM SÀNG,CHI TIẾT KẾT QUẢ CẬN LÂM SÀNG,,A,5.9,"BHYT, giám định, XML 130",A4,6,1,e.Medical/winHIS.Entry/frmBHYT_ChiTietKQCLS.cs,Chưa làm
+frmBHYT_ChiTietKQXN,CHI TIẾT KẾT QUẢ XÉT NGHIỆM,CHI TIẾT KẾT QUẢ XÉT NGHIỆM,,A,5.9,"BHYT, giám định, XML 130",A4,14,0,e.Medical/winHIS.Entry/frmBHYT_ChiTietKQXN.cs,Chưa làm
+frmBHYT_DienBienLamSang,DIỄN BIẾN LÂM SÀNG,DIỄN BIẾN LÂM SÀNG,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Entry/frmBHYT_DienBienLamSang.cs,Chưa làm
+frmBHYT_QD130_DanhSach_CheckIn,BH | Đồng bộ Bảng check-In,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › BHYT › Giám Định BHYT › Đồng bộ danh sách Check In,A,5.9,"BHYT, giám định, XML 130",A4,26,2,e.Medical/winHIS.Entry/frmBHYT_QD130_DanhSach_CheckIn.cs,Chưa làm
+frmBHYT_UploadHSGDBHYT,Upload Hồ Sơ Giám Định BHYT,Upload Hồ Sơ Giám Định BHYT,,A,5.9,"BHYT, giám định, XML 130",A4,1,1,e.Medical/winHIS.Entry/frmBHYT_UploadHSGDBHYT.cs,Chưa làm
+frmBHYT_UploadHSGDBHYT_130,File XML Hồ Sơ GĐ BHYT Theo QĐ3176,File XML Hồ Sơ GĐ BHYT Theo QĐ3176,,A,5.9,"BHYT, giám định, XML 130",A4,1,1,e.Medical/winHIS.Entry/frmBHYT_UploadHSGDBHYT_130.cs,Chưa làm
+frmBHYT_UploadHSGDBHYT_130_HSSK_VNeID,Xuất File Chi Tiết Từng Hồ Sơ theo QĐ4750 -> QĐ3176,Xuất File Chi Tiết Từng Hồ Sơ theo QĐ4750 -> QĐ3176,,A,5.9,"BHYT, giám định, XML 130",A4,1,1,e.Medical/winHIS.Entry/frmBHYT_UploadHSGDBHYT_130_HSSK_VNeID.cs,Chưa làm
+frmBackupDatabase,Sao lưu dữ liệu,Sao lưu cơ sở dữ liệu,Tiện ích › Tiện ích - Nhóm 04 › Quản lý dữ liệu › Sao lưu dữ liệu,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,0,0,e.Medical/winHIS.ViewPopup/frmBackupDatabase.cs,Chưa làm
+frmBaoCao_NXT_CT,Dược | BC nhập xuất tồn chi tiết,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Nhập xuất tồn (Chi tiết),A,5.7,"Dược, kho, nhà thuốc",A3,40,0,e.Medical/winHIS.ViewPopup/frmBaoCao_NXT_CT.cs,Chưa làm
+frmBaoCao_NXT_TH,Dược | BC nhập xuất tồn tổng hợp,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Nhập xuất tồn (Tổng hợp),A,5.7,"Dược, kho, nhà thuốc",A3,32,0,e.Medical/winHIS.ViewPopup/frmBaoCao_NXT_TH.cs,Chưa làm
+frmBaoCao_NXT_TH_DuyetBV01,Dược | Báo cáo nhập xuất tồn (tổng hợp) duyệt BV01,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Nhập xuất tồn (Tổng hợp) duyệt BV01,A,5.7,"Dược, kho, nhà thuốc",A3,30,0,e.Medical/winHIS.ViewPopup/frmBaoCao_NXT_TH_DuyetBV01.cs,Chưa làm
+frmBaoCao_TKeLuotKhamBenh,Báo cáo & Thống kê bệnh nhân khám chữa bệnh,Báo cáo & Thống kê bệnh nhân khám chữa bệnh,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,7,1,e.Medical/winHIS.ViewPopup/frmBaoCao_TKeLuotKhamBenh.cs,Chưa làm
+frmBaoCao_ThongKeBenhNhan,BC | Thống kê khám bệnh,Báo cáo & Thống kê bệnh nhân khám chữa bệnh,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Thống kê bệnh tổng hợp,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,21,0,e.Medical/winHIS.ViewPopup/frmBaoCao_ThongKeBenhNhan.cs,Chưa làm
+frmBaoCao_ThongKeDoanhThu,VP | Thống kê doanh thu theo bệnh nhân,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Thống kê doanh thu chi tiết bệnh nhân,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,53,2,e.Medical/winHIS.ViewPopup/frmBaoCao_ThongKeDoanhThu.cs,Chưa làm
+frmBaoCao_ThongKeThuocSuDung,Báo cáo & Thống kê tình hình sử dụng thuốc.,Báo cáo & Thống kê tình hình sử dụng thuốc.,,A,5.7,"Dược, kho, nhà thuốc",A3,7,1,e.Medical/winHIS.ViewPopup/frmBaoCao_ThongKeThuocSuDung.cs,Chưa làm
+frmBaoCao_TonToiThieu,Dược | Xem nhanh tồn kho và hạn mức tồn,Cảnh báo hạn mức tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Xem nhanh tồn kho và hạn mức tồn kho,A,5.7,"Dược, kho, nhà thuốc",A3,15,1,e.Medical/winHIS.ViewPopup/frmBaoCao_TonToiThieu.cs,Chưa làm
+frmCSKHListSendSMS, CSKH - Gửi tin nhắn hẹn tái khám.,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Tiện ích › Tiện ích - Nhóm 01 › Chăm sóc KH › Gửi tin nhắn SMS,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,25,1,e.Medical/winHIS.Entry/frmCSKHListSendSMS.cs,Chưa làm
+frmCSKH_DSBenhNhanTiepNhan, CSKH - Danh sách khách hàng đăng ký khám.,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Tiện ích › Tiện ích - Nhóm 01 › Chăm sóc KH › Danh sách bệnh nhân ĐK Khám,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,16,1,e.Medical/winHIS.Entry/frmCSKH_DSBenhNhanTiepNhan.cs,Chưa làm
+frmCacPhanTichLienQuanABC, Phân tích ABC,Các phân tích liên quan ABC,Dược › Dược nhà thuốc › P.Tích VEN/ABC › Phân Tích ABC/VEN,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,84,7,e.Medical/winHIS.VenABC/frmCacPhanTichLienQuanABC.cs,Chưa làm
+frmCapTure,Chụp Hình Ảnh,Chụp Hình Ảnh,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.ViewPopup/frmCapTure.cs,Chưa làm
+frmCaptureDocument,Chụp Văn Bản Đính Kèm,Chụp Văn Bản Đính Kèm,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,27,e.Medical/winHIS.ViewPopup/frmCaptureDocument.cs,Chưa làm
+frmCapturePatient,Chụp Ảnh Đại Diện Bệnh Nhân,Chụp Ảnh Đại Diện Bệnh Nhân,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.ViewPopup/frmCapturePatient.cs,Chưa làm
+frmChangePass,Đổi mật khẩu,Đổi mật khẩu,Tiện ích › Tiện ích - Nhóm 04 › Đổi mật khẩu,Chung,3,"Đăng nhập, người dùng, phân quyền",0,0,0,e.Medical/winHIS.ViewPopup/frmChangePass.cs,Chưa làm
+frmChonKho,NT | Xuất kho & In phiếu thu,Chọn Kho BHYT.,Dược › Dược nhà thuốc › Nhà Thuốc › In phiếu thu nhà thuốc; Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Duyệt toa cấp BHYT; Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Đánh dấu đơn thuốc phát,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.ViewPopup/frmChonKho.cs,Chưa làm
+frmChonKho_Multi,NT | Kê toa đông y,Chọn Kho BHYT.,Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ; Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ && Xuất phiếu thu; Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Duyệt toa thuốc BHYT - DV; Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Duyệt toa thuốc BHYT - DV - Đông Y,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.ViewPopup/frmChonKho_Multi.cs,Chưa làm
+frmChonKho_Phong,CLS | Xuất vật tư tiêu hao,Chọn Kho BHYT.,Cận lâm sàng › CDHA - Danh mục › Danh mục › Xuất VTTH; Xét nghiệm › XN - Kết quả xét nghiệm › Xuất VTTH xét nghiệm,A,5.7,"Dược, kho, nhà thuốc",A3,1,0,e.Medical/winHIS.ViewPopup/frmChonKho_Phong.cs,Chưa làm
+frmChonLoaiXN,Chọn phòng khám.,Chọn phòng khám.,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.ViewPopup/frmChonLoaiXN.cs,Chưa làm
+frmChonPhong_MayThucHien,T.Thuật - P.Thuật,Chọn phòng khám.,PT- TT › PTTT  - Thực hiện › T.Thuật - P.Thuật; Cận lâm sàng › CDHA - Thực hiện › Siêu âm; Cận lâm sàng › CDHA - Thực hiện › Nội soi; Cận lâm sàng › CDHA - Thực hiện › X-Quang; Cận lâm sàng › CDHA - Thực hiện › CT Scanner; Cận lâm sàng › CDHA - Thực hiện › MRI; Cận lâm sàng › CDHA - Thực hiện › Điện Tim - TDCN; Cận lâm sàng › CDHA - Thực hiện › Đo mật độ xương,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,8,0,e.Medical/winHIS.ViewPopup/frmChonPhong_MayThucHien.cs,Chưa làm
+frmChonphongkham,Kh.Bệnh - P.Khám,Chọn phòng khám.,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám; Khám Bệnh › Khám bệnh - Nghiệp vụ › Lưu Bệnh (Cấp cứu); Khám Bệnh › Khám bệnh - Nghiệp vụ › Truyền Dịch; Xét nghiệm › XN - Kết quả xét nghiệm › Lấy mẫu - Trả kết quả XN; Tiêm Chủng › Tiêm chủng - Thực hiện › Tiêm chủng; YHCT - VLTL › VLTL - Y học cổ truyền › Châm Cứu YHCT; YHCT - VLTL › VLTL - Y học cổ truyền › Tập Vật Lý Trị Liệu,A,5.1,"Tiếp đón, STT, LCD",A1,4,0,e.Medical/winHIS.ViewPopup/frmChonphongkham.cs,Chưa làm
+frmChuyenDoiDoiTuong_DVKT_Thuoc,"Chuyển đổi đối tượng DVKT - Thuốc, VTYT","Chuyển đổi đối tượng các DVKT - Thuốc, VTTH","Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Chuyển đổi đối tượng DVKT - Thuốc, VTYT",A,5.3,Chỉ định dịch vụ kỹ thuật,A1,44,1,e.Medical/winHIS.Entry/frmChuyenDoiDoiTuong_DVKT_Thuoc.cs,Chưa làm
+frmCoSoTuTruc, Cơ số tủ trực,Cảnh báo hạn mức tồn kho,Dược › Dược nhà thuốc › Danh mục › Định mức cơ số tủ trực,A,5.7,"Dược, kho, nhà thuốc",A3,21,2,e.Medical/winHIS.ViewPopup/frmCoSoTuTruc.cs,Chưa làm
+frmConfig_DauHieuSinhTon,frmConfig_DauHieuSinhTon,frmConfig_DauHieuSinhTon,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,0,0,e.Medical/winHIS.ViewPopup/frmConfig_DauHieuSinhTon.cs,Chưa làm
+frmConfirmDiscountDoctorDone,BC | Chiết Khấu Bác Sĩ Thực Hiện,"Chiết Khấu Bác Sĩ Khám Bệnh, CLS, Xét Nghiệm, PTTT","Báo cáo › PageGroup_BCao04 › Chiết khấu bác sỹ › Chiết khấu bác sỹ thực hiện khám bệnh, SA, PTTT, ...",A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,27,0,e.Medical/winHIS.Statistics/frmConfirmDiscountDoctorDone.cs,Chưa làm
+frmConfirmDiscountDoctorPointed,BC | Chiết Khấu Bác Sĩ CĐ,Chiết Khấu Bác Sỹ Chỉ Định,Báo cáo › PageGroup_BCao04 › Chiết khấu bác sỹ › Chiết khấu bác sỹ chỉ định,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,27,0,e.Medical/winHIS.Statistics/frmConfirmDiscountDoctorPointed.cs,Chưa làm
+frmConfirmDiscountIntro,BC | Chiết Khấu Người Giới Thiệu,Chiết Khấu Bác Sỹ Giới Thiệu,Báo cáo › PageGroup_BCao04 › Chiết khấu bác sỹ › Chiết khấu bác sỹ giới thiệu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,35,27,e.Medical/winHIS.Statistics/frmConfirmDiscountIntro.cs,Chưa làm
+frmConfirmDiscount_NguoiGuiMau,BC | Chiết Khấu Người Gửi Mẫu,Chiết Khấu Bác Sỹ Giới Thiệu,Báo cáo › PageGroup_BCao04 › Chiết khấu bác sỹ › Chiết khấu người gửi mẫu,A,5.4,Xét nghiệm (dùng chung cho B),A2,35,42,e.Medical/winHIS.Statistics/frmConfirmDiscount_NguoiGuiMau.cs,Chưa làm
+frmConfirmPatientBV01_KhamBenh_130,BV01 | IN BV01 KHOA KHÁM BỆNH,BV01 | IN BV01 KHOA KHÁM BỆNH,,A,5.9,"BHYT, giám định, XML 130",A4,205,28,e.Medical/winHIS.Entry/frmConfirmPatientBV01_KhamBenh_130.cs,Chưa làm
+frmConfirmPatientBV01_KhamBenh_130_DaInBV01,BV01 | DANH SÁCH LƯU BV01 KHOA KHÁM BỆNH,BV01 | DANH SÁCH LƯU BV01 KHOA KHÁM BỆNH,,A,5.9,"BHYT, giám định, XML 130",A4,206,27,e.Medical/winHIS.Entry/frmConfirmPatientBV01_KhamBenh_130_DaInBV01.cs,Chưa làm
+frmConfirmPatientBV01_TrungGio_DVKT,"DS BỆNH NHÂN CÓ NGÀY, GIỜ THỰC HIỆN TRÙNG VỚI BN ĐANG LƯU","DS BỆNH NHÂN CÓ NGÀY, GIỜ THỰC HIỆN TRÙNG VỚI BN ĐANG LƯU",,A,5.9,"BHYT, giám định, XML 130",A4,12,0,e.Medical/winHIS.Entry/frmConfirmPatientBV01_TrungGio_DVKT.cs,Chưa làm
+frmConfirmPatientBV01_VP_130,BV01 | IN BV01 VIỆN PHÍ,BV01 | IN BV01 VIỆN PHÍ,,A,5.9,"BHYT, giám định, XML 130",A4,205,28,e.Medical/winHIS.Entry/frmConfirmPatientBV01_VP_130.cs,Chưa làm
+frmConfirmReportBV01_CapNhat_NgayVaoRa,Cập nhật thông tin BV01,"Cập nhật ngày vào - ra viện mẫu BV01 (BHYT), Tháng quyết toán BV01",BHYT › Cập nhật thông tin BV01 › Cập nhật thông tin BV01,A,5.9,"BHYT, giám định, XML 130",A4,14,2,e.Medical/winHIS.Entry/frmConfirmReportBV01_CapNhat_NgayVaoRa.cs,Chưa làm
+frmConfirmReportBV01_GDBH_130,BH | Kiểm Duyệt BV01,Duyệt mẫu BV01 (BHYT),"BHYT › BHYT › Giám Định BHYT › Kiểm, duyệt mẫu BV",A,5.9,"BHYT, giám định, XML 130",A4,215,30,e.Medical/winHIS.Entry/frmConfirmReportBV01_GDBH_130.cs,Chưa làm
+frmDDDonViTinh,Danh mục đơn vị đo,Danh mục đơn vị đo,,A,5.7,"Dược, kho, nhà thuốc",A3,2,42,e.Medical/winHIS.Master/frmDDDonViTinh.cs,Chưa làm
+frmDelPhieu,frmDelPhieu,frmDelPhieu,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.VenABC/frmDelPhieu.cs,Chưa làm
+frmDiUngThuoc,Xem hình ảnh cận lâm sàn,Xem hình ảnh cận lâm sàn,,A,5.6,Kê toa thuốc,A3,0,1,e.Medical/winHIS.ViewPopup/frmDiUngThuoc.cs,Chưa làm
+frmDonThuocQG_LTDonThuocPK,Đơn thuốc QG | LT đơn thuốc PK,Báo cáo nhập xuất tồn kho,Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › Đơn Thuốc QG - Liên Thông,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,53,2,e.Medical/winHIS/frmDonThuocQG_LTDonThuocPK.cs,Chưa làm
+frmDonThuocQG_LTDonThuocPK_KeDon,ĐTQG | LIÊN THÔNG ĐƠN THUỐC KÊ ĐƠN,ĐTQG | LIÊN THÔNG ĐƠN THUỐC KÊ ĐƠN,,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,53,2,e.Medical/winHIS/frmDonThuocQG_LTDonThuocPK_KeDon.cs,Chưa làm
+frmDuocQG_DMThuoc_KetNoiDuocQG,DQG | DM Thuốc kết nối dược QG,"Khai báo danh sách thuốc, vật tư y tế",Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › DQG - DM Thuốc liên thông,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,12,0,e.Medical/winHIS/frmDuocQG_DMThuoc_KetNoiDuocQG.cs,Chưa làm
+frmDuocQG_LTDuocQG_DonThuocPK,DQG | LT Đơn thuốc KB,Báo cáo nhập xuất tồn kho,Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › DQG - LT Đơn thuốc KB,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,46,0,e.Medical/winHIS/frmDuocQG_LTDuocQG_DonThuocPK.cs,Chưa làm
+frmDuocQG_LTDuocQG_PhieuNhap,DQG | LT Phiếu nhập nhà thuốc GPP,Báo cáo nhập xuất tồn kho,Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › DQG - LT Phiếu nhập từ cơ sở GPP,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,36,0,e.Medical/winHIS/frmDuocQG_LTDuocQG_PhieuNhap.cs,Chưa làm
+frmDuocQG_LTDuocQG_PhieuXuat,DQG | LT Phiếu xuất nhà thuốc GPP,Báo cáo nhập xuất tồn kho,Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › DQG - LT Phiếu xuất từ cơ sở GPP,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,35,0,e.Medical/winHIS/frmDuocQG_LTDuocQG_PhieuXuat.cs,Chưa làm
+frmDuocQG_LTDuocQG_ToaThuocBanLe,DQG | LT HĐ bán lẻ nhà thuốc,Báo cáo nhập xuất tồn kho,Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › DQG - LT HĐ thuốc bán lẻ cơ sở GPP,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,37,0,e.Medical/winHIS/frmDuocQG_LTDuocQG_ToaThuocBanLe.cs,Chưa làm
+frmDuocQG_Map_DMThuoc_DuocQG,DQG | Map DM Thuốc PK & DM Dược QG,"Khai báo danh sách thuốc, vật tư y tế",Tiện ích › Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia › DQG - Map DM Thuốc PK Với DM Thuốc DQG,A,6.3 / 6.4,"Liên thông Đơn thuốc QG, Dược QG (GPP)",A5,28,0,e.Medical/winHIS/frmDuocQG_Map_DMThuoc_DuocQG.cs,Chưa làm
+frmDuoc_ATC_ICD10,Dược | DM ATC - ICD10 ,Khai báo hoạt chất ...,Dược › Dược nhà thuốc › Danh mục › Danh mục ATC - ICD,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,9,0,e.Medical/winHIS.Master/frmDuoc_ATC_ICD10.cs,Chưa làm
+frmDuoc_BCThuocKhangSinh,Dược | Báo cáo thuốc kháng sinh/ KSĐB,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Báo cáo thuốc kháng sinh/ KSĐB,A,5.7,"Dược, kho, nhà thuốc",A3,13,0,e.Medical/winHIS.Statistics/frmDuoc_BCThuocKhangSinh.cs,Chưa làm
+frmDuoc_BangKeChiTietThuoc,Dược | BC TK thuốc xuất chi tiết cho bệnh nhân,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê thuốc xuất chi tiết theo bệnh nhân,A,5.7,"Dược, kho, nhà thuốc",A3,43,1,e.Medical/winHIS.Statistics/frmDuoc_BangKeChiTietThuoc.cs,Chưa làm
+frmDuoc_BangKeThuocTuTruc,Dược | BC Thống kê thuốc xuất tủ trực,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê xuất thuốc tủ trực,A,5.7,"Dược, kho, nhà thuốc",A3,30,2,e.Medical/winHIS.Statistics/frmDuoc_BangKeThuocTuTruc.cs,Chưa làm
+frmDuoc_BangKeThuocXB,Dược | BC Thống kê thuốc bán lẻ,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê thuốc xuất bán lẻ,A,5.7,"Dược, kho, nhà thuốc",A3,35,1,e.Medical/winHIS.Statistics/frmDuoc_BangKeThuocXB.cs,Chưa làm
+frmDuoc_BaoCaoLaiSuat,Dược | Báo cáo lãi suất,Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Báo cáo lãi suất nhà thuốc,A,5.7,"Dược, kho, nhà thuốc",A3,13,0,e.Medical/winHIS.Statistics/frmDuoc_BaoCaoLaiSuat.cs,Chưa làm
+frmDuoc_CachDung,Dược | Cách dùng thuốc,Khai báo hướng dẫn dùng thuốc,Dược › Dược nhà thuốc › Danh mục › Cách dùng,A,5.7,"Dược, kho, nhà thuốc",A3,2,2,e.Medical/winHIS.Master/frmDuoc_CachDung.cs,Chưa làm
+frmDuoc_CapNhatToaThuocBanLe,Cập Nhật Thông Tin Toa Xuất Bán Lẻ,Cập Nhật Thông Tin Toa Xuất Bán Lẻ,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.ViewPopup/frmDuoc_CapNhatToaThuocBanLe.cs,Chưa làm
+frmDuoc_CapPhatToa,Dược | Cấp Phát Toa Thuốc,Phát thuốc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Đánh dấu đơn thuốc phát,A,5.7,"Dược, kho, nhà thuốc",A3,39,19,e.Medical/winHIS.ViewPopup/frmDuoc_CapPhatToa.cs,Chưa làm
+frmDuoc_CapPhatToaDongY,Dược | Cấp Phát Toa Thuốc,Phát thuốc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Đánh dấu đơn thuốc phát,A,5.7,"Dược, kho, nhà thuốc",A3,36,16,e.Medical/winHIS.ViewPopup/frmDuoc_CapPhatToaDongY.cs,Chưa làm
+frmDuoc_CapPhatToa_TayY_DongY,Dược | Cấp Phát Toa Thuốc,Phát thuốc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Đánh dấu đơn thuốc phát,A,5.7,"Dược, kho, nhà thuốc",A3,60,20,e.Medical/winHIS.ViewPopup/frmDuoc_CapPhatToa_TayY_DongY.cs,Chưa làm
+frmDuoc_ChotSoLieuKho,Chốt Số Liệu - Chuyển Tồn Kho,Chốt Số Liệu - Chuyển Tồn Kho,,A,5.7,"Dược, kho, nhà thuốc",A3,6,0,e.Medical/winHIS.Statistics/frmDuoc_ChotSoLieuKho.cs,Chưa làm
+frmDuoc_ChotSoLieuKhoChiTiet,Chi tiết số liệu chuyển tồn đầu kì,Chi tiết số liệu chuyển tồn đầu kì,,A,5.7,"Dược, kho, nhà thuốc",A3,24,0,e.Medical/winHIS.Statistics/frmDuoc_ChotSoLieuKhoChiTiet.cs,Chưa làm
+frmDuoc_DMATC,Dược | DM Hoạt chất,Khai báo hoạt chất ...,Dược › Dược nhà thuốc › Danh mục › Danh mục ATC,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,7,0,e.Medical/winHIS.Master/frmDuoc_DMATC.cs,Chưa làm
+frmDuoc_DMChuyenMon,Dược | DM Chuyên môn,"Khai báo danh sách thuốc, vật tư y tế",Dược › Dược nhà thuốc › Danh mục › Danh mục chuyên môn,A,5.7,"Dược, kho, nhà thuốc",A3,24,0,e.Medical/winHIS.Master/frmDuoc_DMChuyenMon.cs,Chưa làm
+frmDuoc_DMDuongDung,Dược | Đường dùng thuốc,"Khai báo đường dùng thuốc, vtyt",Dược › Dược nhà thuốc › Danh mục › Đường dùng,A,5.7,"Dược, kho, nhà thuốc",A3,6,2,e.Medical/winHIS.Master/frmDuoc_DMDuongDung.cs,Chưa làm
+frmDuoc_DMThuocBHYT,Danh mục nhóm viện phí,Danh mục nhóm viện phí,,A,5.9,"BHYT, giám định, XML 130",0,12,0,e.Medical/winHIS.Master/frmDuoc_DMThuocBHYT.cs,Chưa làm
+frmDuoc_DMThuoc_VTTH,Dược | Danh mục Thuốc - VTYT,"Khai báo danh sách thuốc, vật tư y tế",Dược › Dược nhà thuốc › Danh mục › Thuốc && Vật tư y tế,A,5.7,"Dược, kho, nhà thuốc",A3,56,16,e.Medical/winHIS.Master/frmDuoc_DMThuoc_VTTH.cs,Chưa làm
+frmDuoc_DMThuoc_VTTH_BHYT,Dược | DM Thuốc thầu BHYT,"Khai báo danh sách thuốc, vật tư y tế",Dược › Dược nhà thuốc › Danh mục › Danh mục thuốc thầu BHYT,A,5.9,"BHYT, giám định, XML 130",0,39,0,e.Medical/winHIS.Master/frmDuoc_DMThuoc_VTTH_BHYT.cs,Chưa làm
+frmDuoc_DanhMucDonViThau,Dược | Danh mục đơn vị thầu,Danh sách phòng khám,Dược › Dược nhà thuốc › Danh mục › Danh mục đơn vị thầu,A,5.7,"Dược, kho, nhà thuốc",A3,4,0,e.Medical/winHIS.Master/frmDuoc_DanhMucDonViThau.cs,Chưa làm
+frmDuoc_DanhMucKho,Dược | Khai báo danh mục kho,Danh sách phòng khám,Dược › Dược nhà thuốc › Danh mục › Kho,A,5.7,"Dược, kho, nhà thuốc",A3,8,42,e.Medical/winHIS.Master/frmDuoc_DanhMucKho.cs,Chưa làm
+frmDuoc_DanhSachDuyetThuoc,Dược | Danh sách toa thuốc đã duyệt,frmDanhSachDuyetThuoc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Danh sách toa thuốc đã duyệt,A,5.7,"Dược, kho, nhà thuốc",A3,15,16,e.Medical/winHIS.Statistics/frmDuoc_DanhSachDuyetThuoc.cs,Chưa làm
+frmDuoc_DieuChinhSoLuongKho,Dược | Điều chỉnh số lượng kho,Báo cáo nhập xuất tồn kho,Dược › Dược nhà thuốc › Quản lý kho › Điều chỉnh số lượng kho,A,5.7,"Dược, kho, nhà thuốc",A3,46,1,e.Medical/winHIS.Statistics/frmDuoc_DieuChinhSoLuongKho.cs,Chưa làm
+frmDuoc_DinhMucHoaChatXN,XN | Định mức hóa chất theo DVKT,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Xét nghiệm › XN - Danh mục › Danh mục › Định mức hóa chất thực hiện DVKT,A,5.7,"Dược, kho, nhà thuốc",A3,25,2,e.Medical/winHIS.Master/frmDuoc_DinhMucHoaChatXN.cs,Chưa làm
+frmDuoc_DuTruKhoCap,Dược | Dự trù lập phiếu lĩnh,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Dự trù - Lập phiếu lĩnh thuốc,A,5.7,"Dược, kho, nhà thuốc",A3,27,0,e.Medical/winHIS.Entry/frmDuoc_DuTruKhoCap.cs,Chưa làm
+frmDuoc_DuTruKhoCapDuyet,Dược | Dự trù duyệt phiếu lĩnh,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Dự trù - Duyệt cấp phiếu lĩnh,A,5.7,"Dược, kho, nhà thuốc",A3,27,34,e.Medical/winHIS.Entry/frmDuoc_DuTruKhoCapDuyet.cs,Chưa làm
+frmDuoc_HangSanXuat,Dược | Khai báo hãng sản xuất,frmHangSanXuat,Dược › Dược nhà thuốc › Danh mục › Hãng sản xuất,A,5.7,"Dược, kho, nhà thuốc",A3,3,42,e.Medical/winHIS.Master/frmDuoc_HangSanXuat.cs,Chưa làm
+frmDuoc_HoanTraKhoChan,Dược | Hoàn trả kho,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Hoàn trả kho,A,5.7,"Dược, kho, nhà thuốc",A3,36,34,e.Medical/winHIS.Entry/frmDuoc_HoanTraKhoChan.cs,Chưa làm
+frmDuoc_HoanTraNCC,Dược | Hoàn trả nhà cung cấp,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Hoàn trả nhà cung cấp,A,5.7,"Dược, kho, nhà thuốc",A3,40,34,e.Medical/winHIS.Entry/frmDuoc_HoanTraNCC.cs,Chưa làm
+frmDuoc_HoanTra_DuyetPhieuHT,Dược | Hoàn trả duyệt phiếu HT,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Hoàn trả - Duyệt phiếu hoàn trả kho,A,5.7,"Dược, kho, nhà thuốc",A3,27,34,e.Medical/winHIS.Entry/frmDuoc_HoanTra_DuyetPhieuHT.cs,Chưa làm
+frmDuoc_HoanTra_LapPhieuHT,Dược | Hoàn trả lập phiếu HT,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Hoàn trả - Lập phiếu hoàn trả kho,A,5.7,"Dược, kho, nhà thuốc",A3,27,0,e.Medical/winHIS.Entry/frmDuoc_HoanTra_LapPhieuHT.cs,Chưa làm
+frmDuoc_KiemKeKho_ChuyenTon,Báo cáo nhập xuất tồn kho,Báo cáo nhập xuất tồn kho,,A,5.7,"Dược, kho, nhà thuốc",A3,24,1,e.Medical/winHIS.Statistics/frmDuoc_KiemKeKho_ChuyenTon.cs,Chưa làm
+frmDuoc_NhaCungCap,Dược | Nhà cung cấp,Danh sách nhà cung cấp,Dược › Dược nhà thuốc › Danh mục › Nhà cung cấp,A,5.7,"Dược, kho, nhà thuốc",A3,10,2,e.Medical/winHIS.Master/frmDuoc_NhaCungCap.cs,Chưa làm
+frmDuoc_NhapKho,Dược | Nhập Kho,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Nhập kho,A,5.7,"Dược, kho, nhà thuốc",A3,83,37,e.Medical/winHIS.Master/frmDuoc_NhapKho.cs,Chưa làm
+frmDuoc_NuocSanXuat,Dược | Nước sản xuất,frmHangSanXuat,Dược › Dược nhà thuốc › Danh mục › Nước sản xuất,A,5.7,"Dược, kho, nhà thuốc",A3,2,42,e.Medical/winHIS.Master/frmDuoc_NuocSanXuat.cs,Chưa làm
+frmDuoc_PhanLoaiThuoc,Dược | Phân loại thuốc,"Phân loại thuốc, vật tư y tế",Dược › Dược nhà thuốc › Danh mục › Phân loại,A,5.7,"Dược, kho, nhà thuốc",A3,3,2,e.Medical/winHIS.Master/frmDuoc_PhanLoaiThuoc.cs,Chưa làm
+frmDuoc_PhanNhomThuoc, Dược | DM Nhóm Thuốc,Danh mục nhóm viện phí,Dược › Dược nhà thuốc › Danh mục › Phân nhóm,A,5.7,"Dược, kho, nhà thuốc",A3,4,2,e.Medical/winHIS.Master/frmDuoc_PhanNhomThuoc.cs,Chưa làm
+frmDuoc_ShipmentDateEnd,"Dược | Cập nhật số lô, hạn dùng","Khai báo danh sách thuốc, vật tư y tế","Dược › Dược nhà thuốc › Cập nhật phiếu nhập › Cập nhật lô, hạn dùng, ...",A,5.7,"Dược, kho, nhà thuốc",A3,26,1,e.Medical/winHIS.Master/frmDuoc_ShipmentDateEnd.cs,Chưa làm
+frmDuoc_TTHoatChat,Tương tác hoạt chất thuốc,Tương tác hoạt chất thuốc,,A,5.7,"Dược, kho, nhà thuốc",A3,10,0,e.Medical/winHIS.ViewPopup/frmDuoc_TTHoatChat.cs,Chưa làm
+frmDuoc_TheKhoChiTiet,CHI TIẾT THẺ KHO,CHI TIẾT THẺ KHO,,A,5.7,"Dược, kho, nhà thuốc",A3,15,1,e.Medical/winHIS.ViewPopup/frmDuoc_TheKhoChiTiet.cs,Chưa làm
+frmDuoc_ThongKeSoNhapHang,Dược | Thống kê sổ nhập hàng,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê sổ nhập hàng,A,5.7,"Dược, kho, nhà thuốc",A3,22,0,e.Medical/winHIS.Statistics/frmDuoc_ThongKeSoNhapHang.cs,Chưa làm
+frmDuoc_ThongKeThuocXuatHaoPhiKhoaPhong,BC | Thống kê thuốc xuất hao phí khoa phòng,Thống kê thuốc xuất hao phí khoa phòng,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê thuốc xuất hao phí khoa phòng,A,5.7,"Dược, kho, nhà thuốc",A3,25,1,e.Medical/winHIS.Statistics/frmDuoc_ThongKeThuocXuatHaoPhiKhoaPhong.cs,Chưa làm
+frmDuoc_ThongKeToaDuyetKhongCapPhat,Dược | Thống Kê Toa Duyệt Không Cấp Phát,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê toa duyệt không cấp phát,A,5.7,"Dược, kho, nhà thuốc",A3,30,0,e.Medical/winHIS.Statistics/frmDuoc_ThongKeToaDuyetKhongCapPhat.cs,Chưa làm
+frmDuoc_ToaMau,Dược | Khai báo toa mẫu,Khai báo toa mẫu,Dược › Dược nhà thuốc › Danh mục › Toa mẫu,A,5.7,"Dược, kho, nhà thuốc",A3,27,42,e.Medical/winHIS.Master/frmDuoc_ToaMau.cs,Chưa làm
+frmDuoc_XemTonTreo,Dược | Xem tồn khả dụng (tồn treo),Cảnh báo hạn mức tồn kho,Dược › Dược nhà thuốc › Quản lý kho › Xem tồn khả dụng (tồn treo),A,5.7,"Dược, kho, nhà thuốc",A3,12,1,e.Medical/winHIS.ViewPopup/frmDuoc_XemTonTreo.cs,Chưa làm
+frmDuoc_XuatBanLe_HoanTraThuoc,NT | Nhận Hoàn Trả Toa Nhà Thuốc,Xuất bán lẻ,Dược › Dược nhà thuốc › Nhà Thuốc › Nhận hoàn trả toa bán lẻ nhà thuốc,A,5.7,"Dược, kho, nhà thuốc",A3,93,0,e.Medical/winHIS.Entry/frmDuoc_XuatBanLe_HoanTraThuoc.cs,Chưa làm
+frmDuoc_XuatBanLe_KeToa,NT | Kê toa đông y,Xuất bán lẻ,Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ,A,5.7,"Dược, kho, nhà thuốc",A3,106,41,e.Medical/winHIS.Entry/frmDuoc_XuatBanLe_KeToa.cs,Chưa làm
+frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu,NT | Kê toa đông y,Xuất bán lẻ,Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ; Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ && Xuất phiếu thu,A,5.7,"Dược, kho, nhà thuốc",A3,107,39,e.Medical/winHIS.Entry/frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu.cs,Chưa làm
+frmDuoc_XuatBanLe_KeToa_PhieuThu,NT | Kê toa đông y,Xuất bán lẻ,Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ && Xuất phiếu thu,A,5.7,"Dược, kho, nhà thuốc",A3,106,43,e.Medical/winHIS.Entry/frmDuoc_XuatBanLe_KeToa_PhieuThu.cs,Chưa làm
+frmDuoc_XuatBanLe_PhieuThu,NT | Xuất kho & In phiếu thu,Xuất bán lẻ,Dược › Dược nhà thuốc › Nhà Thuốc › In phiếu thu nhà thuốc,A,5.7,"Dược, kho, nhà thuốc",A3,106,43,e.Medical/winHIS.Entry/frmDuoc_XuatBanLe_PhieuThu.cs,Chưa làm
+frmDuoc_XuatChuyenKho,Dược | Xuất chuyển kho,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Chuyển kho,A,5.7,"Dược, kho, nhà thuốc",A3,40,34,e.Medical/winHIS.Entry/frmDuoc_XuatChuyenKho.cs,Chưa làm
+frmDuoc_XuatHaoPhiKhoaPhong,Dược | Xuất hao phí khoa phòng,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Xuất hao phí khoa phòng,A,5.7,"Dược, kho, nhà thuốc",A3,48,0,e.Medical/winHIS.Entry/frmDuoc_XuatHaoPhiKhoaPhong.cs,Chưa làm
+frmDuoc_XuatSuDungNoiBo,Dược | Xuất sử dụng nội bộ,Phiếu Nhập Kho,Dược › Dược nhà thuốc › Quản lý kho › Xuất dược nội bộ,A,5.7,"Dược, kho, nhà thuốc",A3,38,2,e.Medical/winHIS.Entry/frmDuoc_XuatSuDungNoiBo.cs,Chưa làm
+frmDuyetCapTiemChung,Phát thuốc,Phát thuốc,,A,5.12,Tiêm chủng,A6,35,49,e.Medical/winHIS.ViewPopup/frmDuyetCapTiemChung.cs,Chưa làm
+frmDuyetToaThuocBHYT,Dược | Duyệt toa BHYT,Phát thuốc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Duyệt toa cấp BHYT,A,5.7,"Dược, kho, nhà thuốc",A3,39,51,e.Medical/winHIS.ViewPopup/frmDuyetToaThuocBHYT.cs,Chưa làm
+frmDuyetToaThuocDongY,Phát thuốc,Phát thuốc,,A,5.7,"Dược, kho, nhà thuốc",A3,34,34,e.Medical/winHIS.ViewPopup/frmDuyetToaThuocDongY.cs,Chưa làm
+frmDuyetToa_BHYT_DV_DongY_MultiKho,Dược | Duyệt toa Tây - Đông Y,Phát thuốc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Duyệt toa thuốc BHYT - DV - Đông Y,A,5.7,"Dược, kho, nhà thuốc",A3,63,52,e.Medical/winHIS.ViewPopup/frmDuyetToa_BHYT_DV_DongY_MultiKho.cs,Chưa làm
+frmDuyetToa_BHYT_DV_MultiKho,Dược | Duyệt toa BHYT - DV,Phát thuốc,Dược › Dược nhà thuốc › Duyệt - Cấp phát thuốc › Duyệt toa thuốc BHYT - DV,A,5.7,"Dược, kho, nhà thuốc",A3,43,56,e.Medical/winHIS.ViewPopup/frmDuyetToa_BHYT_DV_MultiKho.cs,Chưa làm
+frmEntryEmail,Thông tin,Thông tin,,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,0,0,e.Medical/winHIS.ADR_SST/frmEntryEmail.cs,Chưa làm
+frmExcelPathName,Đường dẫn lưu trữ,Đường dẫn lưu trữ,,—,—,Thành phần giao diện / test (không phải chức năng),—,0,0,e.Medical/winHIS.ViewPopup/frmExcelPathName.cs,Chưa làm
+frmExcelTest,Báo cáo & Thống kê bệnh nhân khám chữa bệnh,Báo cáo & Thống kê bệnh nhân khám chữa bệnh,,—,—,Thành phần giao diện / test (không phải chức năng),—,5,0,e.Medical/winHIS.Statistics/frmExcelTest.cs,Chưa làm
+frmGDBH_CapNhatHSGuiGD,BH | Cập nhật hồ sơ gửi GĐ BHYT,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › BHYT › Giám Định BHYT › Cập nhật BV01 gửi hồ sơ giám định,A,5.9,"BHYT, giám định, XML 130",A4,22,2,e.Medical/winHIS.Statistics/frmGDBH_CapNhatHSGuiGD.cs,Chưa làm
+frmGDBH_CapNhat_ThuocDuyetBv01,BH | Cập nhật hồ sơ duyệt BV01,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › BHYT › Giám Định BHYT › Cập nhật QL tồn thuốc duyệt BV01,A,5.9,"BHYT, giám định, XML 130",A4,14,0,e.Medical/winHIS.Statistics/frmGDBH_CapNhat_ThuocDuyetBv01.cs,Chưa làm
+frmGDBH_DSChinhSuaHSBADaGuiBV01,BHYT | DS chỉnh sửa HSBA đã gửi BV01,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › Cập nhật thông tin BV01 › DS chỉnh sửa HSBA khi đã gửi BV01,A,5.9,"BHYT, giám định, XML 130",A4,25,7,e.Medical/winHIS.Statistics/frmGDBH_DSChinhSuaHSBADaGuiBV01.cs,Chưa làm
+frmGDBH_DanhSach,BH | Danh sách gửi giám định BHXH,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › BHYT › Giám Định BHYT › Danh sách In BV01 && Gửi GĐ BHXH,A,5.9,"BHYT, giám định, XML 130",A4,32,8,e.Medical/winHIS.Statistics/frmGDBH_DanhSach.cs,Chưa làm
+frmGDBH_DanhSachBenhNhanTachToaThuoc,Danh sách bệnh nhân tách toa thuốc BV01,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › BHYT › Giám Định BHYT › Danh sách theo dõi tách BV01,A,5.9,"BHYT, giám định, XML 130",A4,10,0,e.Medical/winHIS.Statistics/frmGDBH_DanhSachBenhNhanTachToaThuoc.cs,Chưa làm
+frmGDBH_UploadALL,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,,A,5.9,"BHYT, giám định, XML 130",A4,0,8,e.Medical/winHIS.Statistics/frmGDBH_UploadALL.cs,Chưa làm
+frmGDBH_UploadALL_QD130,BH | Kết xuất dữ liệu gửi GĐ_BHXH,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,BHYT › BHYT › Giám Định BHYT › Gửi hồ sơ GĐ BHXH,A,5.9,"BHYT, giám định, XML 130",A4,0,15,e.Medical/winHIS.Statistics/frmGDBH_UploadALL_QD130.cs,Chưa làm
+frmHIS_KeToaThuocTuTruc_PK,Xuất thuốc & VTYT tiêu hao cho bệnh nhân,Xuất thuốc & VTYT tiêu hao cho bệnh nhân,,A,5.6,Kê toa thuốc,A3,55,13,e.Medical/winHIS.ViewPopup/frmHIS_KeToaThuocTuTruc_PK.cs,Chưa làm
+frmHIS_KeToaThuocTuTruc_VTTH_CLS,Xuất thuốc & VTYT tiêu hao cho bệnh nhân,Xuất thuốc & VTYT tiêu hao cho bệnh nhân,,A,5.6,Kê toa thuốc,A3,55,13,e.Medical/winHIS.ViewPopup/frmHIS_KeToaThuocTuTruc_VTTH_CLS.cs,Chưa làm
+frmHIS_XemChiTietAnh,Thông tin chi tiết của bệnh nhân,Thông tin chi tiết của bệnh nhân,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.ViewPopup/frmHIS_XemChiTietAnh.cs,Chưa làm
+frmHSBA_SendEmail,Gửi hồ sơ qua Email,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Tiện ích › Tiện ích - Nhóm 01 › Chăm sóc KH › Gửi hồ sơ qua Email,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,20,0,e.Medical/winHIS.Statistics/frmHSBA_SendEmail.cs,Chưa làm
+frmHSBA_Synchronize,Upload HSBA Online,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,HSBA › Tra cứu hồ sơ bệnh án › Hồ sơ khám bệnh (Online),Chung,6.11,Đồng bộ HSBA cloud (Medplum thay thế),0,19,12,e.Medical/winHIS.Statistics/frmHSBA_Synchronize.cs,Chưa làm
+frmHis_BC_Popupdate,Mẫu TE,Chọn phòng khám.,Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu TE,A,5.9,"BHYT, giám định, XML 130",A4,0,1,e.Medical/winHIS.ViewPopup/frmHis_BC_Popupdate.cs,Chưa làm
+frmHis_BC_Popupdate_QTBHYT,Mẫu 19 - VTYT,Chọn phòng khám.,Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 19 - VTYT; Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 20 - Thuốc; Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 21 - DVKT; Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 79a - KCB; Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 79a - Tổng Hợp; Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 79a TH - TT 102/2018/BTC; Báo cáo › PageGroup_BCao05 › Báo cáo BHYT › Mẫu 80a,A,5.9,"BHYT, giám định, XML 130",A4,0,11,e.Medical/winHIS.ViewPopup/frmHis_BC_Popupdate_QTBHYT.cs,Chưa làm
+frmHis_CDTheoPK,His | Khai báo CĐ bệnh theo người dùng,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo chẩn đoán bệnh theo người dùng,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,2,42,e.Medical/winHIS.Master/frmHis_CDTheoPK.cs,Chưa làm
+frmHis_CapNhatThongTinBN,Cập nhật thông tin hành chánh - chuyển phòng,CẬP NHẬT THÔNG TIN BỆNH NHÂN,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Cập nhật thông tin hành chánh - chuyển phòng,A,5.1,"Tiếp đón, STT, LCD",A1,86,31,e.Medical/winHIS.Entry/frmHis_CapNhatThongTinBN.cs,Chưa làm
+frmHis_CapSTTKL_Kham,CẤP STT QUAY LẠI PHÒNG BÁC SỸ KẾT LUẬN KHÁM BỆNH,CẤP STT QUAY LẠI PHÒNG BÁC SỸ KẾT LUẬN KHÁM BỆNH,,A,5.1,"Tiếp đón, STT, LCD",A1,0,0,e.Medical/winHIS.Entry/frmHis_CapSTTKL_Kham.cs,Chưa làm
+frmHis_CauHinhHeThong,His | Cấu hình hệ thống,frmHis_CauHinhHeThong,Tiện ích › Tiện ích - Nhóm 03 › Quản trị hệ thống › Cấu hình thông số hệ thống,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,8,27,e.Medical/winHIS.Security/frmHis_CauHinhHeThong.cs,Chưa làm
+frmHis_ChanDoan,Chẩn đoán ICD-10,Danh mục chẩn đoán bệnh - ICD 10,Khám Bệnh › Khám bệnh - Danh mục › Danh mục › Chẩn đoán bệnh chính ICD-10,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,6,2,e.Medical/winHIS.Master/frmHis_ChanDoan.cs,Chưa làm
+frmHis_ChiPhiBHYTTra,His | Giới hạn chi phí BHYT trả,Tỉ lệ hưởng BHYT,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Mức giới hạn cơ quan BHYT chi trả,A,5.9,"BHYT, giám định, XML 130",A4,3,27,e.Medical/winHIS.Master/frmHis_ChiPhiBHYTTra.cs,Chưa làm
+frmHis_ChiTietUuDai,Chọn phòng khám.,Chọn phòng khám.,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,4,0,e.Medical/winHIS.ViewPopup/frmHis_ChiTietUuDai.cs,Chưa làm
+frmHis_ChonBacSiLichLamViec,Chọn Bác Sĩ Làm Việc,Chọn Bác Sĩ Làm Việc,,A,5.13,"Hẹn khám, đặt lịch online, app",A6,4,1,e.Medical/winHIS.ViewPopup/frmHis_ChonBacSiLichLamViec.cs,Chưa làm
+frmHis_ChuyenVien,"THÔNG TIN CHUYỂN CƠ SỞ KHÁM BỆNH, CHỮA BỆNH","THÔNG TIN CHUYỂN CƠ SỞ KHÁM BỆNH, CHỮA BỆNH",,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,6,6,e.Medical/winHIS.Entry/frmHis_ChuyenVien.cs,Chưa làm
+frmHis_Config,eMedical | Y TẾ ĐIỆN TỬ,eMedical | Y TẾ ĐIỆN TỬ,,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,0,0,e.Medical/winHIS.Security/frmHis_Config.cs,Chưa làm
+frmHis_DMDonVi_CapGiayNghiHuongBHXH,Danh Mục Đơn Vị Cấp Giấy Nghỉ Hưởng BHXH,Danh Mục Đơn Vị Cấp Giấy Nghỉ Hưởng BHXH,,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,3,0,e.Medical/winHIS.Master/frmHis_DMDonVi_CapGiayNghiHuongBHXH.cs,Chưa làm
+frmHis_DMDungTuyen,His | Danh mục đúng tuyến,Danh sách phòng khám,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo danh mục đúng tuyến,A,5.9,"BHYT, giám định, XML 130",0,5,0,e.Medical/winHIS.Master/frmHis_DMDungTuyen.cs,Chưa làm
+frmHis_DMKhoaphong,His | Danh mục khoa phòng,Danh sách phòng khám,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Danh mục khoa phòng,Chung,4,Danh mục dùng chung,0,13,2,e.Medical/winHIS.Master/frmHis_DMKhoaphong.cs,Chưa làm
+frmHis_DMKhoaphongBHYT,Khai báo danh mục lời dặn bệnh,Khai báo danh mục lời dặn bệnh,,A,5.9,"BHYT, giám định, XML 130",0,3,0,e.Medical/winHIS.Master/frmHis_DMKhoaphongBHYT.cs,Chưa làm
+frmHis_DMNhomIn_Thuoc_VienPhi,VP | Khai báo nhóm in DVKT,Danh mục nhóm viện phí,Viện phí › VP - Danh mục › Danh mục › Khai báo nhóm in; Dược › Dược nhà thuốc › Danh mục › Khai báo nhóm in,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,3,0,e.Medical/winHIS.Master/frmHis_DMNhomIn_Thuoc_VienPhi.cs,Chưa làm
+frmHis_DMPXa,Danh mục phường/xã,Danh sách phòng khám,"Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo T/T.Phố, Q/Huyện, P/Xã › Danh mục Phường/Xã",Chung,4,Danh mục dùng chung,0,13,1,e.Medical/winHIS.Master/frmHis_DMPXa.cs,Chưa làm
+frmHis_DMQuanHuyen,Danh mục quận/huyện,Danh sách phòng khám,"Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo T/T.Phố, Q/Huyện, P/Xã › Danh mục Quận/Huyện",Chung,4,Danh mục dùng chung,0,6,1,e.Medical/winHIS.Master/frmHis_DMQuanHuyen.cs,Chưa làm
+frmHis_DMQuyenLoi,Danh mục quyền lợi,Danh sách phòng khám,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Danh mục quyền lợi,A,5.9,"BHYT, giám định, XML 130",0,5,0,e.Medical/winHIS.Master/frmHis_DMQuyenLoi.cs,Chưa làm
+frmHis_DMTNTT,Tai nạn thương tích,Triệu chứng bệnh ban đầu,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Danh mục tai nạn thương tích,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,2,0,e.Medical/winHIS.Master/frmHis_DMTNTT.cs,Chưa làm
+frmHis_DMTinhThanh,Danh mục tỉnh/thành phố,Danh sách phòng khám,"Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo T/T.Phố, Q/Huyện, P/Xã › Danh mục Tỉnh/T.Phố",Chung,4,Danh mục dùng chung,0,6,1,e.Medical/winHIS.Master/frmHis_DMTinhThanh.cs,Chưa làm
+frmHis_DMVietTat,Khai Báo Danh Mục Viết Tắt,frmHis_DMVietTat,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo viết tắt,Chung,4,Danh mục dùng chung,0,5,42,e.Medical/winHIS.Master/frmHis_DMVietTat.cs,Chưa làm
+frmHis_DM_CDICD10_YHCT,His | DM ICD10 YHCT,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › DM ICD10 YHCT,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,7,0,e.Medical/winHIS.Master/frmHis_DM_CDICD10_YHCT.cs,Chưa làm
+frmHis_DM_CDICD10_YHHD,His | DM ICD10 YHHĐ,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › DM ICD10 YHHĐ,Chung,4,Danh mục dùng chung,0,11,0,e.Medical/winHIS.Master/frmHis_DM_CDICD10_YHHD.cs,Chưa làm
+frmHis_DSChuongTrinhKM,His | DM chương trình ưu đãi,frmHis_DSChuongTrinhKM,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi) › Khai báo chương trình ưu đãi,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,5,0,e.Medical/winHIS.Master/frmHis_DSChuongTrinhKM.cs,Chưa làm
+frmHis_DSChuongTrinhKMChiTiet,His | Chi tiết chương trình Ưu đãi,frmChuongTrinhChiTiet,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi) › Khai báo chi tiết chương trình ưu đãi,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,11,0,e.Medical/winHIS.Master/frmHis_DSChuongTrinhKMChiTiet.cs,Chưa làm
+frmHis_DSLyDoVaoVien,His | Khai báo lý do vào viện,frmHis_DSLyDoVaoVien,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo lý do vào viện,Chung,4,Danh mục dùng chung,0,8,0,e.Medical/winHIS.Master/frmHis_DSLyDoVaoVien.cs,Chưa làm
+frmHis_DSUuDaiTuSi,His | Danh sách ưu đãi,frmDMTuSi,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi) › Khai báo danh sách ưu đãi,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,12,0,e.Medical/winHIS.Master/frmHis_DSUuDaiTuSi.cs,Chưa làm
+frmHis_DSUuDai_NhanGiftCode,His | Danh sách nhận gifCode(Card),frmDMTuSi,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi) › Khai báo danh sách nhận GiftCode (Card),A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,14,42,e.Medical/winHIS.Master/frmHis_DSUuDai_NhanGiftCode.cs,Chưa làm
+frmHis_DSUuTien,His | Đối tượng ưu tiên,Ưu tiên khám chữa bệnh,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo đối tượng ưu tiên KCB,A,5.1,"Tiếp đón, STT, LCD",A1,4,2,e.Medical/winHIS.Master/frmHis_DSUuTien.cs,Chưa làm
+frmHis_DanToc,His | Dân tộc,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Dân tộc,Chung,4,Danh mục dùng chung,0,5,0,e.Medical/winHIS.Master/frmHis_DanToc.cs,Chưa làm
+frmHis_DanhMucCCHN,His | Khai báo CCHN,frmDanhMucCCHN,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo danh mục CCHN,Chung,4,Danh mục dùng chung,0,5,0,e.Medical/winHIS.Master/frmHis_DanhMucCCHN.cs,Chưa làm
+frmHis_DeleteDVKTKhongThucHien,Danh sách dịch vụ xóa qua ngày chưa thực hiện,Danh sách dịch vụ xóa qua ngày chưa thực hiện,,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,16,0,e.Medical/winHIS.ViewPopup/frmHis_DeleteDVKTKhongThucHien.cs,Chưa làm
+frmHis_DoiTuong,Danh sách phòng khám,Danh sách phòng khám,,A,5.1,"Tiếp đón, STT, LCD",A1,3,2,e.Medical/winHIS.Master/frmHis_DoiTuong.cs,Chưa làm
+frmHis_DonViTinh,VP | Đơn vị tính,Khai báo danh sách đơn vị tính,Viện phí › VP - Danh mục › Danh mục › Đơn vị tính; Dược › Dược nhà thuốc › Danh mục › Đơn vị tính,Chung,4,Danh mục dùng chung,0,2,2,e.Medical/winHIS.Master/frmHis_DonViTinh.cs,Chưa làm
+frmHis_GetSetCardBHYT,VP | Nhận trả thẻ BHYT,frmGetSetCard,Viện phí › VP - Phiếu thu › Nhận trả thẻ BHYT,A,5.1,"Tiếp đón, STT, LCD",A1,19,0,e.Medical/winHIS.Entry/frmHis_GetSetCardBHYT.cs,Chưa làm
+frmHis_GioiHanPhong_Module,His | Giới hạn chỉ định khoa phòng,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Giới hạn chỉ định khoa phòng,Chung,3,"Đăng nhập, người dùng, phân quyền",0,7,0,e.Medical/winHIS.Master/frmHis_GioiHanPhong_Module.cs,Chưa làm
+frmHis_GopMaHSBA,Gộp mã HSBA,GỘP MÃ HỒ SƠ BỆNH ÁN,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Gộp mã HSBA,A,5.1,"Tiếp đón, STT, LCD",A1,18,0,e.Medical/winHIS.Entry/frmHis_GopMaHSBA.cs,Chưa làm
+frmHis_HSBA_HoSo,HỒ SƠ KHÁM BỆNH,HỒ SƠ KHÁM BỆNH,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,151,35,e.Medical/winHIS.Entry/frmHis_HSBA_HoSo.cs,Chưa làm
+frmHis_HSBA_TraCuu,Tra cứu HSBA,TRA CỨU HỒ SƠ BỆNH ÁN,HSBA › Tra cứu hồ sơ bệnh án › Tra cứu HSBA,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,20,0,e.Medical/winHIS.Entry/frmHis_HSBA_TraCuu.cs,Chưa làm
+frmHis_ImportFileExcel,Dữ liệu file excel,Dữ liệu file excel,,Chung,4,Danh mục dùng chung,0,0,30,e.Medical/winHIS.Master/frmHis_ImportFileExcel.cs,Chưa làm
+frmHis_ImportFileXML,Dữ liệu file excel,Dữ liệu file excel,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Master/frmHis_ImportFileXML.cs,Chưa làm
+frmHis_KB_ChuyenKhoaKB,Chọn phòng khám.,Chọn phòng khám.,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,0,1,e.Medical/winHIS.ViewPopup/frmHis_KB_ChuyenKhoaKB.cs,Chưa làm
+frmHis_KB_ChuyenPhongDocTraKQ,Chọn phòng khám.,Chọn phòng khám.,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,2,0,e.Medical/winHIS.ViewPopup/frmHis_KB_ChuyenPhongDocTraKQ.cs,Chưa làm
+frmHis_KB_ChuyenPhongThucHien,Chọn phòng khám.,Chọn phòng khám.,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,7,3,e.Medical/winHIS.ViewPopup/frmHis_KB_ChuyenPhongThucHien.cs,Chưa làm
+frmHis_KCBBD,His | Đăng ký KCB BĐ,Danh sách phòng khám,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Nơi đăng ký KCB ban đầu (BHYT),A,5.9,"BHYT, giám định, XML 130",0,16,3,e.Medical/winHIS.Master/frmHis_KCBBD.cs,Chưa làm
+frmHis_KiemTraThongTuyenBHYT,KIỂM TRA THÔNG TUYẾN THẺ BHYT,KIỂM TRA THÔNG TUYẾN THẺ BHYT,,A,5.9,"BHYT, giám định, XML 130",A4,38,1,e.Medical/winHIS.Entry/frmHis_KiemTraThongTuyenBHYT.cs,Chưa làm
+frmHis_KiemTra_QRCCCD,CHECK QR CCCD,CHECK QR CCCD,,A,5.1,"Tiếp đón, STT, LCD",A1,0,1,e.Medical/winHIS.Entry/frmHis_KiemTra_QRCCCD.cs,Chưa làm
+frmHis_LimitForService,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...","Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,17,0,e.Medical/winHIS.Master/frmHis_LimitForService.cs,Chưa làm
+frmHis_Login,Đăng nhập,Đăng nhập,,Chung,3,"Đăng nhập, người dùng, phân quyền",0,0,0,e.Medical/winHIS.Security/frmHis_Login.cs,Chưa làm
+frmHis_LoiDan,His | Lời dặn,Khai báo danh mục lời dặn bệnh,Khám Bệnh › Khám bệnh - Danh mục › Danh mục › Lời dặn,A,5.6,Kê toa thuốc,A3,2,2,e.Medical/winHIS.Master/frmHis_LoiDan.cs,Chưa làm
+frmHis_ManHinhSTT_LCD,CHỜ KHÁM BỆNH,CHỜ KHÁM BỆNH,,A,5.1,"Tiếp đón, STT, LCD",A1,0,1,e.Medical/winHIS.Entry/frmHis_ManHinhSTT_LCD.cs,Chưa làm
+frmHis_ManHinhSTT_LCD2DaySo,Kh.Bệnh - P.Khám,CHỜ KHÁM BỆNH,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.1,"Tiếp đón, STT, LCD",A1,0,0,e.Medical/winHIS.Entry/frmHis_ManHinhSTT_LCD2DaySo.cs,Chưa làm
+frmHis_MauMoTa,CLS | Khai Báo Mẫu Mô Tả CĐHA,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Cận lâm sàng › CDHA - Danh mục › Danh mục › Mẫu mô tả kết quả,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,16,42,e.Medical/winHIS.Master/frmHis_MauMoTa.cs,Chưa làm
+frmHis_MenuHIS,MENU CHỨC NĂNG HIS ÁP DỤNG CHO PHÒNG KHÁM,MENU CHỨC NĂNG HIS ÁP DỤNG CHO PHÒNG KHÁM,,Chung,3,"Đăng nhập, người dùng, phân quyền",0,0,1,e.Medical/winHIS.Security/frmHis_MenuHIS.cs,Chưa làm
+frmHis_NgheNghiep, Nghề nghiệp,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Nghề nghiệp,Chung,4,Danh mục dùng chung,0,7,42,e.Medical/winHIS.Master/frmHis_NgheNghiep.cs,Chưa làm
+frmHis_NguoiGioiThieu,His | DS Người giới thiệu,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › DS Người giới thiệu,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,9,42,e.Medical/winHIS.Master/frmHis_NguoiGioiThieu.cs,Chưa làm
+frmHis_NguoiGuiMau,His | DS Người gửi mẫu,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › DS Người gửi mẫu,A,5.4,Xét nghiệm (dùng chung cho B),A2,9,42,e.Medical/winHIS.Master/frmHis_NguoiGuiMau.cs,Chưa làm
+frmHis_PhanQuyen,His | Quản lý User,Bảng mô tả ký hiệu,Tiện ích › Tiện ích - Nhóm 03 › Quản trị hệ thống › Khai báo user và phân quyền,Chung,3,"Đăng nhập, người dùng, phân quyền",0,23,6,e.Medical/winHIS.Security/frmHis_PhanQuyen.cs,Chưa làm
+frmHis_QuetBHYT_CCCD,Đường dẫn lưu trữ,Đường dẫn lưu trữ,,A,5.1,"Tiếp đón, STT, LCD",A1,0,0,e.Medical/winHIS.ViewPopup/frmHis_QuetBHYT_CCCD.cs,Chưa làm
+frmHis_QuocTich,His | Danh mục Quốc Tịch,Khai báo danh sách đơn vị tính,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › DM Quốc Tịch,Chung,4,Danh mục dùng chung,0,5,0,e.Medical/winHIS.Master/frmHis_QuocTich.cs,Chưa làm
+frmHis_SchedulesForDoctor,"Khai báo lịch làm việc Bác sĩ, ĐD, KVT, ...",LỊCH LÀM VIỆC BÁC SĨ,"Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo lịch làm việc Bác sĩ, ĐD, KVT, ...",A,5.13,"Hẹn khám, đặt lịch online, app",A6,6,1,e.Medical/winHIS.Entry/frmHis_SchedulesForDoctor.cs,Chưa làm
+frmHis_Staff,His | Khai báo nhân viên CCHN,frmStaff,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo danh sách nhân viên CCHN,Chung,3,"Đăng nhập, người dùng, phân quyền",0,29,0,e.Medical/winHIS.Master/frmHis_Staff.cs,Chưa làm
+frmHis_TheoDoiSinhTon,THEO DÕI DẤU HIỆU SINH TỒN,THEO DÕI DẤU HIỆU SINH TỒN,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,16,4,e.Medical/winHIS.ViewPopup/frmHis_TheoDoiSinhTon.cs,Chưa làm
+frmHis_ThongTinPK,His | Thông tin phòng khám,Cập nhật thông số hệ thống,Tiện ích › Tiện ích - Nhóm 03 › Quản trị hệ thống › Thông tin phòng khám (Công ty),Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,5,27,e.Medical/winHIS.Security/frmHis_ThongTinPK.cs,Chưa làm
+frmHis_TiLeBHYT,His | Khai báo tỉ lệ thẻ BHYT,Tỉ lệ hưởng BHYT,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Tỷ lệ thẻ BHYT khám chữa bệnh,A,5.9,"BHYT, giám định, XML 130",0,7,1,e.Medical/winHIS.Master/frmHis_TiLeBHYT.cs,Chưa làm
+frmHis_TiepDonBHYT_New_130_02Cap,His | Tiếp đón,Tiếp nhận,Tiếp nhận › Tiếp nhận - Nhận bệnh › Nhận bệnh,A,5.1,"Tiếp đón, STT, LCD",A1,122,48,e.Medical/winHIS.Entry/frmHis_TiepDonBHYT_New_130_02Cap.cs,Chưa làm
+frmHis_TraTheBHYT_CMND,frmHis_TraTheBHYT_CMND,frmHis_TraTheBHYT_CMND,,A,5.1,"Tiếp đón, STT, LCD",A1,18,0,e.Medical/winHIS.Entry/frmHis_TraTheBHYT_CMND.cs,Chưa làm
+frmHis_TrieuChung,Triệu chứng bệnh,Triệu chứng bệnh ban đầu,Khám Bệnh › Khám bệnh - Danh mục › Danh mục › Triệu chứng bệnh,Chung,4,Danh mục dùng chung,0,2,2,e.Medical/winHIS.Master/frmHis_TrieuChung.cs,Chưa làm
+frmHis_ViTriNhanVien,Danh mục nhóm viện phí,Danh mục nhóm viện phí,,Chung,3,"Đăng nhập, người dùng, phân quyền",0,2,1,e.Medical/winHIS.Master/frmHis_ViTriNhanVien.cs,Chưa làm
+frmHis_ViewDeptOfPatient,Xem chi tiết nợ dịch vụ - thuốc của bệnh nhân,Xem chi tiết nợ dịch vụ - thuốc của bệnh nhân,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,5,0,e.Medical/winHIS.Entry/frmHis_ViewDeptOfPatient.cs,Chưa làm
+frmHis_ViewHistorySerialBHYT,Xem chi tiết nợ dịch vụ - thuốc của bệnh nhân,Xem chi tiết nợ dịch vụ - thuốc của bệnh nhân,,A,5.9,"BHYT, giám định, XML 130",A4,7,0,e.Medical/winHIS.Entry/frmHis_ViewHistorySerialBHYT.cs,Chưa làm
+frmHis_ViewXacNhan_NhanGiftCode,Xem chi tiết nợ dịch vụ - thuốc của bệnh nhân,Xem chi tiết nợ dịch vụ - thuốc của bệnh nhân,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,12,0,e.Medical/winHIS.Entry/frmHis_ViewXacNhan_NhanGiftCode.cs,Chưa làm
+frmHis_View_DSHenKhamBenhOnline,eMedPro - DANH SÁCH KHÁCH HÀNG ĐĂNG KÝ HẸN ONLINE,eMedPro - DANH SÁCH KHÁCH HÀNG ĐĂNG KÝ HẸN ONLINE,,A,5.13,"Hẹn khám, đặt lịch online, app",A6,29,1,e.Medical/winHIS.Entry/frmHis_View_DSHenKhamBenhOnline.cs,Chưa làm
+frmHis_XemToaThuocCu,LS - ĐƠN THUỐC,LS - ĐƠN THUỐC,,A,5.6,Kê toa thuốc,A3,48,1,e.Medical/winHIS.Entry/frmHis_XemToaThuocCu.cs,Chưa làm
+frmHis_XemToaThuocCu_YHCT,Toa thuốc cũ,Toa thuốc cũ,,A,5.6,Kê toa thuốc,A3,26,0,e.Medical/winHIS.Entry/frmHis_XemToaThuocCu_YHCT.cs,Chưa làm
+frmHoSoNgoaiTru_DieuChinh_KB,BỆNH ÁN NGOẠI TRÚ CHUNG,BỆNH ÁN NGOẠI TRÚ CHUNG,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,76,35,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_DieuChinh_KB.cs,Chưa làm
+frmHoSoNgoaiTru_DieuChinh_MAT,HỒ SƠ NGOẠI TRÚ - KHOA MẮT,HỒ SƠ NGOẠI TRÚ - KHOA MẮT,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,76,33,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_DieuChinh_MAT.cs,Chưa làm
+frmHoSoNgoaiTru_DieuChinh_RHM,HỒ SƠ NGOẠI TRÚ RHM,HỒ SƠ NGOẠI TRÚ RHM,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,76,35,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_DieuChinh_RHM.cs,Chưa làm
+frmHoSoNgoaiTru_DieuChinh_TMH,HỒ SƠ NGOẠI TRÚ TAI MŨI HỌNG,HỒ SƠ NGOẠI TRÚ TAI MŨI HỌNG,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,76,32,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_DieuChinh_TMH.cs,Chưa làm
+frmHoSoNgoaiTru_FileHoSo,frmHoSoNgoaiTru_FileHoSo,frmHoSoNgoaiTru_FileHoSo,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,4,0,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_FileHoSo.cs,Chưa làm
+frmHoSoNgoaiTru_KB,Kh.Bệnh - P.Khám,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,116,65,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_KB.cs,Chưa làm
+frmHoSoNgoaiTru_KSK_CTy,PHIẾU KHÁM SỨC KHỎE ĐỊNH KỲ,PHIẾU KHÁM SỨC KHỎE ĐỊNH KỲ,,B,5B,Khám sức khỏe,B1–B2,18,6,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_KSK_CTy.cs,Chưa làm
+frmHoSoNgoaiTru_MAT,Kh.Bệnh - P.Khám,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,118,63,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_MAT.cs,Chưa làm
+frmHoSoNgoaiTru_PhieuKham,Kh.Bệnh - P.Khám,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,196,81,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_PhieuKham.cs,Chưa làm
+frmHoSoNgoaiTru_RHM,Kh.Bệnh - P.Khám,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,122,70,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_RHM.cs,Chưa làm
+frmHoSoNgoaiTru_TMH,Kh.Bệnh - P.Khám,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,112,62,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_TMH.cs,Chưa làm
+frmHoSoNgoaiTru_YHCT,Kh.Bệnh - P.Khám,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Kh.Bệnh - P.Khám,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,169,71,e.Medical/winHIS.Entry/frmHoSoNgoaiTru_YHCT.cs,Chưa làm
+frmImmMenuTimes,TC | Lịch tiêm chủng,Khai báo bộ xét nghiệm,Tiêm Chủng › Tiêm chủng - Thực hiện › Khai báo lịch tiêm chủng,A,5.12,Tiêm chủng,A6,20,0,e.Medical/winHIS.Master/frmImmMenuTimes.cs,Chưa làm
+frmKBSoCDHA,BC | Sổ CĐHA (16/BV - 01),Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Sổ CĐHA (MS:16/BV - 01),A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,18,0,e.Medical/winHIS.Statistics/frmKBSoCDHA.cs,Chưa làm
+frmKBSoDe,Sổ Đẻ,Sổ Đẻ,,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,0,0,e.Medical/winHIS.Entry/frmKBSoDe.cs,Chưa làm
+frmKBSoKhamBenh,BC | Sổ khám bệnh (MS:01/BV - 01),Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Sổ khám bệnh (MS:01/BV - 01),A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,17,0,e.Medical/winHIS.Statistics/frmKBSoKhamBenh.cs,Chưa làm
+frmKBSoKhamThai,Thống kê doanh thu nhà thuốc,Thống kê doanh thu nhà thuốc,,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,30,0,e.Medical/winHIS.Statistics/frmKBSoKhamThai.cs,Chưa làm
+frmKBSoPhaThai,Thống kê doanh thu nhà thuốc,Thống kê doanh thu nhà thuốc,,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,18,0,e.Medical/winHIS.Statistics/frmKBSoPhaThai.cs,Chưa làm
+frmKBSoXetNghiem,BC | Sổ xét nghiệm (MS:14/BV-01),Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Sổ xét nghiệm (MS:14/BV - 01),A,5.4,Xét nghiệm (dùng chung cho B),A2,20,0,e.Medical/winHIS.Statistics/frmKBSoXetNghiem.cs,Chưa làm
+frmKBSo_KSK_ThongKe_DVKSK,BC | Thống kê DV KSK (Sổ KSK),Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Thống kê chỉ định dịch vụ KSK (Sổ KSK),B,5B,Khám sức khỏe,B1–B2,21,1,e.Medical/winHIS.Statistics/frmKBSo_KSK_ThongKe_DVKSK.cs,Chưa làm
+frmKBSo_PhauThuat,BC | Sổ TT-PT (MS: 12/BV-01),Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Sổ thủ thuật (MS:12/BV-01),A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,20,0,e.Medical/winHIS.Statistics/frmKBSo_PhauThuat.cs,Chưa làm
+frmKBSode,BC | Sổ đẻ,Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Số sinh đẻ,A,5.17,"Sức khỏe sinh sản, sổ sinh/khám thai/phá thai (+ liên thông SKBMTE/SKSS)",A5,32,0,e.Medical/winHIS.Statistics/frmKBSode.cs,Chưa làm
+frmKBTKeSoLuongBenh,BC | Thống kê lượt khám bệnh,Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Thống kê lượt khám bệnh,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,36,1,e.Medical/winHIS.Statistics/frmKBTKeSoLuongBenh.cs,Chưa làm
+frmKB_BC_TK_KCB_7925_TT_142013,7925 Thông tư 142013,7925 Thông tư 142013,,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,4,0,e.Medical/winHIS.Statistics/frmKB_BC_TK_KCB_7925_TT_142013.cs,Chưa làm
+frmKB_BC_TK_KCB_TT_142013_New2020,BC | Khám bệnh theo TT 14/2013,7925 Thông tư 142013,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Báo cáo thống kê KCB theo thông tư 14/2013,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,3,0,e.Medical/winHIS.Statistics/frmKB_BC_TK_KCB_TT_142013_New2020.cs,Chưa làm
+frmKB_BienBanHoiChan,Biên Bản Hội Chẩn,Biên Bản Hội Chẩn,,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,6,5,e.Medical/winHIS.Entry/frmKB_BienBanHoiChan.cs,Chưa làm
+frmKB_BienBanTuVong,Biên Bản Tử Vong,Biên Bản Tử Vong,,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,4,0,e.Medical/winHIS.Entry/frmKB_BienBanTuVong.cs,Chưa làm
+frmKB_ChiDinhDichVu,"Chỉ định dịch vụ (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)","Chỉ định dịch vụ (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)",,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,37,15,e.Medical/winHIS.ViewPopup/frmKB_ChiDinhDichVu.cs,Chưa làm
+frmKB_ChiDinhDichVu_Hen,"Chỉ định hẹn dịch vụ [kỹ thuật] (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)","Chỉ định hẹn dịch vụ [kỹ thuật] (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)",,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,27,5,e.Medical/winHIS.ViewPopup/frmKB_ChiDinhDichVu_Hen.cs,Chưa làm
+frmKB_ChiDinhDichVu_KSK_CDThem,"Chỉ định dịch vụ (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)","Chỉ định dịch vụ (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)",,B,5B,Khám sức khỏe,B1–B2,34,8,e.Medical/winHIS.ViewPopup/frmKB_ChiDinhDichVu_KSK_CDThem.cs,Chưa làm
+frmKB_ChiDinhDichVu_Truoc,Chỉ Định Kỹ Thuật Cho Lần Thực Hiện Tiếp Theo Trong Đợt Điều Trị,Chỉ Định Kỹ Thuật Cho Lần Thực Hiện Tiếp Theo Trong Đợt Điều Trị,,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,15,6,e.Medical/winHIS.ViewPopup/frmKB_ChiDinhDichVu_Truoc.cs,Chưa làm
+frmKB_ChiDinhDichVu_UuDai,"Chỉ định ưu đãi dịch vụ (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)","Chỉ định ưu đãi dịch vụ (X-Quang, Siêu âm, Nọi soi, Xét nghiệm, ...)",,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,21,5,e.Medical/winHIS.ViewPopup/frmKB_ChiDinhDichVu_UuDai.cs,Chưa làm
+frmKB_ChiTietDieuTriBN,Cập nhật thông tin chi tiết cận lâm sàng,"Chi Tiết Dich Vụ, Thuốc, ... Đợt Điều Trị",Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Cập nhật thông tin chi tiết cận lâm sàng,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,68,21,e.Medical/winHIS.Statistics/frmKB_ChiTietDieuTriBN.cs,Chưa làm
+frmKB_DSDongHSBA_ChuaThanhToanVP,Danh sách đóng HSBA chưa thanh toán viện phí,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Danh sách bệnh nhân đóng HSBA tự động,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,10,0,e.Medical/winHIS.Statistics/frmKB_DSDongHSBA_ChuaThanhToanVP.cs,Chưa làm
+frmKB_DiUng,"Dị ứng thuốc, hoạt chất, .... của bệnh nhân","Dị ứng thuốc, hoạt chất, .... của bệnh nhân",,A,5.6,Kê toa thuốc,A3,2,0,e.Medical/winHIS.Entry/frmKB_DiUng.cs,Chưa làm
+frmKB_GhiTomTat_HSBA,KB - TÓM TẮT HSBA,KB - TÓM TẮT HSBA,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,0,4,e.Medical/winHIS.Entry/frmKB_GhiTomTat_HSBA.cs,Chưa làm
+frmKB_GiayXinRaVien,Giấy xuất viện,Giấy xuất viện,,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,0,0,e.Medical/winHIS.Entry/frmKB_GiayXinRaVien.cs,Chưa làm
+frmKB_Huy_DongHS_DKKham,Cập nhật trạng thái đóng HS Khám bệnh,Cập nhật trạng thái HSBA,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Cập nhật trạng thái đóng HS Khám bệnh,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,1,6,e.Medical/winHIS.Entry/frmKB_Huy_DongHS_DKKham.cs,Chưa làm
+frmKB_Huy_HoSoDKKB,Hủy hồ sơ đăng ký khám bệnh,Hủy hồ sơ đăng ký khám chữa bệnh,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Hủy hồ sơ đăng ký khám bệnh,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,1,2,e.Medical/winHIS.Entry/frmKB_Huy_HoSoDKKB.cs,Chưa làm
+frmKB_InDanhSachHoSoNgoaiTru,His | Hồ sơ ngoại trú,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám Bệnh › Khám bệnh - Nghiệp vụ › Hồ Sơ Bệnh Án Ngoại Trú,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,23,5,e.Medical/winHIS.Statistics/frmKB_InDanhSachHoSoNgoaiTru.cs,Chưa làm
+frmKB_InGiayChuyenTuyen,His | In giấy chuyển tuyến,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › In giấy chuyển tuyến,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,38,1,e.Medical/winHIS.Statistics/frmKB_InGiayChuyenTuyen.cs,Chưa làm
+frmKB_KeToaThuoc,KÊ ĐƠN THUỐC VỀ,KÊ ĐƠN THUỐC VỀ,,A,5.6,Kê toa thuốc,A3,94,48,e.Medical/winHIS.ViewPopup/frmKB_KeToaThuoc.cs,Chưa làm
+frmKB_KeToaThuoc_DongY,ĐƠN ĐÔNG Y,ĐƠN ĐÔNG Y,,A,5.6,Kê toa thuốc,A3,67,38,e.Medical/winHIS.ViewPopup/frmKB_KeToaThuoc_DongY.cs,Chưa làm
+frmKB_KeToaThuoc_MuaNgoai,KÊ TOA THUỐC MUA NGOÀI,KÊ TOA THUỐC MUA NGOÀI,,A,5.6,Kê toa thuốc,A3,22,4,e.Medical/winHIS.ViewPopup/frmKB_KeToaThuoc_MuaNgoai.cs,Chưa làm
+frmKB_KeToaThuoc_TrucTiep,KÊ ĐƠN THUỐC ,KÊ ĐƠN THUỐC ,,A,5.6,Kê toa thuốc,A3,75,18,e.Medical/winHIS.ViewPopup/frmKB_KeToaThuoc_TrucTiep.cs,Chưa làm
+frmKB_PhieuChamSoc_AllowDate,LẬP PHIẾU CHĂM SÓC,LẬP PHIẾU CHĂM SÓC,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,11,2,e.Medical/winHIS.Entry/frmKB_PhieuChamSoc_AllowDate.cs,Chưa làm
+frmKB_PhieuChamSoc_AllowDate_YHCT_PHCN,LẬP PHIẾU CHĂM SÓC,LẬP PHIẾU CHĂM SÓC,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,14,8,e.Medical/winHIS.Entry/frmKB_PhieuChamSoc_AllowDate_YHCT_PHCN.cs,Chưa làm
+frmKB_PhieuDieuTri_AllowDate,LẬP PHIẾU THEO DÕI ĐIỀU TRỊ,LẬP PHIẾU THEO DÕI ĐIỀU TRỊ,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,20,14,e.Medical/winHIS.Entry/frmKB_PhieuDieuTri_AllowDate.cs,Chưa làm
+frmKB_PhieuDieuTri_AllowDate_YHCT_PHCN,LẬP PHIẾU THEO DÕI ĐIỀU TRỊ,LẬP PHIẾU THEO DÕI ĐIỀU TRỊ,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,23,14,e.Medical/winHIS.Entry/frmKB_PhieuDieuTri_AllowDate_YHCT_PHCN.cs,Chưa làm
+frmKB_PhieuDieuTri_DSDaNhap,Toa thuốc cũ,Toa thuốc cũ,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,9,0,e.Medical/winHIS.Entry/frmKB_PhieuDieuTri_DSDaNhap.cs,Chưa làm
+frmKB_PhieuLuongGia_PHCN,PHCN - PHIẾU LƯỢNG GIÁ,PHCN - PHIẾU LƯỢNG GIÁ,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,3,e.Medical/winHIS.Entry/frmKB_PhieuLuongGia_PHCN.cs,Chưa làm
+frmKB_PhieuPhanUngThuoc,Phiếu Thử Phản Ứng Thuốc,Phiếu Thử Phản Ứng Thuốc,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,19,0,e.Medical/winHIS.Entry/frmKB_PhieuPhanUngThuoc.cs,Chưa làm
+frmKB_PhieuTheoDoiTruyenDich,LẬP PHIẾU THEO DÕI TRUYỀN DỊCH,LẬP PHIẾU THEO DÕI TRUYỀN DỊCH,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,31,3,e.Medical/winHIS.Entry/frmKB_PhieuTheoDoiTruyenDich.cs,Chưa làm
+frmKB_PhongLuu,His | Phòng Cấp Cứu,Khám chữa bệnh - điều trị,Khám Bệnh › Khám bệnh - Nghiệp vụ › Lưu Bệnh (Cấp cứu),A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,53,10,e.Medical/winHIS.Entry/frmKB_PhongLuu.cs,Chưa làm
+frmKB_PivotTKeTheoBSY,BC | Thống kê bác sĩ thực hiện theo ca,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao02 › Thống kê thuốc - dịch vụ › Thống kê khám bệnh && dịch vụ theo ca; Báo cáo › PageGroup_BCao02 › Thống kê thuốc - dịch vụ › Thống kê khám bệnh && dịch vụ theo bác sỹ,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,2,0,e.Medical/winHIS.Statistics/frmKB_PivotTKeTheoBSY.cs,Chưa làm
+frmKB_RelationPatient,Tiền sử bệnh bản thân và gia đình,Tiền sử bệnh bản thân và gia đình,,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,14,0,e.Medical/winHIS.Entry/frmKB_RelationPatient.cs,Chưa làm
+frmKB_SendSMSContent,Gửi Tin Nhắn Hẹn Khám Bệnh,Gửi Tin Nhắn Hẹn Khám Bệnh,,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,0,0,e.Medical/winHIS.Entry/frmKB_SendSMSContent.cs,Chưa làm
+frmKB_ShowHistoryReceive,Chọn phòng khám.,Chọn phòng khám.,,A,5.1,"Tiếp đón, STT, LCD",A1,7,0,e.Medical/winHIS.ViewPopup/frmKB_ShowHistoryReceive.cs,Chưa làm
+frmKB_TK_DanhsachTNTT,BC | TK TNTT,Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Thống kê danh sách TNTT,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,20,1,e.Medical/winHIS.Statistics/frmKB_TK_DanhsachTNTT.cs,Chưa làm
+frmKB_TK_ThoiGianLV_BS_KTV,"BC | TK Thời gian làm việc BS, KTV",Thống kê doanh thu nhà thuốc,"Báo cáo › PageGroup_BCao06 › Sổ báo cáo › Thống kê thời gian làm việc BS, KTV",A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,4,1,e.Medical/winHIS.Statistics/frmKB_TK_ThoiGianLV_BS_KTV.cs,Chưa làm
+frmKB_TKeDanhSachHenTiemChung,Thống kê doanh thu nhà thuốc,Thống kê doanh thu nhà thuốc,,A,5.12,Tiêm chủng,A6,13,0,e.Medical/winHIS.Statistics/frmKB_TKeDanhSachHenTiemChung.cs,Chưa làm
+frmKB_ThongTinTNTT,THÔNG TIN TAI NẠN THƯƠNG TÍCH,THÔNG TIN TAI NẠN THƯƠNG TÍCH,,A,5.17,"Báo cáo y tế công: TNTT, bệnh truyền nhiễm, hoạt động KCB",A6,0,4,e.Medical/winHIS.Entry/frmKB_ThongTinTNTT.cs,Chưa làm
+frmKB_ThucHienTruyenDich,KB | Truyền Dịch,Thực Hiện - Ghi nhận truyền dịch,Khám Bệnh › Khám bệnh - Nghiệp vụ › Truyền Dịch,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,43,10,e.Medical/winHIS.Entry/frmKB_ThucHienTruyenDich.cs,Chưa làm
+frmKB_ToaGhiThongTinNghiBHXH,Toa Thuốc Không Kê Đơn,Toa Thuốc Không Kê Đơn,,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,0,37,e.Medical/winHIS.ViewPopup/frmKB_ToaGhiThongTinNghiBHXH.cs,Chưa làm
+frmKB_TomTatHSSKCaNhan,Tóm tắt hồ sơ sức khỏe KCB cá nhân,TÓM TẮT HỒ SƠ SỨC KHỎE CÁ NHÂN,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Tóm tắt hồ sơ sức khỏe KCB cá nhân,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,34,3,e.Medical/winHIS.Statistics/frmKB_TomTatHSSKCaNhan.cs,Chưa làm
+frmKB_VLTL_XemThongSoKyThuat,Chi tiết thông số kỹ thuật tập Vật Lý Trị Liệu,Chi tiết thông số kỹ thuật tập Vật Lý Trị Liệu,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,33,0,e.Medical/winHIS.ViewPopup/frmKB_VLTL_XemThongSoKyThuat.cs,Chưa làm
+frmKB_ViewChiTiet_ICD10_ICD10KT,Chẩn đoán ICD10,Chẩn đoán ICD10,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,6,0,e.Medical/winHIS.Entry/frmKB_ViewChiTiet_ICD10_ICD10KT.cs,Chưa làm
+frmKB_ViewContent,Lý do hủy.,Lý do hủy.,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,0,0,e.Medical/winHIS.ViewPopup/frmKB_ViewContent.cs,Chưa làm
+frmKB_XuatThuocTuTruc_BN,His | Xuất Tủ Trực && Vật Tư BN,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám Bệnh › Khám bệnh - Nghiệp vụ › Xuất thuốc tủ Trực && Vật Tư,A,5.6,Kê toa thuốc,A3,18,0,e.Medical/winHIS.Entry/frmKB_XuatThuocTuTruc_BN.cs,Chưa làm
+frmKSK_BC_BangKe_ChiPhiPhatSinhHangNgay,KSK - Bảng kê chi phí phát sinh chi tiết CLS,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám sức khỏe › KSK - Thự hiện › Báo cáo KSK › KSK - Bảng kê chi phí phát sinh chi tiết CLS,B,5B,Khám sức khỏe,B1–B2,34,0,e.Medical/iHealth/frmKSK_BC_BangKe_ChiPhiPhatSinhHangNgay.cs,Chưa làm
+frmKSK_BC_DSNVChiDinhCLSThem,KSK-BC DS Nhân viên chỉ định thêm CLS,Danh sách nhân viên phân loại theo sức khỏe,Khám sức khỏe › KSK - Thự hiện › Báo cáo KSK › KSK - DS nhân viên chỉ định thêm CLS,B,5B,Khám sức khỏe,B1–B2,5,0,e.Medical/iHealth/frmKSK_BC_DSNVChiDinhCLSThem.cs,Chưa làm
+frmKSK_BC_DSNhanVienChuaDuyetHSKham,KSK | DS Nhân viên chưa duyệt HS Khám,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám sức khỏe › KSK - Thự hiện › Báo cáo KSK › KSK - DS Nhân viên chưa duyệt HS khám bệnh,B,5B,Khám sức khỏe,B1–B2,34,0,e.Medical/iHealth/frmKSK_BC_DSNhanVienChuaDuyetHSKham.cs,Chưa làm
+frmKSK_BC_DanhSachKSKTQ,KSK | BC DS Nhân viên KSK tổng quát,Chi tiết khám tổng quát,Khám sức khỏe › KSK - Thự hiện › Báo cáo KSK › KSK - DS Nhân viên KSK tổng quát,B,5B,Khám sức khỏe,B1–B2,32,0,e.Medical/iHealth/frmKSK_BC_DanhSachKSKTQ.cs,Chưa làm
+frmKSK_BC_SoXetNghiem,KSK | BC Sổ Xét Nghiệm KSK,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám sức khỏe › KSK - Thự hiện › Báo cáo KSK › KSK - Sổ trả kết quả xét nghiệm,B,5B,Khám sức khỏe,B1–B2,22,0,e.Medical/iHealth/frmKSK_BC_SoXetNghiem.cs,Chưa làm
+frmKSK_BC_TheoDoiCongNoKH,KSK | BC Theo dõi công nợ KH,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám sức khỏe › KSK - Thự hiện › Báo cáo KSK › KSK - Theo dõi công nợ KH,B,5B,Khám sức khỏe,B1–B2,35,0,e.Medical/iHealth/frmKSK_BC_TheoDoiCongNoKH.cs,Chưa làm
+frmKSK_BC_TongHopKQCLS_BenhLy,Tổng hợp kết quả cận lâm sàng,Tổng hợp kết quả cận lâm sàng,,B,5B,Khám sức khỏe,B1–B2,2,0,e.Medical/iHealth/frmKSK_BC_TongHopKQCLS_BenhLy.cs,Chưa làm
+frmKSK_ChucVu,KSK - Khai báo chức vụ nhân viên,Quản lý chức vụ và phòng ban,Khám sức khỏe › KSK - Thự hiện › Danh mục › Khai báo chức vụ nhân viên KSK,B,5B,Khám sức khỏe,B1–B2,2,0,e.Medical/iHealth/frmKSK_ChucVu.cs,Chưa làm
+frmKSK_Company,Danh Sách Công Ty Khám Sức Khỏe,Danh Sách Công Ty Khám Sức Khỏe,,B,5B,Khám sức khỏe,B1–B2,8,0,e.Medical/iHealth/frmKSK_Company.cs,Chưa làm
+frmKSK_DMGoiKSK,KSK | Khai báo gói khám SK,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Khám sức khỏe › KSK - Thự hiện › Danh mục › Danh sách gói khám KSK,B,5B,Khám sức khỏe,B1–B2,13,4,e.Medical/iHealth/frmKSK_DMGoiKSK.cs,Chưa làm
+frmKSK_DMPhongNhanVienCongTy,KSK - Khai báo phòng ban công ty,Quản lý chức vụ và phòng ban,Khám sức khỏe › KSK - Thự hiện › Danh mục › Khai báo phòng ban Cty KSK,B,5B,Khám sức khỏe,B1–B2,2,0,e.Medical/iHealth/frmKSK_DMPhongNhanVienCongTy.cs,Chưa làm
+frmKSK_DMPhongThucHien_DVKT,Quản lý chức vụ và phòng ban,Quản lý chức vụ và phòng ban,,B,5B,Khám sức khỏe,B1–B2,2,0,e.Medical/iHealth/frmKSK_DMPhongThucHien_DVKT.cs,Chưa làm
+frmKSK_DanhSachHopDong,Danh Sách HĐ,Danh Sách HĐ,,B,5B,Khám sức khỏe,B1–B2,18,0,e.Medical/iHealth/frmKSK_DanhSachHopDong.cs,Chưa làm
+frmKSK_DanhSachKSK_TienSuBenh,KSK | Nhập Tiền Sử Bệnh - DHST,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám Bệnh › Khám bệnh - Nghiệp vụ › Nhập Tiền Sử Bệnh - DHST KSK,B,5B,Khám sức khỏe,B1–B2,13,0,e.Medical/winHIS.Entry/frmKSK_DanhSachKSK_TienSuBenh.cs,Chưa làm
+frmKSK_DongBoHIS,Đồng bộ DM HIS,Chọn phòng khám.,Khám sức khỏe › KSK - Thự hiện › Đồng bộ DM HIS,B,5B,Khám sức khỏe,B1–B2,8,3,e.Medical/iHealth/frmKSK_DongBoHIS.cs,Chưa làm
+frmKSK_DuyetChiTietGoiDVNhanVien,Khai Báo Chi Tiết Gói Nhân Viên,Khai Báo Chi Tiết Gói Nhân Viên,,B,5B,Khám sức khỏe,B1–B2,33,1,e.Medical/iHealth/frmKSK_DuyetChiTietGoiDVNhanVien.cs,Chưa làm
+frmKSK_DuyetHS_KSK_NhanVien,DUYỆT CHI TIẾT GÓI KHÁM SỨC KHỎE CÔNG TY,DUYỆT CHI TIẾT GÓI KHÁM SỨC KHỎE CÔNG TY,,B,5B,Khám sức khỏe,B1–B2,10,5,e.Medical/winHIS.Entry/frmKSK_DuyetHS_KSK_NhanVien.cs,Chưa làm
+frmKSK_HopDong,"KSK - Tạo hợp đồng, gói khám",,Khám sức khỏe › KSK - Thự hiện › Khai báo hợp đồng - Gói Khám,B,5B,Khám sức khỏe,B1–B2,34,0,e.Medical/iHealth/frmKSK_HopDong.cs,Chưa làm
+frmKSK_InHoSoTraKetQua,KSK | In hồ sơ trả kết quả KSK,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Khám sức khỏe › KSK - Thự hiện › In trả kết quả HS KSK,B,5B,Khám sức khỏe,B1–B2,13,0,e.Medical/iHealth/frmKSK_InHoSoTraKetQua.cs,Chưa làm
+frmKSK_Lab_DiaglogKetQuaXNHistory,Kết quả xét nghiệm cũ,Kết quả xét nghiệm cũ,,B,5B,Khám sức khỏe,B1–B2,16,0,e.Medical/iHealth/frmKSK_Lab_DiaglogKetQuaXNHistory.cs,Chưa làm
+frmKSK_Lab_KetQuaNew_Result,KSK | Trả kết quả xét nghiệm,Quản lý xét nghiệm,Khám sức khỏe › KSK - Thự hiện › Trả KQ xét nghiệm KSK,B,5B,Khám sức khỏe,B1–B2,102,0,e.Medical/iHealth/frmKSK_Lab_KetQuaNew_Result.cs,Chưa làm
+frmKSK_Lab_LayMau,KSK | Lấy mẫu xét nghiệm,Quản lý xét nghiệm,Khám sức khỏe › KSK - Thự hiện › Lấy mẫu xét nghiệm KSK,B,5B,Khám sức khỏe,B1–B2,94,0,e.Medical/iHealth/frmKSK_Lab_LayMau.cs,Chưa làm
+frmKSK_Lab_TemplateResult,KẾT QUẢ XÉT NGHIỆM: ,KẾT QUẢ XÉT NGHIỆM: ,,B,5B,Khám sức khỏe,B1–B2,4,0,e.Medical/iHealth/frmKSK_Lab_TemplateResult.cs,Chưa làm
+frmKSK_NhapTienSuBenhChiTiet,KHÁM SỨC KHỎE - TIỀN SỬ BỆNH,KHÁM SỨC KHỎE - TIỀN SỬ BỆNH,,B,5B,Khám sức khỏe,B1–B2,8,2,e.Medical/winHIS.Entry/frmKSK_NhapTienSuBenhChiTiet.cs,Chưa làm
+frmKSK_PayContract,Chi tiết các đợt thanh toán,Chi tiết các đợt thanh toán,,B,5B,Khám sức khỏe,B1–B2,8,0,e.Medical/iHealth/frmKSK_PayContract.cs,Chưa làm
+frmKSK_ThemMoiNhanVien_FileExcel,Nhập danh sách nhân viên từ file Excel,Nhập danh sách nhân viên từ file Excel,,B,5B,Khám sức khỏe,B1–B2,27,0,e.Medical/iHealth/frmKSK_ThemMoiNhanVien_FileExcel.cs,Chưa làm
+frmLabPatternAttach,XN | Khai báo Mẫu KQ XN đính kèm,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Xét nghiệm › XN - Danh mục › Danh mục › Mẫu KQ đính kèm/ Tên ống mẫu theo loại XN,A,5.4,Xét nghiệm (dùng chung cho B),A2,2,0,e.Medical/winHIS.Master/frmLabPatternAttach.cs,Chưa làm
+frmLab_BoXetNghiem,XN | Khai Báo Bộ Xét Nghiệm & DVKT,Khai báo bộ xét nghiệm,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo bộ thông số XN theo dịch vụ,A,5.4,Xét nghiệm (dùng chung cho B),A2,59,46,e.Medical/winHIS.Master/frmLab_BoXetNghiem.cs,Chưa làm
+frmLab_DMDonViDo,XN | Khai Báo Đơn Vị Đo,Danh mục đơn vị đo,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo đơn vị đo thông số,A,5.4,Xét nghiệm (dùng chung cho B),A2,2,42,e.Medical/winHIS.Master/frmLab_DMDonViDo.cs,Chưa làm
+frmLab_DMOngChuaMau,XN | Khai báo ống xét nghiệm mẫu,Danh mục ống chứa mẫu,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo ống đựng mẫu XN,A,5.4,Xét nghiệm (dùng chung cho B),A2,3,0,e.Medical/winHIS.Master/frmLab_DMOngChuaMau.cs,Chưa làm
+frmLab_DSBenhNhanGuiMau,XN | DS Gửi mẫu xét nghiệm,Thống kê doanh thu nhà thuốc,Xét nghiệm › XN - Kết quả xét nghiệm › Lập danh sách gửi mẫu xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,22,0,e.Medical/winHIS.Entry/frmLab_DSBenhNhanGuiMau.cs,Chưa làm
+frmLab_DS_XuatVTTH_TuTruc,CLS | Xuất vật tư tiêu hao,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Cận lâm sàng › CDHA - Danh mục › Danh mục › Xuất VTTH; Xét nghiệm › XN - Kết quả xét nghiệm › Xuất VTTH xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,9,0,e.Medical/winHIS.Entry/frmLab_DS_XuatVTTH_TuTruc.cs,Chưa làm
+frmLab_DanhSachLayMau_KQ,XN | Danh sách lấy mẫu - KQ,frmDanhSachXetNghiemLayTraMau,Xét nghiệm › XN - Kết quả xét nghiệm › Danh sách lấy mẫu - kết quả,A,5.4,Xét nghiệm (dùng chung cho B),A2,16,1,e.Medical/winHIS.Entry/frmLab_DanhSachLayMau_KQ.cs,Chưa làm
+frmLab_DiaglogKetQuaXNHistory,LỊCH SỬ -  KẾT QUẢ XÉT NGHIỆM,LỊCH SỬ -  KẾT QUẢ XÉT NGHIỆM,,A,5.4,Xét nghiệm (dùng chung cho B),A2,17,0,e.Medical/winHIS.Entry/frmLab_DiaglogKetQuaXNHistory.cs,Chưa làm
+frmLab_HenTraKetQua,Hẹn Trả Kết Quả Xét Nghiệm,Hẹn Trả Kết Quả Xét Nghiệm,,A,5.4,Xét nghiệm (dùng chung cho B),A2,6,0,e.Medical/winHIS.Entry/frmLab_HenTraKetQua.cs,Chưa làm
+frmLab_LayMau_KetQua_New,XN | Lấy mẫu - Trả Kết Quả,Quản lý xét nghiệm,Xét nghiệm › XN - Kết quả xét nghiệm › Lấy mẫu - Trả kết quả XN,A,5.4,Xét nghiệm (dùng chung cho B),A2,107,7,e.Medical/winHIS.Entry/frmLab_LayMau_KetQua_New.cs,Chưa làm
+frmLab_LoaiTraKetQuaXN,XN | Khai báo hình thức trả KQ XN,Khai báo bộ xét nghiệm,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo hình thức mô tả xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,8,0,e.Medical/winHIS.Master/frmLab_LoaiTraKetQuaXN.cs,Chưa làm
+frmLab_MapDichVu_OngMau,XN-Map Ống XN Theo Dịch Vụ,Khai báo bộ xét nghiệm,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo ống đựng mẫu theo dịch vụ xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,8,0,e.Medical/winHIS.Master/frmLab_MapDichVu_OngMau.cs,Chưa làm
+frmLab_MapMachine,Khai báo loại viện phí,Khai báo loại viện phí,,A,5.4,Xét nghiệm (dùng chung cho B),A2,3,0,e.Medical/winHIS.Master/frmLab_MapMachine.cs,Chưa làm
+frmLab_MauKQXN,XN | Khai báo mô tả KQ XN,Mẫu mô tả kết quả xét nghiệm,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo kết quả xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,2,0,e.Medical/winHIS.Master/frmLab_MauKQXN.cs,Chưa làm
+frmLab_PopLabResult,KẾT QUẢ XÉT NGHIỆM: ,KẾT QUẢ XÉT NGHIỆM: ,,A,5.4,Xét nghiệm (dùng chung cho B),A2,4,6,e.Medical/winHIS.Entry/frmLab_PopLabResult.cs,Chưa làm
+frmLab_ThongSoXN,XN | Khai Báo Thông Số,Khai báo danh mục thông số xét nghiệm,Xét nghiệm › XN - Danh mục › Danh mục › Khai báo thông số xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,11,43,e.Medical/winHIS.Master/frmLab_ThongSoXN.cs,Chưa làm
+frmLab_XuatVTTH_HoaChat,Phát thuốc,Phát thuốc,,A,5.4,Xét nghiệm (dùng chung cho B),A2,53,1,e.Medical/winHIS.Entry/frmLab_XuatVTTH_HoaChat.cs,Chưa làm
+frmLyDoHuyPhieuThu,Lý do hủy.,Lý do hủy.,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.ViewPopup/frmLyDoHuyPhieuThu.cs,Chưa làm
+frmMedicalPattern,His | Khai báo mẫu hồ sơ khám bệnh,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Khai báo mẫu hồ sơ khám bệnh,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,11,1,e.Medical/winHIS.Master/frmMedicalPattern.cs,Chưa làm
+frmMenuRelationPatient,Thông tin gia đình,Triệu chứng bệnh ban đầu,Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Danh mục thông tin gia đình,A,5.14,"CSKH: SMS, email, người giới thiệu",A6,2,0,e.Medical/winHIS.Master/frmMenuRelationPatient.cs,Chưa làm
+frmNoInvoice,Xuất hóa đơn,Xuất hóa đơn,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.ViewPopup/frmNoInvoice.cs,Chưa làm
+frmPL_KeToaThuoc,KÊ TOA THUỐC,KÊ TOA THUỐC,,A,5.6,Kê toa thuốc,A3,80,43,e.Medical/winHIS.ViewPopup/frmPL_KeToaThuoc.cs,Chưa làm
+frmPTABCVENbyChungLoai,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichABCBy2Time/frmPTABCVENbyChungLoai.cs,Chưa làm
+frmPTABCVENbyValue,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichABCBy2Time/frmPTABCVENbyValue.cs,Chưa làm
+frmPTABCbyChungLoai,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichABCBy2Time/frmPTABCbyChungLoai.cs,Chưa làm
+frmPTABCbyValue,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichABCBy2Time/frmPTABCbyValue.cs,Chưa làm
+frmPTTT_DMLoai,Khai báo danh mục lời dặn bệnh,Khai báo danh mục lời dặn bệnh,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,4,0,e.Medical/winHIS.Master/frmPTTT_DMLoai.cs,Chưa làm
+frmPTTT_EkipPTTT, EKip PT-TT,Khai báo Ekip PT - TT,PT- TT › PTTT - Danh mục › Danh mục › Khai báo Ekip PT-TT,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,4,42,e.Medical/winHIS.Master/frmPTTT_EkipPTTT.cs,Chưa làm
+frmPTTT_MauTuongTrinhPTTT,PT- TT | Khai Báo Mẫu Tường Trình,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",PT- TT › PTTT - Danh mục › Danh mục › Khai báo tường trình PT-TT; YHCT - VLTL › VLTL - Danh mục › Danh mục › Khai báo mẫu theo dõi DB tập,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,19,42,e.Medical/winHIS.Master/frmPTTT_MauTuongTrinhPTTT.cs,Chưa làm
+frmPTTT_ThucHien,T.Thuật - P.Thuật,Xem - Thực hiện thủ thuật!,PT- TT › PTTT  - Thực hiện › T.Thuật - P.Thuật,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,59,35,e.Medical/winHIS.Entry/frmPTTT_ThucHien.cs,Chưa làm
+frmPacs_CTScanner,CĐHA | CTScanner,"Xem - Thực hiện dịch vụ CLS, thăm dò chức năng",Cận lâm sàng › CDHA - Thực hiện › CT Scanner,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,49,13,e.Medical/winHIS.Entry/frmPacs_CTScanner.cs,Chưa làm
+frmPacs_DanhMucMay,"Danh sách máy XN, CĐHA,..",Danh sách phòng khám,"Tiện ích › Tiện ích - Nhóm 03 › Phòng Khám › Danh mục máy XN, CĐHA, ...",A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,11,0,e.Medical/winHIS.Master/frmPacs_DanhMucMay.cs,Chưa làm
+frmPacs_DienTim_TDCN,CĐHA | Điện Tim,ĐỌC TRẢ KẾT QUẢ ĐIỆN TIM - THĂM DÒ CHỨC NĂNG,Cận lâm sàng › CDHA - Thực hiện › Điện Tim - TDCN,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,49,13,e.Medical/winHIS.Entry/frmPacs_DienTim_TDCN.cs,Chưa làm
+frmPacs_DoMatDoXuong,CĐHA | Đo mật độ xương,ĐỌC TRẢ KẾT QUẢ ĐIỆN TIM - THĂM DÒ CHỨC NĂNG,Cận lâm sàng › CDHA - Thực hiện › Đo mật độ xương,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,49,13,e.Medical/winHIS.Entry/frmPacs_DoMatDoXuong.cs,Chưa làm
+frmPacs_KhaiBaoSoLuongFilm,Khai báo số lượng film X-Quang,Khai báo bộ xét nghiệm,Cận lâm sàng › CDHA - Danh mục › Danh mục › Khai báo số lượng film chụp X-Quang,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,6,0,e.Medical/winHIS.Master/frmPacs_KhaiBaoSoLuongFilm.cs,Chưa làm
+frmPacs_MRI,CĐHA | MRI,"Xem - Thực hiện dịch vụ CLS, thăm dò chức năng",Cận lâm sàng › CDHA - Thực hiện › MRI,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,49,13,e.Medical/winHIS.Entry/frmPacs_MRI.cs,Chưa làm
+frmPacs_NoiSoiGeneral,Nội soi,ĐỌC TRẢ KẾT QUẢ NỘI SOI,Cận lâm sàng › CDHA - Thực hiện › Nội soi,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,51,13,e.Medical/winHIS.Entry/frmPacs_NoiSoiGeneral.cs,Chưa làm
+frmPacs_OpenFileSave,Chọn file hình ảnh CLS,Chọn file hình ảnh CLS,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,3,0,e.Medical/winHIS.Entry/frmPacs_OpenFileSave.cs,Chưa làm
+frmPacs_SieuAmGeneral,Siêu âm,ĐỌC TRẢ KẾT QUẢ SIÊU ÂM,Cận lâm sàng › CDHA - Thực hiện › Siêu âm,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,51,13,e.Medical/winHIS.Entry/frmPacs_SieuAmGeneral.cs,Chưa làm
+frmPacs_XQuang,CĐHA | X-Quang,"Xem - Thực hiện dịch vụ CLS, thăm dò chức năng",Cận lâm sàng › CDHA - Thực hiện › X-Quang,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,49,13,e.Medical/winHIS.Entry/frmPacs_XQuang.cs,Chưa làm
+frmPacs_XQuang_Browser,"Xem - Thực hiện dịch vụ CLS, thăm dò chức năng","Xem - Thực hiện dịch vụ CLS, thăm dò chức năng",,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,32,9,e.Medical/winHIS.Entry/frmPacs_XQuang_Browser.cs,Chưa làm
+frmPatientDetail,Nhập ADR,Nhập ADR,,A,5.1,"Tiếp đón, STT, LCD",A1,11,0,e.Medical/winHIS.ADR_SST/frmPatientDetail.cs,Chưa làm
+frmPatientsADR,frmPatients,frmPatients,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,0,0,e.Medical/winHIS.ADR_SST/frmPatientsADR.cs,Chưa làm
+frmPhanTich,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,0,0,e.Medical/winHIS.VenABC/frmPhanTich.cs,Chưa làm
+frmPhanTichABC,a,a,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,26,0,e.Medical/winHIS.VenABC/frmPhanTichABC.cs,Chưa làm
+frmPhanTichADR,Dược | ADR,Các phân tích liên quan ABC,Dược › Dược nhà thuốc › ADR/ Sai sót thuốc › ADR,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,61,0,e.Medical/winHIS.ADR_SST/frmPhanTichADR.cs,Chưa làm
+frmPhanTichATC,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,4,0,e.Medical/winHIS.VenABC.PhanTichABCTheoThuocNoiNgoai/frmPhanTichATC.cs,Chưa làm
+frmPhanTichChiSoGeneral, Phân tích chỉ số,Các phân tích liên quan ABC,Dược › Dược nhà thuốc › P.Tích VEN/ABC › Phân tích chỉ số,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,27,0,e.Medical/winHIS.VenABC/frmPhanTichChiSoGeneral.cs,Chưa làm
+frmPhanTichChiSoKeDon,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,8,0,e.Medical/winHIS.VenABC/frmPhanTichChiSoKeDon.cs,Chưa làm
+frmPhanTichChiSoSuDungTrongBenhVien,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,6,0,e.Medical/winHIS.VenABC/frmPhanTichChiSoSuDungTrongBenhVien.cs,Chưa làm
+frmPhanTichChiSoSuDungTrongBenhVienTungNgay,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,6,0,e.Medical/winHIS.VenABC/frmPhanTichChiSoSuDungTrongBenhVienTungNgay.cs,Chưa làm
+frmPhanTichChiSoToanDien,frmPhanTichChiSoToanDien,frmPhanTichChiSoToanDien,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,7,0,e.Medical/winHIS.VenABC/frmPhanTichChiSoToanDien.cs,Chưa làm
+frmPhanTichMaTranABCVEN,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC/frmPhanTichMaTranABCVEN.cs,Chưa làm
+frmPhanTichNABC,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,19,0,e.Medical/winHIS.VenABC/frmPhanTichNABC.cs,Chưa làm
+frmPhanTichSST,Dược | Sai sót thuốc,Các phân tích liên quan ABC,Dược › Dược nhà thuốc › ADR/ Sai sót thuốc › Sai sót thuốc,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,33,0,e.Medical/winHIS.ADR_SST/frmPhanTichSST.cs,Chưa làm
+frmPhanTichTyLeSuDungThuocNoiVaNgoai,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,7,0,e.Medical/winHIS.VenABC.PhanTichABCTheoThuocNoiNgoai/frmPhanTichTyLeSuDungThuocNoiVaNgoai.cs,Chưa làm
+frmPhanTichTyLeSuDungThuocNoiVaNgoaiByValue,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,7,0,e.Medical/winHIS.VenABC.PhanTichABCTheoThuocNoiNgoai/frmPhanTichTyLeSuDungThuocNoiVaNgoaiByValue.cs,Chưa làm
+frmPhanTichVENbyChungLoai,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichVen/frmPhanTichVENbyChungLoai.cs,Chưa làm
+frmPhanTichVenByTime,Phân Tích Ven,Phân Tích Ven,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichVen/frmPhanTichVenByTime.cs,Chưa làm
+frmPhanTichVenbyValue,,,,A,5.16,"Dược lâm sàng: ADR, sai sót thuốc, ATC, ABC/VEN",A6,5,0,e.Medical/winHIS.VenABC.PhanTichVen/frmPhanTichVenbyValue.cs,Chưa làm
+frmPopupCancelServiceDetail,Chi tiết bảng kê thu viện phí,Chi tiết bảng kê thu viện phí,,A,5.3,Chỉ định dịch vụ kỹ thuật,A1,8,0,e.Medical/winHIS.Statistics/frmPopupCancelServiceDetail.cs,Chưa làm
+frmReportEditGeneral,XEM NỘI DUNG TRƯỚC KHI IN,XEM NỘI DUNG TRƯỚC KHI IN,,Chung,9 / 7,"Cấu hình hệ thống, sao lưu, mẫu in",0,0,0,e.Medical/winHIS.Reports/frmReportEditGeneral.cs,Chưa làm
+frmRpt_DSChuyenVien,Thống kê chuyển tuyến,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Thống kê bệnh nhân chuyển tuyến,A,5.15,"Giấy tờ: chuyển tuyến, nghỉ BHXH, ra viện, hội chẩn, tử vong",A5,34,1,e.Medical/winHIS.Statistics/frmRpt_DSChuyenVien.cs,Chưa làm
+frmRpt_DSDotDieuTri,His | DS BN điều trị && Đồng bộ HSBA,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › DS bệnh nhân điều trị && Đồng bộ web HSBA,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,24,2,e.Medical/winHIS.Statistics/frmRpt_DSDotDieuTri.cs,Chưa làm
+frmRpt_DSGuiMauXN,XN | Thống kê gửi mẫu xét nghiệm,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Xét nghiệm › XN - Danh mục › Báo cáo XN › Thống kê gửi mẫu xét nghiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,11,1,e.Medical/winHIS.Statistics/frmRpt_DSGuiMauXN.cs,Chưa làm
+frmRpt_KetQuaDieuTri,BC | DS Bệnh nhân điều trị KB,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Danh sách bệnh nhân điều trị khám bệnh,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,26,1,e.Medical/winHIS.Statistics/frmRpt_KetQuaDieuTri.cs,Chưa làm
+frmStartupMedical_CongTy,e-Medical | QUẢN LÝ PHÒNG KHÁM ĐA KHOA,e-Medical | QUẢN LÝ PHÒNG KHÁM ĐA KHOA,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Security/frmStartupMedical_CongTy.cs,Chưa làm
+frmTHBangKeNhapXuatThuoc,BC | Bảng kê nhập thuốc,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê thuốc nhập - xuất kho,A,5.7,"Dược, kho, nhà thuốc",A3,48,0,e.Medical/winHIS.Statistics/frmTHBangKeNhapXuatThuoc.cs,Chưa làm
+frmTKeBanThuoc,Dược | BC Thống kê doanh thu thuốc bán lẻ,Thống kê doanh thu nhà thuốc,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thống kê doanh thu thuốc bán lẻ,A,5.7,"Dược, kho, nhà thuốc",A3,42,1,e.Medical/winHIS.Statistics/frmTKeBanThuoc.cs,Chưa làm
+frmTestControl,frmTestControl,frmTestControl,,—,—,Thành phần giao diện / test (không phải chức năng),—,0,0,e.Medical/winHIS.Statistics/frmTestControl.cs,Chưa làm
+frmTheEndReceive,Đổi mật khẩu,Đổi mật khẩu,,—,—,Thành phần giao diện / test (không phải chức năng),—,0,0,e.Medical/winHIS.ViewPopup/frmTheEndReceive.cs,Chưa làm
+frmTheKho,Dược | Thẻ kho,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Thẻ kho,A,5.7,"Dược, kho, nhà thuốc",A3,22,2,e.Medical/winHIS.ViewPopup/frmTheKho.cs,Chưa làm
+frmTheoDoiDauHieuSinhTon, Dấu Hiệu Sinh Tồn,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Theo dõi dấu hiệu sinh tồn,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,10,2,e.Medical/winHIS.Statistics/frmTheoDoiDauHieuSinhTon.cs,Chưa làm
+frmThongKeDuyetToaBS,Thống kê duyệt toa bác sĩ,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao02 › Thống kê thuốc - dịch vụ › Thống kê duyệt toa bác sĩ bán lẻ,A,5.6,Kê toa thuốc,A3,38,0,e.Medical/winHIS.Statistics/frmThongKeDuyetToaBS.cs,Chưa làm
+frmThongKeTheoCa,Thống Kê Bệnh Theo Ca Khám Bệnh,Thống Kê Bệnh Theo Ca Khám Bệnh,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,0,0,e.Medical/winHIS.Statistics/frmThongKeTheoCa.cs,Chưa làm
+frmThongKeToaBS,Thống kê cấp toa bác sĩ,Báo cáo nhập xuất tồn kho,Báo cáo › PageGroup_BCao02 › Thống kê thuốc - dịch vụ › Thống kê toa thuốc theo bác sỹ,A,5.6,Kê toa thuốc,A3,33,0,e.Medical/winHIS.Statistics/frmThongKeToaBS.cs,Chưa làm
+frmTiemChung_ThucHien,TC | Tiêm Chủng,Xem - Danh Sách Tiêm Chủng,Tiêm Chủng › Tiêm chủng - Thực hiện › Tiêm chủng,A,5.12,Tiêm chủng,A6,79,12,e.Medical/winHIS.Entry/frmTiemChung_ThucHien.cs,Chưa làm
+frmToaBacSiPK,DANH SÁCH TOA THUỐC BÁC SĨ PHÒNG KHÁM,DANH SÁCH TOA THUỐC BÁC SĨ PHÒNG KHÁM,,A,5.6,Kê toa thuốc,A3,42,2,e.Medical/winHIS.ViewPopup/frmToaBacSiPK.cs,Chưa làm
+frmUpdateInventory,Dược | Cập nhật phiếu nhập kho,"Khai báo danh sách thuốc, vật tư y tế",Dược › Dược nhà thuốc › Cập nhật phiếu nhập › Cập nhật phiếu nhập kho,A,5.7,"Dược, kho, nhà thuốc",A3,79,2,e.Medical/winHIS.Master/frmUpdateInventory.cs,Chưa làm
+frmVLTL_DMCuongDo,VLTL - DM Đơn Vị Đo,Danh Mục Cường Độ,YHCT - VLTL › VLTL - Danh mục › Danh mục › VLTL - Danh mục đơn vị đo,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,3,0,e.Medical/winHIS.Master/frmVLTL_DMCuongDo.cs,Chưa làm
+frmVLTL_MapThongSoKT,VLTL - Khai báo thông số kỹ thuật,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",YHCT - VLTL › VLTL - Danh mục › Danh mục › VLTL - DM Thông Số Kỹ Thuật,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,46,0,e.Medical/winHIS.Master/frmVLTL_MapThongSoKT.cs,Chưa làm
+frmVLTL_PTTT,Phẫu Thuật - Thủ Thuật,Phẫu Thuật - Thủ Thuật,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,11,0,e.Medical/winHIS.Entry/frmVLTL_PTTT.cs,Chưa làm
+frmVLTL_ThucHien,VLTL | Thực Hiện,Thực hiện tập Vật Lý Trị Liệu,YHCT - VLTL › VLTL - Y học cổ truyền › Tập Vật Lý Trị Liệu,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,69,15,e.Medical/winHIS.Entry/frmVLTL_ThucHien.cs,Chưa làm
+frmVLTL_ThucHien_Old,Thực hiện tập Vật Lý Trị Liệu,Thực hiện tập Vật Lý Trị Liệu,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",—,93,15,e.Medical/winHIS.Entry/frmVLTL_ThucHien_Old.cs,Chưa làm
+frmVLTL_VungDieuTri_Ben,Vùng Điều Trị - Bên,Danh Mục Vùng Điều Trị - Bên,YHCT - VLTL › VLTL - Danh mục › Danh mục › VLTL - Vùng điều trị - Bên,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,3,0,e.Medical/winHIS.Master/frmVLTL_VungDieuTri_Ben.cs,Chưa làm
+frmVLTL_VungDieuTri_ViTri,Vùng Điều Trị - Vị Trí,Danh Mục Vùng Điều Trị - Vị Trí,YHCT - VLTL › VLTL - Danh mục › Danh mục › VLTL - Vùng điều trị - Vị Trí,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,3,0,e.Medical/winHIS.Master/frmVLTL_VungDieuTri_ViTri.cs,Chưa làm
+frmVP_BangKeChiPhiDV_TienKhamKeToan,VP | Bảng Kê CP Dịch Vụ - Thuốc + Vật Tư Y Tế mẫu Kế Toán,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Thống Kê Doanh Thu Dịch Vụ - Thuốc Vật Tư Y Tế mẫu Kế Toán,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,54,0,e.Medical/winHIS.Statistics/frmVP_BangKeChiPhiDV_TienKhamKeToan.cs,Chưa làm
+frmVP_BangKeHDNgay,BC | Bảng kê hóa đơn nộp sổ,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Bảng kê hóa đơn nộp sổ hằng ngày,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,27,1,e.Medical/winHIS.Statistics/frmVP_BangKeHDNgay.cs,Chưa làm
+frmVP_BangKeHDTamUng,Báo cáo thu tạm ứng,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Báo cáo tạm ứng,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Statistics/frmVP_BangKeHDTamUng.cs,Chưa làm
+frmVP_BangKeTrongNgay,VP | Bảng Kê CP phát sinh hàng ngày,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Bảng kê chi phí phát sinh hàng ngày,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,57,1,e.Medical/winHIS.Statistics/frmVP_BangKeTrongNgay.cs,Chưa làm
+frmVP_ChonQuyenSo,VP | Phiếu Thu Tiền,Chọn quyển sổ thu tiền,Viện phí › VP - Phiếu thu › Phiếu thu tiền; Viện phí › VP - Phiếu thu › Phiếu thu tạm ứng; Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ; Dược › Dược nhà thuốc › Nhà Thuốc › In phiếu thu nhà thuốc; Dược › Dược nhà thuốc › Nhà Thuốc › Kê toa bán lẻ && Xuất phiếu thu,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.ViewPopup/frmVP_ChonQuyenSo.cs,Chưa làm
+frmVP_DMDichVu,VP | Khai Báo Dịch Vụ Kỹ Thuật,Khai báo công khám - giá viện phí,Viện phí › VP - Danh mục › Danh mục › Khai báo dịch vụ kỹ thuật,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,66,2,e.Medical/winHIS.Master/frmVP_DMDichVu.cs,Chưa làm
+frmVP_DMDichVuBHYT,Khai báo công khám - giá viện phí,Khai báo công khám - giá viện phí,,A,5.9,"BHYT, giám định, XML 130",0,22,0,e.Medical/winHIS.Master/frmVP_DMDichVuBHYT.cs,Chưa làm
+frmVP_DMGia,VP | Khai báo giá viện phí,Khai báo công khám - giá viện phí,Viện phí › VP - Danh mục › Danh mục › Khai báo giá dịch vụ kỹ thuật,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,41,2,e.Medical/winHIS.Master/frmVP_DMGia.cs,Chưa làm
+frmVP_DMGoi,VP | Khai Báo Gói Dịch Vụ,"Khai báo mẫu mô tả dùng cho siêu âm, x-quang,nọi soi...",Viện phí › VP - Danh mục › Danh mục › Khai báo gói dịch vụ kỹ thuật,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,13,4,e.Medical/winHIS.Master/frmVP_DMGoi.cs,Chưa làm
+frmVP_DMLoai,VP | Loại Viện Phí,Khai báo loại viện phí,Viện phí › VP - Danh mục › Danh mục › Khai báo loại viện phí,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,6,2,e.Medical/winHIS.Master/frmVP_DMLoai.cs,Chưa làm
+frmVP_DMNhom,VP | Nhóm Dịch Vụ,Danh mục nhóm viện phí,Viện phí › VP - Danh mục › Danh mục › Khai báo nhóm viện phí (PK),A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,7,1,e.Medical/winHIS.Master/frmVP_DMNhom.cs,Chưa làm
+frmVP_DMNhomBHYT,Danh mục nhóm viện phí,Danh mục nhóm viện phí,,A,5.9,"BHYT, giám định, XML 130",0,6,0,e.Medical/winHIS.Master/frmVP_DMNhomBHYT.cs,Chưa làm
+frmVP_DMNhomCK_BYT,VP | Nhóm chuyên khoa BYT,Khai báo nhóm chuyên khoa BYT,Viện phí › VP - Danh mục › Danh mục › Khai báo nhóm chuyên khoa BYT,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,4,0,e.Medical/winHIS.Master/frmVP_DMNhomCK_BYT.cs,Chưa làm
+frmVP_DMNhomHeThong,VP | Nhóm Dịch Vụ Hệ Thống,Khai báo nhóm chuyên khoa BYT,Viện phí › VP - Danh mục › Danh mục › Nhóm viện phí hệ thống,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,4,0,e.Medical/winHIS.Master/frmVP_DMNhomHeThong.cs,Chưa làm
+frmVP_DoanhSoKhoaPhong, VP | Thống kê doanh số khoa - phòng,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Thống Kê Doanh số theo Khoa - Phòng,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,54,0,e.Medical/winHIS.Statistics/frmVP_DoanhSoKhoaPhong.cs,Chưa làm
+frmVP_DoanhThuBSChiDinh,BC | Thống kê số ca bác sĩ chỉ định,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao02 › Thống kê thuốc - dịch vụ › Thống kê số ca bác sĩ chỉ định,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,52,0,e.Medical/winHIS.Statistics/frmVP_DoanhThuBSChiDinh.cs,Chưa làm
+frmVP_DoanhThuBSThucHien,BC | Thống kê số ca bác sĩ thực hiện,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao02 › Thống kê thuốc - dịch vụ › Thống kê số ca bác sĩ thực hiện,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,30,0,e.Medical/winHIS.Statistics/frmVP_DoanhThuBSThucHien.cs,Chưa làm
+frmVP_DoanhThuBS_KhamBenh_ChiDinh, VP | Thống kê doanh số Bác Sĩ,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Thống Kê Doanh số theo bác sĩ,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,63,0,e.Medical/winHIS.Statistics/frmVP_DoanhThuBS_KhamBenh_ChiDinh.cs,Chưa làm
+frmVP_DoanhThuTheoDV,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,19,0,e.Medical/winHIS.Statistics/frmVP_DoanhThuTheoDV.cs,Chưa làm
+frmVP_DoanhThu_GoiKham, VP | Thống kê gói khám,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Thống kê gói khám,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,33,0,e.Medical/winHIS.Statistics/frmVP_DoanhThu_GoiKham.cs,Chưa làm
+frmVP_GioiHanChiDinhCungDV,VP | Khai báo giới hạn cấm chỉ định đồng thời,Khai báo gới hạn thời gian chỉ định dịch vụ,Viện phí › VP - Danh mục › Danh mục › Khai báo DVKT không cho phép chỉ định đồng thời,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,20,0,e.Medical/winHIS.Master/frmVP_GioiHanChiDinhCungDV.cs,Chưa làm
+frmVP_GioiHanThoiGianChiDinh,VP | Khai báo giới hạn thời gian chỉ định DVKT,Khai báo gới hạn thời gian chỉ định dịch vụ,Viện phí › VP - Danh mục › Danh mục › Khai báo giới hạn thời gian chỉ định DVKT,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,7,0,e.Medical/winHIS.Master/frmVP_GioiHanThoiGianChiDinh.cs,Chưa làm
+frmVP_KhaiBaoDVKTBatBuocKetQua,VP | Khai báo DVKT bắt buộc có KQ khi HSBA Tử Vong,Khai báo bộ xét nghiệm,Viện phí › VP - Danh mục › Danh mục › Khai báo DVKT bắt buộc có kết quả khi KQ điều trị Tử Vong,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,10,0,e.Medical/winHIS.Master/frmVP_KhaiBaoDVKTBatBuocKetQua.cs,Chưa làm
+frmVP_KhaiBaoDVKT_PTTTXM5,VP | Khai báo DVKT PTTT xuất XML5,Khai báo bộ xét nghiệm,Viện phí › VP - Danh mục › Danh mục › Khai báo DVKT thực hiện phẫu thuật xuất XML5,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,10,0,e.Medical/winHIS.Master/frmVP_KhaiBaoDVKT_PTTTXM5.cs,Chưa làm
+frmVP_KhaiBaoGhiChuDVKT,VP | Khai báo cảnh báo ghi chú chỉ định,Khai báo bộ xét nghiệm,Viện phí › VP - Danh mục › Danh mục › Khai báo dịch vụ cảnh báo viết ghi chú trong chỉ định,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,12,0,e.Medical/winHIS.Master/frmVP_KhaiBaoGhiChuDVKT.cs,Chưa làm
+frmVP_KhaiBao_MaChiSo_CLS,VP | Khai báo mã chỉ số CLS,Khai báo bộ xét nghiệm,Viện phí › VP - Danh mục › Danh mục › Khai báo mã chỉ số CLS theo QĐ 7603/QĐ-BYT,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,22,2,e.Medical/winHIS.Master/frmVP_KhaiBao_MaChiSo_CLS.cs,Chưa làm
+frmVP_KhaiBao_ThoiGianThucHienDVKT,"VP | Khai báo thời gian thực hiện DVKT (YHCT, VLTL, CLS)",Khai báo bộ xét nghiệm,"Viện phí › VP - Danh mục › Danh mục › Khai báo thời gian thực hiện DVKT (PHCN, YHCT, CLS)",A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,12,0,e.Medical/winHIS.Master/frmVP_KhaiBao_ThoiGianThucHienDVKT.cs,Chưa làm
+frmVP_MapChiTietDVKT_KhuyenMai,Chi Tiết Khuyến Mãi Dịch Vụ Kỹ Thuật,Chi Tiết Khuyến Mãi Dịch Vụ Kỹ Thuật,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,19,0,e.Medical/winHIS.ViewPopup/frmVP_MapChiTietDVKT_KhuyenMai.cs,Chưa làm
+frmVP_MapDVThanhToanDot,Danh Sách Dịch Vụ Thanh Toán Theo Đợt,Danh Sách Dịch Vụ Thanh Toán Theo Đợt,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,17,0,e.Medical/winHIS.ViewPopup/frmVP_MapDVThanhToanDot.cs,Chưa làm
+frmVP_MapDanhMucMayCLS,VP | Khai báo máy thực hiện CLS,Khai báo bộ xét nghiệm,Viện phí › VP - Danh mục › Danh mục › Map danh mục DVKT với máy thực hiện cận lâm sàng,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,18,0,e.Medical/winHIS.Master/frmVP_MapDanhMucMayCLS.cs,Chưa làm
+frmVP_PhieuGiuXe,Phiếu giữ xe miễn phí,Phiếu giữ xe miễn phí,,A,5.18,"App quản lý, tiện ích khác",A6,0,0,e.Medical/winHIS.ViewPopup/frmVP_PhieuGiuXe.cs,Chưa làm
+frmVP_PhieuThuTien,VP | Phiếu Thu Tiền,"Phiếu thu tiền viện phí (Công khám, Dịch vụ & Toa thuốc)",Viện phí › VP - Phiếu thu › Phiếu thu tiền,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,149,36,e.Medical/winHIS.Entry/frmVP_PhieuThuTien.cs,Chưa làm
+frmVP_PhieuThuTienTamUng,VP | Thu tạm ứng,"Phiếu thu tiền viện phí (Công khám, Dịch vụ & Toa thuốc)",Viện phí › VP - Phiếu thu › Phiếu thu tạm ứng,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,59,1,e.Medical/winHIS.Entry/frmVP_PhieuThuTienTamUng.cs,Chưa làm
+frmVP_PhieuThuTien_KT,"Phiếu thu tiền viện phí (Công khám, Dịch vụ & Toa thuốc)","Phiếu thu tiền viện phí (Công khám, Dịch vụ & Toa thuốc)",,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,151,37,e.Medical/winHIS.Entry/frmVP_PhieuThuTien_KT.cs,Chưa làm
+frmVP_QuyenSo,VP | Khai báo quyển sổ,Danh mục chẩn đoán bệnh - ICD 10,Viện phí › VP - Danh mục › Danh mục › Khai báo quyển sổ,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,8,0,e.Medical/winHIS.Master/frmVP_QuyenSo.cs,Chưa làm
+frmVP_ThongKeDoanhThuNgay,BC | Thống kê doanh thu tổng hợp,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Viện phí tài chính › Thống kê doanh thu tổng hợp,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,40,2,e.Medical/winHIS.Statistics/frmVP_ThongKeDoanhThuNgay.cs,Chưa làm
+frmVP_ThongKeDoanhThuTheoUser,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,15,0,e.Medical/winHIS.Statistics/frmVP_ThongKeDoanhThuTheoUser.cs,Chưa làm
+frmVP_TinhTien,Tính Tiền,Tính Tiền,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Entry/frmVP_TinhTien.cs,Chưa làm
+frmVP_VTTHKemTheo,"Đính kèm thuốc, vật tư tiêu hao, vật tư y tế, ....","Đính kèm thuốc, vật tư tiêu hao, vật tư y tế, ....",,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,17,0,e.Medical/winHIS.ViewPopup/frmVP_VTTHKemTheo.cs,Chưa làm
+frmViewImage,Hình Ảnh,Hình Ảnh,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,1,e.Medical/winHIS.ViewPopup/frmViewImage.cs,Chưa làm
+frmViewImage_Edit,Chỉnh Sửa Ảnh,Chỉnh Sửa Ảnh,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.ViewPopup/frmViewImage_Edit.cs,Chưa làm
+frmVungRang,Mô tả vùng răng,Mô tả vùng răng,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,2,0,e.Medical/winHIS.Master/frmVungRang.cs,Chưa làm
+frmXN_BC_ThongKeDoanhThu,XN | Thống kê doanh thu,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Xét nghiệm › XN - Danh mục › Báo cáo XN › Thống kê doanh thu xét nhiệm,A,5.4,Xét nghiệm (dùng chung cho B),A2,24,0,e.Medical/winHIS.Statistics/frmXN_BC_ThongKeDoanhThu.cs,Chưa làm
+frmYHCT_DMHuyetCoThe,YHCT - Danh mục huyệt cơ thể,Danh Mục Huyệt Cơ Thể,YHCT - VLTL › VLTL - Danh mục › Danh mục › YHCT - Danh mục huyệt cơ thể,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,3,0,e.Medical/winHIS.Master/frmYHCT_DMHuyetCoThe.cs,Chưa làm
+frmYHCT_DM_VungCoThe,YHCT - Danh mục vùng cơ thể,Danh Mục Vùng Cơ Thể,YHCT - VLTL › VLTL - Danh mục › Danh mục › YHCT - Danh mục vùng cơ thể,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,3,0,e.Medical/winHIS.Master/frmYHCT_DM_VungCoThe.cs,Chưa làm
+frmYHCT_MapDVKT_PhacDoHuyet,YHCT - Map DVKT & Phác đồ huyệt,Khai báo bộ xét nghiệm,YHCT - VLTL › VLTL - Danh mục › Danh mục › YHCT - Map DVKT && phát đồ huyệt,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,13,0,e.Medical/winHIS.Master/frmYHCT_MapDVKT_PhacDoHuyet.cs,Chưa làm
+frmYHCT_PTTT,Phẫu Thuật - Thủ Thuật,Phẫu Thuật - Thủ Thuật,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,11,0,e.Medical/winHIS.Entry/frmYHCT_PTTT.cs,Chưa làm
+frmYHCT_ThucHien,YHCT | Châm Cứu,Thực hiện tập Vật Lý Trị Liệu,YHCT - VLTL › VLTL - Y học cổ truyền › Châm Cứu YHCT,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,69,15,e.Medical/winHIS.Entry/frmYHCT_ThucHien.cs,Chưa làm
+frmYHCT_VLTL_ThucHien_Orthers,DANH SÁCH BỆNH NHÂN ĐÃ THỰC HIỆN,DANH SÁCH BỆNH NHÂN ĐÃ THỰC HIỆN,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,43,3,e.Medical/winHIS.Entry/frmYHCT_VLTL_ThucHien_Orthers.cs,Chưa làm
+frmYHCT_View_PhacDoHuyet,Phác Đồ Điều Trị  YHCT,Phác Đồ Điều Trị  YHCT,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,6,0,e.Medical/winHIS.ViewPopup/frmYHCT_View_PhacDoHuyet.cs,Chưa làm
+frm_BM03_YTTN_HDKCB,BM03 | Hoạt động KCB và CLS,Tiêm vaccin dịch vụ ngoài CT.TCMR quốc gia,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị › BM : 3/YTTN - Hoạt động KCB và CLS,A,7,Báo cáo (theo phân hệ nguồn),R,11,0,e.Medical/winHIS.Statistics/frm_BM03_YTTN_HDKCB.cs,Chưa làm
+frm_BM04_YTTN,Tình hình tiêm chủng,Tình hình tiêm chủng,,,,(chưa phân loại),,12,1,e.Medical/winHIS.Statistics/frm_BM04_YTTN.cs,Chưa làm
+frm_BM04_YTTN_TNTT,BM04 | Tai nạn thương tích,Tiêm vaccin dịch vụ ngoài CT.TCMR quốc gia,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị › BM : 4/YTTN - Tai nạn thương tích,A,7,Báo cáo (theo phân hệ nguồn),R,4,1,e.Medical/winHIS.Statistics/frm_BM04_YTTN_TNTT.cs,Chưa làm
+frm_BM05_YTTN_MauKhaiBao,Map DVKT Theo Các Hạng Mục BC SKSS (BM05_YTTN),Map DVKT Theo Các Hạng Mục BC SKSS (BM05_YTTN),,,,(chưa phân loại),,7,0,e.Medical/winHIS.Statistics/frm_BM05_YTTN_MauKhaiBao.cs,Chưa làm
+frm_BM05_YTTN_SKSS,BM05 - SKSS,Tiêm vaccin dịch vụ ngoài CT.TCMR quốc gia,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị › BM:  5/YTTN - Sức Khoẻ Sinh Sản,A,7,Báo cáo (theo phân hệ nguồn),R,7,0,e.Medical/winHIS.Statistics/frm_BM05_YTTN_SKSS.cs,Chưa làm
+frm_BM06_YTTN_BTN,BM06 | Tình hình bệnh truyền nhiễm,Báo cáo & Thống kê doanh thu khám chữa bệnh của phòng khám,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị › BM : 6/YTTN - Tình hình bệnh truyền nhiễm,A,7,Báo cáo (theo phân hệ nguồn),R,8,0,e.Medical/winHIS.Statistics/frm_BM06_YTTN_BTN.cs,Chưa làm
+frm_Baocao_DateEnd,Dược | Xem hạn dùng - lô sản xuất,Cảnh báo thuốc gần hết hạn sử dụng,Báo cáo › PageGroup_BCao01 › Kho dược - nhà thuốc › Xem hạn dùng - lô sản xuất,A,7,Báo cáo (theo phân hệ nguồn),R,19,1,e.Medical/winHIS.ViewPopup/frm_Baocao_DateEnd.cs,Chưa làm
+frm_KB_CapSTT_KL, Cấp STT Đọc Kết Quả,Tình hình tiêm chủng,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Cấp STT đọc trả kết quả,Chung,4 / 9,"Danh mục, cấu hình, tiện ích",0,30,2,e.Medical/winHIS.Statistics/frm_KB_CapSTT_KL.cs,Chưa làm
+frm_KB_GiayChungNhanThuongTichBD,GIẤY CHỨNG NHẬN THƯƠNG TÍCH,GIẤY CHỨNG NHẬN THƯƠNG TÍCH,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,2,3,e.Medical/winHIS.Statistics/frm_KB_GiayChungNhanThuongTichBD.cs,Chưa làm
+frm_KB_InGiayNghiHuongBHXH,His | Cấp giấy nghỉ hưởng BHXH,Tình hình tiêm chủng,Tiện ích › Tiện ích - Nhóm 01 › Thông tin bệnh nhân › Cấp giấy nghỉ hưởng BHXH,Chung,4 / 9,"Danh mục, cấu hình, tiện ích",0,35,1,e.Medical/winHIS.Statistics/frm_KB_InGiayNghiHuongBHXH.cs,Chưa làm
+frm_KB_InGiayNghiHuongBHXH_ChiTiet,GIẤY CHỨNG NHẬN NGHỈ VIỆC HƯỞNG BHXH,GIẤY CHỨNG NHẬN NGHỈ VIỆC HƯỞNG BHXH,,A,5.2,"Khám bệnh, hồ sơ ngoại trú, thống kê khám",A1,9,3,e.Medical/winHIS.Statistics/frm_KB_InGiayNghiHuongBHXH_ChiTiet.cs,Chưa làm
+frm_KB_KhuyenMai, Thống kê khuyến mãi,Tình hình tiêm chủng,Báo cáo › PageGroup_BCao01 › Hoạt động khám bệnh › Thống kê danh sách khuyến mãi,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,12,0,e.Medical/winHIS.Statistics/frm_KB_KhuyenMai.cs,Chưa làm
+frm_THTC,TC | Báo Cáo Tiêm Chủng!,Tình hình tiêm chủng,Tiêm Chủng › Tiêm chủng - Thực hiện › Báo cáo tiêm Vaccin,A,5.12,Tiêm chủng,A6,12,1,e.Medical/winHIS.Statistics/frm_THTC.cs,Chưa làm
+frm_TiemVaccin,Tiêm vaccin dịch vụ ngoài CT.TCMR quốc gia,Tiêm vaccin dịch vụ ngoài CT.TCMR quốc gia,,A,5.12,Tiêm chủng,A6,7,0,e.Medical/winHIS.Statistics/frm_TiemVaccin.cs,Chưa làm
+rptADR_InfoPatient,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptADR_InfoPatient.cs,Chưa làm
+rptADR_NghiNgoThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptADR_NghiNgoThuoc.cs,Chưa làm
+rptADR_PhanUngCoHaiCuaThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptADR_PhanUngCoHaiCuaThuoc.cs,Chưa làm
+rptARD_SLBC,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptARD_SLBC.cs,Chưa làm
+rptBC_KB_SoNghiHuongBHXH,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_KB_SoNghiHuongBHXH.cs,Chưa làm
+rptBC_KB_SoNghiHuongBHXH_CauTrucFile,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_KB_SoNghiHuongBHXH_CauTrucFile.cs,Chưa làm
+rptBC_KCB_7925_TT142013,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_KCB_7925_TT142013.cs,Chưa làm
+rptBC_KCB_TT142013_New2020,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_KCB_TT142013_New2020.cs,Chưa làm
+rptBC_ThongKeChiPhi_KCB_ICD,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_ThongKeChiPhi_KCB_ICD.cs,Chưa làm
+rptBC_ThongKeChiPhi_KCB_ICD_BV_Hang03,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_ThongKeChiPhi_KCB_ICD_BV_Hang03.cs,Chưa làm
+rptBC_ThongKeDoanhThhu_DVKT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_ThongKeDoanhThhu_DVKT.cs,Chưa làm
+rptBC_ThongKeDoanhThhu_DVKT_CT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptBC_ThongKeDoanhThhu_DVKT_CT.cs,Chưa làm
+rptCLS_BV01_DienTim_TDCNA4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptCLS_BV01_DienTim_TDCNA4.cs,Chưa làm
+rptCLS_BV01_DienTim_TDCNA4Rotate,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptCLS_BV01_DienTim_TDCNA4Rotate.cs,Chưa làm
+rptCLS_BV01_NoisoiA4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,1,e.Medical/winHIS.Reports/rptCLS_BV01_NoisoiA4.cs,Chưa làm
+rptCLS_BV01_SieuamA4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptCLS_BV01_SieuamA4.cs,Chưa làm
+rptCLS_BV01_SieuamA4Rotate,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptCLS_BV01_SieuamA4Rotate.cs,Chưa làm
+rptCLS_BV01_XQuangA4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptCLS_BV01_XQuangA4.cs,Chưa làm
+rptCLS_BV01_XQuangA5,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptCLS_BV01_XQuangA5.cs,Chưa làm
+rptCLS_CTScanner,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_CTScanner.cs,Chưa làm
+rptCLS_DienTim_TDCNA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_DienTim_TDCNA4.cs,Chưa làm
+rptCLS_DienTim_TDCNA4Rotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_DienTim_TDCNA4Rotate.cs,Chưa làm
+rptCLS_DienTim_TDCNA5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_DienTim_TDCNA5.cs,Chưa làm
+rptCLS_MRI,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_MRI.cs,Chưa làm
+rptCLS_MRI_InNhan,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_MRI_InNhan.cs,Chưa làm
+rptCLS_MatDoXuongA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_MatDoXuongA4.cs,Chưa làm
+rptCLS_MatDoXuongA5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_MatDoXuongA5.cs,Chưa làm
+rptCLS_MatDoXuongRotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_MatDoXuongRotate.cs,Chưa làm
+rptCLS_NoisoiA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_NoisoiA4.cs,Chưa làm
+rptCLS_NoisoiA4Rotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_NoisoiA4Rotate.cs,Chưa làm
+rptCLS_NoisoiA5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_NoisoiA5.cs,Chưa làm
+rptCLS_NoisoiCoTuCung_A4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_NoisoiCoTuCung_A4.cs,Chưa làm
+rptCLS_SieuAm_HinhA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuAm_HinhA4.cs,Chưa làm
+rptCLS_SieuAm_Hinh_GiayNhiet,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuAm_Hinh_GiayNhiet.cs,Chưa làm
+rptCLS_SieuamA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuamA4.cs,Chưa làm
+rptCLS_SieuamA4Rotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuamA4Rotate.cs,Chưa làm
+rptCLS_SieuamA4Rotate_3D,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_SieuamA4Rotate_3D.cs,Chưa làm
+rptCLS_SieuamA4Rotate_3D_HinhAnh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuamA4Rotate_3D_HinhAnh.cs,Chưa làm
+rptCLS_SieuamA4_3D,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuamA4_3D.cs,Chưa làm
+rptCLS_SieuamA4_3D_HinhAnh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuamA4_3D_HinhAnh.cs,Chưa làm
+rptCLS_SieuamA5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,1,e.Medical/winHIS.Reports/rptCLS_SieuamA5.cs,Chưa làm
+rptCLS_SoCDHA,,,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.Reports/rptCLS_SoCDHA.cs,Chưa làm
+rptCLS_TT29_SoCDHA,,,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.Reports/rptCLS_TT29_SoCDHA.cs,Chưa làm
+rptCLS_TruyenDichA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_TruyenDichA4.cs,Chưa làm
+rptCLS_TruyenDichA5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_TruyenDichA5.cs,Chưa làm
+rptCLS_TruyenDichRotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_TruyenDichRotate.cs,Chưa làm
+rptCLS_XQuang,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_XQuang.cs,Chưa làm
+rptCLS_XQuangA5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_XQuangA5.cs,Chưa làm
+rptCLS_XQuangRotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptCLS_XQuangRotate.cs,Chưa làm
+rptChidinhBV01,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptChidinhBV01.cs,Chưa làm
+rptChidinhBV01_A4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptChidinhBV01_A4.cs,Chưa làm
+rptChiphidieutriCC,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptChiphidieutriCC.cs,Chưa làm
+rptDMChanDoan,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptDMChanDoan.cs,Chưa làm
+rptDMDichVuGia,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptDMDichVuGia.cs,Chưa làm
+rptDMKhoaPhong,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDMKhoaPhong.cs,Chưa làm
+rptDMNgheNghiep,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptDMNgheNghiep.cs,Chưa làm
+rptDanhSachTiepNhan,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptDanhSachTiepNhan.cs,Chưa làm
+rptDuoc_BCLaiSuatNhaThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BCLaiSuatNhaThuoc.cs,Chưa làm
+rptDuoc_BCLaiSuatNhaThuocTH,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BCLaiSuatNhaThuocTH.cs,Chưa làm
+rptDuoc_BCSuDungThuocKhangSinh,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BCSuDungThuocKhangSinh.cs,Chưa làm
+rptDuoc_BC_TKChiTietThuocTheoBN,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BC_TKChiTietThuocTheoBN.cs,Chưa làm
+rptDuoc_BC_TKThuocBNKhongNhan_CT,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BC_TKThuocBNKhongNhan_CT.cs,Chưa làm
+rptDuoc_BC_TKThuocBNKhongNhan_TH,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BC_TKThuocBNKhongNhan_TH.cs,Chưa làm
+rptDuoc_BC_TKTongHopThuocTheoBN,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BC_TKTongHopThuocTheoBN.cs,Chưa làm
+rptDuoc_BangKeNhapThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BangKeNhapThuoc.cs,Chưa làm
+rptDuoc_BangKeThuocXuatHaoPhiKP,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BangKeThuocXuatHaoPhiKP.cs,Chưa làm
+rptDuoc_BangKeXBThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BangKeXBThuoc.cs,Chưa làm
+rptDuoc_BangKeXBThuoc_TH,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BangKeXBThuoc_TH.cs,Chưa làm
+rptDuoc_BangKeXuatThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_BangKeXuatThuoc.cs,Chưa làm
+rptDuoc_DMThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_DMThuoc.cs,Chưa làm
+rptDuoc_DMThuoc_Barcode90x15mm,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_DMThuoc_Barcode90x15mm.cs,Chưa làm
+rptDuoc_DieuChinhSoLuongKho,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_DieuChinhSoLuongKho.cs,Chưa làm
+rptDuoc_DuTruKhoCapTheoNgay,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_DuTruKhoCapTheoNgay.cs,Chưa làm
+rptDuoc_DuTruKhoCapTheoNgayDuyet,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_DuTruKhoCapTheoNgayDuyet.cs,Chưa làm
+rptDuoc_HoanTra_DuyetPhieuHT,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_HoanTra_DuyetPhieuHT.cs,Chưa làm
+rptDuoc_HoanTra_LapPhieuHT,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_HoanTra_LapPhieuHT.cs,Chưa làm
+rptDuoc_NhapXuatTonCT,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_NhapXuatTonCT.cs,Chưa làm
+rptDuoc_NhapXuatTonCT_HoaDon,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_NhapXuatTonCT_HoaDon.cs,Chưa làm
+rptDuoc_NhapXuatTonCT_XuatCacKho,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_NhapXuatTonCT_XuatCacKho.cs,Chưa làm
+rptDuoc_NhapXuatTonCT_XuatCacKho_SGBM,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_NhapXuatTonCT_XuatCacKho_SGBM.cs,Chưa làm
+rptDuoc_NhapXuatTonTH_DuyetBV01,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptDuoc_NhapXuatTonTH_DuyetBV01.cs,Chưa làm
+rptDuoc_NhapXuatTonTH_DuyetBV01_MauBH,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptDuoc_NhapXuatTonTH_DuyetBV01_MauBH.cs,Chưa làm
+rptDuoc_ThongKeSoNhapKho,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_ThongKeSoNhapKho.cs,Chưa làm
+rptDuoc_ThongKeSoNhapKho_MauKeToan,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_ThongKeSoNhapKho_MauKeToan.cs,Chưa làm
+rptDuoc_XuatNoBoi_PhieuXuat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptDuoc_XuatNoBoi_PhieuXuat.cs,Chưa làm
+rptHSBA_Toathuoc,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptHSBA_Toathuoc.cs,Chưa làm
+rptHSBA_Toathuoc_MuaNgoai,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptHSBA_Toathuoc_MuaNgoai.cs,Chưa làm
+rptHinhThucSST,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptHinhThucSST.cs,Chưa làm
+rptHoSoKhamBenh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptHoSoKhamBenh.cs,Chưa làm
+rptKB_BanCamKet,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_BanCamKet.cs,Chưa làm
+rptKB_BangKeChiphidieutri,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_BangKeChiphidieutri.cs,Chưa làm
+rptKB_BarCode,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_BarCode.cs,Chưa làm
+rptKB_BarCode_BHYT,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptKB_BarCode_BHYT.cs,Chưa làm
+rptKB_BienBanHoiChan,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports.Medi/rptKB_BienBanHoiChan.cs,Chưa làm
+rptKB_BienBanTuVong,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports.Medi/rptKB_BienBanTuVong.cs,Chưa làm
+rptKB_CamDoanPTTT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports.Medi/rptKB_CamDoanPTTT.cs,Chưa làm
+rptKB_CamDoanPTTTA5,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports.Medi/rptKB_CamDoanPTTTA5.cs,Chưa làm
+rptKB_ChiDinhCLS_A4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A4.cs,Chưa làm
+rptKB_ChiDinhCLS_A4_Hen,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A4_Hen.cs,Chưa làm
+rptKB_ChiDinhCLS_A4_NonePrice,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A4_NonePrice.cs,Chưa làm
+rptKB_ChiDinhCLS_A4_Truoc,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A4_Truoc.cs,Chưa làm
+rptKB_ChiDinhCLS_A5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_BHYT,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_BHYT.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_GoiKham,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_GoiKham.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_Hen,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_Hen.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_NonePrice,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_NonePrice.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_TiepNhan,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_TiepNhan.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_TiepNhan_GoiKham,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_TiepNhan_GoiKham.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_Truoc,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_Truoc.cs,Chưa làm
+rptKB_ChiDinhCLS_A5_Truoc_Group,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_A5_Truoc_Group.cs,Chưa làm
+rptKB_ChiDinhCLS_Blank_A5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_Blank_A5.cs,Chưa làm
+rptKB_ChiDinhCLS_GiayXacNhanThucHienA4Rotate,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_GiayXacNhanThucHienA4Rotate.cs,Chưa làm
+rptKB_ChiDinhCLS_GiayXacNhanThucHienA4Rotate_QD3730,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_GiayXacNhanThucHienA4Rotate_QD3730.cs,Chưa làm
+rptKB_ChiDinhCLS_GiayXacNhanThucHienA4_QD3730,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_GiayXacNhanThucHienA4_QD3730.cs,Chưa làm
+rptKB_ChiDinhCLS_GiayXacNhanThucHienA4_QD3730_MauPP_ThucHien,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_GiayXacNhanThucHienA4_QD3730_MauPP_ThucHien.cs,Chưa làm
+rptKB_ChiDinhCLS_NhomDoiTuong_A5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_NhomDoiTuong_A5.cs,Chưa làm
+rptKB_ChiDinhCLS_NhomIn_A5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_NhomIn_A5.cs,Chưa làm
+rptKB_ChiDinhCLS_XacNhanPhuThu,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ChiDinhCLS_XacNhanPhuThu.cs,Chưa làm
+rptKB_DanhSachSMS,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_DanhSachSMS.cs,Chưa làm
+rptKB_GiayCV_A4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_GiayCV_A4.cs,Chưa làm
+rptKB_GiayCV_A4_OLD,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_GiayCV_A4_OLD.cs,Chưa làm
+rptKB_GiayChungNhanThuongTichBD,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_GiayChungNhanThuongTichBD.cs,Chưa làm
+rptKB_GiayXinRaVien,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports.Medi/rptKB_GiayXinRaVien.cs,Chưa làm
+rptKB_HoSoKhamBenh_CD_PHCN,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoKhamBenh_CD_PHCN.cs,Chưa làm
+rptKB_HoSoKhamBenh_VaoVien_TT32,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoKhamBenh_VaoVien_TT32.cs,Chưa làm
+rptKB_HoSoNgoaiTru_KB_TT32,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_KB_TT32.cs,Chưa làm
+rptKB_HoSoNgoaiTru_MAT_TT32,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_MAT_TT32.cs,Chưa làm
+rptKB_HoSoNgoaiTru_PHCN_TT32,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_PHCN_TT32.cs,Chưa làm
+rptKB_HoSoNgoaiTru_RHM_TT32,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_RHM_TT32.cs,Chưa làm
+rptKB_HoSoNgoaiTru_TMH_TT32,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_TMH_TT32.cs,Chưa làm
+rptKB_HoSoNgoaiTru_YHCTTr01,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_YHCTTr01.cs,Chưa làm
+rptKB_HoSoNgoaiTru_YHCTTr02,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_YHCTTr02.cs,Chưa làm
+rptKB_HoSoNgoaiTru_YHCTTr03,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_YHCTTr03.cs,Chưa làm
+rptKB_HoSoNgoaiTru_YHCTTr04,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_HoSoNgoaiTru_YHCTTr04.cs,Chưa làm
+rptKB_HoSoTomTatKhamBenh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoTomTatKhamBenh.cs,Chưa làm
+rptKB_HoSoTomTat_HSBA,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_HoSoTomTat_HSBA.cs,Chưa làm
+rptKB_HoSoTomTat_KSK_CaNhan,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKB_HoSoTomTat_KSK_CaNhan.cs,Chưa làm
+rptKB_InGiayNghiHuongBHXH_Lien01,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_InGiayNghiHuongBHXH_Lien01.cs,Chưa làm
+rptKB_InGiayNghiHuongBHXH_Lien02,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_InGiayNghiHuongBHXH_Lien02.cs,Chưa làm
+rptKB_PhieuChamSoc,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_PhieuChamSoc.cs,Chưa làm
+rptKB_PhieuChamSoc_YHCT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_PhieuChamSoc_YHCT.cs,Chưa làm
+rptKB_PhieuCongKhaiThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptKB_PhieuCongKhaiThuoc.cs,Chưa làm
+rptKB_PhieuCongKhai_DVKT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_PhieuCongKhai_DVKT.cs,Chưa làm
+rptKB_PhieuCongKhai_DVKT_Thuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptKB_PhieuCongKhai_DVKT_Thuoc.cs,Chưa làm
+rptKB_PhieuCongKhai_PTTT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_PhieuCongKhai_PTTT.cs,Chưa làm
+rptKB_PhieuDieuTri,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_PhieuDieuTri.cs,Chưa làm
+rptKB_PhieuDieuTri_YHCT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptKB_PhieuDieuTri_YHCT.cs,Chưa làm
+rptKB_PhieuHenKhamBenh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_PhieuHenKhamBenh.cs,Chưa làm
+rptKB_PhieuLuongGia,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_PhieuLuongGia.cs,Chưa làm
+rptKB_PhieuPhanUngThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptKB_PhieuPhanUngThuoc.cs,Chưa làm
+rptKB_PhieuTheoDoiTruyenDich,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_PhieuTheoDoiTruyenDich.cs,Chưa làm
+rptKB_STTCard,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_STTCard.cs,Chưa làm
+rptKB_STTCard_KL,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_STTCard_KL.cs,Chưa làm
+rptKB_STT_KB,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_STT_KB.cs,Chưa làm
+rptKB_STT_KB_A5,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_STT_KB_A5.cs,Chưa làm
+rptKB_SoKhamBenh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_SoKhamBenh.cs,Chưa làm
+rptKB_TKDS_TNTT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_TKDS_TNTT.cs,Chưa làm
+rptKB_TT29_SoKhamBenh,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_TT29_SoKhamBenh.cs,Chưa làm
+rptKB_TheoDoiChucNangSong,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_TheoDoiChucNangSong.cs,Chưa làm
+rptKB_ToKhaiYTe_Covid19,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ToKhaiYTe_Covid19.cs,Chưa làm
+rptKB_Toathuoc,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc.cs,Chưa làm
+rptKB_ToathuocBlank,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_ToathuocBlank.cs,Chưa làm
+rptKB_Toathuoc_A4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_A4.cs,Chưa làm
+rptKB_Toathuoc_DichVu,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_DichVu.cs,Chưa làm
+rptKB_Toathuoc_DichVu_A4_DSBacSi,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_DichVu_A4_DSBacSi.cs,Chưa làm
+rptKB_Toathuoc_DongY,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_DongY.cs,Chưa làm
+rptKB_Toathuoc_DungTaiCho,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_DungTaiCho.cs,Chưa làm
+rptKB_Toathuoc_KhoaMat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_KhoaMat.cs,Chưa làm
+rptKB_Toathuoc_MuaNgoai,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKB_Toathuoc_MuaNgoai.cs,Chưa làm
+rptKSK_BC_DanhSachNhanKSK_CDThemCLS,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_BC_DanhSachNhanKSK_CDThemCLS.cs,Chưa làm
+rptKSK_BC_DanhSachNhanKSK_TQ,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_BC_DanhSachNhanKSK_TQ.cs,Chưa làm
+rptKSK_BC_TheoDoiCongNoKH,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_BC_TheoDoiCongNoKH.cs,Chưa làm
+rptKSK_ChiDinhCLS_A5,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_ChiDinhCLS_A5.cs,Chưa làm
+rptKSK_HoSoKham_01,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_HoSoKham_01.cs,Chưa làm
+rptKSK_HoSoKham_02,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_HoSoKham_02.cs,Chưa làm
+rptKSK_HoSoKham_03,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_HoSoKham_03.cs,Chưa làm
+rptKSK_XN_KQ_General,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_XN_KQ_General.cs,Chưa làm
+rptKSK_XN_KQ_General_A5,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_XN_KQ_General_A5.cs,Chưa làm
+rptKSK_XN_KQ_General_Group_ServiceCategory,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_XN_KQ_General_Group_ServiceCategory.cs,Chưa làm
+rptKSK_XN_KQ_General_Group_ServiceCategory_A5,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_XN_KQ_General_Group_ServiceCategory_A5.cs,Chưa làm
+rptKSK_XN_KQ_Template,,,,B,5B,Khám sức khỏe,B1–B2,0,0,e.Medical/winHIS.Reports/rptKSK_XN_KQ_Template.cs,Chưa làm
+rptKetQuaDieuTri,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptKetQuaDieuTri.cs,Chưa làm
+rptMauBV01,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01.cs,Chưa làm
+rptMauBV01Confirm,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm.cs,Chưa làm
+rptMauBV01Confirm_A4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_A4.cs,Chưa làm
+rptMauBV01Confirm_A4_New,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_A4_New.cs,Chưa làm
+rptMauBV01Confirm_A4_New_QD697_BYT,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_A4_New_QD697_BYT.cs,Chưa làm
+rptMauBV01Confirm_A5,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_A5.cs,Chưa làm
+rptMauBV01Confirm_A5_New,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_A5_New.cs,Chưa làm
+rptMauBV01Confirm_A5_New_QD697_BYT,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_A5_New_QD697_BYT.cs,Chưa làm
+rptMauBV01Confirm_ThuPhi,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptMauBV01Confirm_ThuPhi.cs,Chưa làm
+rptNhapKho,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,3,e.Medical/winHIS.Reports/rptNhapKho.cs,Chưa làm
+rptPTTT_BCSoPTTT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports.PTTT/rptPTTT_BCSoPTTT.cs,Chưa làm
+rptPT_TuongTrinhA4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptPT_TuongTrinhA4.cs,Chưa làm
+rptPhanLoaiSST,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptPhanLoaiSST.cs,Chưa làm
+rptPhanTichATC,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptPhanTichATC.cs,Chưa làm
+rptPhauThuThuatVTTH,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptPhauThuThuatVTTH.cs,Chưa làm
+rptPhauThuThuatVTTH_A4,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptPhauThuThuatVTTH_A4.cs,Chưa làm
+rptPhieuThuGiayA4,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptPhieuThuGiayA4.cs,Chưa làm
+rptSSTKhoaPhong,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptSSTKhoaPhong.cs,Chưa làm
+rptTC_PhieuSangLocTruocTiem,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptTC_PhieuSangLocTruocTiem.cs,Chưa làm
+rptTC_PhieuSangLocTruocTiem_Duoi_01Thang,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptTC_PhieuSangLocTruocTiem_Duoi_01Thang.cs,Chưa làm
+rptTD_VTTH,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptTD_VTTH.cs,Chưa làm
+rptTH_InvoiceA5,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptTH_InvoiceA5.cs,Chưa làm
+rptTH_NhaThuocHDGiayNhiet,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_NhaThuocHDGiayNhiet.cs,Chưa làm
+rptTH_NhaThuocHD_HoanTra_A5,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_NhaThuocHD_HoanTra_A5.cs,Chưa làm
+rptTH_NhaThuocHD_HoanTra_GiayNhiet,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_NhaThuocHD_HoanTra_GiayNhiet.cs,Chưa làm
+rptTH_NhaThuocToaThuocGiayNhiet,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_NhaThuocToaThuocGiayNhiet.cs,Chưa làm
+rptTH_ThuocTuTruc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ThuocTuTruc.cs,Chưa làm
+rptTH_ThuocTuTrucThuPhi,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ThuocTuTrucThuPhi.cs,Chưa làm
+rptTH_ToaThuocBanLeA4,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuocBanLeA4.cs,Chưa làm
+rptTH_ToaThuocBanLeHoaDonA4,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuocBanLeHoaDonA4.cs,Chưa làm
+rptTH_ToaThuocHDBanLeA5,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuocHDBanLeA5.cs,Chưa làm
+rptTH_ToaThuocHDBanLeA5_HuyPhieu,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuocHDBanLeA5_HuyPhieu.cs,Chưa làm
+rptTH_ToaThuocMuaNgoai,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuocMuaNgoai.cs,Chưa làm
+rptTH_ToaThuoc_CapPhat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuoc_CapPhat.cs,Chưa làm
+rptTH_ToaThuoc_CapPhatA5,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuoc_CapPhatA5.cs,Chưa làm
+rptTH_ToaThuoc_CapPhat_HDSD,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuoc_CapPhat_HDSD.cs,Chưa làm
+rptTH_ToaThuoc_CapPhat_PhieuXuat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuoc_CapPhat_PhieuXuat.cs,Chưa làm
+rptTH_ToaThuoc_CapPhat_PhieuXuat_BH_DV,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_ToaThuoc_CapPhat_PhieuXuat_BH_DV.cs,Chưa làm
+rptTH_ToathuocBV01,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptTH_ToathuocBV01.cs,Chưa làm
+rptTH_XuatKho_HPKP,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptTH_XuatKho_HPKP.cs,Chưa làm
+rptThongKeAABC,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptThongKeAABC.cs,Chưa làm
+rptThongKeMaTran,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptThongKeMaTran.cs,Chưa làm
+rptThongKeNBAC,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptThongKeNBAC.cs,Chưa làm
+rptThongKeVEN,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptThongKeVEN.cs,Chưa làm
+rptTiemChung,,,,A,5.12,Tiêm chủng,A6,0,0,e.Medical/winHIS.Reports/rptTiemChung.cs,Chưa làm
+rptTiemChungDuyetCap,,,,A,5.12,Tiêm chủng,A6,0,0,e.Medical/winHIS.Reports/rptTiemChungDuyetCap.cs,Chưa làm
+rptTiemChungVTTH,,,,A,5.12,Tiêm chủng,A6,0,0,e.Medical/winHIS.Reports/rptTiemChungVTTH.cs,Chưa làm
+rptTiemChung_PhieuChiDinh,,,,A,5.12,Tiêm chủng,A6,0,0,e.Medical/winHIS.Reports/rptTiemChung_PhieuChiDinh.cs,Chưa làm
+rptToaThuocBanLeA5,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptToaThuocBanLeA5.cs,Chưa làm
+rptToaThuocBanLeHoaDon,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptToaThuocBanLeHoaDon.cs,Chưa làm
+rptToaThuocBanLeHoaDonA5,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptToaThuocBanLeHoaDonA5.cs,Chưa làm
+rptToaThuocMuaNgoaiCC,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptToaThuocMuaNgoaiCC.cs,Chưa làm
+rptToaThuocMuaNgoai_A4,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptToaThuocMuaNgoai_A4.cs,Chưa làm
+rptToathuocBV01_A4,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptToathuocBV01_A4.cs,Chưa làm
+rptTongKetADR,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports.ADR/rptTongKetADR.cs,Chưa làm
+rptTongKetSST,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports.ADR/rptTongKetSST.cs,Chưa làm
+rptVLTL_GiayXacNhanThucHienA5,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_GiayXacNhanThucHienA5.cs,Chưa làm
+rptVLTL_KTDienPhanA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTDienPhanA4.cs,Chưa làm
+rptVLTL_KTDienXungA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTDienXungA4.cs,Chưa làm
+rptVLTL_KTKeoCotSongA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTKeoCotSongA4.cs,Chưa làm
+rptVLTL_KTSieuAmDieuTriA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTSieuAmDieuTriA4.cs,Chưa làm
+rptVLTL_KTTuTruongA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTTuTruongA4.cs,Chưa làm
+rptVLTL_KTXoaBopBangMayA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTXoaBopBangMayA4.cs,Chưa làm
+rptVLTL_KTXoaBopBangTayA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_KTXoaBopBangTayA4.cs,Chưa làm
+rptVLTL_PTTT_TuongTrinhA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_PTTT_TuongTrinhA4.cs,Chưa làm
+rptVLTL_PTTT_TuongTrinhA4_DVKT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_PTTT_TuongTrinhA4_DVKT.cs,Chưa làm
+rptVLTL_TheoDoiThoiGianThucHienA4Rotate,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptVLTL_TheoDoiThoiGianThucHienA4Rotate.cs,Chưa làm
+rptVP_BangKeDoanhSo_THNgay,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_BangKeDoanhSo_THNgay.cs,Chưa làm
+rptVP_DanhMucGoi,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_DanhMucGoi.cs,Chưa làm
+rptVP_InvoiceA5,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_InvoiceA5.cs,Chưa làm
+rptVP_PTTamUngA5,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PTTamUngA5.cs,Chưa làm
+rptVP_PhieuHoanTraGiayA5,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuHoanTraGiayA5.cs,Chưa làm
+rptVP_PhieuThuGiayA4Total,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayA4Total.cs,Chưa làm
+rptVP_PhieuThuGiayA4Total_NhomDV,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayA4Total_NhomDV.cs,Chưa làm
+rptVP_PhieuThuGiayA5,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayA5.cs,Chưa làm
+rptVP_PhieuThuGiayA5Total,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayA5Total.cs,Chưa làm
+rptVP_PhieuThuGiayA5Total_NhomDV,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayA5Total_NhomDV.cs,Chưa làm
+rptVP_PhieuThuGiayNhiet,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayNhiet.cs,Chưa làm
+rptVP_PhieuThuGiayNhietGroup,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayNhietGroup.cs,Chưa làm
+rptVP_PhieuThuGiayNhiet_PThu,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayNhiet_PThu.cs,Chưa làm
+rptVP_PhieuThuGiayNhiet_STTKham,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_PhieuThuGiayNhiet_STTKham.cs,Chưa làm
+rptVP_TK_BacSiChiDinh,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_TK_BacSiChiDinh.cs,Chưa làm
+rptVP_TK_BacSiChiDinhTH,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_TK_BacSiChiDinhTH.cs,Chưa làm
+rptVP_TK_BacSiThucHien,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_TK_BacSiThucHien.cs,Chưa làm
+rptVP_TK_BacSiThucHienTH,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_TK_BacSiThucHienTH.cs,Chưa làm
+rptVP_TU_BangKeHD,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_TU_BangKeHD.cs,Chưa làm
+rptVP_ThongKeDoanhSoBacSiChiDinhTHNhom,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeDoanhSoBacSiChiDinhTHNhom.cs,Chưa làm
+rptVP_ThongKeDoanhSoBacSi_ChiTietBN,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeDoanhSoBacSi_ChiTietBN.cs,Chưa làm
+rptVP_ThongKeDoanhSoBacSi_ChiTietDVKT,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeDoanhSoBacSi_ChiTietDVKT.cs,Chưa làm
+rptVP_ThongKeDoanhSoKhoaPhongTHNhom,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeDoanhSoKhoaPhongTHNhom.cs,Chưa làm
+rptVP_ThongKeDoanhThu_TheoUser,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeDoanhThu_TheoUser.cs,Chưa làm
+rptVP_ThongKeDoanhThu_TheoUser_ChiTiet,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeDoanhThu_TheoUser_ChiTiet.cs,Chưa làm
+rptVP_ThongKeGoiKham_CT,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeGoiKham_CT.cs,Chưa làm
+rptVP_ThongKeGoiKham_TH,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rptVP_ThongKeGoiKham_TH.cs,Chưa làm
+rptXN_BV01_General,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptXN_BV01_General.cs,Chưa làm
+rptXN_BV01_KQTemplate,,,,A,5.9,"BHYT, giám định, XML 130",A4,0,0,e.Medical/winHIS.Reports/rptXN_BV01_KQTemplate.cs,Chưa làm
+rptXN_DanhSachGuiMauXN,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports.Lab/rptXN_DanhSachGuiMauXN.cs,Chưa làm
+rptXN_General,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_General.cs,Chưa làm
+rptXN_General_A5,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_General_A5.cs,Chưa làm
+rptXN_General_Chart_HH,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_General_Chart_HH.cs,Chưa làm
+rptXN_General_Group_ServiceCategory,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_General_Group_ServiceCategory.cs,Chưa làm
+rptXN_General_Group_ServiceCategory_A5,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_General_Group_ServiceCategory_A5.cs,Chưa làm
+rptXN_General_KQTienSu,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_General_KQTienSu.cs,Chưa làm
+rptXN_HenTraKQ,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_HenTraKQ.cs,Chưa làm
+rptXN_HenTraKQA5,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_HenTraKQA5.cs,Chưa làm
+rptXN_InNhan,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_InNhan.cs,Chưa làm
+rptXN_KQTemplate_Codid19,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_KQTemplate_Codid19.cs,Chưa làm
+rptXN_SoXetNghiem,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_SoXetNghiem.cs,Chưa làm
+rptXN_VTTH,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rptXN_VTTH.cs,Chưa làm
+rptXuatKho,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptXuatKho.cs,Chưa làm
+rptXuatKhoTraNCC,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rptXuatKhoTraNCC.cs,Chưa làm
+rptYHCT_GiayXacNhanThucHienA5,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptYHCT_GiayXacNhanThucHienA5.cs,Chưa làm
+rptYHCT_PTTT_TuongTrinhA4,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptYHCT_PTTT_TuongTrinhA4.cs,Chưa làm
+rptYHCT_PTTT_TuongTrinhA4_DVKT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptYHCT_PTTT_TuongTrinhA4_DVKT.cs,Chưa làm
+rptYHCT_PhieuXacNhanThucHien_Mau_PHCN,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptYHCT_PhieuXacNhanThucHien_Mau_PHCN.cs,Chưa làm
+rptYHCT_PhieuXacNhanThucHien_Mau_YHCT,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptYHCT_PhieuXacNhanThucHien_Mau_YHCT.cs,Chưa làm
+rptYHCT_TheoDoiThoiGianThucHienA4Rotate,,,,A,5.10,"PTTT, VLTL/PHCN, YHCT, RHM",A6,0,0,e.Medical/winHIS.Reports/rptYHCT_TheoDoiThoiGianThucHienA4Rotate.cs,Chưa làm
+rpt_BM03_YTTN_HDKCB,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM03_YTTN_HDKCB.cs,Chưa làm
+rpt_BM04_YTTN_TNTT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM04_YTTN_TNTT.cs,Chưa làm
+rpt_BM05_YTTN_SKSS,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM05_YTTN_SKSS.cs,Chưa làm
+rpt_BM19,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM19.cs,Chưa làm
+rpt_BM19_FileXML,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM19_FileXML.cs,Chưa làm
+rpt_BM20,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM20.cs,Chưa làm
+rpt_BM20_3360,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM20_3360.cs,Chưa làm
+rpt_BM20_CongGD,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM20_CongGD.cs,Chưa làm
+rpt_BM20_FileXML,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM20_FileXML.cs,Chưa làm
+rpt_BM20_NoneGroup_KCBBD,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM20_NoneGroup_KCBBD.cs,Chưa làm
+rpt_BM21,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM21.cs,Chưa làm
+rpt_BM21_3360,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM21_3360.cs,Chưa làm
+rpt_BM21_CV285_2019,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM21_CV285_2019.cs,Chưa làm
+rpt_BM21_CV285_NoneGroup_KCBBD,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM21_CV285_NoneGroup_KCBBD.cs,Chưa làm
+rpt_BM21_FileXML,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM21_FileXML.cs,Chưa làm
+rpt_BM21_FileXML_CV285_2019,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM21_FileXML_CV285_2019.cs,Chưa làm
+rpt_BM6_YTTN_DBTN,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM6_YTTN_DBTN.cs,Chưa làm
+rpt_BM79aHD_CT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM79aHD_CT.cs,Chưa làm
+rpt_BM79aHD_CT_RutGon,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM79aHD_CT_RutGon.cs,Chưa làm
+rpt_BM79aHD_TH,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM79aHD_TH.cs,Chưa làm
+rpt_BM79aHD_TH_TT102_2018,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM79aHD_TH_TT102_2018.cs,Chưa làm
+rpt_BM79aHD_TH_TT102_2018_CT,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM79aHD_TH_TT102_2018_CT.cs,Chưa làm
+rpt_BM79a_FileXML,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM79a_FileXML.cs,Chưa làm
+rpt_BM80a,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BM80a.cs,Chưa làm
+rpt_BMTE,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_BMTE.cs,Chưa làm
+rpt_KB_BangKeToaThuocBacSi,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_KB_BangKeToaThuocBacSi.cs,Chưa làm
+rpt_KB_BangKeToaThuocBacSiCT,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_KB_BangKeToaThuocBacSiCT.cs,Chưa làm
+rpt_KB_PhaThai,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_KB_PhaThai.cs,Chưa làm
+rpt_KB_SoDe,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_KB_SoDe.cs,Chưa làm
+rpt_KB_SoKhamThai,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_KB_SoKhamThai.cs,Chưa làm
+rpt_NhapXuatTonTH,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_NhapXuatTonTH.cs,Chưa làm
+rpt_THTC,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rpt_THTC.cs,Chưa làm
+rpt_Thuoc_BBKiemKeHoaChat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BBKiemKeHoaChat.cs,Chưa làm
+rpt_Thuoc_BBKiemKeThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BBKiemKeThuoc.cs,Chưa làm
+rpt_Thuoc_BBKiemKeVTYTTH,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BBKiemKeVTYTTH.cs,Chưa làm
+rpt_Thuoc_BBThanhLy,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BBThanhLy.cs,Chưa làm
+rpt_Thuoc_BBXacNhanMHV,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BBXacNhanMHV.cs,Chưa làm
+rpt_Thuoc_BCLaiSuat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BCLaiSuat.cs,Chưa làm
+rpt_Thuoc_BCSuDungHoaChat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BCSuDungHoaChat.cs,Chưa làm
+rpt_Thuoc_BCSuDungThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BCSuDungThuoc.cs,Chưa làm
+rpt_Thuoc_BCSuDungVTYTTH,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_BCSuDungVTYTTH.cs,Chưa làm
+rpt_Thuoc_DuTruThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_DuTruThuoc.cs,Chưa làm
+rpt_Thuoc_PhieuLinhHoaChat,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_PhieuLinhHoaChat.cs,Chưa làm
+rpt_Thuoc_PhieuLinhThuoc,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_PhieuLinhThuoc.cs,Chưa làm
+rpt_Thuoc_PhieuLinhVTYTTH,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_PhieuLinhVTYTTH.cs,Chưa làm
+rpt_Thuoc_PhieuTraTHCVTYT,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_PhieuTraTHCVTYT.cs,Chưa làm
+rpt_Thuoc_TheKho,,,,A,5.7,"Dược, kho, nhà thuốc",A3,0,0,e.Medical/winHIS.Reports/rpt_Thuoc_TheKho.cs,Chưa làm
+rpt_TiemVaccin,,,,A,5.12,Tiêm chủng,A6,0,0,e.Medical/winHIS.Reports/rpt_TiemVaccin.cs,Chưa làm
+rpt_VP_BacSiChiDinh,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_BacSiChiDinh.cs,Chưa làm
+rpt_VP_BangKeHD,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_BangKeHD.cs,Chưa làm
+rpt_VP_DiscountForIntro,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_DiscountForIntro.cs,Chưa làm
+rpt_VP_Invoice,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_Invoice.cs,Chưa làm
+rpt_VP_InvoiceGeneral,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_InvoiceGeneral.cs,Chưa làm
+rpt_VP_TKeDoanhThuCT,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_TKeDoanhThuCT.cs,Chưa làm
+rpt_VP_TKeDoanhThuTH,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_TKeDoanhThuTH.cs,Chưa làm
+rpt_VP_ThongKeDoanhThuNgay,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_ThongKeDoanhThuNgay.cs,Chưa làm
+rpt_VP_ThongKeDoanhThuNgayDetail,,,,A,5.8,"Viện phí, thu ngân, ưu đãi, hóa đơn",A3,0,0,e.Medical/winHIS.Reports/rpt_VP_ThongKeDoanhThuNgayDetail.cs,Chưa làm
+rpt_XN_KQTemplate,,,,A,5.4,Xét nghiệm (dùng chung cho B),A2,0,0,e.Medical/winHIS.Reports/rpt_XN_KQTemplate.cs,Chưa làm
+rptxn_bc_danhsach_bn_guimau,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/rptxn_bc_danhsach_bn_guimau.cs,Chưa làm
+view_ChartCDHA_01,,,,A,5.5,"Chẩn đoán hình ảnh, TDCN, scan (dùng chung cho B)",A2,0,0,e.Medical/winHIS.Reports/view_ChartCDHA_01.cs,Chưa làm
+view_DauSinhTon,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/view_DauSinhTon.cs,Chưa làm
+view_KB_ListPatientReceiveDetail,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/view_KB_ListPatientReceiveDetail.cs,Chưa làm
+view_KB_ListPatientReceiveDetailGroup,,,,A,7,Báo cáo (theo phân hệ nguồn),R,0,0,e.Medical/winHIS.Reports/view_KB_ListPatientReceiveDetailGroup.cs,Chưa làm

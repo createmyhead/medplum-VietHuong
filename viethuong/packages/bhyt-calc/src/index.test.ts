@@ -6,11 +6,13 @@ import {
   formatVnd,
   lookupRateBhyt,
   splitBangKe,
+  winsoftRate,
 } from './index.ts';
 
 describe('benefitRateFromCard', () => {
-  it('defaults dung tuyen 80%', () => {
-    assert.equal(benefitRateFromCard(undefined, true), 0.8);
+  it('mã đầu thẻ không có trong RateBHYT → 0 (WinSoft chặn)', () => {
+    assert.equal(benefitRateFromCard(undefined, true), 0);
+    assert.equal(benefitRateFromCard('ZZ9012345678901', true), 0);
   });
 
   it('uses WinSoft RateBHYT for DN4 = 80%', () => {
@@ -22,8 +24,32 @@ describe('benefitRateFromCard', () => {
     assert.equal(benefitRateFromCard('TE1234567890123', true), 1);
   });
 
-  it('trai tuyen lower when RateFalse=0', () => {
-    assert.ok(benefitRateFromCard('DN401', false) < benefitRateFromCard('DN401', true));
+  it('trái tuyến không giấy = RateFalse (WinSoft)', () => {
+    const row = lookupRateBhyt('DN4012345678901')!;
+    assert.equal(benefitRateFromCard('DN401', false), row.rateFalse / 100);
+  });
+});
+
+describe('winsoftRate (GetCardInfo)', () => {
+  it('đúng tuyến tại nơi ĐKBĐ: RateTrue + SYT_TT, nhãn Đ.Tuyến', () => {
+    const row = lookupRateBhyt('DN4')!;
+    const r = winsoftRate({ maThe: 'DN4012345678901', maKcbbd: '75-461', maKcbbdCoSo: '75461' });
+    assert.deepEqual(r, { found: true, bhytPct: row.rateTrue, sytPct: row.sytTt, nhan: 'Đ.Tuyến' });
+  });
+  it('khác nơi ĐKBĐ: nhãn Th.Tuyến', () => {
+    assert.equal(winsoftRate({ maThe: 'DN4012345678901', maKcbbd: '01065', maKcbbdCoSo: '75461' }).nhan, 'Th.Tuyến');
+  });
+  it('trái tuyến có giấy chuyển viện: RateTrue, SYT 0', () => {
+    const row = lookupRateBhyt('DN4')!;
+    const r = winsoftRate({ maThe: 'DN4012345678901', traiTuyen: true, giayChuyenVien: true });
+    assert.equal(r.bhytPct, row.rateTrue);
+    assert.equal(r.sytPct, 0);
+  });
+  it('trái tuyến không giấy/cấp cứu: RateFalse, nhãn Tr.Tuyến', () => {
+    const row = lookupRateBhyt('DN4')!;
+    const r = winsoftRate({ maThe: 'DN4012345678901', traiTuyen: true });
+    assert.equal(r.bhytPct, row.rateFalse);
+    assert.equal(r.nhan, 'Tr.Tuyến');
   });
 });
 

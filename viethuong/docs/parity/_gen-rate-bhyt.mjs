@@ -4,18 +4,22 @@ const lines = fs.readFileSync(new URL('./schema/dm-RateBHYT.csv', import.meta.ur
 const rows = lines
   .slice(1)
   .map((l) => {
-    const [rateCard, rateTrue, rateFalse] = l.split(',');
+    const cols = l.split(',');
+    const [rateCard, rateTrue, rateFalse] = cols;
+    // SYT_TT là cột cuối (Content có thể chứa dấu phẩy)
+    const sytTt = Number(cols[cols.length - 1]) || 0;
     return {
       rateCard,
       rateTrue: Number(rateTrue),
       rateFalse: Number(rateFalse),
+      sytTt,
     };
   })
   .filter((r) => r.rateCard && !Number.isNaN(r.rateTrue));
 
 const out = new URL('../../packages/bhyt-calc/src/rate-bhyt-catalog.ts', import.meta.url);
 const body = `/** Auto from WinSoft RateBHYT (Định Quán iHIS) — read-only dump 2026-11-23. */
-export type RateBhytRow = { rateCard: string; rateTrue: number; rateFalse: number };
+export type RateBhytRow = { rateCard: string; rateTrue: number; rateFalse: number; sytTt: number };
 
 export const RATE_BHYT_CATALOG: RateBhytRow[] = ${JSON.stringify(rows, null, 2)};
 

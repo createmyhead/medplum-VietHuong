@@ -12,6 +12,8 @@
 >
 > **Trạng thái CSV:** `Chưa làm` → `Lớp1` (có màn/API) → `Giống 100%` (đủ 5 lớp + ký). Không đánh Giống 100% khi còn thiếu S2/S3.
 
+> **Cập nhật 2026-11-30:** đã có **mã nguồn WinSoft (dịch ngược)** và S1/S2 trong `schema/`. Đặc tả trích từ mã (menu tiếng Việt, 821 form, SP, API liên thông, tham số hệ thống) và quy tắc dùng mã nguồn xem **`winsoft-ma-nguon.md`**. Checklist chính chuyển sang **`winsoft-chuc-nang-v2.csv`** (821 form).
+
 ## 1. "Giống 100%" gồm 5 lớp
 
 Một chức năng chỉ được đánh dấu **Giống 100%** khi đạt **cả 5 lớp**:
@@ -19,10 +21,10 @@ Một chức năng chỉ được đánh dấu **Giống 100%** khi đạt **c�
 | Lớp | Nội dung | Nguồn sự thật (WinSoft) | Cách đo | Tình trạng nguồn |
 |---|---|---|---|---|
 | **1. Chức năng** | Có đủ mọi form, menu, nút lệnh của WinSoft | 670 mục trích từ `e.Medical.exe` | Checklist `winsoft-chuc-nang.csv`, từng mục *Xong* | ✅ Có |
-| **2. Dữ liệu** | Mọi trường WinSoft lưu đều có chỗ lưu tương ứng (FHIR/core) | Schema iHIS (khoảng 322 bảng), iLAB, winsoftBase, winsoft_Img | Bảng map cột → trường; không còn cột nghiệp vụ nào "không có chỗ" | 🟡 Mới mô tả khoảng 15 bảng |
-| **3. Quy tắc nghiệp vụ** | Tính tiền, tỷ lệ BHYT, cảnh báo, chặn, đánh số, trạng thái… cho **kết quả giống hệt** | Khoảng 996 stored procedure + hành vi màn hình | Cùng dữ liệu đầu vào → so kết quả với WinSoft | 🔴 Chưa có code SP |
+| **2. Dữ liệu** | Mọi trường WinSoft lưu đều có chỗ lưu tương ứng (FHIR/core) | Schema iHIS (khoảng 322 bảng), iLAB, winsoftBase, winsoft_Img | Bảng map cột → trường; không còn cột nghiệp vụ nào "không có chỗ" | ✅ `schema/s1-tables-columns.csv` |
+| **3. Quy tắc nghiệp vụ** | Tính tiền, tỷ lệ BHYT, cảnh báo, chặn, đánh số, trạng thái… cho **kết quả giống hệt** | Khoảng 996 stored procedure + hành vi màn hình | Cùng dữ liệu đầu vào → so kết quả với WinSoft | ✅ `schema/s2-sql-modules.sql` + mã nguồn (form → SP) |
 | **4. Đầu ra** | Mẫu in, báo cáo, XML 130, file liên thông: đủ trường, đúng nhãn, **cùng số liệu** | 29 thiết kế mẫu in, 178 dataset, `p_130_xml1..15`, SP báo cáo | So từng trường; so số liệu báo cáo; so XML byte-theo-trường | 🟡 Mẫu in đã trích; còn thiếu code SP |
-| **5. Thao tác + bố cục** | Cùng bố cục (khung, lưới, tab, vị trí nút), trình tự màn hình, trường bắt buộc, phím tắt, cách tìm kiếm | Màn hình WinSoft thực tế | Ảnh chụp từng màn hình + người dùng chính thao tác thử và ký xác nhận | 🔴 Chưa có ảnh chụp |
+| **5. Thao tác + bố cục** | Cùng bố cục (khung, lưới, tab, vị trí nút), trình tự màn hình, trường bắt buộc, phím tắt, cách tìm kiếm | Màn hình WinSoft thực tế | Ảnh chụp từng màn hình + người dùng chính thao tác thử và ký xác nhận | 🟡 Bố cục/vị trí điều khiển có từ mã (`winsoft-forms/`); vẫn cần ảnh để so màu/giao diện |
 
 > **`Đã chốt` P-1 (2026-11-23): lớp 5 = giống cả bố cục giao diện.** Vị trí khung, lưới, tab, nút, thứ tự trường, phím tắt phải sát WinSoft. Ảnh chụp màn hình (S3) trở thành **bắt buộc** cho mọi chức năng. Mỗi màn hình mới được so cạnh nhau với ảnh WinSoft khi nghiệm thu.
 

@@ -1,0 +1,320 @@
+﻿Trang ribbon,Nhóm / menu con,Mục menu,Tên điều khiển,Form mở,Tiêu đề tab
+Tiếp nhận,Tiếp nhận - Nhận bệnh,Nhận bệnh,barItem_TiepNhan_NhanBenh,frmHis_TiepDonBHYT_New_130_02Cap,His | Tiếp đón
+Tiếp nhận,Tiếp nhận - Nhận bệnh,Thống kê ca tiếp nhận KCB,barItem_TiepNhan_ThongKeNhanh,,
+Tiếp nhận,Tiếp nhận - Nhận bệnh,Hẹn Khám Bệnh,barSubItem_HenKB,,
+Tiếp nhận,Tiếp nhận - Nhận bệnh › Hẹn Khám Bệnh,Quản Lý Lịch Hẹn,barItem_Hen_QLyLichHen,frmApp_LichHenKB,His | Quản lý lịch hẹn
+Khám Bệnh,Khám bệnh - Nghiệp vụ,Kh.Bệnh - P.Khám,barItem_KB_HoSoKhamBenh,"frmChonphongkham, frmHis_ManHinhSTT_LCD2DaySo, frmHoSoNgoaiTru_KB, frmHoSoNgoaiTru_MAT, frmHoSoNgoaiTru_PhieuKham, frmHoSoNgoaiTru_RHM, frmHoSoNgoaiTru_TMH, frmHoSoNgoaiTru_YHCT",
+Khám Bệnh,Khám bệnh - Nghiệp vụ,Lưu Bệnh (Cấp cứu),barItem_KB_LuuBenh,"frmChonphongkham, frmKB_PhongLuu",His | Phòng Cấp Cứu
+Khám Bệnh,Khám bệnh - Nghiệp vụ,Truyền Dịch,barItem_KB_TruyenDich,"frmChonphongkham, frmKB_ThucHienTruyenDich",KB | Truyền Dịch
+Khám Bệnh,Khám bệnh - Nghiệp vụ,Hồ Sơ Bệnh Án Ngoại Trú,barItem_KB_InDSHoSoNgoaiTru,frmKB_InDanhSachHoSoNgoaiTru,His | Hồ sơ ngoại trú
+Khám Bệnh,Khám bệnh - Nghiệp vụ,Xuất thuốc tủ Trực && Vật Tư,barItem_KB_XuatThuocTuTruc,frmKB_XuatThuocTuTruc_BN,His | Xuất Tủ Trực && Vật Tư BN
+Khám Bệnh,Khám bệnh - Nghiệp vụ,Nhập Tiền Sử Bệnh - DHST KSK,barItem_KB_KSK_TienSuBenh,frmKSK_DanhSachKSK_TienSuBenh,KSK | Nhập Tiền Sử Bệnh - DHST
+Khám Bệnh,Khám bệnh - Danh mục,Danh mục,subItem_QLKhamBenh,,
+Khám Bệnh,Khám bệnh - Danh mục › Danh mục,Chẩn đoán bệnh chính ICD-10,barItem_ICD10,frmHis_ChanDoan,Chẩn đoán ICD-10
+Khám Bệnh,Khám bệnh - Danh mục › Danh mục,Triệu chứng bệnh,barItem_TrieuChungBenh,frmHis_TrieuChung,Triệu chứng bệnh
+Khám Bệnh,Khám bệnh - Danh mục › Danh mục,Lời dặn,barItem_LoiDan,frmHis_LoiDan,His | Lời dặn
+Viện phí,VP - Phiếu thu,Phiếu thu tiền,barItem_VP_PhieuThu,"frmVP_ChonQuyenSo, frmVP_PhieuThuTien",VP | Phiếu Thu Tiền
+Viện phí,VP - Phiếu thu,Phiếu thu tạm ứng,barItem_VP_PhieuThuTamUng,"frmVP_ChonQuyenSo, frmVP_PhieuThuTienTamUng",VP | Thu tạm ứng
+Viện phí,VP - Phiếu thu,Xuất HĐĐT,barItem_VP_XuatHDDT,,
+Viện phí,VP - Phiếu thu,Nhận trả thẻ BHYT,barItem_NhanTraBHYT,frmHis_GetSetCardBHYT,VP | Nhận trả thẻ BHYT
+Viện phí,VP - Danh mục,Danh mục,subItem_QLVienPhi,,
+Viện phí,VP - Danh mục › Danh mục,Nhóm viện phí hệ thống,barItem_NhomVP_HT,frmVP_DMNhomHeThong,VP | Nhóm Dịch Vụ Hệ Thống
+Viện phí,VP - Danh mục › Danh mục,Khai báo nhóm chuyên khoa BYT,barItemVP_NhomCKBYT,frmVP_DMNhomCK_BYT,VP | Nhóm chuyên khoa BYT
+Viện phí,VP - Danh mục › Danh mục,Khai báo nhóm viện phí (PK),barItem_NhomVP,frmVP_DMNhom,VP | Nhóm Dịch Vụ
+Viện phí,VP - Danh mục › Danh mục,Khai báo loại viện phí,barItem_LoaiVP,frmVP_DMLoai,VP | Loại Viện Phí
+Viện phí,VP - Danh mục › Danh mục,Khai báo nhóm in,barItemVP_NhomInDVKT,frmHis_DMNhomIn_Thuoc_VienPhi,VP | Khai báo nhóm in DVKT
+Viện phí,VP - Danh mục › Danh mục,Khai báo dịch vụ kỹ thuật,barItem_DMLoaiVP,frmVP_DMDichVu,VP | Khai Báo Dịch Vụ Kỹ Thuật
+Viện phí,VP - Danh mục › Danh mục,Khai báo giá dịch vụ kỹ thuật,barItem_Khaibaogia,frmVP_DMGia,VP | Khai báo giá viện phí
+Viện phí,VP - Danh mục › Danh mục,Khai báo gói dịch vụ kỹ thuật,barItem_GoiVP,frmVP_DMGoi,VP | Khai Báo Gói Dịch Vụ
+Viện phí,VP - Danh mục › Danh mục,Đơn vị tính,barItem_MenuUnitOfService,frmHis_DonViTinh,VP | Đơn vị tính
+Viện phí,VP - Danh mục › Danh mục,Khai báo quyển sổ,barItemVP_KhaiBaoQSo,frmVP_QuyenSo,VP | Khai báo quyển sổ
+Viện phí,VP - Danh mục › Danh mục,Khai báo giới hạn thời gian chỉ định DVKT,barItemVP_GioiHanTGChiDinh,frmVP_GioiHanThoiGianChiDinh,VP | Khai báo giới hạn thời gian chỉ định DVKT
+Viện phí,VP - Danh mục › Danh mục,Khai báo DVKT không cho phép chỉ định đồng thời,barItemVP_GioiHanDVKTChiDinhCung,frmVP_GioiHanChiDinhCungDV,VP | Khai báo giới hạn cấm chỉ định đồng thời
+Viện phí,VP - Danh mục › Danh mục,Khai báo dịch vụ cảnh báo viết ghi chú trong chỉ định,barItemVP_CanhBaoGhiChuDV,frmVP_KhaiBaoGhiChuDVKT,VP | Khai báo cảnh báo ghi chú chỉ định
+Viện phí,VP - Danh mục › Danh mục,Khai báo DVKT bắt buộc có kết quả khi KQ điều trị Tử Vong,barItemVP_KhaiBaoDVKTBatBuocCoKQ,frmVP_KhaiBaoDVKTBatBuocKetQua,VP | Khai báo DVKT bắt buộc có KQ khi HSBA Tử Vong
+Viện phí,VP - Danh mục › Danh mục,Map danh mục DVKT với máy thực hiện cận lâm sàng,barItemVP_MapDanhMucMayCLS,frmVP_MapDanhMucMayCLS,VP | Khai báo máy thực hiện CLS
+Viện phí,VP - Danh mục › Danh mục,Khai báo DVKT thực hiện phẫu thuật xuất XML5,barItemVP_KhaiBaoDVKT_PTTTXML5,frmVP_KhaiBaoDVKT_PTTTXM5,VP | Khai báo DVKT PTTT xuất XML5
+Viện phí,VP - Danh mục › Danh mục,"Khai báo thời gian thực hiện DVKT (PHCN, YHCT, CLS)",barItemVP_ThoiGianThucHienDVKT,frmVP_KhaiBao_ThoiGianThucHienDVKT,"VP | Khai báo thời gian thực hiện DVKT (YHCT, VLTL, CLS)"
+Viện phí,VP - Danh mục › Danh mục,Khai báo mã chỉ số CLS theo QĐ 7603/QĐ-BYT,barItemVP_KhaiBaoMaChiSo_CLS,frmVP_KhaiBao_MaChiSo_CLS,VP | Khai báo mã chỉ số CLS
+PT- TT,PTTT  - Thực hiện,T.Thuật - P.Thuật,barItem_PTTT_ThuThuat,"frmChonPhong_MayThucHien, frmPTTT_ThucHien",T.Thuật - P.Thuật
+PT- TT,PTTT - Danh mục,Danh mục,barSubMenu_PTTT,,
+PT- TT,PTTT - Danh mục › Danh mục,Khai báo tường trình PT-TT,barItemPTTT_TuongTrinh,frmPTTT_MauTuongTrinhPTTT,PT- TT | Khai Báo Mẫu Tường Trình
+PT- TT,PTTT - Danh mục › Danh mục,Khai báo Ekip PT-TT,barSub_EkipPTTT,frmPTTT_EkipPTTT, EKip PT-TT
+Cận lâm sàng,CDHA - Thực hiện,Siêu âm,barItem_CDHA_SieuAm,"frmChonPhong_MayThucHien, frmPacs_SieuAmGeneral",
+Cận lâm sàng,CDHA - Thực hiện,Nội soi,barItem_CDHA_NoiSoi,"frmChonPhong_MayThucHien, frmPacs_NoiSoiGeneral",
+Cận lâm sàng,CDHA - Thực hiện,X-Quang,barItem_CDHA_XQuang,"frmChonPhong_MayThucHien, frmPacs_XQuang",CĐHA | X-Quang
+Cận lâm sàng,CDHA - Thực hiện,CT Scanner,barItem_Scanner,"frmChonPhong_MayThucHien, frmPacs_CTScanner",CĐHA | CTScanner
+Cận lâm sàng,CDHA - Thực hiện,MRI,barItem_CDHA_MRI,"frmChonPhong_MayThucHien, frmPacs_MRI",CĐHA | MRI
+Cận lâm sàng,CDHA - Thực hiện,Điện Tim - TDCN,barItem_CDHA_DienTim,"frmChonPhong_MayThucHien, frmPacs_DienTim_TDCN",CĐHA | Điện Tim
+Cận lâm sàng,CDHA - Thực hiện,Đo mật độ xương,barItem_CDHA_DoMatDoXuong,"frmChonPhong_MayThucHien, frmPacs_DoMatDoXuong",CĐHA | Đo mật độ xương
+Cận lâm sàng,CDHA - Danh mục,Danh mục,subItem_QLCDHA,,
+Cận lâm sàng,CDHA - Danh mục › Danh mục,Mẫu mô tả kết quả,barItem_MauMoTa,frmHis_MauMoTa,CLS | Khai Báo Mẫu Mô Tả CĐHA
+Cận lâm sàng,CDHA - Danh mục › Danh mục,Khai báo số lượng film chụp X-Quang,barItemPacs_KhaiBaoSoLuongFilm,frmPacs_KhaiBaoSoLuongFilm,Khai báo số lượng film X-Quang
+Cận lâm sàng,CDHA - Danh mục › Danh mục,Xuất VTTH,barItem_CLS_XuatVTTH,"frmChonKho_Phong, frmLab_DS_XuatVTTH_TuTruc",CLS | Xuất vật tư tiêu hao
+Xét nghiệm,XN - Kết quả xét nghiệm,Lấy mẫu xét nghiệm,barItem_XN_LayMau,,
+Xét nghiệm,XN - Kết quả xét nghiệm,Trả kết quả xét nghiệm,barItem_XN_KetQua,,
+Xét nghiệm,XN - Kết quả xét nghiệm,Lấy mẫu - Trả kết quả XN,barItem_XN_LayMau_KetQua,"frmChonphongkham, frmLab_LayMau_KetQua_New",XN | Lấy mẫu - Trả Kết Quả
+Xét nghiệm,XN - Kết quả xét nghiệm,Lập danh sách gửi mẫu xét nghiệm,barItem_XN_XNDSGuiMau,frmLab_DSBenhNhanGuiMau,XN | DS Gửi mẫu xét nghiệm
+Xét nghiệm,XN - Kết quả xét nghiệm,Danh sách lấy mẫu - kết quả,barItem_XN_DSLayMau_KQ,frmLab_DanhSachLayMau_KQ,XN | Danh sách lấy mẫu - KQ
+Xét nghiệm,XN - Kết quả xét nghiệm,Xuất VTTH xét nghiệm,barItem_XNDuyetVTTH,"frmChonKho_Phong, frmLab_DS_XuatVTTH_TuTruc",XN | Xuất vật tư tiêu hao
+Xét nghiệm,XN - Danh mục,Danh mục,subItem_QLXN,,
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo kết quả xét nghiệm,barItem_NhapKQXN,frmLab_MauKQXN,XN | Khai báo mô tả KQ XN
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo thông số xét nghiệm,barItem_ThongSoXN,frmLab_ThongSoXN,XN | Khai Báo Thông Số
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo đơn vị đo thông số,barItem_DonViDo,frmLab_DMDonViDo,XN | Khai Báo Đơn Vị Đo
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo hình thức mô tả xét nghiệm,barItem_MapTypeResult,frmLab_LoaiTraKetQuaXN,XN | Khai báo hình thức trả KQ XN
+Xét nghiệm,XN - Danh mục › Danh mục,DM - Nhóm Xét Nghiệm,barItem_XN_DM_DMNhomXN,,
+Xét nghiệm,XN - Danh mục › Danh mục,DM - Loại Xét Nghiệm,barItem_XN_DM_DMLoaiXN,,
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo bộ thông số XN theo dịch vụ,barItem_BoXN,frmLab_BoXetNghiem,XN | Khai Báo Bộ Xét Nghiệm & DVKT
+Xét nghiệm,XN - Danh mục › Danh mục,Định mức hóa chất thực hiện DVKT,barItem_DinhMucHoaChat,frmDuoc_DinhMucHoaChatXN,XN | Định mức hóa chất theo DVKT
+Xét nghiệm,XN - Danh mục › Danh mục,Mẫu KQ đính kèm/ Tên ống mẫu theo loại XN,barItem_CategoryAttach,frmLabPatternAttach,XN | Khai báo Mẫu KQ XN đính kèm
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo ống đựng mẫu XN,barItem_DMOngChuaMau,frmLab_DMOngChuaMau,XN | Khai báo ống xét nghiệm mẫu
+Xét nghiệm,XN - Danh mục › Danh mục,Khai báo ống đựng mẫu theo dịch vụ xét nghiệm,barItem_DMMapSample_DV,frmLab_MapDichVu_OngMau,XN-Map Ống XN Theo Dịch Vụ
+Xét nghiệm,XN - Danh mục › Danh mục,DM dùng chung Xét Nghiệm - QĐ_6061,barItem_DMDCXN_QD6061,,
+Xét nghiệm,XN - Danh mục › Danh mục,DM nhóm xét nghiệm - QĐ_6061,barButtonItem1,,
+Xét nghiệm,XN - Danh mục,Báo cáo XN,subItem_XN_BaoCao,,
+Xét nghiệm,XN - Danh mục › Báo cáo XN,Thống kê doanh thu xét nhiệm,barItem_bcxn_TKeTaiChinh,frmXN_BC_ThongKeDoanhThu,XN | Thống kê doanh thu
+Xét nghiệm,XN - Danh mục › Báo cáo XN,Thống kê gửi mẫu xét nghiệm,barItem_TKGuiMauXetNghiem,frmRpt_DSGuiMauXN,XN | Thống kê gửi mẫu xét nghiệm
+Tiêm Chủng,Tiêm chủng - Thực hiện,Tiêm chủng,barItem_TC_TiemChung,"frmChonphongkham, frmTiemChung_ThucHien",TC | Tiêm Chủng
+Tiêm Chủng,Tiêm chủng - Thực hiện,Khai báo lịch tiêm chủng,barItem_TC_LichTC,frmImmMenuTimes,TC | Lịch tiêm chủng
+Tiêm Chủng,Tiêm chủng - Thực hiện,Báo cáo tiêm Vaccin,barItemKB_TimVaccin,frm_THTC,TC | Báo Cáo Tiêm Chủng!
+YHCT - VLTL,VLTL - Y học cổ truyền,Châm Cứu YHCT,barItem_YHCT,"frmChonphongkham, frmYHCT_ThucHien",YHCT | Châm Cứu
+YHCT - VLTL,VLTL - Y học cổ truyền,Tập Vật Lý Trị Liệu,barItem_VLTL,"frmChonphongkham, frmVLTL_ThucHien",VLTL | Thực Hiện
+YHCT - VLTL,VLTL - Danh mục,Danh mục,barSubMenu_DMVLTL,,
+YHCT - VLTL,VLTL - Danh mục › Danh mục,VLTL - Vùng điều trị - Vị Trí,barItem_VLTL_VungDieuTri_ViTri,frmVLTL_VungDieuTri_ViTri,Vùng Điều Trị - Vị Trí
+YHCT - VLTL,VLTL - Danh mục › Danh mục,VLTL - Vùng điều trị - Bên,barItem_VLTL_VungDieuTri_Ben,frmVLTL_VungDieuTri_Ben,Vùng Điều Trị - Bên
+YHCT - VLTL,VLTL - Danh mục › Danh mục,VLTL - Danh mục đơn vị đo,barItem_VLTL_CuongDo,frmVLTL_DMCuongDo,VLTL - DM Đơn Vị Đo
+YHCT - VLTL,VLTL - Danh mục › Danh mục,VLTL - DM Thông Số Kỹ Thuật,barItem_VLTL_ThongSoKT,frmVLTL_MapThongSoKT,VLTL - Khai báo thông số kỹ thuật
+YHCT - VLTL,VLTL - Danh mục › Danh mục,YHCT - Danh mục vùng cơ thể,barItem_YHCT_DM_VungCoThe,frmYHCT_DM_VungCoThe,YHCT - Danh mục vùng cơ thể
+YHCT - VLTL,VLTL - Danh mục › Danh mục,YHCT - Danh mục huyệt cơ thể,barItem_YHCT_DMHuyet,frmYHCT_DMHuyetCoThe,YHCT - Danh mục huyệt cơ thể
+YHCT - VLTL,VLTL - Danh mục › Danh mục,YHCT - Map DVKT && phát đồ huyệt,barItem_YHCT_MapDVKT_PhatDoHuyet,frmYHCT_MapDVKT_PhacDoHuyet,YHCT - Map DVKT & Phác đồ huyệt
+YHCT - VLTL,VLTL - Danh mục › Danh mục,Khai báo mẫu theo dõi DB tập,barItem_YHCT_KhaiMau_DBThucHien,frmPTTT_MauTuongTrinhPTTT,VLTL-YHCT | Khai báo mẫu theo dõi DB tập
+Khám sức khỏe,KSK - Thự hiện,Khai báo hợp đồng - Gói Khám,barItem_KSK_KhaiBaoHD,frmKSK_HopDong,"KSK - Tạo hợp đồng, gói khám"
+Khám sức khỏe,KSK - Thự hiện,Lấy mẫu xét nghiệm KSK,barItem_KSK_XN_LayMau,frmKSK_Lab_LayMau,KSK | Lấy mẫu xét nghiệm
+Khám sức khỏe,KSK - Thự hiện,Trả KQ xét nghiệm KSK,barItem_KSK_XN_TraKQ,frmKSK_Lab_KetQuaNew_Result,KSK | Trả kết quả xét nghiệm
+Khám sức khỏe,KSK - Thự hiện,In trả kết quả HS KSK,barItem_KSK_InHoSoKetQua,frmKSK_InHoSoTraKetQua,KSK | In hồ sơ trả kết quả KSK
+Khám sức khỏe,KSK - Thự hiện,Danh mục,barSubItem_KSK_DanhMuc,,
+Khám sức khỏe,KSK - Thự hiện › Danh mục,Khai báo chức vụ nhân viên KSK,barItem_KSK_DMChucVu,frmKSK_ChucVu,KSK - Khai báo chức vụ nhân viên
+Khám sức khỏe,KSK - Thự hiện › Danh mục,Khai báo phòng ban Cty KSK,barItem_KSK_DMPhong,frmKSK_DMPhongNhanVienCongTy,KSK - Khai báo phòng ban công ty
+Khám sức khỏe,KSK - Thự hiện › Danh mục,Danh sách gói khám KSK,barItem_KSK_DMGoiKSK,frmKSK_DMGoiKSK,KSK | Khai báo gói khám SK
+Khám sức khỏe,KSK - Thự hiện,Đồng bộ DM HIS,barItem_KSK_DongBo_DMHIS,frmKSK_DongBoHIS,
+Khám sức khỏe,KSK - Thự hiện,Báo cáo KSK,barSubItem_KSK_BaoCao,,
+Khám sức khỏe,KSK - Thự hiện › Báo cáo KSK,KSK - Bảng kê chi phí phát sinh chi tiết CLS,barItem_KSK_BC_DSChiPhiPhatSinh,frmKSK_BC_BangKe_ChiPhiPhatSinhHangNgay,KSK - Bảng kê chi phí phát sinh chi tiết CLS
+Khám sức khỏe,KSK - Thự hiện › Báo cáo KSK,KSK - DS nhân viên chỉ định thêm CLS,barItem_KSK_BC_DSNVXepTheoPL,frmKSK_BC_DSNVChiDinhCLSThem,KSK-BC DS Nhân viên chỉ định thêm CLS
+Khám sức khỏe,KSK - Thự hiện › Báo cáo KSK,KSK - DS Nhân viên KSK tổng quát,barItem_KSK_BC_DSNV_KSKTongQuat,frmKSK_BC_DanhSachKSKTQ,KSK | BC DS Nhân viên KSK tổng quát
+Khám sức khỏe,KSK - Thự hiện › Báo cáo KSK,KSK - DS Nhân viên chưa duyệt HS khám bệnh,barItem_KSK_BC_DSNV_ChuaDuyetHS,frmKSK_BC_DSNhanVienChuaDuyetHSKham,KSK | DS Nhân viên chưa duyệt HS Khám
+Khám sức khỏe,KSK - Thự hiện › Báo cáo KSK,KSK - Theo dõi công nợ KH,barItem_KSK_BC_CongNo,frmKSK_BC_TheoDoiCongNoKH,KSK | BC Theo dõi công nợ KH
+Khám sức khỏe,KSK - Thự hiện › Báo cáo KSK,KSK - Sổ trả kết quả xét nghiệm,barItem_KSK_BC_DSKQXetNghiem,frmKSK_BC_SoXetNghiem,KSK | BC Sổ Xét Nghiệm KSK
+Dược,Dược nhà thuốc,Nhà Thuốc,subItem_MedicinesRetail,,
+Dược,Dược nhà thuốc › Nhà Thuốc,Kê toa bán lẻ,barItem_NT_KeToa,"frmChonKho_Multi, frmDuoc_XuatBanLe_KeToa, frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu, frmVP_ChonQuyenSo",NT | Kê toa đông y
+Dược,Dược nhà thuốc › Nhà Thuốc,In phiếu thu nhà thuốc,barItem_NT_XuatKho_InPhieu,"frmChonKho, frmDuoc_XuatBanLe_PhieuThu, frmVP_ChonQuyenSo",NT | Xuất kho & In phiếu thu
+Dược,Dược nhà thuốc › Nhà Thuốc,Kê toa bán lẻ && Xuất phiếu thu,barItem_NT_KeToa_InPhieu,"frmChonKho_Multi, frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu, frmDuoc_XuatBanLe_KeToa_PhieuThu, frmVP_ChonQuyenSo",NT | Kê toa đông y
+Dược,Dược nhà thuốc › Nhà Thuốc,Nhận hoàn trả toa bán lẻ nhà thuốc,barItem_NT_NhanHoanTraThuoc,frmDuoc_XuatBanLe_HoanTraThuoc,NT | Nhận Hoàn Trả Toa Nhà Thuốc
+Dược,Dược nhà thuốc,Duyệt - Cấp phát thuốc,subItem_ExpMedicines,,
+Dược,Dược nhà thuốc › Duyệt - Cấp phát thuốc,Duyệt toa cấp BHYT,subItem_DuyetCapBHYT,"frmChonKho, frmDuyetToaThuocBHYT",Dược | Duyệt toa BHYT
+Dược,Dược nhà thuốc › Duyệt - Cấp phát thuốc,Duyệt toa thuốc BHYT - DV,subItem_DuyetCapThuPhi,"frmChonKho_Multi, frmDuyetToa_BHYT_DV_MultiKho",Dược | Duyệt toa BHYT - DV
+Dược,Dược nhà thuốc › Duyệt - Cấp phát thuốc,Duyệt toa thuốc BHYT - DV - Đông Y,subItem_DuyetCapThuPhi_DongY,"frmChonKho_Multi, frmDuyetToa_BHYT_DV_DongY_MultiKho",Dược | Duyệt toa Tây - Đông Y
+Dược,Dược nhà thuốc › Duyệt - Cấp phát thuốc,Danh sách toa thuốc đã duyệt,subItem_DanhSachDuyetToa,frmDuoc_DanhSachDuyetThuoc,Dược | Danh sách toa thuốc đã duyệt
+Dược,Dược nhà thuốc › Duyệt - Cấp phát thuốc,Đánh dấu đơn thuốc phát,subItem_CapPhatToaBHYT,"frmChonKho, frmDuoc_CapPhatToa, frmDuoc_CapPhatToaDongY, frmDuoc_CapPhatToa_TayY_DongY",Dược | Cấp Phát Toa Thuốc
+Dược,Dược nhà thuốc,ADR/ Sai sót thuốc,subItem_PTADR_SST,,
+Dược,Dược nhà thuốc › ADR/ Sai sót thuốc,ADR,barItem_PTADR,frmPhanTichADR,Dược | ADR
+Dược,Dược nhà thuốc › ADR/ Sai sót thuốc,Sai sót thuốc,barItem_SaiSotThuoc,frmPhanTichSST,Dược | Sai sót thuốc
+Dược,Dược nhà thuốc,P.Tích VEN/ABC,subItem_PTVenABC,,
+Dược,Dược nhà thuốc › P.Tích VEN/ABC,Phân Tích ABC/VEN,barItemPTVenABC_PTVenABC,frmCacPhanTichLienQuanABC, Phân tích ABC
+Dược,Dược nhà thuốc › P.Tích VEN/ABC,Phân tích chỉ số,barItemPTVenABC_PTChiSo,frmPhanTichChiSoGeneral, Phân tích chỉ số
+Dược,Dược nhà thuốc,Quản lý kho,subItem_Inventory,,
+Dược,Dược nhà thuốc › Quản lý kho,Nhập kho,subItem_NhapKho,frmDuoc_NhapKho,Dược | Nhập Kho
+Dược,Dược nhà thuốc › Quản lý kho,Chuyển kho,subItem_ChuyenKho,frmDuoc_XuatChuyenKho,Dược | Xuất chuyển kho
+Dược,Dược nhà thuốc › Quản lý kho,Hoàn trả kho,subItem_HoanTraKho,frmDuoc_HoanTraKhoChan,Dược | Hoàn trả kho
+Dược,Dược nhà thuốc › Quản lý kho,Hoàn trả nhà cung cấp,subItem_HoanTraNCC,frmDuoc_HoanTraNCC,Dược | Hoàn trả nhà cung cấp
+Dược,Dược nhà thuốc › Quản lý kho,Dự trù - Lập phiếu lĩnh thuốc,subItem_DuTruKhoNgay,frmDuoc_DuTruKhoCap,Dược | Dự trù lập phiếu lĩnh
+Dược,Dược nhà thuốc › Quản lý kho,Dự trù - Duyệt cấp phiếu lĩnh,subItem_DuyetCapKhoDuTru,frmDuoc_DuTruKhoCapDuyet,Dược | Dự trù duyệt phiếu lĩnh
+Dược,Dược nhà thuốc › Quản lý kho,Hoàn trả - Lập phiếu hoàn trả kho,subItem_hoantra_lapphieuhoantra,frmDuoc_HoanTra_LapPhieuHT,Dược | Hoàn trả lập phiếu HT
+Dược,Dược nhà thuốc › Quản lý kho,Hoàn trả - Duyệt phiếu hoàn trả kho,subItem_hoantra_duyethoantra,frmDuoc_HoanTra_DuyetPhieuHT,Dược | Hoàn trả duyệt phiếu HT
+Dược,Dược nhà thuốc › Quản lý kho,Xuất hao phí khoa phòng,subItem_XuatHaoPhiKP,frmDuoc_XuatHaoPhiKhoaPhong,Dược | Xuất hao phí khoa phòng
+Dược,Dược nhà thuốc › Quản lý kho,Điều chỉnh số lượng kho,subItem_Kho_DieuChinhTonKho,frmDuoc_DieuChinhSoLuongKho,Dược | Điều chỉnh số lượng kho
+Dược,Dược nhà thuốc › Quản lý kho,Xem tồn khả dụng (tồn treo),barItem_AmountVirtual,frmDuoc_XemTonTreo,Dược | Xem tồn khả dụng (tồn treo)
+Dược,Dược nhà thuốc › Quản lý kho,Xuất dược nội bộ,barItem_XuatDuocNoiBo,frmDuoc_XuatSuDungNoiBo,Dược | Xuất sử dụng nội bộ
+Dược,Dược nhà thuốc,Cập nhật phiếu nhập,subItem_InventoryInfo,,
+Dược,Dược nhà thuốc › Cập nhật phiếu nhập,Cập nhật phiếu nhập kho,barSub_UpdWarehousing,frmUpdateInventory,Dược | Cập nhật phiếu nhập kho
+Dược,Dược nhà thuốc › Cập nhật phiếu nhập,"Cập nhật lô, hạn dùng, ...",barSub_UpdDateEnd,frmDuoc_ShipmentDateEnd,"Dược | Cập nhật số lô, hạn dùng"
+Dược,Dược nhà thuốc,Danh mục,subItem_QLThuoc,,
+Dược,Dược nhà thuốc › Danh mục,Danh mục ATC,barItem_DMATC,frmDuoc_DMATC,Dược | DM Hoạt chất
+Dược,Dược nhà thuốc › Danh mục,Danh mục ATC - ICD,barItem_DMATC_ICD,frmDuoc_ATC_ICD10,Dược | DM ATC - ICD10 
+Dược,Dược nhà thuốc › Danh mục,Đơn vị tính,barItem_DMDVT,frmHis_DonViTinh,Dược | Đơn vị tính
+Dược,Dược nhà thuốc › Danh mục,Đường dùng,barItem_DMDuongDung,frmDuoc_DMDuongDung,Dược | Đường dùng thuốc
+Dược,Dược nhà thuốc › Danh mục,Cách dùng,barItem_DMCachDung,frmDuoc_CachDung,Dược | Cách dùng thuốc
+Dược,Dược nhà thuốc › Danh mục,Hãng sản xuất,barItem_HSX,frmDuoc_HangSanXuat,Dược | Khai báo hãng sản xuất
+Dược,Dược nhà thuốc › Danh mục,Nước sản xuất,barItem_NSX,frmDuoc_NuocSanXuat,Dược | Nước sản xuất
+Dược,Dược nhà thuốc › Danh mục,Nhà cung cấp,barItem_NCC,frmDuoc_NhaCungCap,Dược | Nhà cung cấp
+Dược,Dược nhà thuốc › Danh mục,Phân nhóm,barItem_DMPhanNhom,frmDuoc_PhanNhomThuoc, Dược | DM Nhóm Thuốc
+Dược,Dược nhà thuốc › Danh mục,Phân loại,barItem_DMPhanLoai,frmDuoc_PhanLoaiThuoc,Dược | Phân loại thuốc
+Dược,Dược nhà thuốc › Danh mục,Thuốc && Vật tư y tế,barItem_DMThuoc,frmDuoc_DMThuoc_VTTH,Dược | Danh mục Thuốc - VTYT
+Dược,Dược nhà thuốc › Danh mục,Danh mục chuyên môn,barItem_DMThuocChuyenMon,frmDuoc_DMChuyenMon,Dược | DM Chuyên môn
+Dược,Dược nhà thuốc › Danh mục,Danh mục đơn vị thầu,barItem_DM_DonViThau,frmDuoc_DanhMucDonViThau,Dược | Danh mục đơn vị thầu
+Dược,Dược nhà thuốc › Danh mục,Danh mục thuốc thầu BHYT,barItem_ThauBHYT,frmDuoc_DMThuoc_VTTH_BHYT,Dược | DM Thuốc thầu BHYT
+Dược,Dược nhà thuốc › Danh mục,Toa mẫu,barItem_DMToaMau,frmDuoc_ToaMau,Dược | Khai báo toa mẫu
+Dược,Dược nhà thuốc › Danh mục,Kho,barItem_DMKho,frmDuoc_DanhMucKho,Dược | Khai báo danh mục kho
+Dược,Dược nhà thuốc › Danh mục,Định mức cơ số tủ trực,barItem_CoSoTuTruc,frmCoSoTuTruc, Cơ số tủ trực
+Dược,Dược nhà thuốc › Danh mục,Khai báo nhóm in,barItem_NhomIn,frmHis_DMNhomIn_Thuoc_VienPhi,Dược | Khai báo nhóm in toa thuốc
+Báo cáo,PageGroup_BCao01,Hoạt động khám bệnh,subItem_BCKhamBenh,,
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Thống kê bệnh nhân chuyển tuyến,barItemKB_TKChuyenVien,frmRpt_DSChuyenVien,Thống kê chuyển tuyến
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Thống kê bệnh tổng hợp,barItem_rptThongkeKB,frmBaoCao_ThongKeBenhNhan,BC | Thống kê khám bệnh
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Thống kê lượt khám bệnh,barItem_TKLuotKhamBenh,frmKBTKeSoLuongBenh,BC | Thống kê lượt khám bệnh
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Danh sách bệnh nhân điều trị khám bệnh,sub_BCKetquadieutri,frmRpt_KetQuaDieuTri,BC | DS Bệnh nhân điều trị KB
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Theo dõi dấu hiệu sinh tồn,barSub_TheoDoiDHST,frmTheoDoiDauHieuSinhTon, Dấu Hiệu Sinh Tồn
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Vụ điều trị,barSub_VuDieuTri,,
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị,BM : 3/YTTN - Hoạt động KCB và CLS,barItemKB_HDKCB,frm_BM03_YTTN_HDKCB,BM03 | Hoạt động KCB và CLS
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị,BM : 4/YTTN - Tai nạn thương tích,barItemKB_TNTT,frm_BM04_YTTN_TNTT,BM04 | Tai nạn thương tích
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị,BM:  5/YTTN - Sức Khoẻ Sinh Sản,barItemKB_SKSS,frm_BM05_YTTN_SKSS,BM05 - SKSS
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh › Vụ điều trị,BM : 6/YTTN - Tình hình bệnh truyền nhiễm,barItemKB_BTNGD,frm_BM06_YTTN_BTN,BM06 | Tình hình bệnh truyền nhiễm
+Báo cáo,PageGroup_BCao01 › Hoạt động khám bệnh,Thống kê danh sách khuyến mãi,barItem_KB_KhuyenMai,frm_KB_KhuyenMai, Thống kê khuyến mãi
+Báo cáo,PageGroup_BCao01,Viện phí tài chính,subItem_BCVienPhi,,
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Thống kê doanh thu tổng hợp,barItem_TKeDaily,frmVP_ThongKeDoanhThuNgay,BC | Thống kê doanh thu tổng hợp
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Thống kê doanh thu chi tiết bệnh nhân,barItem_TKeDoanhThu,frmBaoCao_ThongKeDoanhThu,VP | Thống kê doanh thu theo bệnh nhân
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Bảng kê chi phí phát sinh hàng ngày,barItem_BangKeTrongNgay,frmVP_BangKeTrongNgay,VP | Bảng Kê CP phát sinh hàng ngày
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Bảng kê hóa đơn nộp sổ hằng ngày,barItem_BangKeHD,frmVP_BangKeHDNgay,BC | Bảng kê hóa đơn nộp sổ
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Thống Kê Doanh số theo bác sĩ,barSub_DThuTheoBSChidinh,frmVP_DoanhThuBS_KhamBenh_ChiDinh, VP | Thống kê doanh số Bác Sĩ
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Thống Kê Doanh số theo Khoa - Phòng,barSub_DThuTheoKhoaPhong,frmVP_DoanhSoKhoaPhong, VP | Thống kê doanh số khoa - phòng
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Thống kê gói khám,barSub_DThuGoiKham,frmVP_DoanhThu_GoiKham, VP | Thống kê gói khám
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Báo cáo tạm ứng,barItem_TU_BaoCao,frmVP_BangKeHDTamUng,Báo cáo thu tạm ứng
+Báo cáo,PageGroup_BCao01 › Viện phí tài chính,Thống Kê Doanh Thu Dịch Vụ - Thuốc Vật Tư Y Tế mẫu Kế Toán,barSub_VP_TKDoanhThuTienKham_DV,frmVP_BangKeChiPhiDV_TienKhamKeToan,VP | Bảng Kê CP Dịch Vụ - Thuốc + Vật Tư Y Tế mẫu Kế Toán
+Báo cáo,PageGroup_BCao01,Kho dược - nhà thuốc,subItem_BCTonKho,,
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Nhập xuất tồn (Tổng hợp),barItem_NXTTongHop,frmBaoCao_NXT_TH,Dược | BC nhập xuất tồn tổng hợp
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Nhập xuất tồn (Tổng hợp) duyệt BV01,barItem_NXTTongHop_NguonDuyetBHYT,frmBaoCao_NXT_TH_DuyetBV01,Dược | Báo cáo nhập xuất tồn (tổng hợp) duyệt BV01
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Nhập xuất tồn (Chi tiết),barItem_NXTChiTiet,frmBaoCao_NXT_CT,Dược | BC nhập xuất tồn chi tiết
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thẻ kho,barItem_TheKho,frmTheKho,Dược | Thẻ kho
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Xem nhanh tồn kho và hạn mức tồn kho,barItem_TonToiThieu,frmBaoCao_TonToiThieu,Dược | Xem nhanh tồn kho và hạn mức tồn
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Xem hạn dùng - lô sản xuất,barItem_HD_Losx,frm_Baocao_DateEnd,Dược | Xem hạn dùng - lô sản xuất
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê thuốc xuất chi tiết theo bệnh nhân,barItem_TKToathuoc,frmDuoc_BangKeChiTietThuoc,Dược | BC TK thuốc xuất chi tiết cho bệnh nhân
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê thuốc xuất bán lẻ,barItem_TKThuocXB,frmDuoc_BangKeThuocXB,Dược | BC Thống kê thuốc bán lẻ
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê doanh thu thuốc bán lẻ,barSub_BCDoanhthuNT,frmTKeBanThuoc,Dược | BC Thống kê doanh thu thuốc bán lẻ
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê toa duyệt không cấp phát,barItem_BCThongKeToaThuocKhongNhan,frmDuoc_ThongKeToaDuyetKhongCapPhat,Dược | Thống Kê Toa Duyệt Không Cấp Phát
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Báo cáo lãi suất nhà thuốc,barSub_BaoCaoLaiSuat,frmDuoc_BaoCaoLaiSuat,Dược | Báo cáo lãi suất
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê xuất thuốc tủ trực,barItem_TKThuoctutruc,frmDuoc_BangKeThuocTuTruc,Dược | BC Thống kê thuốc xuất tủ trực
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê thuốc nhập - xuất kho,barItem_THThongKeNhap,frmTHBangKeNhapXuatThuoc,BC | Bảng kê nhập thuốc
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Báo cáo thuốc kháng sinh/ KSĐB,barItem_BaoCaoKhangSinh,frmDuoc_BCThuocKhangSinh,Dược | Báo cáo thuốc kháng sinh/ KSĐB
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê thuốc xuất hao phí khoa phòng,barItem_BaoCaoHaoPhiKP,frmDuoc_ThongKeThuocXuatHaoPhiKhoaPhong,BC | Thống kê thuốc xuất hao phí khoa phòng
+Báo cáo,PageGroup_BCao01 › Kho dược - nhà thuốc,Thống kê sổ nhập hàng,barItem_BaoCaoThongKeSoNhapHang,frmDuoc_ThongKeSoNhapHang,Dược | Thống kê sổ nhập hàng
+Báo cáo,PageGroup_BCao02,Thống kê thuốc - dịch vụ,subItem_BC_CLS,,
+Báo cáo,PageGroup_BCao02 › Thống kê thuốc - dịch vụ,Thống kê số ca bác sĩ chỉ định,barSub_BCSoCaCD,frmVP_DoanhThuBSChiDinh,BC | Thống kê số ca bác sĩ chỉ định
+Báo cáo,PageGroup_BCao02 › Thống kê thuốc - dịch vụ,Thống kê số ca bác sĩ thực hiện,barSub_BCSoCaTH,frmVP_DoanhThuBSThucHien,BC | Thống kê số ca bác sĩ thực hiện
+Báo cáo,PageGroup_BCao02 › Thống kê thuốc - dịch vụ,Thống kê khám bệnh && dịch vụ theo ca,barItemKB_TKTheoCa,frmKB_PivotTKeTheoBSY,BC | Thống kê bác sĩ thực hiện theo ca
+Báo cáo,PageGroup_BCao02 › Thống kê thuốc - dịch vụ,Thống kê khám bệnh && dịch vụ theo bác sỹ,barItemKB_TKTheoBSY,frmKB_PivotTKeTheoBSY,BC | Thống kê theo bác sỹ
+Báo cáo,PageGroup_BCao02 › Thống kê thuốc - dịch vụ,Thống kê toa thuốc theo bác sỹ,barItem_TKToaThuocBS,frmThongKeToaBS,Thống kê cấp toa bác sĩ
+Báo cáo,PageGroup_BCao02 › Thống kê thuốc - dịch vụ,Thống kê duyệt toa bác sĩ bán lẻ,barItem_TKDuyetToaThuocBS,frmThongKeDuyetToaBS,Thống kê duyệt toa bác sĩ
+Báo cáo,PageGroup_BCao04,Chiết khấu bác sỹ,subItem_BC_CK,,
+Báo cáo,PageGroup_BCao04 › Chiết khấu bác sỹ,Chiết khấu bác sỹ giới thiệu,butItem_BC_CK_BSGioiThieu,frmConfirmDiscountIntro,BC | Chiết Khấu Người Giới Thiệu
+Báo cáo,PageGroup_BCao04 › Chiết khấu bác sỹ,"Chiết khấu bác sỹ thực hiện khám bệnh, SA, PTTT, ...",butItem_BC_CK_BSKB,frmConfirmDiscountDoctorDone,BC | Chiết Khấu Bác Sĩ Thực Hiện
+Báo cáo,PageGroup_BCao04 › Chiết khấu bác sỹ,Chiết khấu bác sỹ chỉ định,butItem_BC_CK_BSCD,frmConfirmDiscountDoctorPointed,BC | Chiết Khấu Bác Sĩ CĐ
+Báo cáo,PageGroup_BCao04 › Chiết khấu bác sỹ,Chiết khấu người gửi mẫu,butItem_BC_CK_NguoiGuiMau,frmConfirmDiscount_NguoiGuiMau,BC | Chiết Khấu Người Gửi Mẫu
+Báo cáo,PageGroup_BCao05,Báo cáo BHYT,subItem_BC_BHYT,,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 19 - VTYT,butItem_BC_BHYT_Mau19,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 20 - Thuốc,butItem_BC_BHYT_Mau20,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 21 - DVKT,butItem_BC_BHYT_Mau21,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 79a - KCB,butItem_BC_BHYT_Mau79a,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 79a - Tổng Hợp,butItem_BC_BHYT_Mau79a_TH,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 79a TH - TT 102/2018/BTC,butItem_BC_BHYT_Mau79a_TH_TT2018,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu 80a,butItem_BC_BHYT_Mau80a,frmHis_BC_Popupdate_QTBHYT,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Mẫu TE,butItem_BC_BHYT_MauTE,frmHis_BC_Popupdate,
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,"Mẫu 19, 20, 21, 79a",butItem_BC_BHYT_Mau19_20_21_79_80_TE,frmBC_BHYT_19_20_21_79_80_TE,BC | BH Mẫu 19_20_21_79
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Danh sách BN chỉ định DVKT từ kiểm duyệt BV01,butItem_BC_BHYT_DSBN_CDThem_DVKT,frmBC_BHYT_BangKeDVThem_BV01,BHYT - Danh Sách DVKT Chỉ Định Từ Duyệt BV01
+Báo cáo,PageGroup_BCao05 › Báo cáo BHYT,Thống kê chi phí KCB theo ICD,butItem_BC_BHYT_TK_CPKCB_ICD,frmBC_BHYT_TKChiPhiKCB_ICD,BC | BH TK Chi Phí KCB ICD
+Báo cáo,PageGroup_BCao06,Sổ báo cáo,barSub06_SoBaoCao,,
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Sổ khám bệnh (MS:01/BV - 01),barItem_SoKhamBenh,frmKBSoKhamBenh,BC | Sổ khám bệnh (MS:01/BV - 01)
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Sổ xét nghiệm (MS:14/BV - 01),barItem_SoXN,frmKBSoXetNghiem,BC | Sổ xét nghiệm (MS:14/BV-01)
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Sổ CĐHA (MS:16/BV - 01),barItem_SoCDHA,frmKBSoCDHA,BC | Sổ CĐHA (16/BV - 01)
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Sổ thủ thuật (MS:12/BV-01),barItem_SoThuThuat,frmKBSo_PhauThuat,BC | Sổ TT-PT (MS: 12/BV-01)
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Số khám thai,barItem_SoKhamThai,,BC | Sổ khám thai
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Số phá thai,barItem_SoPhaThai,,BC | Sổ phá thai
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Số sinh đẻ,barItem_SoSinhDe,frmKBSode,BC | Sổ đẻ
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Sổ nghỉ việc hưởng BHXH (MS 07-GNO),barItem_SoNghiHuongBHXH,frmBC_KB_SoNghiHuongBHXH,BC | Sổ nghỉ hưởng BHXH (MS 07-GNO)
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Báo cáo thống kê KCB theo thông tư 14/2013,barItem_TK_KCB_ThongTu14_2013,frmKB_BC_TK_KCB_TT_142013_New2020,BC | Khám bệnh theo TT 14/2013
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Thống kê danh sách TNTT,barItem_TK_DS_TNTT,frmKB_TK_DanhsachTNTT,BC | TK TNTT
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,"Thống kê thời gian làm việc BS, KTV",barItem_TK_DS_ThoiGianLV_BS_KTV,frmKB_TK_ThoiGianLV_BS_KTV,"BC | TK Thời gian làm việc BS, KTV"
+Báo cáo,PageGroup_BCao06 › Sổ báo cáo,Thống kê chỉ định dịch vụ KSK (Sổ KSK),barItem_TK_CDDV_KSK,frmKBSo_KSK_ThongKe_DVKSK,BC | Thống kê DV KSK (Sổ KSK)
+Báo cáo,PageGroup_BCao07,XN - CLS - PTTT,barSub07_CLS_XN,,
+Báo cáo,PageGroup_BCao07,Báo cáo AppMobile,barSub08_BC_AppMobile,,
+Báo cáo,PageGroup_BCao07 › Báo cáo AppMobile,Liên thông báo cáo doanh thu ngày lên AppMobile,barItem_BC_AppMobile_LTBaoCaoTKDTNgay,frmApp_LienThong_ThongKeDoanhThuNgay,App | Liên thông thống kê doanh thu tổng hợp
+BHYT,BHYT,Giám Định BHYT,barSub_BHYT_GiamDinh,,
+BHYT,BHYT › Giám Định BHYT,"Kiểm, duyệt mẫu BV",barSub_Kiemduyet,frmConfirmReportBV01_GDBH_130,BH | Kiểm Duyệt BV01
+BHYT,BHYT › Giám Định BHYT,Đồng bộ danh sách Check In,barSub_BHYT_QD4750_DanhSachCheckIn,frmBHYT_QD130_DanhSach_CheckIn,BH | Đồng bộ Bảng check-In
+BHYT,BHYT › Giám Định BHYT,Gửi hồ sơ GĐ BHXH,barSub_Ketxuat,frmGDBH_UploadALL_QD130,BH | Kết xuất dữ liệu gửi GĐ_BHXH
+BHYT,BHYT › Giám Định BHYT,Danh sách In BV01 && Gửi GĐ BHXH,barSub_HoSoGuiGDBH,frmGDBH_DanhSach,BH | Danh sách gửi giám định BHXH
+BHYT,BHYT › Giám Định BHYT,Cập nhật BV01 gửi hồ sơ giám định,barSub_CapNhatHSGuiGD,frmGDBH_CapNhatHSGuiGD,BH | Cập nhật hồ sơ gửi GĐ BHYT
+BHYT,BHYT › Giám Định BHYT,Danh sách theo dõi tách BV01,barSub_BHYT_DSTachToa_InBV01,frmGDBH_DanhSachBenhNhanTachToaThuoc,Danh sách bệnh nhân tách toa thuốc BV01
+BHYT,BHYT › Giám Định BHYT,Cập nhật QL tồn thuốc duyệt BV01,barSub_BHYT_CNhat_ThuocDuyetBV01,frmGDBH_CapNhat_ThuocDuyetBv01,BH | Cập nhật hồ sơ duyệt BV01
+BHYT,Cập nhật thông tin BV01,Cập nhật thông tin BV01,barSub_CapNhatNgayVaoRa_QuyetToanBHYT,frmConfirmReportBV01_CapNhat_NgayVaoRa,
+BHYT,Cập nhật thông tin BV01,DS chỉnh sửa HSBA khi đã gửi BV01,barItem_BHYT_DSChinhSuaHSBA,frmGDBH_DSChinhSuaHSBADaGuiBV01,BHYT | DS chỉnh sửa HSBA đã gửi BV01
+Tiện ích,Tiện ích - Nhóm 01,Thông tin bệnh nhân,subItem_BenhNhanInfo,,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Cập nhật thông tin hành chánh - chuyển phòng,barSub_UpdateBN,frmHis_CapNhatThongTinBN,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Cập nhật thông tin chi tiết cận lâm sàng,barSubBN_ChiTietDieuTri,frmKB_ChiTietDieuTriBN,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Cấp STT đọc trả kết quả,barSubBN_CapSTT_DocTraKQ_KB,frm_KB_CapSTT_KL, Cấp STT Đọc Kết Quả
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Cấp giấy nghỉ hưởng BHXH,barSubBN_InGiayHuongBHXH,frm_KB_InGiayNghiHuongBHXH,His | Cấp giấy nghỉ hưởng BHXH
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,"Chuyển đổi đối tượng DVKT - Thuốc, VTYT",barSubBN_ChuyenDT_DVKT_THUOC,frmChuyenDoiDoiTuong_DVKT_Thuoc,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,In giấy chuyển tuyến,barSubBN_InGiayChuyenTuyen,frmKB_InGiayChuyenTuyen,His | In giấy chuyển tuyến
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Cập nhật trạng thái đóng HS Khám bệnh,barSubBN_CapNhatDongHSKB,frmKB_Huy_DongHS_DKKham,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Hủy hồ sơ đăng ký khám bệnh,barSubBN_HuyDKKB,frmKB_Huy_HoSoDKKB,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Tóm tắt hồ sơ sức khỏe KCB cá nhân,barSubBN_TomTaHSCaNhan,frmKB_TomTatHSSKCaNhan,
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Danh sách bệnh nhân đóng HSBA tự động,barSubBN_DSBenhNhanDongHSChuaTTVP,frmKB_DSDongHSBA_ChuaThanhToanVP,Danh sách đóng HSBA chưa thanh toán viện phí
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,DS bệnh nhân điều trị && Đồng bộ web HSBA,barSub_ListReceive,frmRpt_DSDotDieuTri,His | DS BN điều trị && Đồng bộ HSBA
+Tiện ích,Tiện ích - Nhóm 01 › Thông tin bệnh nhân,Gộp mã HSBA,barSubBN_GopMaHSBA,frmHis_GopMaHSBA,
+Tiện ích,Tiện ích - Nhóm 01,Chăm sóc KH,subItem_CSKH,,
+Tiện ích,Tiện ích - Nhóm 01 › Chăm sóc KH,Danh sách bệnh nhân ĐK Khám,barItem_KH_DSDangKyKham,frmCSKH_DSBenhNhanTiepNhan, CSKH - Danh sách khách hàng đăng ký khám.
+Tiện ích,Tiện ích - Nhóm 01 › Chăm sóc KH,Gửi tin nhắn SMS,barItem_KH_SendSMS,frmCSKHListSendSMS, CSKH - Gửi tin nhắn hẹn tái khám.
+Tiện ích,Tiện ích - Nhóm 01 › Chăm sóc KH,Gửi hồ sơ qua Email,barItem_KH_SendMail,frmHSBA_SendEmail,Gửi hồ sơ qua Email
+Tiện ích,Tiện ích - Nhóm 03,Phòng Khám,subItem_QLPhongKham,,
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Danh mục khoa phòng,barItem_PhongKham,frmHis_DMKhoaphong,His | Danh mục khoa phòng
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Giới hạn chỉ định khoa phòng,barItem_GioihanChidinh,frmHis_GioiHanPhong_Module,His | Giới hạn chỉ định khoa phòng
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Tỷ lệ thẻ BHYT khám chữa bệnh,barItem_TiLeCoQuanBHYT,frmHis_TiLeBHYT,His | Khai báo tỉ lệ thẻ BHYT
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Mức giới hạn cơ quan BHYT chi trả,barItem_GioiHanBHYTChiTra,frmHis_ChiPhiBHYTTra,His | Giới hạn chi phí BHYT trả
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Nơi đăng ký KCB ban đầu (BHYT),barItem_DKKCB,frmHis_KCBBD,His | Đăng ký KCB BĐ
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Danh mục tai nạn thương tích,barSub_TNTT,frmHis_DMTNTT,Tai nạn thương tích
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,DS Người giới thiệu,barSub_NguoiGioiThieu,frmHis_NguoiGioiThieu,His | DS Người giới thiệu
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo danh mục CCHN,barSub_CCHN,frmHis_DanhMucCCHN,His | Khai báo CCHN
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo danh sách nhân viên CCHN,barSub_DMNhanVien,frmHis_Staff,His | Khai báo nhân viên CCHN
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo mẫu hồ sơ khám bệnh,barListMedicalPattern,frmMedicalPattern,His | Khai báo mẫu hồ sơ khám bệnh
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Danh mục thông tin gia đình,barListMenuRelation,frmMenuRelationPatient,Thông tin gia đình
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,"Danh mục máy XN, CĐHA, ...",barItem_Machine,frmPacs_DanhMucMay,"Danh sách máy XN, CĐHA,.."
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,"Khai báo lịch làm việc Bác sĩ, ĐD, KVT, ...",barItem_LichKhamBS,frmHis_SchedulesForDoctor,
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo lý do vào viện,barSub_Reason,frmHis_DSLyDoVaoVien,His | Khai báo lý do vào viện
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo chẩn đoán bệnh theo người dùng,barItem_Diagnosis,frmHis_CDTheoPK,His | Khai báo CĐ bệnh theo người dùng
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo đối tượng ưu tiên KCB,barItem_DoiTuongUuTien,frmHis_DSUuTien,His | Đối tượng ưu tiên
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Danh mục quyền lợi,barItem_DMQuyenLoi,frmHis_DMQuyenLoi,Danh mục quyền lợi
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Nghề nghiệp,barSub_NgheNghiep,frmHis_NgheNghiep, Nghề nghiệp
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Dân tộc,barItem_DanToc,frmHis_DanToc,His | Dân tộc
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,"Khai báo T/T.Phố, Q/Huyện, P/Xã",barListTQPXa,,
+Tiện ích,"Tiện ích - Nhóm 03 › Phòng Khám › Khai báo T/T.Phố, Q/Huyện, P/Xã",Danh mục Tỉnh/T.Phố,barSubTinhTPho,frmHis_DMTinhThanh,Danh mục tỉnh/thành phố
+Tiện ích,"Tiện ích - Nhóm 03 › Phòng Khám › Khai báo T/T.Phố, Q/Huyện, P/Xã",Danh mục Quận/Huyện,barSubQuanHuyen,frmHis_DMQuanHuyen,Danh mục quận/huyện
+Tiện ích,"Tiện ích - Nhóm 03 › Phòng Khám › Khai báo T/T.Phố, Q/Huyện, P/Xã",Danh mục Phường/Xã,barSubPhuongXa,frmHis_DMPXa,Danh mục phường/xã
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo viết tắt,barItem_DM_PK_KhaiBaoVietTat,frmHis_DMVietTat,Khai Báo Danh Mục Viết Tắt
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Ưu đãi ( Khuyễn mãi),barSub_arrUuDai,,
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi),Khai báo chương trình ưu đãi,barItem_KhaiBaoChuongTrinhUuDai,frmHis_DSChuongTrinhKM,His | DM chương trình ưu đãi
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi),Khai báo chi tiết chương trình ưu đãi,barItem_KhaiBaoChiTiet_ChuongTrinhUuDai,frmHis_DSChuongTrinhKMChiTiet,His | Chi tiết chương trình Ưu đãi
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi),Khai báo danh sách ưu đãi,barItem_KhaiBaoDanhSachUuDai,frmHis_DSUuDaiTuSi,His | Danh sách ưu đãi
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám › Ưu đãi ( Khuyễn mãi),Khai báo danh sách nhận GiftCode (Card),barItem_KhaiBaoDanhSachNhanGiftCode,frmHis_DSUuDai_NhanGiftCode,His | Danh sách nhận gifCode(Card)
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,DS Người gửi mẫu,barSub_NguoiGuiMau,frmHis_NguoiGuiMau,His | DS Người gửi mẫu
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,Khai báo danh mục đúng tuyến,barItem_KhaiBaoDMDungTuyen,frmHis_DMDungTuyen,His | Danh mục đúng tuyến
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,DM Quốc Tịch,barSub_PK_Item_QuocTich,frmHis_QuocTich,His | Danh mục Quốc Tịch
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,DM ICD10 YHCT,barSub_PK_Item_DMICD10_YHCT,frmHis_DM_CDICD10_YHCT,His | DM ICD10 YHCT
+Tiện ích,Tiện ích - Nhóm 03 › Phòng Khám,DM ICD10 YHHĐ,barSub_PK_Item_DMICD10_YHHD,frmHis_DM_CDICD10_YHHD,His | DM ICD10 YHHĐ
+Tiện ích,Tiện ích - Nhóm 03,Quản trị hệ thống,barSub_Management,,
+Tiện ích,Tiện ích - Nhóm 03 › Quản trị hệ thống,Cấu hình thông số hệ thống,barItem_ThongSoHeThong,frmHis_CauHinhHeThong,His | Cấu hình hệ thống
+Tiện ích,Tiện ích - Nhóm 03 › Quản trị hệ thống,Khai báo user và phân quyền,barItem_PhanQuyen,frmHis_PhanQuyen,His | Quản lý User
+Tiện ích,Tiện ích - Nhóm 03 › Quản trị hệ thống,Thông tin phòng khám (Công ty),barItem_ThongTinPK,frmHis_ThongTinPK,His | Thông tin phòng khám
+Tiện ích,Tiện ích - Nhóm 04,Quản lý dữ liệu,subItem_Backup_Restore,,
+Tiện ích,Tiện ích - Nhóm 04 › Quản lý dữ liệu,Sao lưu dữ liệu,barSub_Backupdata,frmBackupDatabase,
+Tiện ích,Tiện ích - Nhóm 04 › Quản lý dữ liệu,Phục hồi dữ liệu,barSub_Restoredata,,
+Tiện ích,Tiện ích - Nhóm 04,Kết nối dữ liệu chung quốc gia,subItem_LKDuLieuQG,,
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,Đơn Thuốc QG - Liên Thông,barItem_LKDuLieuQG_LTDonThuoc,frmDonThuocQG_LTDonThuocPK,Đơn thuốc QG | LT đơn thuốc PK
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,DQG - DM Thuốc liên thông,barItem_DQG_DMThuoc,frmDuocQG_DMThuoc_KetNoiDuocQG,DQG | DM Thuốc kết nối dược QG
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,DQG - Map DM Thuốc PK Với DM Thuốc DQG,barItem_DQG_MapDanhMucThuocHIS,frmDuocQG_Map_DMThuoc_DuocQG,DQG | Map DM Thuốc PK & DM Dược QG
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,DQG - LT Đơn thuốc KB,barItem_DQG_LTDonThuoc,frmDuocQG_LTDuocQG_DonThuocPK,DQG | LT Đơn thuốc KB
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,DQG - LT HĐ thuốc bán lẻ cơ sở GPP,barItem_DQG_LTHoaDonBanLeGPP,frmDuocQG_LTDuocQG_ToaThuocBanLe,DQG | LT HĐ bán lẻ nhà thuốc
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,DQG - LT Phiếu nhập từ cơ sở GPP,barItem_DQG_LTPhieuNhapGPP,frmDuocQG_LTDuocQG_PhieuNhap,DQG | LT Phiếu nhập nhà thuốc GPP
+Tiện ích,Tiện ích - Nhóm 04 › Kết nối dữ liệu chung quốc gia,DQG - LT Phiếu xuất từ cơ sở GPP,barItem_DQG_LTPhieuXuatGPP,frmDuocQG_LTDuocQG_PhieuXuat,DQG | LT Phiếu xuất nhà thuốc GPP
+Tiện ích,Tiện ích - Nhóm 04,Đổi mật khẩu,subItem_ChangePass,frmChangePass,
+Tiện ích,Tiện ích - Nhóm 04,Đăng xuất,subItem_Logout,,
+Tiện ích,Tiện ích - Nhóm 04,Thoát,subItem_Exit,,
+Tiện ích,Tiện ích - Nhóm 04,Cập nhật eMed,subItem_UpdToolApp,,
+HSBA,Tra cứu hồ sơ bệnh án,Hồ sơ khám bệnh (Online),barItemHSBA_Online,frmHSBA_Synchronize,Upload HSBA Online
+HSBA,Tra cứu hồ sơ bệnh án,Tra cứu HSBA,barItemHSBA_TraCuu,frmHis_HSBA_TraCuu,

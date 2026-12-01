@@ -57,6 +57,8 @@ import { getLegacyConnForRequest } from '../lib/legacy-session';
 import { clinicRoomsOnly, locationSelectLabel } from '../lib/locations';
 import { listSiteDoctors } from '../lib/practitioners';
 import { receivePatient } from '../lib/reception';
+import { checkBhytCard } from '../lib/bhyt-card-check';
+import { DMDC_DOITUONG_FALLBACK, DMDC_DOITUONG_KCB_SYSTEM, isTraiTuyen, loadDmdc, type DmdcEntry } from '../lib/bhyt-dmdc';
 import { receiveKskPatient } from '../lib/reception-ksk';
 import { readWorkStation } from '../lib/work-station';
 
@@ -99,6 +101,25 @@ export function ReceptionPage(): React.JSX.Element {
   const [theDen, setTheDen] = useState('');
   const [uuTien, setUuTien] = useState<string | null>('0');
   const [lyDoVaoVien, setLyDoVaoVien] = useState<string | null>('kham');
+  /** MA_DOITUONG_KCB — DMDC đối tượng đến KBCB (WinSoft DMDC_DOITUONG_KCB) */
+  const [maDoiTuongKcb, setMaDoiTuongKcb] = useState<string | null>(null);
+  const [doiTuongKcbList, setDoiTuongKcbList] = useState<DmdcEntry[]>(DMDC_DOITUONG_FALLBACK);
+  useEffect(() => {
+    loadDmdc(medplum, DMDC_DOITUONG_KCB_SYSTEM, DMDC_DOITUONG_FALLBACK)
+      .then(setDoiTuongKcbList)
+      .catch(() => undefined);
+  }, [medplum]);
+  // Kiểm tra thẻ ngay khi nhập (WinSoft kiểm tra lúc rời ô số thẻ)
+  const cardCheck = useMemo(
+    () =>
+      doiTuong === '1' && maThe.trim()
+        ? checkBhytCard({ maThe, maDkbd: maDkbd || site?.cskcbCode, gtTu: theTu || undefined, gtDen: theDen || undefined, maCskcb: site?.cskcbCode })
+        : undefined,
+    [doiTuong, maThe, maDkbd, theTu, theDen, site?.cskcbCode]
+  );
+  useEffect(() => {
+    if (cardCheck?.goiYDoiTuongKcb) setMaDoiTuongKcb((v) => v || cardCheck.goiYDoiTuongKcb || null);
+  }, [cardCheck?.goiYDoiTuongKcb]);
 
   const [todayCount, setTodayCount] = useState<number | null>(null);
   const [history, setHistory] = useState<Encounter[]>([]);
@@ -312,6 +333,17 @@ export function ReceptionPage(): React.JSX.Element {
       showNotification({ color: 'red', message: 'Chọn dịch vụ khám' });
       return;
     }
+    if (doiTuong === '1') {
+      const err = cardCheck?.issues.find((i) => i.level === 'error');
+      if (!cardCheck || err) {
+        showNotification({ color: 'red', title: 'Thẻ BHYT', message: err?.message || 'Nhập số thẻ BHYT' });
+        return;
+      }
+      if (!maDoiTuongKcb) {
+        showNotification({ color: 'red', title: 'Thẻ BHYT', message: 'Chọn mã đối tượng đến KCB (MA_DOITUONG_KCB)' });
+        return;
+      }
+    }
     setSaving(true);
     try {
       const doctorLabel = doctors.find((d) => d.value === practitionerId)?.label;
@@ -336,10 +368,14 @@ export function ReceptionPage(): React.JSX.Element {
         bhyt:
           doiTuong === '1'
             ? {
-                maThe: maThe.trim(),
-                maDkbd: maDkbd.trim() || site.cskcbCode,
+                maThe: cardCheck?.maThe || maThe.trim(),
+                maDkbd: cardCheck?.maDkbd || maDkbd.trim() || site.cskcbCode,
                 validFrom: theTu || undefined,
                 validTo: theDen || undefined,
+                maDoiTuongKcb: maDoiTuongKcb || undefined,
+                maDoiTuongKcbText: doiTuongKcbList.find((d) => d.code === maDoiTuongKcb)?.display,
+                traiTuyen: isTraiTuyen(maDoiTuongKcb || undefined, doiTuongKcbList),
+                maLoaiKcb: '01',
               }
             : undefined,
       });
@@ -374,6 +410,7 @@ export function ReceptionPage(): React.JSX.Element {
       setPatient(emptyPatient());
       setVitalsForm(emptyVitalsForm());
       setMaThe('');
+      setMaDoiTuongKcb(null);
       setUuTien('0');
       setLyDoVaoVien('kham');
       void reloadTodayStats();
@@ -400,6 +437,9 @@ export function ReceptionPage(): React.JSX.Element {
     maDkbd,
     theTu,
     theDen,
+    cardCheck,
+    maDoiTuongKcb,
+    doiTuongKcbList,
     clinicOptions,
     reloadTodayStats,
     reloadLegacyPanel,
@@ -519,6 +559,7 @@ export function ReceptionPage(): React.JSX.Element {
     setPatient(emptyPatient());
     setVitalsForm(emptyVitalsForm());
     setMaThe('');
+    setMaDoiTuongKcb(null);
     setQrRaw('');
     setUuTien('0');
     setLyDoVaoVien('kham');
@@ -693,6 +734,52 @@ export function ReceptionPage(): React.JSX.Element {
                     />
                   </Group>
                 )}
+                {doiTuong === '1' && (
+                  <Select
+                    size="xs"
+                    label="Đối tượng đến KCB (MA_DOITUONG_KCB)"
+                    required
+                    searchable
+                    data={doiTuongKcbList.map((d) => ({ value: d.code, label: `${d.code} · ${d.display}` }))}
+                    value={maDoiTuongKcb}
+                    onChange={setMaDoiTuongKcb}
+                    description={
+                      doiTuongKcbList.length <= 1
+                        ? 'Chưa nhập danh mục DMDC đối tượng KCB — Danh mục BHYT › Đúng tuyến › Lưu DMDC vào HIS'
+                        : undefined
+                    }
+                    comboboxProps={{ withinPortal: true }}
+                  />
+                )}
+                {doiTuong === '1' && cardCheck ? (
+                  <Alert
+                    p={6}
+                    color={!cardCheck.ok ? 'red' : cardCheck.issues.some((i) => i.level === 'warning') ? 'yellow' : 'teal'}
+                    title={
+                      <Text size="xs" fw={600}>
+                        {cardCheck.ok ? 'Thẻ hợp lệ' : 'Thẻ không hợp lệ'}
+                        {cardCheck.rateTrue != null
+                          ? ` · mức hưởng ${isTraiTuyen(maDoiTuongKcb || undefined, doiTuongKcbList) ? cardCheck.rateFalse : cardCheck.rateTrue}%`
+                          : ''}
+                        {cardCheck.nhan ? ` · ${cardCheck.nhan}` : ''}
+                      </Text>
+                    }
+                  >
+                    {cardCheck.issues.length ? (
+                      <Stack gap={0}>
+                        {cardCheck.issues.map((i) => (
+                          <Text key={i.message} size="xs" c={i.level === 'error' ? 'red.8' : i.level === 'warning' ? 'orange.8' : 'dimmed'}>
+                            • {i.message}
+                          </Text>
+                        ))}
+                      </Stack>
+                    ) : (
+                      <Text size="xs" c="dimmed">
+                        Kiểm tra tại cơ sở — tra cứu cổng BHXH làm ở bước kết nối API.
+                      </Text>
+                    )}
+                  </Alert>
+                ) : null}
                 <Group grow>
                   {roomSelect}
                   {doctorSelect}

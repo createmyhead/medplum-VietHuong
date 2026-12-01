@@ -254,6 +254,8 @@ export type Xml130Input = {
   maBenhKt?: string;
   maKhoa?: string;
   maLoaiKcb?: string;
+  /** MA_DOITUONG_KCB (DMDC đối tượng đến KBCB, vd 1.1); mặc định 1.1 */
+  maDoiTuongKcb?: string;
   maTaiNan?: string;
   ketQuaDtri?: string;
   maTtdv?: string;

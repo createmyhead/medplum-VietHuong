@@ -201,7 +201,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
             Xuất Excel
           </button>
         }
-        bodyStyle={{ padding: 0, display: 'flex', height: 'calc(100vh - 170px)', minHeight: 560 }}
+        bodyStyle={{ padding: 0, display: 'flex', height: 'calc(100dvh - var(--app-shell-header-offset, 0px) - 64px)', minHeight: 560 }}
       >
         <Box style={{ width: 300, flex: 'none', borderRight: '1px solid #9db4d6', padding: 8, fontSize: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <Text size="xs" c="dimmed">

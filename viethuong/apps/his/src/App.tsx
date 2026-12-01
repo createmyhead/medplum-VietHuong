@@ -1,7 +1,7 @@
 import { AppShell, Button, Group, Select, Text } from '@mantine/core';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { RequireModule } from './components/RequireModule';
 import { RequireWorkStation } from './components/RequireWorkStation';
@@ -95,7 +95,22 @@ function AppShellLayout(): React.JSX.Element {
   const { site, isSystemWide } = useActiveSite();
   const { role } = useStaffRole();
   const ribbon = ribbonModuleFromPath(location.pathname);
-  const headerH = ribbon?.children?.length ? 108 : 72;
+  // Chiều cao header = chiều cao thật của thanh trên + ribbon + menu con (menu con có thể xuống dòng
+  // khi cửa sổ hẹp) → đo bằng ResizeObserver, không gán cứng để nội dung không bị header che.
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [headerH, setHeaderH] = useState(ribbon?.children?.length ? 150 : 104);
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const update = (): void => {
+      const h = Math.ceil(el.getBoundingClientRect().height) + 1; // + viền dưới
+      setHeaderH((old) => (Math.abs(old - h) > 0 ? h : old));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     setCoreAccessTokenProvider(() => medplum.getAccessToken());
@@ -134,7 +149,8 @@ function AppShellLayout(): React.JSX.Element {
         },
       }}
     >
-      <AppShell.Header>
+      <AppShell.Header style={{ height: 'auto' }}>
+        <div ref={headerRef}>
         <Group
           h={36}
           px="md"
@@ -177,6 +193,7 @@ function AppShellLayout(): React.JSX.Element {
           </Group>
         </Group>
         <WinSoftRibbon />
+        </div>
         <PostLoginSyncPrompt />
       </AppShell.Header>
 

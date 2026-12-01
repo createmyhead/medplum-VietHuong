@@ -70,7 +70,7 @@ export function LcdPage(): React.JSX.Element {
       gap="xl"
       p="md"
       style={{
-        minHeight: 'calc(100vh - 120px)',
+        minHeight: 'calc(100dvh - var(--app-shell-header-offset, 0px) - 40px)',
         borderRadius: 12,
         background: 'linear-gradient(160deg, #0b3d2e 0%, #126b4f 45%, #0a2a22 100%)',
         color: '#fff',

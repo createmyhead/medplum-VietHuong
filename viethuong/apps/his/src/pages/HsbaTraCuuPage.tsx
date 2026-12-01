@@ -225,7 +225,7 @@ export function HsbaTraCuuPage(): React.JSX.Element {
         <WsGrid
           columns={HSBA_TRACUU_COLUMNS}
           rows={rows}
-          height="calc(100vh - 330px)"
+          height="calc(100dvh - var(--app-shell-header-offset, 0px) - 222px)"
           onRowDoubleClick={open}
           rowKey={(r, i) => `${r.MA_VAOVIEN}-${r.MA_HOSO}-${i}`}
           emptyText={busy ? 'Đang tìm...' : 'Nhập điều kiện rồi bấm Tìm kiếm'}

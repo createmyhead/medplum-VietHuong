@@ -27,6 +27,7 @@ import {
   type Xml130OptionalDocs,
 } from '@viethuong/xml130';
 import { BHYT_CARD_SYSTEM } from './bhyt';
+import { DMDC_DOITUONG_KCB_SYSTEM, DMDC_LOAI_KCB_SYSTEM } from './bhyt-dmdc';
 import { DOI_TUONG_SYSTEM, type ActiveSite } from './site';
 import { siteMeta } from './site-meta';
 
@@ -275,9 +276,12 @@ export function toXmlInput(bundle: BangKeBundle, site: ActiveSite): Xml130Input 
   // Mức hưởng thẻ; = 100% khi tổng chi phí BHYT của lần khám < 15% lương cơ sở (như thu ngân)
   const mucHuongPct = effectiveMucHuong(bundle.charges, Math.round(benefitRateFromCard(maThe, bundle.dungTuyen) * 100));
 
+  const admit = bundle.encounter.hospitalization?.admitSource?.coding || [];
   return {
     maLk: bundle.maLk,
     maCskcb: site.cskcbCode || '',
+    maDoiTuongKcb: admit.find((c) => c.system === DMDC_DOITUONG_KCB_SYSTEM)?.code,
+    maLoaiKcb: admit.find((c) => c.system === DMDC_LOAI_KCB_SYSTEM)?.code,
     ngayVao: bundle.encounter.period?.start,
     ngayRa: bundle.encounter.period?.end || new Date().toISOString(),
     maBenh: icd?.code?.coding?.find((c) => c.system?.includes('icd'))?.code || icd?.code?.coding?.[0]?.code,
@@ -292,6 +296,8 @@ export function toXmlInput(bundle: BangKeBundle, site: ActiveSite): Xml130Input 
     },
     chiPhi: bundle.charges
       .filter((c) => c.status !== 'entered-in-error')
+      // Dòng ngoài BHYT (danh mục hoặc F4 - Sửa đánh dấu) không đưa vào XML 130 — BN tự trả ở thu ngân
+      .filter((c) => !readChargeSnapshot(c.extension)?.nonBhyt)
       .map((c) => {
         const snap = readChargeSnapshot(c.extension);
         const name = c.code?.text || 'DV';

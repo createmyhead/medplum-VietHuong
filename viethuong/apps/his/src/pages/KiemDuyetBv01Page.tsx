@@ -1,8 +1,8 @@
-import { Alert, Box, Text, Tooltip } from '@mantine/core';
+import { Alert, Box, Text } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import type { Claim, Encounter } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
-import { openPrintHtml } from '@viethuong/print-templates';
+import { openPrintHtml, renderChiDinhHtml, renderToaThuocHtml } from '@viethuong/print-templates';
 import {
   hoSoFromInput,
   validateQd130HoSo,
@@ -12,6 +12,7 @@ import {
 } from '@viethuong/xml130';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { Bv01EditModal } from '../components/Bv01EditModal';
 import { WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
 import {
@@ -35,7 +36,7 @@ import { renderBv01Html } from '../lib/bv01-print';
  *  Trái: danh sách lượt khám BHYT (chờ duyệt / đã lưu BV01 / đã gửi GĐ)
  *  Phải: thông tin người bệnh, 9 nhóm chi phí, tổng tiền (T.Tiền/BH · BHYT · BN cùng chi trả/tự trả),
  *        tab Dịch vụ · Thuốc · Thông tin khám bệnh · Kiểm tra
- *  Nút: Tiếp · F3 - Lưu · Hủy · In BV · Gửi GĐ   (F4 - Sửa dòng, In T.Thuốc, In CĐ: bước sau)
+ *  Nút: Tiếp · F3 - Lưu · F4 - Sửa (dòng chi phí) · Hủy · In T.Thuốc · In CĐ · In BV · Gửi GĐ
  * Hồ sơ WinSoft: xem ở "BV01 WinSoft (xem)" — kiểm duyệt vẫn làm trên WinSoft.
  */
 
@@ -130,6 +131,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   const [detail, setDetail] = useState<Detail>();
   const [tab, setTab] = useState<'info' | 'dv' | 'thuoc' | 'check'>('dv');
   const [busy, setBusy] = useState<string>();
+  const [editing, setEditing] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
     if (!site) return;
@@ -228,6 +230,71 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
     );
   };
 
+  const encRef = (): { encounter: string; _compartment?: string; _count: number } => ({
+    encounter: `Encounter/${sel?.encounter.id}`,
+    _compartment: site?.organizationId ? `Organization/${site.organizationId}` : undefined,
+    _count: 100,
+  });
+  const doctorName = (): string | undefined =>
+    sel?.encounter.participant?.find((p) => p.individual?.display)?.individual?.display;
+
+  const printToa = async (): Promise<void> => {
+    if (!sel?.encounter.id || !site) return;
+    try {
+      const meds = (await medplum.searchResources('MedicationRequest', encRef())).filter(
+        (m) => m.status !== 'cancelled' && m.status !== 'entered-in-error'
+      );
+      if (!meds.length) {
+        showNotification({ color: 'yellow', message: 'Lượt khám không có toa thuốc' });
+        return;
+      }
+      openPrintHtml(
+        renderToaThuocHtml({
+          cskcbName: site.organizationRef.display || 'Việt Hương',
+          patientName: sel.encounter.subject?.display || '',
+          doctor: doctorName(),
+          at: sel.encounter.period?.start,
+          lines: meds.map((m) => ({
+            name: m.medicationCodeableConcept?.text || m.medicationCodeableConcept?.coding?.[0]?.display || '',
+            dose: m.dosageInstruction?.[0]?.text,
+            qty: m.dispenseRequest?.quantity?.value,
+          })),
+        })
+      );
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
+
+  const printCd = async (): Promise<void> => {
+    if (!sel?.encounter.id || !site) return;
+    try {
+      const orders = (await medplum.searchResources('ServiceRequest', encRef())).filter(
+        (o) => o.status !== 'revoked' && o.status !== 'entered-in-error'
+      );
+      if (!orders.length) {
+        showNotification({ color: 'yellow', message: 'Lượt khám không có chỉ định CLS' });
+        return;
+      }
+      const price = new Map(allLines.map((l) => [String(l.MA_DICH_VU || ''), Number(l.DON_GIA_BV) || undefined]));
+      openPrintHtml(
+        renderChiDinhHtml({
+          cskcbName: site.organizationRef.display || 'Việt Hương',
+          patientName: sel.encounter.subject?.display || '',
+          doctor: doctorName(),
+          at: sel.encounter.period?.start,
+          lines: orders.map((o) => ({
+            category: o.category?.[0]?.text,
+            name: o.code?.text || o.code?.coding?.[0]?.display || '',
+            price: price.get(String(o.code?.coding?.[0]?.code || '')),
+          })),
+        })
+      );
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
+
   const next = (): void => {
     const i = items.findIndex((x) => x.maLk === sel?.maLk);
     const n = items[i + 1] || items[0];
@@ -239,11 +306,14 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
       if (e.key === 'F3') {
         e.preventDefault();
         void save();
+      } else if (e.key === 'F4' && detail) {
+        e.preventDefault();
+        setEditing(true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [save]);
+  }, [save, detail]);
 
   const x1 = detail?.hoSo.tables.XML1?.[0];
   const allLines = useMemo(() => [...(detail?.hoSo.tables.XML3 || []), ...(detail?.hoSo.tables.XML2 || [])], [detail]);
@@ -261,7 +331,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   }));
 
   return (
-    <Box style={{ display: 'flex', gap: 4, minWidth: 1250, height: 'calc(100vh - 150px)', minHeight: 560 }}>
+    <Box style={{ display: 'flex', gap: 4, minWidth: 1250, height: 'calc(100dvh - var(--app-shell-header-offset, 0px) - 40px)', minHeight: 560 }}>
       <WsGroup title="Danh sách BN chờ duyệt BV01" style={{ width: 480, flex: 'none' }} bodyStyle={{ display: 'flex', flexDirection: 'column', gap: 4, padding: 4 }}>
         <div style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           Từ <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /> đến <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
@@ -316,13 +386,26 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
           </Text>
         ) : (
           <>
-            <div style={{ position: 'relative', height: 108, fontSize: 12, borderBottom: '1px solid #9db4d6' }}>
-              {SUMMARY.map((g, i) => (
-                <div key={g.label} style={{ position: 'absolute', left: 8 + Math.floor(i / 3) * 165, top: 5 + (i % 3) * 19 }}>
-                  {g.label}: <b>{money(groupSum(g))}</b>
-                </div>
-              ))}
-              <div style={{ position: 'absolute', left: 510, top: 5, lineHeight: '19px' }}>
+            <div style={{ fontSize: 12, borderBottom: '1px solid #9db4d6', padding: '5px 8px 6px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 24, rowGap: 4, alignItems: 'flex-start' }}>
+              {/* 9 nhóm chi phí: 3 cột × 3 dòng như WinSoft; cột tự giãn theo số tiền nên không đè nhau */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateRows: 'repeat(3, 19px)',
+                  gridAutoFlow: 'column',
+                  gridAutoColumns: 'max-content',
+                  columnGap: 18,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {SUMMARY.map((g) => (
+                  <div key={g.label}>
+                    {g.label}: <b>{money(groupSum(g))}</b>
+                  </div>
+                ))}
+              </div>
+              <div style={{ lineHeight: '19px', whiteSpace: 'nowrap' }}>
                 T.Tiền / BH: <b>{money(x1?.T_TONGCHI_BV)}</b> / <b>{money(x1?.T_TONGCHI_BH)}</b>
                 <br />
                 BHYT ({detail.share?.mucHuong ?? '?'}%): <b>{money(x1?.T_BHTT)}</b>
@@ -330,31 +413,26 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
                 BN cùng chi trả / tự trả: <b>{money(x1?.T_BNCCT)}</b> / <b>{money(x1?.T_BNTT)}</b>
                 {detail.share?.phuThu ? ` · phụ thu ${money(detail.share.phuThu)}` : ''}
               </div>
-              <div style={{ position: 'absolute', left: 8, top: 78, display: 'flex', gap: 2 }}>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 2, marginTop: 6 }}>
                 <button type="button" style={BTN} onClick={next}>
                   Tiếp
                 </button>
                 <button type="button" style={BTN} onClick={() => void save()} disabled={!!busy || st === 'submitted'}>
                   F3 - Lưu
                 </button>
-                <Tooltip label="Sửa từng dòng chi phí: làm ở bước sau (hiện sửa tại màn khám / chỉ định)">
-                  <button type="button" style={{ ...BTN, color: '#888' }} disabled>
-                    F4 - Sửa
-                  </button>
-                </Tooltip>
+                <button type="button" style={BTN} onClick={() => setEditing(true)} disabled={!!busy}>
+                  F4 - Sửa
+                </button>
                 <button type="button" style={BTN} onClick={() => void cancel()} disabled={st !== 'ready'}>
                   Hủy
                 </button>
-                <Tooltip label="In toa / phiếu chỉ định: dùng nút in ở màn khám">
-                  <button type="button" style={{ ...BTN, color: '#888' }} disabled>
-                    In T.Thuốc
-                  </button>
-                </Tooltip>
-                <Tooltip label="In toa / phiếu chỉ định: dùng nút in ở màn khám">
-                  <button type="button" style={{ ...BTN, color: '#888' }} disabled>
-                    In CĐ
-                  </button>
-                </Tooltip>
+                <button type="button" style={BTN} onClick={() => void printToa()}>
+                  In T.Thuốc
+                </button>
+                <button type="button" style={BTN} onClick={() => void printCd()}>
+                  In CĐ
+                </button>
                 <button type="button" style={BTN} onClick={printBv}>
                   In BV
                 </button>
@@ -439,6 +517,19 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
           </>
         )}
       </WsGroup>
+      {detail && sel ? (
+        <Bv01EditModal
+          opened={editing}
+          charges={detail.bundle.charges}
+          locked={st === 'submitted'}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            if (st === 'ready') showNotification({ color: 'yellow', message: 'Hồ sơ đã lưu BV01 — bấm F3 - Lưu để cập nhật BV01 theo chi phí mới' });
+            void open(sel);
+          }}
+        />
+      ) : null}
     </Box>
   );
 }

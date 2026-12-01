@@ -7,7 +7,8 @@ import type {
   Patient,
   ServiceRequest,
 } from '@medplum/fhirtypes';
-import { ensureBhytCoverage, stubThongTuyen, type BhytCardInput, type ThongTuyenStub } from './bhyt';
+import { ensureBhytCoverage, recordCardCheck, type BhytCardInput, type ThongTuyenStub } from './bhyt';
+import { DMDC_DOITUONG_KCB_SYSTEM, DMDC_LOAI_KCB_SYSTEM } from './bhyt-dmdc';
 import { stubCheckIn130 } from './bhyt-claim';
 import { examServiceByCode, EXAM_SERVICE_SYSTEM } from './exam-services';
 import { CCCD_SYSTEM, DOI_TUONG_SYSTEM, type ActiveSite } from './site';
@@ -117,7 +118,7 @@ export async function receivePatient(
   let thongTuyen: ThongTuyenStub | undefined;
   if (input.doiTuong === '1' && input.bhyt) {
     coverage = await ensureBhytCoverage(medplum, input.site, patient, input.bhyt);
-    thongTuyen = await stubThongTuyen(medplum, input.site, patientRef, coverage);
+    thongTuyen = await recordCardCheck(medplum, input.site, patientRef, coverage, input.bhyt);
   }
 
   const exam = examServiceByCode(input.examServiceCode);
@@ -215,15 +216,24 @@ export async function receivePatient(
           text: exam.label,
         }
       : undefined,
-    hospitalization:
-      thongTuyen?.ketQua === 'dung-tuyen'
-        ? {
-            admitSource: {
-              coding: [{ code: 'dung-tuyen', display: 'Đúng tuyến (stub)' }],
-              text: 'Đúng tuyến (stub thông tuyến)',
-            },
-          }
-        : undefined,
+    hospitalization: thongTuyen
+      ? {
+          // coding[0]: đúng/trái tuyến (tính mức hưởng) · coding[1]: MA_DOITUONG_KCB (XML 130) · coding[2]: MA_LOAI_KCB
+          admitSource: {
+            coding: [
+              {
+                code: thongTuyen.ketQua,
+                display: thongTuyen.ketQua === 'trai-tuyen' ? 'Trái tuyến' : 'Đúng tuyến / thông tuyến',
+              },
+              ...(input.bhyt?.maDoiTuongKcb
+                ? [{ system: DMDC_DOITUONG_KCB_SYSTEM, code: input.bhyt.maDoiTuongKcb, display: input.bhyt.maDoiTuongKcbText }]
+                : []),
+              { system: DMDC_LOAI_KCB_SYSTEM, code: input.bhyt?.maLoaiKcb || '01' },
+            ],
+            text: thongTuyen.message,
+          },
+        }
+      : undefined,
     meta: {
       ...siteMeta(input.site),
     },

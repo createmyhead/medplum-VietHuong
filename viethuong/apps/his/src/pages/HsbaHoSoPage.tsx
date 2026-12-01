@@ -442,7 +442,7 @@ export function HsbaHoSoPage(): React.JSX.Element {
         </div>
       </WsGroup>
 
-      <Box style={{ display: 'flex', height: 'calc(100vh - 300px)', minHeight: 460 }}>
+      <Box style={{ display: 'flex', height: 'calc(100dvh - var(--app-shell-header-offset, 0px) - 192px)', minHeight: 460 }}>
         <WsGroup
           title="Lịch sử KCB"
           style={{ width: 237, flex: 'none' }}

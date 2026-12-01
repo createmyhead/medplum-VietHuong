@@ -23,6 +23,14 @@ import { WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { useStaffRole } from '../hooks/useStaffRole';
 import {
+  clearDmdcCache,
+  dmdcFromWinsoft,
+  DMDC_DOITUONG_KCB_SYSTEM,
+  DMDC_FORM_CHECKCARD_SYSTEM,
+  DMDC_LOAI_KCB_SYSTEM,
+  saveDmdc,
+} from '../lib/bhyt-dmdc';
+import {
   catalogItemProblems,
   fetchWinsoftCatalog,
   loadCatalog,
@@ -41,7 +49,7 @@ import { legacyCatalog } from '../lib/legacy-api';
  * Dữ liệu DV / thuốc lưu trên HIS mới (nhập từ WinSoft của đúng cơ sở, sửa được). Tham chiếu khác xem từ WinSoft.
  */
 
-type Tab = 'dv' | 'thuoc' | 'nhom' | 'tyle' | 'dungtuyen' | 'quyenloi' | 'kcbbd' | 'chiphi';
+type Tab = 'dv' | 'thuoc' | 'nhom' | 'tyle' | 'dungtuyen' | 'doituongkcb' | 'quyenloi' | 'kcbbd' | 'chiphi';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'dv', label: 'DV kỹ thuật / Khám BHYT' },
@@ -49,6 +57,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'nhom', label: 'Nhóm chi phí BHYT' },
   { key: 'tyle', label: 'Tỷ lệ thẻ BHYT' },
   { key: 'dungtuyen', label: 'Đúng tuyến' },
+  { key: 'doituongkcb', label: 'Đối tượng KCB (DMDC)' },
   { key: 'quyenloi', label: 'Quyền lợi' },
   { key: 'kcbbd', label: 'Nơi ĐK KCB BĐ' },
   { key: 'chiphi', label: 'Mức chi phí BHYT trả' },
@@ -99,7 +108,20 @@ const THUOC_COLS: WsColumn<ItemRow>[] = [
   { field: 'problems', caption: 'Thiếu cho XML 130', width: 260, render: (r) => <span style={{ color: '#c00' }}>{r.problems}</span> },
 ];
 
-const REF_COLS: Record<'dungtuyen' | 'quyenloi' | 'kcbbd' | 'chiphi', WsColumn<Record<string, unknown>>[]> = {
+type RefTab = 'dungtuyen' | 'doituongkcb' | 'quyenloi' | 'kcbbd' | 'chiphi';
+const REF_KEY: Record<RefTab, string> = {
+  dungtuyen: 'dungTuyen',
+  doituongkcb: 'doiTuongKcb',
+  quyenloi: 'quyenLoi',
+  kcbbd: 'kcbbd',
+  chiphi: 'chiPhiBhytTra',
+};
+const REF_COLS: Record<RefTab, WsColumn<Record<string, unknown>>[]> = {
+  doituongkcb: [
+    { field: 'Ma', caption: 'Mã', width: 60 },
+    { field: 'Ma_Cha', caption: 'Nhóm', width: 50, align: 'center' },
+    { field: 'DienGiai', caption: 'Diễn giải (MA_DOITUONG_KCB)', width: 700 },
+  ],
   dungtuyen: [
     { field: 'RowID', caption: 'ID', width: 50 },
     { field: 'Content', caption: 'Tên - nội dung diễn giải', width: 420 },
@@ -171,7 +193,7 @@ export function DanhMucBhytPage(): React.JSX.Element {
   }, [reload]);
 
   useEffect(() => {
-    if (!['dungtuyen', 'quyenloi', 'kcbbd', 'chiphi'].includes(tab) || ref || !site?.cskcbCode) return;
+    if (!(tab in REF_KEY) || ref || !site?.cskcbCode) return;
     legacyCatalog('bhyt-ref', site.cskcbCode)
       .then((r) => {
         if (!r.ok) throw new Error(r.error || 'Không đọc được WinSoft');
@@ -179,6 +201,24 @@ export function DanhMucBhytPage(): React.JSX.Element {
       })
       .catch((e: Error) => setRefErr(e.message));
   }, [tab, ref, site?.cskcbCode]);
+
+  const saveDmdcToHis = async (): Promise<void> => {
+    const r = ref as Record<string, Record<string, unknown>[]> | undefined;
+    const dt = dmdcFromWinsoft(r?.doiTuongKcb);
+    if (!dt.length) {
+      showNotification({ color: 'red', message: 'WinSoft không có bảng DMDC_DOITUONG_KCB (hoặc rỗng)' });
+      return;
+    }
+    try {
+      await saveDmdc(medplum, DMDC_DOITUONG_KCB_SYSTEM, dt);
+      await saveDmdc(medplum, DMDC_LOAI_KCB_SYSTEM, dmdcFromWinsoft(r?.loaiKcb));
+      await saveDmdc(medplum, DMDC_FORM_CHECKCARD_SYSTEM, dmdcFromWinsoft(r?.hinhThucKtThe, 'Content'));
+      clearDmdcCache();
+      showNotification({ color: 'teal', message: `Đã lưu ${dt.length} mã đối tượng KCB vào HIS` });
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
 
   const rows = useMemo((): ItemRow[] => {
     const kinds: BhytCatalogKind[] = tab === 'dv' ? ['kham', 'dvkt'] : ['thuoc', 'vtyt'];
@@ -253,7 +293,7 @@ export function DanhMucBhytPage(): React.JSX.Element {
   };
 
   const set = <K extends keyof BhytCatalogItem>(k: K, v: BhytCatalogItem[K]): void => setEdit((e) => (e ? { ...e, [k]: v } : e));
-  const isRef = tab === 'dungtuyen' || tab === 'quyenloi' || tab === 'kcbbd' || tab === 'chiphi';
+  const isRef = tab in REF_KEY;
 
   return (
     <Box style={{ minWidth: 1100 }}>
@@ -264,7 +304,7 @@ export function DanhMucBhytPage(): React.JSX.Element {
             {stats.dv} DV · {stats.thuoc} thuốc/VTYT · {stats.p ? `${stats.p} mục thiếu thông tin XML 130` : 'đủ thông tin'}
           </Text>
         }
-        bodyStyle={{ padding: 0, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 170px)', minHeight: 520 }}
+        bodyStyle={{ padding: 0, display: 'flex', flexDirection: 'column', height: 'calc(100dvh - var(--app-shell-header-offset, 0px) - 64px)', minHeight: 520 }}
       >
         <Box style={{ display: 'flex', flexWrap: 'wrap', background: '#dbe6f5', borderBottom: '1px solid #9db4d6' }}>
           {TABS.map((t) => (
@@ -367,8 +407,8 @@ export function DanhMucBhytPage(): React.JSX.Element {
               </Alert>
             ) : (
               <WsGrid
-                columns={REF_COLS[tab]}
-                rows={(ref?.[tab === 'dungtuyen' ? 'dungTuyen' : tab === 'quyenloi' ? 'quyenLoi' : tab === 'kcbbd' ? 'kcbbd' : 'chiPhiBhytTra'] as Record<string, unknown>[]) || []}
+                columns={REF_COLS[tab as RefTab]}
+                rows={(ref?.[REF_KEY[tab as RefTab]] as Record<string, unknown>[]) || []}
                 height="100%"
                 emptyText={ref ? 'Không có dữ liệu' : 'Đang đọc từ WinSoft...'}
               />
@@ -380,9 +420,17 @@ export function DanhMucBhytPage(): React.JSX.Element {
             Bảng tỷ lệ thẻ lấy từ RateBHYT của WinSoft (đã đóng gói trong hệ thống, dùng để tính mức hưởng).
           </Text>
         ) : isRef ? (
-          <Text size="xs" c="dimmed" p={6}>
-            Xem trực tiếp từ WinSoft của cơ sở (chỉ đọc). Sửa vẫn làm trên WinSoft.
-          </Text>
+          <Group gap="xs" p={6} justify="space-between">
+            <Text size="xs" c="dimmed">
+              Xem trực tiếp từ WinSoft của cơ sở (chỉ đọc). Sửa vẫn làm trên WinSoft.
+              {tab === 'doituongkcb' ? ' Tiếp đón BHYT dùng danh mục này để chọn MA_DOITUONG_KCB.' : ''}
+            </Text>
+            {tab === 'doituongkcb' ? (
+              <Button size="compact-xs" onClick={() => void saveDmdcToHis()} disabled={!ref}>
+                Lưu DMDC vào HIS
+              </Button>
+            ) : null}
+          </Group>
         ) : null}
       </WsGroup>
 

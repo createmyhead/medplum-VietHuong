@@ -67,10 +67,26 @@ export async function bhytRefCatalogs(pool) {
       .query('SELECT RowID, KCBBDCode, KCBBDName, ProvincialIDBHYT, TT, Hospital_Rank, Hospital_Route, Hospital_Address, Note, CV FROM KCBBD ORDER BY ProvincialIDBHYT, KCBBDCode'),
     pool.request().query('SELECT RowID, BHYTUnderPrice, BHYTOnPrice FROM BHYTParameters ORDER BY RowID'),
   ]);
+  // Danh mục dùng chung BYT (DMDC) — bảng có thể chưa có ở bản WinSoft cũ → trả mảng rỗng
+  const opt = async (q) => {
+    try {
+      return (await pool.request().query(q)).recordset;
+    } catch {
+      return [];
+    }
+  };
+  const [doiTuongKcb, loaiKcb, hinhThucKtThe] = await Promise.all([
+    opt('SELECT Ma, DienGiai, Ma_Cha, STT FROM DMDC_DOITUONG_KCB WHERE ISNULL(Hide,0)=0 ORDER BY STT, Ma'),
+    opt('SELECT Ma, DienGiai, STT FROM DMDC_LOAIHINH_KCB ORDER BY STT, Ma'),
+    opt('SELECT Ma, Content FROM DMDC_Form_CheckCard WHERE ISNULL(Hide,0)=0 ORDER BY Ma'),
+  ]);
   return {
     dungTuyen: dungTuyen.recordset,
     quyenLoi: quyenLoi.recordset,
     kcbbd: kcbbd.recordset,
     chiPhiBhytTra: params.recordset,
+    doiTuongKcb,
+    loaiKcb,
+    hinhThucKtThe,
   };
 }

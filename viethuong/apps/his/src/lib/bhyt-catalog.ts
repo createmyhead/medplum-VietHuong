@@ -272,11 +272,11 @@ export function activeCatalogItems(): BhytCatalogItem[] {
 export function chargeSnapshotExtension(code?: string): Extension[] | undefined {
   const it = activeCatalogItem(code);
   if (!it) return undefined;
-  const { kind, maBhyt, tenBhyt, maNhom, tyLeTt, priceBhyt, priceVp, unit, hamLuong, duongDung, dangBaoChe, soDangKy, ttThau } = it;
+  const { kind, maBhyt, tenBhyt, maNhom, tyLeTt, priceBhyt, priceVp, unit, hamLuong, duongDung, dangBaoChe, soDangKy, ttThau, nonBhyt } = it;
   return [
     {
       url: BHYT_SNAPSHOT_EXT,
-      valueString: JSON.stringify({ code: it.code, kind, maBhyt, tenBhyt, maNhom, tyLeTt, priceBhyt, priceVp, unit, hamLuong, duongDung, dangBaoChe, soDangKy, ttThau }),
+      valueString: JSON.stringify({ code: it.code, kind, maBhyt, tenBhyt, maNhom, tyLeTt, priceBhyt, priceVp, unit, hamLuong, duongDung, dangBaoChe, soDangKy, ttThau, ...(nonBhyt ? { nonBhyt } : {}) }),
     },
   ];
 }

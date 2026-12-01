@@ -6,6 +6,7 @@ import type {
   Patient,
   Reference,
 } from '@medplum/fhirtypes';
+import { checkBhytCard } from './bhyt-card-check';
 import type { ActiveSite } from './site';
 import { siteMeta } from './site-meta';
 
@@ -16,6 +17,13 @@ export type BhytCardInput = {
   maDkbd?: string;
   validFrom?: string;
   validTo?: string;
+  /** MA_DOITUONG_KCB (DMDC) do tiếp đón chọn */
+  maDoiTuongKcb?: string;
+  maDoiTuongKcbText?: string;
+  /** Trái tuyến (mã đối tượng thuộc nhóm 3) */
+  traiTuyen?: boolean;
+  /** MA_LOAI_KCB — mặc định 01 khám bệnh */
+  maLoaiKcb?: string;
 };
 
 export type ThongTuyenStub = {
@@ -78,25 +86,40 @@ export async function ensureBhytCoverage(
 }
 
 /**
- * Stub thông tuyến — always returns "đúng tuyến" until bot/cổng BHXH is wired.
+ * Lưu kết quả kiểm tra thẻ tại tiếp đón (CoverageEligibilityRequest/Response).
+ * Kiểm tra cục bộ: định dạng mã thẻ, mã đầu thẻ, hạn thẻ, nơi ĐKBĐ (lib/bhyt-card-check). Tra cứu cổng BHXH: bước API sau.
  */
-export async function stubThongTuyen(
+export async function recordCardCheck(
   medplum: MedplumClient,
   site: ActiveSite,
   patientRef: Reference<Patient>,
-  coverage: Coverage
+  coverage: Coverage,
+  card: BhytCardInput
 ): Promise<ThongTuyenStub> {
+  const check = checkBhytCard({
+    maThe: card.maThe,
+    maDkbd: card.maDkbd,
+    gtTu: card.validFrom,
+    gtDen: card.validTo,
+    maCskcb: site.cskcbCode,
+  });
+  const rate = card.traiTuyen ? check.rateFalse : check.rateTrue;
+  const tuyen = card.traiTuyen ? 'Trái tuyến' : check.dungNoiDkbd ? 'Đúng tuyến (ĐKBĐ tại cơ sở)' : 'Thông tuyến';
+  const problems = check.issues.filter((i) => i.level !== 'info').map((i) => i.message);
+  const message =
+    `${tuyen} · đối tượng ${card.maDoiTuongKcb || '?'} · mức hưởng ${rate ?? '?'}%` +
+    (problems.length ? ` · ${problems.join('; ')}` : '') +
+    ' · kiểm tra tại cơ sở (chưa tra cổng BHXH)';
   const request = await medplum.createResource<CoverageEligibilityRequest>({
     resourceType: 'CoverageEligibilityRequest',
     status: 'active',
     purpose: ['validation'],
     patient: patientRef,
     created: new Date().toISOString(),
-    insurer: { display: 'BHXH Việt Nam (stub)' },
+    insurer: { display: 'BHXH Việt Nam' },
     insurance: [{ coverage: { reference: `Coverage/${coverage.id}` } }],
     meta: siteMeta(site),
   });
-
   const response = await medplum.createResource<CoverageEligibilityResponse>({
     resourceType: 'CoverageEligibilityResponse',
     status: 'active',
@@ -104,28 +127,25 @@ export async function stubThongTuyen(
     patient: patientRef,
     created: new Date().toISOString(),
     request: { reference: `CoverageEligibilityRequest/${request.id}` },
-    insurer: { display: 'BHXH Việt Nam (stub)' },
-    outcome: 'complete',
-    disposition:
-      'STUB thông tuyến: giả định đúng tuyến / thẻ còn hạn. Chưa gọi cổng BHXH.',
+    insurer: { display: 'BHXH Việt Nam' },
+    outcome: check.ok ? 'complete' : 'error',
+    disposition: message,
     insurance: [
       {
         coverage: { reference: `Coverage/${coverage.id}` },
-        inforce: true,
+        inforce: check.ok,
         item: [
           {
             category: { text: 'KCB ngoại trú' },
-            benefit: [{ type: { text: 'Mức hưởng' }, allowedString: '80% (stub)' }],
+            benefit: [{ type: { text: 'Mức hưởng' }, allowedString: rate != null ? `${rate}%` : 'chưa xác định' }],
           },
         ],
       },
     ],
+    error: check.issues
+      .filter((i) => i.level === 'error')
+      .map((i) => ({ code: { coding: [{ code: i.field }], text: i.message } })),
     meta: siteMeta(site),
   });
-
-  return {
-    ketQua: 'dung-tuyen',
-    message: response.disposition || 'Stub đúng tuyến',
-    response,
-  };
+  return { ketQua: card.traiTuyen ? 'trai-tuyen' : 'dung-tuyen', message, response };
 }

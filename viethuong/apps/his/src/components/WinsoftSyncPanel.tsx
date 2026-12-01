@@ -219,6 +219,10 @@ export function WinsoftSyncPanel(props: {
       {offer && !offer.ok ? (
         <Alert color="red" title="Dịch vụ sync không kết nối được server này">
           <Code block>{offer.error}</Code>
+          <Text size="xs" mt={4}>
+            Kiểm tra: VPN đã bật, host/port đúng, SQL Server bật TCP/IP, user chỉ đọc có quyền xem CSDL. Sửa kết nối rồi bấm
+            &quot;Kiểm tra kết nối&quot; lại.
+          </Text>
         </Alert>
       ) : null}
       {offer?.ok ? (
@@ -226,6 +230,10 @@ export function WinsoftSyncPanel(props: {
           <Stack gap="xs">
             <Text fw={600}>
               Kết nối OK. Sync CSDL của server {source.host ? `${source.host}:${source.port || 1433}` : `WinSoft đã lưu của cơ sở ${site}`} về máy dev?
+            </Text>
+            <Text size="xs" c="dimmed">
+              Server <b>{offer.serverName || '?'}</b> · SQL Server {offer.version || '?'} · đăng nhập <b>{offer.user || '?'}</b>
+              {offer.ms != null ? ` · phản hồi ${offer.ms} ms` : ''} · {(offer.databases ?? []).length} CSDL thấy được
             </Text>
             <Text size="sm" c="dimmed">
               {offer.existing
@@ -239,7 +247,8 @@ export function WinsoftSyncPanel(props: {
                 .map((d) => (
                   <Checkbox
                     key={d.name}
-                    label={`${d.name} (${d.sizeMb?.toLocaleString('vi-VN') ?? '?'} MB)`}
+                    label={`${d.name} (${d.sizeMb?.toLocaleString('vi-VN') ?? '?'} MB${d.state && d.state !== 'ONLINE' ? ` · ${d.state}` : ''})`}
+                    disabled={!!d.state && d.state !== 'ONLINE'}
                     checked={dbs.includes(d.name)}
                     onChange={(e) =>
                       setDbs((x) => (e.currentTarget.checked ? [...x, d.name] : x.filter((y) => y !== d.name)))

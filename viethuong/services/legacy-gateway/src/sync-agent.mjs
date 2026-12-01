@@ -340,10 +340,17 @@ async function testSource(src) {
     const r = await pool
       .request()
       .query(
-        "SELECT name, CAST(SUM(mf.size) * 8 / 1024 AS int) AS sizeMb FROM sys.databases d LEFT JOIN sys.master_files mf ON mf.database_id = d.database_id WHERE d.database_id > 4 GROUP BY name ORDER BY name"
+        "SELECT d.name AS name, CAST(SUM(CAST(mf.size AS bigint)) * 8 / 1024 AS int) AS sizeMb, d.state_desc AS state FROM sys.databases d LEFT JOIN sys.master_files mf ON mf.database_id = d.database_id WHERE d.database_id > 4 GROUP BY d.name, d.state_desc ORDER BY d.name"
       );
-    const who = await pool.request().query('SELECT SYSTEM_USER AS u, @@SERVERNAME AS s');
-    return { databases: r.recordset, user: who.recordset[0]?.u, serverName: who.recordset[0]?.s };
+    const who = await pool
+      .request()
+      .query("SELECT SYSTEM_USER AS u, @@SERVERNAME AS s, CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(64)) AS v");
+    return {
+      databases: r.recordset,
+      user: who.recordset[0]?.u,
+      serverName: who.recordset[0]?.s,
+      version: who.recordset[0]?.v,
+    };
   } finally {
     await pool.close().catch(() => {});
   }
@@ -679,7 +686,9 @@ export function createServer() {
         const src = resolveSource(tb);
         if (src.error) return reply(400, { ok: false, error: src.error });
         try {
+          const t0 = Date.now();
           const r = await testSource(src);
+          r.ms = Date.now() - t0;
           const sid = serverId(src.host, src.port);
           const reg = loadRegistry();
           return reply(200, { ok: true, ...r, serverId: sid, existing: reg.servers[sid] ? publicServer(reg.servers[sid], reg) : null });

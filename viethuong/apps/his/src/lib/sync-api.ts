@@ -110,7 +110,9 @@ export function syncTest(src: SyncSource): Promise<{
   serverId?: string;
   serverName?: string;
   user?: string;
-  databases?: { name: string; sizeMb: number }[];
+  version?: string;
+  ms?: number;
+  databases?: { name: string; sizeMb: number; state?: string }[];
   existing?: SyncServer | null;
 }> {
   return req('POST', '/sync/test', src);

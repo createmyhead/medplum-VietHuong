@@ -287,6 +287,9 @@ export async function legacyBv01List(
   conn: Partial<LegacyConnInput> & {
     cskcbCode?: string;
     date?: string;
+    /** yyyy-MM-dd — khoảng ngày (ưu tiên hơn `date`) */
+    from?: string;
+    to?: string;
     phase?: 'cho' | 'luu' | 'gui' | 'all';
   }
 ): Promise<{ ok: boolean; rows?: LegacyBv01Row[]; phase?: string; ms?: number; error?: string }> {
@@ -303,6 +306,20 @@ export async function legacyBv01Detail(
   error?: string;
 }> {
   return req('POST', '/legacy/bv01/detail', conn);
+}
+
+/** Hồ sơ XML 130 WinSoft (SP p_130_xml1…15) của 1 MA_LK — bảng → dòng như QĐ 130. */
+export async function legacyBv01Xml130(
+  conn: Partial<LegacyConnInput> & { cskcbCode?: string; maLk: string; date?: string }
+): Promise<{
+  ok: boolean;
+  maLk?: string;
+  tables?: Record<string, Record<string, unknown>[] | string>;
+  sendFile?: number | null;
+  empty?: boolean;
+  error?: string;
+}> {
+  return req('POST', '/legacy/bv01/xml130', conn);
 }
 
 export async function legacyPatientsSearch(

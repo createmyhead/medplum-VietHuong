@@ -10,6 +10,7 @@ import { SiteSwitcher } from './components/SiteSwitcher';
 import { StaffSignInForm } from './components/StaffSignInForm';
 import { WinSoftRibbon } from './components/WinSoftRibbon';
 import { PostLoginSyncPrompt } from './components/PostLoginSyncPrompt';
+import { SyncJobIndicator } from './components/SyncJobIndicator';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
 import { setCoreAccessTokenProvider } from './lib/core-api';
@@ -195,6 +196,7 @@ function AppShellLayout(): React.JSX.Element {
         <WinSoftRibbon />
         </div>
         <PostLoginSyncPrompt />
+        <SyncJobIndicator />
       </AppShell.Header>
 
       <AppShell.Main>

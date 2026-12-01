@@ -18,6 +18,7 @@ import { bhytItems, bhytRefCatalogs, bhytServices } from './winsoft-catalog.mjs'
 import {
   bv01Detail,
   bv01List,
+  bv01Xml130,
   deptStatsToday,
   listDepartments,
   listEmployees,
@@ -505,7 +506,7 @@ const server = http.createServer(async (req, res) => {
       const started = Date.now();
       try {
         const result = await withPool(built.config, async (pool) =>
-          bv01List(pool, { date: body.date, phase: body.phase })
+          bv01List(pool, { date: body.date, from: body.from, to: body.to, phase: body.phase })
         );
         console.log(
           `[legacy] bv01-list ok user=${caller.email || '?'} phase=${result.phase} rows=${result.rows?.length ?? 0} ms=${Date.now() - started}`
@@ -524,6 +525,23 @@ const server = http.createServer(async (req, res) => {
           ms: Date.now() - started,
           meta: built.meta,
         });
+      }
+    }
+
+    /** BHYT Kiểm duyệt BV01 — hồ sơ XML 130 WinSoft (p_130_xml1…15, chỉ đọc). */
+    if (req.method === 'POST' && pathName === '/legacy/bv01/xml130') {
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
+      const started = Date.now();
+      try {
+        const result = await withPool(built.config, async (pool) => bv01Xml130(pool, { maLk: body.maLk, date: body.date }));
+        if (result.error) return reply(400, { ok: false, error: result.error });
+        console.log(`[legacy] bv01-xml130 ok user=${caller.email || '?'} site=${built.meta?.cskcbCode} tables=${Object.keys(result.tables).length} ms=${Date.now() - started}`);
+        return reply(200, { ok: true, ms: Date.now() - started, ...result });
+      } catch (err) {
+        console.warn(`[legacy] bv01-xml130 fail: ${err.message}`);
+        return reply(502, { ok: false, error: err.message || String(err), ms: Date.now() - started });
       }
     }
 

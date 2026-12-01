@@ -30,6 +30,8 @@ import {
 } from '../lib/bhyt-claim';
 import { computeBhytShare, type BhytShare } from '../lib/bhyt-share';
 import { renderBv01Html } from '../lib/bv01-print';
+import { legacyBv01List, legacyBv01Xml130, type LegacyBv01Row } from '../lib/legacy-api';
+import { getLegacyConnForRequest } from '../lib/legacy-session';
 
 /**
  * WinSoft frmConfirmReportBV01_GDBH_130 — BH | Kiểm Duyệt BV01 (hồ sơ BHYT trên HIS mới).
@@ -41,8 +43,19 @@ import { renderBv01Html } from '../lib/bv01-print';
  */
 
 type Phase = 'cho' | 'luu' | 'gui' | 'all';
-type Item = { encounter: Encounter; maLk: string; claim?: Claim; status: BhytClaimStatus };
-type Detail = { bundle: BangKeBundle; hoSo: Qd130HoSo; issues: Qd130Issue[]; share?: BhytShare };
+type Source = 'ws' | 'his';
+type Item = {
+  maLk: string;
+  hoTen: string;
+  ngay?: string;
+  status: BhytClaimStatus;
+  /** HIS mới */
+  encounter?: Encounter;
+  claim?: Claim;
+  /** WinSoft DB (PatientReceive / ReportBHYT) */
+  ws?: LegacyBv01Row;
+};
+type Detail = { bundle?: BangKeBundle; hoSo: Qd130HoSo; issues: Qd130Issue[]; share?: BhytShare; note?: string };
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 const iso = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -126,6 +139,8 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   const [from, setFrom] = useState(iso(new Date()));
   const [to, setTo] = useState(iso(new Date()));
   const [phase, setPhase] = useState<Phase>('cho');
+  /** Như WinSoft: mặc định đọc CSDL WinSoft của cơ sở (bản sao dev hoặc server); "HIS mới" = lượt khám trên HIS */
+  const [source, setSource] = useState<Source>('ws');
   const [items, setItems] = useState<Item[]>([]);
   const [sel, setSel] = useState<Item>();
   const [detail, setDetail] = useState<Detail>();
@@ -137,13 +152,37 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
     if (!site) return;
     setBusy('Đang tải...');
     try {
+      if (source === 'ws') {
+        const r = await legacyBv01List({ ...getLegacyConnForRequest(site.cskcbCode), cskcbCode: site.cskcbCode, from, to, phase });
+        if (!r.ok) throw new Error(r.error || 'Không đọc được WinSoft');
+        const list: Item[] = (r.rows || []).map((w) => ({
+          maLk: String(w.maLk || w.patientReceiveId || ''),
+          hoTen: w.patientName || '',
+          ngay: w.createDate,
+          status: w.sendFile ? 'submitted' : w.confirmBv01 ? 'ready' : 'draft',
+          ws: w,
+        }));
+        setItems(list);
+        if (!list.some((i) => i.maLk === sel?.maLk)) {
+          setSel(undefined);
+          setDetail(undefined);
+        }
+        return;
+      }
       const [encs, claims] = await Promise.all([listBhytEncountersBetween(medplum, site, from, to), claimsByMaLk(medplum, site)]);
       const list: Item[] = encs
         .filter((e) => e.status === 'finished' || e.status === 'in-progress')
         .map((e) => {
           const maLk = maLkFromEncounter(e);
           const claim = claims.get(maLk);
-          return { encounter: e, maLk, claim, status: claim ? claimStatusOf(claim) : 'draft' };
+          return {
+            encounter: e,
+            maLk,
+            hoTen: e.subject?.display || '',
+            ngay: e.period?.start,
+            claim,
+            status: claim ? claimStatusOf(claim) : ('draft' as BhytClaimStatus),
+          };
         })
         .filter((i) =>
           phase === 'all' ? true : phase === 'cho' ? ['draft', 'validation-error', 'rejected'].includes(i.status) : phase === 'luu' ? i.status === 'ready' : i.status === 'submitted'
@@ -158,21 +197,46 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
     } finally {
       setBusy(undefined);
     }
-  }, [medplum, site, from, to, phase, sel?.maLk]);
+  }, [medplum, site, from, to, phase, source, sel?.maLk]);
 
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [site, phase]);
+  }, [site, phase, source]);
 
   const open = useCallback(
     async (it: Item): Promise<void> => {
-      if (!site || !it.encounter.id) return;
+      if (!site) return;
       setSel(it);
       setDetail(undefined);
       setBusy('Đang mở hồ sơ...');
       try {
-        const [bundle, mucCard] = await Promise.all([loadBangKe(medplum, it.encounter.id, site), mucHuongForEncounter(medplum, it.encounter)]);
+        if (it.ws) {
+          // Hồ sơ WinSoft: lấy đúng dữ liệu WinSoft xuất XML 130 (SP p_130_xml1…15)
+          const r = await legacyBv01Xml130({
+            ...getLegacyConnForRequest(site.cskcbCode),
+            cskcbCode: site.cskcbCode,
+            maLk: it.maLk,
+            date: it.ws.createDate ? String(it.ws.createDate).slice(0, 10) : undefined,
+          });
+          if (!r.ok) throw new Error(r.error || 'Không đọc được hồ sơ WinSoft');
+          const tables: Qd130HoSo['tables'] = {};
+          for (const [k, v] of Object.entries(r.tables || {})) {
+            if (/^XML\d+$/.test(k) && Array.isArray(v)) (tables as Record<string, Qd130Row[]>)[k] = v as Qd130Row[];
+          }
+          const hoSo: Qd130HoSo = { maLk: it.maLk, tables };
+          setDetail({
+            hoSo,
+            issues: r.empty ? [] : validateQd130HoSo(hoSo),
+            note: r.empty
+              ? 'Hồ sơ chưa lưu BV01 trên WinSoft (chưa có ReportBHYT) — duyệt và F3 - Lưu trên WinSoft để có dữ liệu XML 130.'
+              : `Dữ liệu WinSoft${r.sendFile ? ' (đã gửi giám định)' : ''} — chỉ xem; duyệt / sửa / gửi làm trên WinSoft.`,
+          });
+          return;
+        }
+        if (!it.encounter?.id) return;
+        const enc = it.encounter;
+        const [bundle, mucCard] = await Promise.all([loadBangKe(medplum, enc.id as string, site), mucHuongForEncounter(medplum, enc)]);
         const hoSo = hoSoFromInput(toXmlInput(bundle, site));
         setDetail({
           bundle,
@@ -190,7 +254,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   );
 
   const save = useCallback(async (): Promise<void> => {
-    if (!site || !detail || !sel) return;
+    if (!site || !detail?.bundle || !sel) return;
     const errs = detail.issues.filter((i) => i.level === 'error');
     if (errs.length && !window.confirm(`Hồ sơ còn ${errs.length} lỗi (xem tab Kiểm tra). Vẫn lưu BV01?`)) return;
     setBusy('Đang lưu BV01...');
@@ -231,15 +295,32 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   };
 
   const encRef = (): { encounter: string; _compartment?: string; _count: number } => ({
-    encounter: `Encounter/${sel?.encounter.id}`,
+    encounter: `Encounter/${sel?.encounter?.id}`,
     _compartment: site?.organizationId ? `Organization/${site.organizationId}` : undefined,
     _count: 100,
   });
   const doctorName = (): string | undefined =>
-    sel?.encounter.participant?.find((p) => p.individual?.display)?.individual?.display;
+    sel?.encounter?.participant?.find((p) => p.individual?.display)?.individual?.display;
 
   const printToa = async (): Promise<void> => {
-    if (!sel?.encounter.id || !site) return;
+    if (!sel || !site) return;
+    if (!sel.encounter?.id) {
+      // WinSoft: toa từ XML2 (thuốc đã lưu BV01)
+      const rows = detail?.hoSo.tables.XML2 || [];
+      if (!rows.length) {
+        showNotification({ color: 'yellow', message: 'Hồ sơ không có thuốc' });
+        return;
+      }
+      openPrintHtml(
+        renderToaThuocHtml({
+          cskcbName: site.organizationRef.display || 'Việt Hương',
+          patientName: sel.hoTen,
+          at: sel.ngay,
+          lines: rows.map((r) => ({ name: String(r.TEN_THUOC || ''), dose: String(r.LIEU_DUNG || r.CACH_DUNG || ''), qty: Number(r.SO_LUONG) || undefined })),
+        })
+      );
+      return;
+    }
     try {
       const meds = (await medplum.searchResources('MedicationRequest', encRef())).filter(
         (m) => m.status !== 'cancelled' && m.status !== 'entered-in-error'
@@ -251,9 +332,9 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
       openPrintHtml(
         renderToaThuocHtml({
           cskcbName: site.organizationRef.display || 'Việt Hương',
-          patientName: sel.encounter.subject?.display || '',
+          patientName: sel.hoTen,
           doctor: doctorName(),
-          at: sel.encounter.period?.start,
+          at: sel.ngay,
           lines: meds.map((m) => ({
             name: m.medicationCodeableConcept?.text || m.medicationCodeableConcept?.coding?.[0]?.display || '',
             dose: m.dosageInstruction?.[0]?.text,
@@ -267,7 +348,24 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   };
 
   const printCd = async (): Promise<void> => {
-    if (!sel?.encounter.id || !site) return;
+    if (!sel || !site) return;
+    if (!sel.encounter?.id) {
+      // WinSoft: chỉ định CLS / PT-TT từ XML3 (nhóm 1,2,3,8,18)
+      const rows = (detail?.hoSo.tables.XML3 || []).filter((r) => ['1', '2', '3', '8', '18'].includes(String(r.MA_NHOM)));
+      if (!rows.length) {
+        showNotification({ color: 'yellow', message: 'Hồ sơ không có chỉ định CLS' });
+        return;
+      }
+      openPrintHtml(
+        renderChiDinhHtml({
+          cskcbName: site.organizationRef.display || 'Việt Hương',
+          patientName: sel.hoTen,
+          at: sel.ngay,
+          lines: rows.map((r) => ({ category: `Nhóm ${r.MA_NHOM}`, name: String(r.TEN_DICH_VU || ''), price: Number(r.DON_GIA_BV) || undefined })),
+        })
+      );
+      return;
+    }
     try {
       const orders = (await medplum.searchResources('ServiceRequest', encRef())).filter(
         (o) => o.status !== 'revoked' && o.status !== 'entered-in-error'
@@ -280,9 +378,9 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
       openPrintHtml(
         renderChiDinhHtml({
           cskcbName: site.organizationRef.display || 'Việt Hương',
-          patientName: sel.encounter.subject?.display || '',
+          patientName: sel.hoTen,
           doctor: doctorName(),
-          at: sel.encounter.period?.start,
+          at: sel.ngay,
           lines: orders.map((o) => ({
             category: o.category?.[0]?.text,
             name: o.code?.text || o.code?.coding?.[0]?.display || '',
@@ -306,7 +404,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
       if (e.key === 'F3') {
         e.preventDefault();
         void save();
-      } else if (e.key === 'F4' && detail) {
+      } else if (e.key === 'F4' && detail?.bundle) {
         e.preventDefault();
         setEditing(true);
       }
@@ -325,10 +423,11 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
 
   const listRows = items.map((i) => ({
     maLk: i.maLk,
-    hoTen: i.encounter.subject?.display || '',
-    ngay: i.encounter.period?.start ? new Date(i.encounter.period.start).toLocaleDateString('vi-VN') : '',
+    hoTen: i.hoTen,
+    ngay: i.ngay ? new Date(i.ngay).toLocaleDateString('vi-VN') : '',
     trangThai: STATUS_LABEL[i.status],
   }));
+  const readOnly = !detail?.bundle;
 
   return (
     <Box style={{ display: 'flex', gap: 4, minWidth: 1250, height: 'calc(100dvh - var(--app-shell-header-offset, 0px) - 40px)', minHeight: 560 }}>
@@ -338,6 +437,15 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
           <button type="button" style={BTN} onClick={() => void load()}>
             Xem
           </button>
+        </div>
+        <div style={{ fontSize: 12, display: 'flex', gap: 10, alignItems: 'center' }}>
+          <b>Nguồn:</b>
+          <label>
+            <input type="radio" checked={source === 'ws'} onChange={() => setSource('ws')} /> WinSoft DB
+          </label>
+          <label>
+            <input type="radio" checked={source === 'his'} onChange={() => setSource('his')} /> HIS mới
+          </label>
         </div>
         <div style={{ fontSize: 12, display: 'flex', gap: 10 }}>
           {(
@@ -368,7 +476,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
           />
         </Box>
         <Text size="xs" c="dimmed">
-          {items.length} hồ sơ · lượt khám BHYT trên HIS mới.{' '}
+          {items.length} hồ sơ · {source === 'ws' ? 'CSDL WinSoft của cơ sở (chỉ xem)' : 'lượt khám BHYT trên HIS mới'}.{' '}
           <span style={{ color: '#15428b', cursor: 'pointer' }} onClick={() => navigate('/giam-dinh/winsoft')}>
             BV01 WinSoft (xem) →
           </span>
@@ -418,13 +526,13 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
                 <button type="button" style={BTN} onClick={next}>
                   Tiếp
                 </button>
-                <button type="button" style={BTN} onClick={() => void save()} disabled={!!busy || st === 'submitted'}>
+                <button type="button" style={BTN} onClick={() => void save()} disabled={!!busy || readOnly || st === 'submitted'}>
                   F3 - Lưu
                 </button>
-                <button type="button" style={BTN} onClick={() => setEditing(true)} disabled={!!busy}>
+                <button type="button" style={BTN} onClick={() => setEditing(true)} disabled={!!busy || readOnly}>
                   F4 - Sửa
                 </button>
-                <button type="button" style={BTN} onClick={() => void cancel()} disabled={st !== 'ready'}>
+                <button type="button" style={BTN} onClick={() => void cancel()} disabled={readOnly || st !== 'ready'}>
                   Hủy
                 </button>
                 <button type="button" style={BTN} onClick={() => void printToa()}>
@@ -436,9 +544,14 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
                 <button type="button" style={BTN} onClick={printBv}>
                   In BV
                 </button>
-                <button type="button" style={BTN} onClick={() => navigate(`/giam-dinh/xuat-xml?malk=${encodeURIComponent(sel?.maLk || '')}`)} disabled={st !== 'ready'}>
+                <button type="button" style={BTN} onClick={() => navigate(`/giam-dinh/xuat-xml?malk=${encodeURIComponent(sel?.maLk || '')}`)} disabled={readOnly || st !== 'ready'}>
                   Gửi GĐ
                 </button>
+                {detail.note ? (
+                  <Text size="xs" c={detail.hoSo.tables.XML1 ? 'dimmed' : 'orange.8'} ml={8} style={{ alignSelf: 'center' }}>
+                    {detail.note}
+                  </Text>
+                ) : null}
                 {errCount ? (
                   <Text size="xs" c="red" ml={8} style={{ alignSelf: 'center', cursor: 'pointer' }} onClick={() => setTab('check')}>
                     {errCount} lỗi XML 130
@@ -517,7 +630,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
           </>
         )}
       </WsGroup>
-      {detail && sel ? (
+      {detail?.bundle && sel ? (
         <Bv01EditModal
           opened={editing}
           charges={detail.bundle.charges}

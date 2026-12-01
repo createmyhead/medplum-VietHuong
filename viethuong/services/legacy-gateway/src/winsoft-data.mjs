@@ -109,13 +109,21 @@ export async function deptStatsToday(pool) {
  * WinSoft BHYT Kiểm duyệt BV01 — danh sách theo ngày + phase.
  * phase: cho (ConfirmBV01=0) | luu (=1) | gui (ReportBHYT.SendFile=1) | all
  */
-export async function bv01List(pool, { date, phase } = {}) {
+export async function bv01List(pool, { date, from, to, phase } = {}) {
   const day = String(date || '').trim() || null;
+  const isoDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+  const f = isoDay(from);
+  const t = isoDay(to);
   const ph = String(phase || 'cho').toLowerCase();
   const req = pool.request();
-  req.input('topN', sql.Int, Number(process.env.LEGACY_BV01_TOP || 150));
+  req.input('topN', sql.Int, Number(process.env.LEGACY_BV01_TOP || (f && t ? 1000 : 150)));
   let dateFilter = 'CAST(pr.CreateDate AS date) = CAST(GETDATE() AS date)';
-  if (day) {
+  if (f && t) {
+    // Khoảng ngày (như WinSoft: lọc từ ngày – đến ngày)
+    req.input('f', sql.Date, f);
+    req.input('t', sql.Date, t);
+    dateFilter = 'CAST(pr.CreateDate AS date) BETWEEN @f AND @t';
+  } else if (day) {
     req.input('d', sql.Date, day);
     dateFilter = 'CAST(pr.CreateDate AS date) = @d';
   }
@@ -360,4 +368,48 @@ export async function patientReceives(pool, patientCode) {
       ORDER BY pr.CreateDate DESC
     `);
   return { rows: r.recordset || [] };
+}
+
+
+/**
+ * Hồ sơ XML 130 của WinSoft cho 1 MA_LK — gọi đúng SP WinSoft dùng khi xuất XML (p_130_xml1 … p_130_xml15).
+ * Các SP này chỉ SELECT (đã rà trong docs/parity/schema/s2-sql-modules.sql). Dữ liệu lấy từ ReportBHYT
+ * (BV01 đã lưu trên WinSoft); SP lọc theo SendFile nên thử cả 0 (chưa gửi) và 1 (đã gửi).
+ */
+const XML130_SPS = Array.from({ length: 15 }, (_, i) => `p_130_xml${i + 1}`);
+export async function bv01Xml130(pool, { maLk, date }) {
+  const lk = String(maLk || '').trim().replace(/[^A-Za-z0-9_.\-]/g, '').slice(0, 100);
+  if (!lk) return { error: 'Thiếu MA_LK' };
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : new Date().toISOString().slice(0, 10);
+  const run = async (sp, sendFile) => {
+    const r = await pool
+      .request()
+      .input('frDate', sql.Date, d)
+      .input('toDate', sql.Date, d)
+      .input('MA_LK', sql.VarChar(2000), lk)
+      .input('SendFile', sql.Int, sendFile)
+      .input('THANG_QT', sql.Int, 0)
+      .input('NAM_QT', sql.Int, 0)
+      .input('isFor_QT_BHYT', sql.Bit, 0)
+      .execute(sp);
+    return r.recordset || [];
+  };
+  let sendFile = 0;
+  let xml1 = await run('p_130_xml1', 0);
+  if (!xml1.length) {
+    xml1 = await run('p_130_xml1', 1);
+    sendFile = 1;
+  }
+  if (!xml1.length) return { maLk: lk, tables: {}, sendFile: null, empty: true };
+  const tables = { XML1: xml1 };
+  for (const sp of XML130_SPS.slice(1)) {
+    try {
+      const rows = await run(sp, sendFile);
+      if (rows.length) tables[`XML${sp.slice('p_130_xml'.length)}`] = rows;
+    } catch (err) {
+      // Bản WinSoft cũ có thể thiếu SP bảng phụ — bỏ qua bảng đó
+      tables[`_err_XML${sp.slice('p_130_xml'.length)}`] = String(err.message || err);
+    }
+  }
+  return { maLk: lk, tables, sendFile };
 }

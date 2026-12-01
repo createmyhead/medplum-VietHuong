@@ -88,8 +88,11 @@ export function PostLoginSyncPrompt(): React.JSX.Element | null {
   const set = <K extends keyof Form>(k: K, v: Form[K]): void => setForm((f) => (f ? { ...f, [k]: v } : f));
 
   return (
-    <Modal opened onClose={close} title="Sync CSDL WinSoft về máy dev" size="xl">
+    <Modal opened onClose={close} title="Sync CSDL WinSoft về máy dev" size="xl" closeOnClickOutside={false} closeOnEscape={false}>
       <Stack gap="sm">
+        <Text size="xs" c="teal.8">
+          Sync chạy nền — đóng cửa sổ hay chuyển trang không làm dừng; tiến độ hiện ở góc phải dưới màn hình.
+        </Text>
         <Text size="sm" c="dimmed">
           Kết nối server nguồn (cơ sở {offer.cskcbCode}). Chỉ đọc — không ghi gì vào WinSoft. Để trống Host để dùng kết nối đã
           lưu trên server cho cơ sở này.

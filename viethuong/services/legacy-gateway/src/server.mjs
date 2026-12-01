@@ -11,6 +11,7 @@ import {
   winsoftLoginToMedplum,
   isDevCopySite,
   sqlConfigForCskcb,
+  ensureWinsoftStaffPolicyOnStartup,
 } from './winsoft-auth.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytItems, bhytRefCatalogs, bhytServices } from './winsoft-catalog.mjs';
@@ -668,5 +669,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
+  void ensureWinsoftStaffPolicyOnStartup();
   console.log(`viethuong-legacy-gateway L1 on :${port} (auth ${AUTH_OPTIONAL ? 'optional' : 'required'})`);
 });

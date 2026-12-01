@@ -273,6 +273,39 @@ async function adminMedplum() {
   return { medplum, projectId };
 }
 
+/** Chọn AccessPolicy cho tài khoản đăng nhập WinSoft. */
+async function winsoftStaffPolicy(medplum) {
+  const policies = await medplum.searchResources('AccessPolicy', { name: 'VH', _count: 50 });
+  return (
+    policies.find((p) => /^VH bac-si —/.test(p.name || '')) ||
+    policies.find((p) => /^VH tiep-don —/.test(p.name || '')) ||
+    policies[0]
+  );
+}
+
+/**
+ * Lúc gateway khởi động: bổ sung quyền cho policy của tài khoản WinSoft (không đợi tới lần đăng nhập kế).
+ * Medplum có thể chưa sẵn sàng → thử lại vài lần.
+ */
+export async function ensureWinsoftStaffPolicyOnStartup(tries = 10) {
+  for (let i = 1; i <= tries; i++) {
+    try {
+      const { medplum } = await adminMedplum();
+      const policy = await winsoftStaffPolicy(medplum);
+      if (!policy?.id) {
+        console.warn('[winsoft-auth] chưa có AccessPolicy VH (seed:orgs)');
+        return;
+      }
+      await ensureWinsoftStaffResources(medplum, policy);
+      console.log(`[winsoft-auth] AccessPolicy "${policy.name}" có: ${(policy.resource || []).map((r) => r.resourceType).join(', ')}`);
+      return;
+    } catch (err) {
+      if (i === tries) console.warn(`[winsoft-auth] không kiểm tra được AccessPolicy: ${err.message}`);
+      await new Promise((r) => setTimeout(r, 6000));
+    }
+  }
+}
+
 async function resolveOrgAndPolicy(medplum, cskcbCode) {
   const org = await medplum.searchOne('Organization', {
     identifier: `${MA_CSKCB}|${cskcbCode}`,
@@ -280,11 +313,7 @@ async function resolveOrgAndPolicy(medplum, cskcbCode) {
   if (!org?.id) {
     throw new Error(`Chưa có Organization CSKCB ${cskcbCode} — chạy npm run seed:orgs`);
   }
-  const policies = await medplum.searchResources('AccessPolicy', { name: 'VH', _count: 50 });
-  const policy =
-    policies.find((p) => /^VH bac-si —/.test(p.name || '')) ||
-    policies.find((p) => /^VH tiep-don —/.test(p.name || '')) ||
-    policies[0];
+  const policy = await winsoftStaffPolicy(medplum);
   if (!policy?.id) throw new Error('Chưa có AccessPolicy VH — chạy npm run seed:orgs');
   await ensureWinsoftStaffResources(medplum, policy);
   return { org, policy };

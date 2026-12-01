@@ -1,152 +1,26 @@
 /**
- * Sync CSDL WinSoft của 1 cơ sở → SQL Server dev (container winsoft-<CSKCB>).
+ * Sync CSDL WinSoft của 1 cơ sở → SQL Server dev (container winsoft-<CSKCB>). Dòng lệnh cho sync-winsoft.cmd.
+ * Lõi nằm ở services/legacy-gateway/src/winsoft-sync-core.mjs (giao diện HIS dùng chung qua sync-agent).
  *
  *   node scripts/winsoft-sync.mjs --site 75298 [--db iHIS_VietHuong,iLAB_VietHuong]
- *        [--with-images] [--tables "^Patient"] [--skip-existing] [--skip-modules]
- *        [--batch 2000] [--no-nolock]
- *
- * Nguồn: LEGACY_<CSKCB>_* (Định Quán nhận thêm LEGACY_DQ_*) — user SQL CHỈ ĐỌC.
- *   Chỉ chạy SELECT trên nguồn. Mặc định đọc READ UNCOMMITTED để không khóa bảng
- *   WinSoft đang chạy (dữ liệu dev có thể lệch nhẹ nếu đang có giao dịch).
- * Đích: winsoft-<CSKCB>:1433, user sa / WINSOFT_DEV_SA_PASSWORD. Giữ nguyên tên DB gốc.
- * Mỗi bảng: DROP + CREATE (giữ PK) rồi chép toàn bộ (full refresh).
- * Sau bảng: user-defined table types, function, view, procedure (nhiều lượt cho phụ thuộc).
+ *        [--with-images] [--tables "^Patient"] [--skip-existing] [--skip-modules] [--batch 2000] [--no-nolock]
+ *        [--from 2026-10-01 --to 2026-11-30 | --days 7] [--merge]   (lọc theo ngày tiếp nhận; --merge = bổ sung vào bản sao)
  */
-import sql from 'mssql';
+import {
+  defaultDatabases,
+  runSync,
+  sourceConfig,
+  summarize,
+  targetConfig,
+} from '../services/legacy-gateway/src/winsoft-sync-core.mjs';
 
-// ---------------------------------------------------------------- helpers (export để test)
-
-export function q(name) {
-  return `[${String(name).replace(/]/g, ']]')}]`;
-}
-
-const CONVERT_TO_TEXT = new Set(['sql_variant', 'hierarchyid', 'geography', 'geometry']);
-
-/** Kiểu cột khi CREATE TABLE trên SQL Server dev. */
-export function typeDecl(c) {
-  const t = String(c.base_type).toLowerCase();
-  const len = Number(c.max_length);
-  switch (t) {
-    case 'varchar':
-    case 'char':
-    case 'varbinary':
-    case 'binary':
-      return `${t}(${len === -1 ? 'max' : len})`;
-    case 'nvarchar':
-    case 'nchar':
-      return `${t}(${len === -1 ? 'max' : Math.max(1, len / 2)})`;
-    case 'decimal':
-    case 'numeric':
-      return `${t}(${c.precision},${c.scale})`;
-    case 'datetime2':
-    case 'time':
-    case 'datetimeoffset':
-      return `${t}(${c.scale})`;
-    case 'timestamp':
-    case 'rowversion':
-      return 'binary(8)';
-    case 'sysname':
-      return 'nvarchar(128)';
-    case 'text':
-      return 'varchar(max)';
-    case 'ntext':
-      return 'nvarchar(max)';
-    case 'image':
-      return 'varbinary(max)';
-    case 'xml':
-      return 'nvarchar(max)';
-    default:
-      if (CONVERT_TO_TEXT.has(t)) return 'nvarchar(max)';
-      return t; // int, bigint, smallint, tinyint, bit, money, smallmoney, float, real, datetime, smalldatetime, date, uniqueidentifier
-  }
-}
-
-/** Biểu thức SELECT trên nguồn (đổi kiểu khó chép sang chuỗi). */
-export function selectExpr(c) {
-  const t = String(c.base_type).toLowerCase();
-  const col = q(c.column_name);
-  if (t === 'geography' || t === 'geometry') return `${col}.STAsText() AS ${col}`;
-  if (t === 'xml' || CONVERT_TO_TEXT.has(t)) return `CONVERT(nvarchar(max), ${col}) AS ${col}`;
-  return col;
-}
-
-/** Kiểu mssql cho bulk insert / tham số. */
-export function bulkType(c) {
-  const t = String(c.base_type).toLowerCase();
-  const len = Number(c.max_length);
-  switch (t) {
-    case 'int':
-      return sql.Int;
-    case 'bigint':
-      return sql.BigInt;
-    case 'smallint':
-      return sql.SmallInt;
-    case 'tinyint':
-      return sql.TinyInt;
-    case 'bit':
-      return sql.Bit;
-    case 'decimal':
-    case 'numeric':
-      return sql.Decimal(c.precision, c.scale);
-    case 'money':
-      return sql.Money;
-    case 'smallmoney':
-      return sql.SmallMoney;
-    case 'float':
-      return sql.Float;
-    case 'real':
-      return sql.Real;
-    case 'datetime':
-      return sql.DateTime;
-    case 'smalldatetime':
-      return sql.SmallDateTime;
-    case 'date':
-      return sql.Date;
-    case 'datetime2':
-      return sql.DateTime2(c.scale);
-    case 'time':
-      return sql.Time(c.scale);
-    case 'datetimeoffset':
-      return sql.DateTimeOffset(c.scale);
-    case 'char':
-      return sql.Char(len);
-    case 'varchar':
-      return sql.VarChar(len === -1 ? sql.MAX : len);
-    case 'nchar':
-      return sql.NChar(Math.max(1, len / 2));
-    case 'nvarchar':
-      return sql.NVarChar(len === -1 ? sql.MAX : Math.max(1, len / 2));
-    case 'sysname':
-      return sql.NVarChar(128);
-    case 'text':
-      return sql.VarChar(sql.MAX);
-    case 'ntext':
-      return sql.NVarChar(sql.MAX);
-    case 'binary':
-      return sql.Binary(len);
-    case 'varbinary':
-      return sql.VarBinary(len === -1 ? sql.MAX : len);
-    case 'image':
-      return sql.VarBinary(sql.MAX);
-    case 'timestamp':
-    case 'rowversion':
-      return sql.Binary(8);
-    case 'uniqueidentifier':
-      return sql.UniqueIdentifier;
-    default:
-      return sql.NVarChar(sql.MAX); // xml / sql_variant / hierarchyid / geography… đã đổi sang chuỗi
-  }
-}
-
-export function createTableSql(schema, table, cols, pkCols) {
-  const lines = cols.map(
-    (c) => `  ${q(c.column_name)} ${typeDecl(c)} ${c.is_nullable ? 'NULL' : 'NOT NULL'}`
-  );
-  if (pkCols?.length) {
-    lines.push(`  CONSTRAINT ${q(`PK_${schema}_${table}`)} PRIMARY KEY (${pkCols.map(q).join(', ')})`);
-  }
-  return `CREATE TABLE ${q(schema)}.${q(table)} (\n${lines.join(',\n')}\n)`;
-}
+export {
+  q,
+  typeDecl,
+  selectExpr,
+  bulkType,
+  createTableSql,
+} from '../services/legacy-gateway/src/winsoft-sync-core.mjs';
 
 export function parseArgs(argv) {
   const out = { batch: 2000, nolock: true };
@@ -161,6 +35,10 @@ export function parseArgs(argv) {
     else if (a === '--skip-existing') out.skipExisting = true;
     else if (a === '--skip-modules') out.skipModules = true;
     else if (a === '--no-nolock') out.nolock = false;
+    else if (a === '--from') out.from = next();
+    else if (a === '--to') out.to = next();
+    else if (a === '--days') out.days = Number(next());
+    else if (a === '--merge') out.mode = 'merge';
   }
   return out;
 }
@@ -177,265 +55,7 @@ export function sourceEnv(code, key, env = process.env) {
   return undefined;
 }
 
-// ---------------------------------------------------------------- main
-
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
-
-async function copyTable(src, tgt, schema, table, cols, opts, rowEst) {
-  const sel = cols.map(selectExpr).join(', ');
-  const iso = opts.nolock ? 'SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; ' : '';
-  let useBulk = true;
-
-  const flush = async (rows) => {
-    if (!rows.length) return;
-    if (useBulk) {
-      try {
-        const t = new sql.Table(`${q(schema)}.${q(table)}`);
-        t.create = false;
-        for (const c of cols) t.columns.add(c.column_name, bulkType(c), { nullable: true });
-        for (const r of rows) t.rows.add(...cols.map((c) => r[c.column_name]));
-        await tgt.request().bulk(t, { tableLock: true });
-        return;
-      } catch (err) {
-        log(`   ! bulk lỗi (${err.message}) → chuyển sang INSERT từng dòng`);
-        useBulk = false;
-      }
-    }
-    const tx = new sql.Transaction(tgt);
-    await tx.begin();
-    try {
-      const names = cols.map((c) => q(c.column_name)).join(', ');
-      const params = cols.map((_, i) => `@p${i}`).join(', ');
-      for (const r of rows) {
-        const rq = new sql.Request(tx);
-        cols.forEach((c, i) => rq.input(`p${i}`, bulkType(c), r[c.column_name]));
-        await rq.query(`INSERT INTO ${q(schema)}.${q(table)} (${names}) VALUES (${params})`);
-      }
-      await tx.commit();
-    } catch (err) {
-      await tx.rollback().catch(() => {});
-      throw err;
-    }
-  };
-
-  return new Promise((resolve, reject) => {
-    const rq = src.request();
-    rq.stream = true;
-    let batch = [];
-    let total = 0;
-    let chain = Promise.resolve();
-    let failed = null;
-    let lastLog = Date.now();
-    rq.on('row', (row) => {
-      batch.push(row);
-      if (batch.length >= opts.batch) {
-        rq.pause();
-        const rows = batch;
-        batch = [];
-        chain = chain
-          .then(() => flush(rows))
-          .then(() => {
-            total += rows.length;
-            if (Date.now() - lastLog > 5000) {
-              lastLog = Date.now();
-              log(`   ${schema}.${table}: ${total.toLocaleString('en')}${rowEst ? ` / ~${Number(rowEst).toLocaleString('en')}` : ''}`);
-            }
-            rq.resume();
-          })
-          .catch((err) => {
-            failed = err;
-            rq.cancel();
-          });
-      }
-    });
-    rq.on('error', (err) => {
-      if (!failed) failed = err;
-    });
-    rq.on('done', () => {
-      chain
-        .then(async () => {
-          if (failed) throw failed;
-          await flush(batch);
-          total += batch.length;
-          resolve(total);
-        })
-        .catch(reject);
-    });
-    rq.query(`${iso}SELECT ${sel} FROM ${q(schema)}.${q(table)}`);
-  });
-}
-
-async function syncModules(src, tgt, dbName) {
-  let ok = 0;
-  const failedNames = [];
-  // 1) user-defined table types (tham số SP)
-  try {
-    const tt = await src.request().query(`
-      SELECT SCHEMA_NAME(tt.schema_id) AS sch, tt.name AS type_name, c.column_id, c.name AS column_name,
-             TYPE_NAME(c.system_type_id) AS base_type, c.max_length, c.precision, c.scale, c.is_nullable
-      FROM sys.table_types tt JOIN sys.columns c ON c.object_id = tt.type_table_object_id
-      ORDER BY sch, type_name, c.column_id`);
-    const byType = new Map();
-    for (const r of tt.recordset) {
-      const k = `${r.sch}.${r.type_name}`;
-      if (!byType.has(k)) byType.set(k, { sch: r.sch, name: r.type_name, cols: [] });
-      byType.get(k).cols.push(r);
-    }
-    for (const t of byType.values()) {
-      try {
-        const exists = await tgt
-          .request()
-          .query(`SELECT 1 AS x FROM sys.table_types WHERE name = N'${t.name.replace(/'/g, "''")}' AND SCHEMA_NAME(schema_id) = N'${t.sch.replace(/'/g, "''")}'`);
-        if (!exists.recordset.length) {
-          const cols = t.cols
-            .map((c) => `${q(c.column_name)} ${typeDecl(c)} ${c.is_nullable ? 'NULL' : 'NOT NULL'}`)
-            .join(', ');
-          await tgt.request().batch(`CREATE TYPE ${q(t.sch)}.${q(t.name)} AS TABLE (${cols})`);
-        }
-        ok++;
-      } catch (err) {
-        failedNames.push(`TYPE ${t.sch}.${t.name}: ${err.message}`);
-      }
-    }
-  } catch (err) {
-    log(`   ! không đọc được table types: ${err.message}`);
-  }
-
-  // 2) function / view / procedure — nhiều lượt để xử lý phụ thuộc
-  const mods = (
-    await src.request().query(`
-      SELECT o.type, SCHEMA_NAME(o.schema_id) AS sch, o.name, m.definition
-      FROM sys.sql_modules m JOIN sys.objects o ON o.object_id = m.object_id
-      WHERE o.is_ms_shipped = 0 AND o.type IN ('FN','IF','TF','V','P')`)
-  ).recordset;
-  const noDef = mods.filter((m) => !m.definition);
-  if (noDef.length) log(`   ! ${noDef.length} đối tượng không đọc được định nghĩa (thiếu quyền VIEW DEFINITION)`);
-  const order = { FN: 0, IF: 0, TF: 0, V: 1, P: 2 };
-  let pending = mods.filter((m) => m.definition).sort((a, b) => order[a.type.trim()] - order[b.type.trim()]);
-  const kind = (t) => (t.trim() === 'V' ? 'VIEW' : t.trim() === 'P' ? 'PROCEDURE' : 'FUNCTION');
-  const lastErr = new Map();
-  for (let pass = 1; pass <= 4 && pending.length; pass++) {
-    const next = [];
-    for (const m of pending) {
-      const full = `${q(m.sch)}.${q(m.name)}`;
-      try {
-        await tgt.request().batch(`IF OBJECT_ID(N'${full.replace(/'/g, "''")}') IS NOT NULL DROP ${kind(m.type)} ${full}`);
-        await tgt.request().batch(m.definition);
-        ok++;
-      } catch (err) {
-        lastErr.set(m, err.message);
-        next.push(m);
-      }
-    }
-    if (next.length === pending.length) break;
-    pending = next;
-  }
-  for (const m of pending) failedNames.push(`${kind(m.type)} ${m.sch}.${m.name}: ${lastErr.get(m)}`);
-  log(`   [${dbName}] đối tượng: ${ok} OK, ${failedNames.length} lỗi`);
-  for (const f of failedNames.slice(0, 30)) log(`     - ${f}`);
-  if (failedNames.length > 30) log(`     … và ${failedNames.length - 30} lỗi khác`);
-  return { ok, failed: failedNames.length };
-}
-
-async function syncDatabase(dbName, srcBase, tgtBase, opts) {
-  const summary = { db: dbName, tables: 0, rows: 0, tableErrors: [], modules: null };
-  const src = new sql.ConnectionPool({ ...srcBase, database: dbName });
-  try {
-    await src.connect();
-  } catch (err) {
-    log(`[${dbName}] BỎ QUA — không mở được trên nguồn: ${err.message}`);
-    summary.skipped = err.message;
-    return summary;
-  }
-  const master = await new sql.ConnectionPool({ ...tgtBase, database: 'master' }).connect();
-  await master
-    .request()
-    .batch(
-      `IF DB_ID(N'${dbName.replace(/'/g, "''")}') IS NULL CREATE DATABASE ${q(dbName)};` +
-        ` ALTER DATABASE ${q(dbName)} SET RECOVERY SIMPLE;`
-    );
-  await master.close();
-  const tgt = await new sql.ConnectionPool({ ...tgtBase, database: dbName }).connect();
-
-  try {
-    const meta = (
-      await src.request().query(`
-        SELECT s.name AS schema_name, t.name AS table_name, c.column_id, c.name AS column_name,
-               TYPE_NAME(c.system_type_id) AS base_type, c.max_length, c.precision, c.scale,
-               c.is_nullable,
-               CAST(ISNULL((SELECT SUM(p.rows) FROM sys.partitions p
-                            WHERE p.object_id = t.object_id AND p.index_id IN (0,1)), 0) AS bigint) AS row_est
-        FROM sys.tables t
-        JOIN sys.schemas s ON s.schema_id = t.schema_id
-        JOIN sys.columns c ON c.object_id = t.object_id
-        WHERE t.is_ms_shipped = 0
-        ORDER BY s.name, t.name, c.column_id`)
-    ).recordset;
-    const pk = (
-      await src.request().query(`
-        SELECT s.name AS schema_name, t.name AS table_name, c.name AS column_name, ic.key_ordinal
-        FROM sys.indexes i
-        JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
-        JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
-        JOIN sys.tables t ON t.object_id = i.object_id
-        JOIN sys.schemas s ON s.schema_id = t.schema_id
-        WHERE i.is_primary_key = 1
-        ORDER BY s.name, t.name, ic.key_ordinal`)
-    ).recordset;
-
-    const tables = new Map();
-    for (const r of meta) {
-      const k = `${r.schema_name}.${r.table_name}`;
-      if (!tables.has(k)) tables.set(k, { schema: r.schema_name, table: r.table_name, cols: [], pk: [], rowEst: r.row_est });
-      tables.get(k).cols.push(r);
-    }
-    for (const r of pk) tables.get(`${r.schema_name}.${r.table_name}`)?.pk.push(r.column_name);
-
-    const filter = opts.tables ? new RegExp(opts.tables, 'i') : null;
-    const list = [...tables.values()].filter((t) => !filter || filter.test(t.table) || filter.test(`${t.schema}.${t.table}`));
-    log(`[${dbName}] ${list.length} bảng cần chép`);
-
-    for (const s of new Set(list.map((t) => t.schema))) {
-      if (s !== 'dbo') {
-        await tgt.request().batch(`IF SCHEMA_ID(N'${s.replace(/'/g, "''")}') IS NULL EXEC(N'CREATE SCHEMA ${q(s).replace(/'/g, "''")}')`);
-      }
-    }
-
-    let i = 0;
-    for (const t of list) {
-      i++;
-      const full = `${q(t.schema)}.${q(t.table)}`;
-      try {
-        if (opts.skipExisting) {
-          const ex = await tgt
-            .request()
-            .query(`SELECT CASE WHEN OBJECT_ID(N'${full.replace(/'/g, "''")}','U') IS NULL THEN -1 ELSE (SELECT COUNT_BIG(*) FROM ${full}) END AS n`);
-          if (Number(ex.recordset[0].n) > 0) {
-            log(`(${i}/${list.length}) ${t.schema}.${t.table} — đã có, bỏ qua`);
-            summary.tables++;
-            continue;
-          }
-        }
-        await tgt.request().batch(`IF OBJECT_ID(N'${full.replace(/'/g, "''")}','U') IS NOT NULL DROP TABLE ${full}`);
-        await tgt.request().batch(createTableSql(t.schema, t.table, t.cols, t.pk));
-        const started = Date.now();
-        const n = await copyTable(src, tgt, t.schema, t.table, t.cols, opts, t.rowEst);
-        summary.tables++;
-        summary.rows += n;
-        log(`(${i}/${list.length}) ${t.schema}.${t.table}: ${n.toLocaleString('en')} dòng (${((Date.now() - started) / 1000).toFixed(1)}s)`);
-      } catch (err) {
-        summary.tableErrors.push(`${t.schema}.${t.table}: ${err.message}`);
-        log(`(${i}/${list.length}) ${t.schema}.${t.table}: LỖI ${err.message}`);
-      }
-    }
-
-    if (!opts.skipModules) summary.modules = await syncModules(src, tgt, dbName);
-  } finally {
-    await src.close().catch(() => {});
-    await tgt.close().catch(() => {});
-  }
-  return summary;
-}
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
@@ -456,61 +76,31 @@ async function main() {
     console.error('Thiếu WINSOFT_DEV_SA_PASSWORD (sync-winsoft.cmd tự tạo trong viethuong/.env).');
     process.exit(2);
   }
-  const mainDb = sourceEnv(code, 'DATABASE') || 'iHIS_VietHuong';
   const dbs = opts.db
     ? opts.db.split(',').map((x) => x.trim()).filter(Boolean)
-    : [...new Set([mainDb, 'iLAB_VietHuong', 'winsoftBase', ...(opts.withImages ? ['winsoft_Img'] : [])])];
-
-  const srcBase = {
-    server: host,
-    port: Number(sourceEnv(code, 'PORT') || 1433),
+    : defaultDatabases(sourceEnv(code, 'DATABASE'), opts.withImages);
+  const srcBase = sourceConfig({
+    host,
+    port: sourceEnv(code, 'PORT'),
     user,
     password,
-    options: {
-      encrypt: sourceEnv(code, 'ENCRYPT') === 'true',
-      trustServerCertificate: true,
-      readOnlyIntent: true,
-      enableArithAbort: true,
-    },
-    connectionTimeout: 15000,
-    requestTimeout: 0, // bảng lớn: không giới hạn thời gian đọc
-    pool: { max: 2, min: 0 },
-  };
-  const tgtBase = {
-    server: `winsoft-${code}`,
-    port: 1433,
-    user: 'sa',
-    password: tgtPassword,
-    options: { encrypt: false, trustServerCertificate: true, enableArithAbort: true },
-    connectionTimeout: 30000,
-    requestTimeout: 0,
-    pool: { max: 2, min: 0 },
-  };
+    encrypt: sourceEnv(code, 'ENCRYPT') === 'true',
+  });
+  const tgtBase = targetConfig({ host: `winsoft-${code}`, password: tgtPassword });
 
   log(`=== Sync WinSoft ${code}: ${host} → winsoft-${code} | DB: ${dbs.join(', ')} | nolock=${opts.nolock} ===`);
-  const started = Date.now();
-  const results = [];
-  for (const db of dbs) results.push(await syncDatabase(db, srcBase, tgtBase, opts));
-
+  const range = opts.from || opts.to ? { kind: 'between', from: opts.from, to: opts.to || opts.from } : opts.days ? { kind: 'lastDays', days: opts.days } : { kind: 'all' };
+  const r = await runSync({
+    srcBase,
+    tgtBase,
+    dbs,
+    opts: { ...opts, log, range, mode: opts.mode === 'merge' ? 'merge' : 'replace', mainDb: dbs[0] },
+  });
   console.log('\n================ TÓM TẮT ================');
-  let errors = 0;
-  for (const r of results) {
-    if (r.skipped) {
-      console.log(`${r.db}: BỎ QUA (${r.skipped})`);
-      continue;
-    }
-    errors += r.tableErrors.length;
-    console.log(
-      `${r.db}: ${r.tables} bảng, ${r.rows.toLocaleString('en')} dòng` +
-        (r.tableErrors.length ? `, ${r.tableErrors.length} bảng lỗi` : '') +
-        (r.modules ? ` | đối tượng: ${r.modules.ok} OK, ${r.modules.failed} lỗi` : '')
-    );
-    for (const e of r.tableErrors.slice(0, 20)) console.log(`   - ${e}`);
-  }
-  console.log(`Thời gian: ${((Date.now() - started) / 60000).toFixed(1)} phút`);
-  const anyOk = results.some((r) => !r.skipped && r.tables > 0);
-  console.log(anyOk ? 'SYNC_DONE' : 'SYNC_FAILED');
-  process.exit(anyOk ? 0 : 1);
+  for (const l of summarize(r.results)) console.log(l);
+  console.log(`Thời gian: ${(r.ms / 60000).toFixed(1)} phút`);
+  console.log(r.ok ? 'SYNC_DONE' : 'SYNC_FAILED');
+  process.exit(r.ok ? 0 : 1);
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) {

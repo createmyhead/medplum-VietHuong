@@ -2,6 +2,7 @@
  * Đăng nhập bằng tài khoản Employee WinSoft → phiên Medplum HIS.
  * Xác thực Username/[Password] trên SQL (chỉ đọc), rồi invite/upsert + startLogin.
  */
+import { activeCopyForSite } from './winsoft-dev-registry.mjs';
 import { createHmac, createHash } from 'node:crypto';
 import { ClientStorage, MedplumClient, MemoryStorage } from '@medplum/core';
 import sql from 'mssql';
@@ -39,10 +40,22 @@ export function authRateLimit(ip) {
  * KHÔNG dùng cấu hình của cơ sở khác (tránh đăng nhập/đọc nhầm CSDL cơ sở khác).
  */
 /**
- * Chế độ dev (LEGACY_USE_DEV_COPY=1): cơ sở đã sync (WINSOFT_DEV_SITES) đọc bản sao trên
- * container SQL Server `winsoft-<mã CSKCB>` (sync-winsoft.cmd) thay vì server phòng khám.
+ * Bản sao dev: cơ sở được gán bản sao trên giao diện (Kết nối DB WinSoft → Sync) đọc container
+ * `vh-winsoft-<server>`; hoặc cách cũ LEGACY_USE_DEV_COPY=1 + WINSOFT_DEV_SITES → `winsoft-<mã CSKCB>`.
  */
 function devCopyValue(code, key) {
+  // 1) Bản sao chọn trên giao diện (sync-agent → registry.json): mỗi server nguồn = 1 container riêng
+  const copy = activeCopyForSite(code);
+  if (copy) {
+    if (key === 'HOST') return copy.container;
+    if (key === 'PORT') return '1433';
+    if (key === 'USER') return 'sa';
+    if (key === 'PASSWORD') return copy.saPassword;
+    if (key === 'ENCRYPT') return 'false';
+    if (key === 'DATABASE') return copy.database || undefined;
+    return undefined;
+  }
+  // 2) Cách cũ: sync-winsoft.cmd (container winsoft-<mã CSKCB>)
   if (process.env.LEGACY_USE_DEV_COPY !== '1') return undefined;
   const sites = String(process.env.WINSOFT_DEV_SITES || '')
     .split(',')
@@ -74,6 +87,8 @@ function envForSite(code, key) {
 
 export function sqlConfigForCskcb(cskcbCode, bodyOverride = {}) {
   const code = String(cskcbCode || '').trim();
+  // Cơ sở đang dùng bản sao dev → luôn nối bản sao, bỏ qua host/user/mật khẩu gửi từ form
+  if (isDevCopySite(code)) bodyOverride = {};
   const envHost = envForSite(code, 'HOST') || '';
   const envDatabase = envForSite(code, 'DATABASE') || 'iHIS_VietHuong';
   const envUser = envForSite(code, 'USER') || '';

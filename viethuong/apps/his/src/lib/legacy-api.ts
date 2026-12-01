@@ -8,6 +8,11 @@ export function setLegacyAccessTokenProvider(fn: (() => string | undefined) | un
   accessTokenProvider = fn;
 }
 
+/** Token Medplum hiện tại (dùng chung cho sync-agent). */
+export function currentAccessToken(): string | undefined {
+  return accessTokenProvider?.();
+}
+
 export type LegacyConnInput = {
   host: string;
   port?: number;
@@ -320,4 +325,95 @@ export async function legacyPatientReceives(
   error?: string;
 }> {
   return req('POST', '/legacy/patients/receives', conn);
+}
+
+// ---------------------------------------------------------------- HSBA (frmHis_HSBA_TraCuu / frmHis_HSBA_HoSo)
+
+export type HsbaRow = Record<string, unknown>;
+
+export type HsbaSearchFilters = {
+  patientCode?: string;
+  fullname?: string;
+  /** -1 bỏ qua · 0 Nữ · 1 Nam · 2 Khác (SelectedIndex combobox WinSoft) */
+  gender?: number;
+  birthDate?: string;
+  birthYear?: string;
+  career?: string;
+  ethnic?: string;
+  nationality?: string;
+  address?: string;
+  mobile?: string;
+  email?: string;
+  company?: string;
+  taxCode?: string;
+  cmnd?: string;
+  objectName?: string;
+  department?: string;
+};
+
+export type HsbaOp =
+  | 'years'
+  | 'visits'
+  | 'records'
+  | 'patient'
+  | 'recordOld'
+  | 'medicalRecord'
+  | 'outputKB'
+  | 'outputMAT'
+  | 'outputRHM'
+  | 'outputTMH'
+  | 'outputYHCT'
+  | 'diagnosisEnclosed'
+  | 'diagnosisEnclosedYHCT'
+  | 'clsResults'
+  | 'clsOrders'
+  | 'prescriptions'
+  | 'prescriptionsOut'
+  | 'realMedicines';
+
+export type HsbaOpParams = {
+  cskcbCode?: string;
+  patientCode?: string;
+  patientReceiveId?: string | number;
+  medicalRecordCode?: string;
+  isOld?: boolean;
+  year?: number;
+  /** "Xem lịch sử theo đợt KCB" */
+  byEpisode?: boolean;
+};
+
+export async function legacyHsbaSearch(
+  cskcbCode: string | undefined,
+  filters: HsbaSearchFilters
+): Promise<{ ok: boolean; rows?: HsbaRow[]; error?: string }> {
+  return req('POST', '/legacy/hsba/search', { cskcbCode, filters });
+}
+
+export type HsbaCatalogItem = { code: string | number; name: string };
+
+export async function legacyHsbaCatalogs(cskcbCode: string | undefined): Promise<{
+  ok: boolean;
+  career?: HsbaCatalogItem[];
+  ethnic?: HsbaCatalogItem[];
+  nationality?: HsbaCatalogItem[];
+  object?: HsbaCatalogItem[];
+  department?: HsbaCatalogItem[];
+  error?: string;
+}> {
+  return req('POST', '/legacy/hsba/catalogs', { cskcbCode });
+}
+
+export async function legacyHsba(
+  op: HsbaOp,
+  params: HsbaOpParams
+): Promise<{ ok: boolean; rows?: HsbaRow[]; error?: string }> {
+  return req('POST', `/legacy/hsba/${op}`, params);
+}
+
+/** Danh mục BHYT WinSoft của cơ sở (chỉ đọc) — để nhập vào HIS mới. */
+export async function legacyCatalog(
+  name: 'bhyt-services' | 'bhyt-items' | 'bhyt-ref',
+  cskcbCode: string | undefined
+): Promise<{ ok: boolean; rows?: Record<string, unknown>[]; error?: string } & Record<string, unknown>> {
+  return req('POST', `/legacy/catalog/${name}`, { cskcbCode });
 }

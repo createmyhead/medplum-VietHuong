@@ -82,6 +82,19 @@ Hoặc: `npm run docker:up` · `docker:up:fast` · `docker:down` · `docker:logs
 
 ### 1. Sync CSDL WinSoft về SQL Server dev
 
+**Từ giao diện (khuyên dùng):** HIS › Cấu hình HT › **DB WinSoft** (`/cau-hinh/winsoft-db`, tài khoản quản trị).
+Nhập server → **Kiểm tra kết nối** → hiện câu hỏi **Sync CSDL server này về máy dev?** → chọn CSDL → **Sync ngay** (xem tiến độ + log ngay trên trang).
+
+- Mỗi server nguồn (host:port) có **1 container SQL Server riêng** `vh-winsoft-<server>`, volume riêng, cổng máy riêng (14400–14499, xem cột "Kết nối bản sao" để mở bằng SSMS, user `sa`).
+- Bảng "Bản sao trên máy dev": **Dùng cho CS …** (cơ sở đó đọc bản sao thay vì server thật — áp dụng ngay, không cần khởi động lại), **về server thật**, **Sync lại**, **Xóa**.
+- Để trống mật khẩu = dùng mật khẩu đã lưu bằng `cau-hinh-winsoft.cmd` (khi cùng server với cơ sở đang chọn). Mật khẩu server nguồn không được lưu ở đâu khác.
+- **Khoảng thời gian:** Toàn bộ / Từ ngày–đến ngày / N ngày gần nhất. Lọc theo ngày tiếp nhận (`PatientReceive.CreateDate`): bảng có `PatientReceiveID`, `MedicalRecordCode` hoặc `PatientCode` chỉ lấy phần thuộc các lượt tiếp nhận trong khoảng; danh mục, cấu hình (bảng không có các cột đó) luôn chép đủ.
+- **Cách ghi** khi chọn khoảng: *Bổ sung vào bản sao hiện có* (xóa phần trong khoảng trên bản sao rồi chép lại — giữ dữ liệu cũ) hoặc *Thay thế bản sao* (bản sao chỉ còn dữ liệu trong khoảng).
+- **Đặt lịch** (nút trên từng bản sao): hằng ngày hoặc theo thứ, giờ Việt Nam; mỗi lượt lấy N ngày gần nhất (bổ sung) hoặc toàn bộ. Lịch cần mật khẩu server nguồn: dùng kết nối đã lưu của cơ sở (`cau-hinh-winsoft.cmd`) hoặc nhập để lưu mã hóa trên máy dev. Chỉ chạy khi máy dev bật và Docker chạy; lỡ giờ thì chạy bù nếu bật lại trong 6 giờ.
+- Chạy bởi dịch vụ `winsoft-sync-agent` (:4120, profile `dev`, `docker-up.cmd` tự bật). Dịch vụ này điều khiển Docker của máy → **không bật trên server production**.
+
+**Từ dòng lệnh:**
+
 ```powershell
 .\sync-winsoft.cmd                 # hỏi cơ sở cần sync
 .\sync-winsoft.cmd -Site 75461     # 1 cơ sở (nhiều: -Site 75461,75440)

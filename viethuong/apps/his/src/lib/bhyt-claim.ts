@@ -1,3 +1,4 @@
+import { readChargeSnapshot } from './bhyt-catalog';
 import type { MedplumClient, WithId } from '@medplum/core';
 import type {
   ChargeItem,
@@ -290,11 +291,37 @@ export function toXmlInput(bundle: BangKeBundle, site: ActiveSite): Xml130Input 
     chiPhi: bundle.charges
       .filter((c) => c.status !== 'entered-in-error')
       .map((c) => {
+        const snap = readChargeSnapshot(c.extension);
         const name = c.code?.text || 'DV';
-        const isThuoc = /paracetamol|amoxicillin|thuốc|mg/i.test(name);
+        // Loại chi phí theo chỉ định gốc: MedicationRequest = thuốc, ServiceRequest = DVKT, "Công khám" = khám
+        const src = c.supportingInformation?.[0]?.reference || '';
+        const isThuoc = src.startsWith('MedicationRequest/') || (!src && /paracetamol|amoxicillin|thuốc|mg/i.test(name));
         const soLuong = c.quantity?.value || 1;
-        const donGia = c.priceOverride?.value || 0;
-        const thanhTien = donGia * soLuong;
+        // ChargeItem thuốc lưu priceOverride = thành tiền (đơn giá × SL); DVKT lưu đơn giá
+        const thanhTien = isThuoc ? c.priceOverride?.value || 0 : (c.priceOverride?.value || 0) * soLuong;
+        const donGia = soLuong ? thanhTien / soLuong : 0;
+        if (snap) {
+          // Thuộc tính BHYT chụp từ danh mục cơ sở lúc chỉ định / kê toa (đúng nguồn WinSoft p_130_xml2/3)
+          const gia = snap.priceBhyt ?? donGia;
+          return {
+            maDichVu: snap.maBhyt || '',
+            tenDichVu: snap.tenBhyt || name,
+            soLuong,
+            donGia: gia,
+            thanhTien: Math.round(gia * soLuong * 100) / 100,
+            mucHuong: mucHuongPct,
+            tyLeTtBh: snap.kind === 'thuoc' || snap.kind === 'vtyt' ? snap.tyLeTt ?? 100 : 100,
+            tyLeTtDv: snap.kind === 'thuoc' || snap.kind === 'vtyt' ? 100 : snap.tyLeTt ?? 100,
+            maNhom: snap.maNhom,
+            donViTinh: snap.unit,
+            hamLuong: snap.hamLuong,
+            duongDung: snap.duongDung,
+            soDangKy: snap.soDangKy,
+            ttThau: snap.ttThau,
+            dangBaoChe: snap.dangBaoChe,
+            loai: (snap.kind || 'dvkt') as 'thuoc' | 'dvkt' | 'vtyt' | 'kham',
+          };
+        }
         const tBhtt = Math.round((thanhTien * mucHuongPct) / 100);
         return {
           maDichVu: c.code?.coding?.[0]?.code || name.slice(0, 20),
@@ -498,6 +525,62 @@ export async function reopenSubmittedClaim(
       tag: [statusTag('ready', 'Mở lại để chỉnh (GDBH_DSChinhSuaHSBADaGuiBV01)')],
     },
   });
+}
+
+/**
+ * Đánh dấu đã gửi giám định sau khi cán bộ tải file GIAMDINHHS lên cổng BHXH thủ công
+ * (tương đương WinSoft chuyển trạng thái "Đã GĐ"). Không gọi cổng.
+ */
+export async function markSubmittedManual(
+  medplum: MedplumClient,
+  claim: Claim,
+  site: ActiveSite,
+  fileName: string
+): Promise<Claim> {
+  return medplum.updateResource<Claim>({
+    ...claim,
+    status: 'active',
+    meta: {
+      ...claim.meta,
+      ...siteMeta(site),
+      tag: [statusTag('submitted', `Đã tải lên cổng BHXH (thủ công) · ${fileName} · ${new Date().toLocaleString('vi-VN')}`)],
+    },
+  });
+}
+
+/** Lượt khám BHYT trong khoảng ngày (theo ngày bắt đầu) của cơ sở. */
+export async function listBhytEncountersBetween(
+  medplum: MedplumClient,
+  site: ActiveSite,
+  from: string,
+  to: string
+): Promise<Encounter[]> {
+  if (!site.organizationId) return [];
+  const q = new URLSearchParams({
+    type: `${DOI_TUONG_SYSTEM}|1`,
+    _compartment: `Organization/${site.organizationId}`,
+    _sort: '-date',
+    _count: '500',
+  });
+  q.append('date', `ge${from}`);
+  q.append('date', `le${to}T23:59:59`);
+  return medplum.searchResources('Encounter', q);
+}
+
+/** Claim theo MA_LK (trạng thái giám định) của cơ sở. */
+export async function claimsByMaLk(medplum: MedplumClient, site: ActiveSite): Promise<Map<string, Claim>> {
+  const out = new Map<string, Claim>();
+  if (!site.organizationId) return out;
+  const list = await medplum.searchResources('Claim', {
+    _compartment: `Organization/${site.organizationId}`,
+    _sort: '-created',
+    _count: 1000,
+  });
+  for (const c of list) {
+    const k = c.identifier?.find((i) => i.system === CLAIM_XML_SYSTEM)?.value;
+    if (k && !out.has(k)) out.set(k, c);
+  }
+  return out;
 }
 
 /** Stub gửi cổng — ClaimResponse + trạng thái submitted. */

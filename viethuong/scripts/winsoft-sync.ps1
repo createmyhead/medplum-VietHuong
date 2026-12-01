@@ -6,6 +6,8 @@
 #   .\sync-winsoft.cmd -Site 75461 -WithImages                kem CSDL anh winsoft_Img (rat nang)
 #   .\sync-winsoft.cmd -Site 75461 -SkipExisting              chay tiep lan sync bi ngat (bo qua bang da co du lieu)
 #   .\sync-winsoft.cmd -Site 75461 -NoPrompt  dung luon ket noi da luu, khong hoi
+#   .\sync-winsoft.cmd -Site 75461 -From 2026-10-01 -To 2026-11-30   chi luot tiep nhan trong khoang (danh muc chep du)
+#   .\sync-winsoft.cmd -Site 75461 -Days 7 -Merge                     bo sung 7 ngay gan nhat vao ban sao hien co
 #   .\sync-winsoft.cmd -Mode live           gateway doc lai CSDL WinSoft that (khong sync)
 #   .\sync-winsoft.cmd -Mode dev            gateway doc ban sao dev (khong sync)
 #
@@ -25,7 +27,11 @@ param(
   [switch]$SkipModules,
   [switch]$NoBuild,
   [switch]$NoSwitch,
-  [switch]$NoPrompt
+  [switch]$NoPrompt,
+  [string]$From,
+  [string]$To,
+  [int]$Days = 0,
+  [switch]$Merge
 )
 
 $ErrorActionPreference = 'Continue'
@@ -267,6 +273,10 @@ foreach ($s in $Site) {
   if ($WithImages) { $argsList += '--with-images' }
   if ($SkipExisting) { $argsList += '--skip-existing' }
   if ($SkipModules) { $argsList += '--skip-modules' }
+  if ($From) { $argsList += @('--from', $From) }
+  if ($To) { $argsList += @('--to', $To) }
+  if ($Days -gt 0) { $argsList += @('--days', "$Days") }
+  if ($Merge) { $argsList += '--merge' }
 
   $logDir = Join-Path $Vh '.bootstrap'
   New-Item -ItemType Directory -Force -Path $logDir | Out-Null

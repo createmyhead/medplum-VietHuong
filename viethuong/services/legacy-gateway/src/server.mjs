@@ -12,6 +12,8 @@ import {
   isDevCopySite,
   sqlConfigForCskcb,
 } from './winsoft-auth.mjs';
+import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
+import { bhytItems, bhytRefCatalogs, bhytServices } from './winsoft-catalog.mjs';
 import {
   bv01Detail,
   bv01List,
@@ -611,6 +613,49 @@ const server = http.createServer(async (req, res) => {
           ms: Date.now() - started,
           meta: built.meta,
         });
+      }
+    }
+
+    // ---------- Danh mục BHYT WinSoft (nhập vào HIS mới) — chỉ đọc ----------
+    if (req.method === 'POST' && pathName.startsWith('/legacy/catalog/')) {
+      const name = pathName.slice('/legacy/catalog/'.length);
+      const fn = { 'bhyt-services': bhytServices, 'bhyt-items': bhytItems, 'bhyt-ref': bhytRefCatalogs }[name];
+      if (!fn) return reply(404, { error: 'not found' });
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
+      const started = Date.now();
+      try {
+        const result = await withPool(built.config, (pool) => fn(pool));
+        console.log(`[legacy] catalog/${name} ok user=${caller.email || '?'} site=${built.meta?.cskcbCode} rows=${result.rows?.length ?? '-'} ms=${Date.now() - started}`);
+        return reply(200, { ok: true, ms: Date.now() - started, ...result });
+      } catch (err) {
+        console.warn(`[legacy] catalog/${name} fail: ${err.message}`);
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+
+    // ---------- HSBA (frmHis_HSBA_TraCuu / frmHis_HSBA_HoSo) — chỉ đọc ----------
+    if (req.method === 'POST' && pathName.startsWith('/legacy/hsba/')) {
+      const op = pathName.slice('/legacy/hsba/'.length);
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
+      const started = Date.now();
+      try {
+        const result = await withPool(built.config, async (pool) => {
+          if (op === 'search') return hsbaSearch(pool, body.filters || {});
+          if (op === 'catalogs') return hsbaCatalogs(pool);
+          return hsbaOp(pool, op, body);
+        });
+        if (result.error) return reply(400, { ok: false, error: result.error });
+        console.log(
+          `[legacy] hsba/${op} ok user=${caller.email || '?'} site=${built.meta?.cskcbCode} rows=${result.rows?.length ?? '-'} ms=${Date.now() - started}`
+        );
+        return reply(200, { ok: true, ms: Date.now() - started, ...result });
+      } catch (err) {
+        console.warn(`[legacy] hsba/${op} fail: ${err.message}`);
+        return reply(502, { ok: false, error: err.message || String(err), ms: Date.now() - started });
       }
     }
 

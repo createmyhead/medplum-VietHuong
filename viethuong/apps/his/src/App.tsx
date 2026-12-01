@@ -17,6 +17,9 @@ import { ribbonModuleFromPath } from './lib/winsoft-ribbon';
 import { BaoCaoPage } from './pages/BaoCaoPage';
 import { BhytClaimPage } from './pages/BhytClaimPage';
 import { BhytReportPage } from './pages/BhytReportPage';
+import { DanhMucBhytPage } from './pages/DanhMucBhytPage';
+import { loadCatalog } from './lib/bhyt-catalog';
+import { GiamDinhXuatXmlPage } from './pages/GiamDinhXuatXmlPage';
 import { CashierPage } from './pages/CashierPage';
 import { ClsConnectPage } from './pages/ClsConnectPage';
 import { ClsQueuePage } from './pages/ClsQueuePage';
@@ -37,7 +40,9 @@ import { ReceptionPage } from './pages/ReceptionPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { ClsRegistryPage } from './pages/ClsRegistryPage';
 import { ExamStatsPage } from './pages/ExamStatsPage';
+import { HsbaHoSoPage } from './pages/HsbaHoSoPage';
 import { HsbaSearchPage } from './pages/HsbaSearchPage';
+import { HsbaTraCuuPage } from './pages/HsbaTraCuuPage';
 import { LcdDisplayPage } from './pages/LcdDisplayPage';
 import { CatalogHubPage } from './pages/CatalogHubPage';
 import { LocationCatalogPage } from './pages/LocationCatalogPage';
@@ -98,6 +103,12 @@ function AppShellLayout(): React.JSX.Element {
       setLegacyAccessTokenProvider(undefined);
     };
   }, [medplum]);
+
+  // Nạp danh mục giá / BHYT của cơ sở đang làm việc (chỉ định, kê toa, XML 130 dùng)
+  useEffect(() => {
+    if (!site?.cskcbCode) return;
+    loadCatalog(medplum, site).catch((err: Error) => console.warn('[danh mục BHYT]', err.message));
+  }, [medplum, site]);
 
   useEffect(() => {
     try {
@@ -175,8 +186,26 @@ function AppShellLayout(): React.JSX.Element {
           {/* Ribbon WinSoft — ngoài RequireModule (tránh race role) */}
           <Route path="/hang-doi" element={<WorkStationPage><QueuePage /></WorkStationPage>} />
           <Route path="/tiep-don" element={<WorkStationPage><ReceptionPage /></WorkStationPage>} />
+          {/* HSBA — WinSoft frmHis_HSBA_TraCuu → frmHis_HSBA_HoSo (đọc CSDL WinSoft) */}
           <Route
             path="/hsba"
+            element={
+              <RequireWorkingSite>
+                <HsbaTraCuuPage />
+              </RequireWorkingSite>
+            }
+          />
+          <Route
+            path="/hsba/ho-so"
+            element={
+              <RequireWorkingSite>
+                <HsbaHoSoPage />
+              </RequireWorkingSite>
+            }
+          />
+          {/* Tiện ích HSBA trên hệ thống mới (gộp mã, đóng/mở, tra thẻ BHYT) */}
+          <Route
+            path="/hsba/tien-ich"
             element={
               <RequireWorkingSite>
                 <HsbaSearchPage />
@@ -325,6 +354,10 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/duoc/kho" element={<PharmacyStockPage />} />
             <Route path="/duoc/ban-le" element={<PharmacyRetailPage />} />
             <Route path="/giam-dinh/bao-cao" element={<BhytReportPage />} />
+            {/* WinSoft frmGDBH_UploadALL_QD130 — Kết xuất dữ liệu gửi GĐ_BHXH */}
+            <Route path="/giam-dinh/xuat-xml" element={<GiamDinhXuatXmlPage />} />
+            {/* WinSoft frmVP_DMDichVuBHYT · frmDuoc_DMThuoc_VTTH_BHYT · nhóm BHYT · tỷ lệ thẻ · đúng tuyến · quyền lợi · KCBBĐ */}
+            <Route path="/danh-muc/bhyt" element={<DanhMucBhytPage />} />
             <Route path="/bao-cao" element={<BaoCaoPage />} />
             <Route path="/lien-thong" element={<LienThongPage />} />
             <Route path="/mo-rong" element={<MoRongPage />} />

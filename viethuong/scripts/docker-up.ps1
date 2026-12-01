@@ -50,6 +50,19 @@ if (-not (Test-Path $envFile)) {
   Write-Host "   da tao .env (MEDPLUM_PROJECT_ID=$projectId)" -ForegroundColor DarkGray
 }
 
+# May dev: bat dich vu sync DB tu giao dien (profile "dev" = winsoft-sync-agent).
+# Muon tat: tao file .bootstrap\no-dev-profile roi bo "dev" khoi COMPOSE_PROFILES trong .env
+if (-not (Test-Path (Join-Path $Vh '.bootstrap\no-dev-profile'))) {
+  $envLines = @(Get-Content $envFile)
+  $cpLine = $envLines | Where-Object { $_ -match '^\s*COMPOSE_PROFILES\s*=' } | Select-Object -First 1
+  if (-not $cpLine) {
+    Add-Content -Path $envFile -Value 'COMPOSE_PROFILES=dev' -Encoding ASCII
+  } elseif ((($cpLine -split '=', 2)[1] -split ',' | ForEach-Object { $_.Trim() }) -notcontains 'dev') {
+    $envLines = $envLines | ForEach-Object { if ($_ -eq $cpLine) { $_.TrimEnd() + ',dev' } else { $_ } }
+    Set-Content -Path $envFile -Value $envLines -Encoding ASCII
+  }
+}
+
 Write-Host '3/4 docker compose up...' -ForegroundColor Green
 if ($NoBuild) { docker compose up -d } else { docker compose up -d --build }
 if ($LASTEXITCODE -ne 0) { Write-Host 'docker compose loi - xem thong bao o tren.' -ForegroundColor Red; exit 1 }

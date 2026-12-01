@@ -1,3 +1,4 @@
+import { activeCatalogItems, chargeSnapshotExtension, readChargeSnapshot } from './bhyt-catalog';
 import type { MedplumClient } from '@medplum/core';
 import type { ChargeItem, Encounter, MedicationRequest, ServiceRequest, Task } from '@medplum/fhirtypes';
 import { isBhytEncounter, maybeDraftClaimOnFinish } from './bhyt-claim';
@@ -163,18 +164,23 @@ export async function ensureEncounterCharges(
     _count: 50,
   });
 
-  const hasExam = existing.some((c) => c.code?.text === 'Công khám');
+  const hasExam = existing.some(
+    (c) => c.code?.text === 'Công khám' || readChargeSnapshot(c.extension)?.kind === 'kham'
+  );
   if (!hasExam) {
+    // Công khám theo danh mục cơ sở (MA_NHOM 13); chưa có danh mục thì dùng giá mẫu
+    const kham = activeCatalogItems().find((x) => x.active && x.kind === 'kham' && x.maNhom === '13');
     existing.push(
       await medplum.createResource<ChargeItem>({
         resourceType: 'ChargeItem',
         status: 'billable',
-        code: { text: 'Công khám' },
+        code: kham ? { coding: [{ code: kham.code, display: kham.name }], text: kham.name } : { text: 'Công khám' },
+        extension: kham ? chargeSnapshotExtension(kham.code) : undefined,
         subject: encounter.subject,
         context: { reference: `Encounter/${encounter.id}` },
         occurrenceDateTime: new Date().toISOString(),
         quantity: { value: 1 },
-        priceOverride: { value: 50000, currency: 'VND' },
+        priceOverride: { value: kham?.priceVp ?? kham?.priceBhyt ?? 50000, currency: 'VND' },
         meta: siteMeta(site),
       })
     );

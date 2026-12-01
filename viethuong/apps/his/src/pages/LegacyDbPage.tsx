@@ -15,6 +15,7 @@ import {
 import { showNotification } from '@mantine/notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { WinsoftSyncPanel } from '../components/WinsoftSyncPanel';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { useStaffRole } from '../hooks/useStaffRole';
 import {
@@ -65,6 +66,8 @@ export function LegacyDbPage(): React.JSX.Element {
     meta?: SavedConn;
   } | null>(null);
   const [hasEnvPassword, setHasEnvPassword] = useState(false);
+  /** Tăng mỗi lần kiểm tra kết nối OK → panel sync hỏi có sync server này không */
+  const [syncOffer, setSyncOffer] = useState(0);
 
   const conn = useMemo((): LegacyConnInput => {
     return {
@@ -125,6 +128,7 @@ export function LegacyDbPage(): React.JSX.Element {
       persistNonSecret();
       const r = await legacyTest(conn);
       setResult(r);
+      if (r.ok) setSyncOffer((x) => x + 1);
       showNotification({
         color: r.ok ? 'teal' : 'red',
         message: r.ok ? `Kết nối OK (${r.ms} ms)` : r.error || 'Thất bại',
@@ -278,6 +282,20 @@ export function LegacyDbPage(): React.JSX.Element {
           )}
         </Stack>
       )}
+
+      <WinsoftSyncPanel
+        source={conn}
+        offerToken={syncOffer}
+        onPickSource={(x) => {
+          setHost(x.host);
+          setPort(x.port);
+          if (x.database) setDatabase(x.database);
+          if (x.user) setUser(x.user);
+          setPassword('');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showNotification({ message: 'Nhập mật khẩu (để trống nếu đã lưu) rồi bấm Kiểm tra kết nối để sync lại' });
+        }}
+      />
     </Stack>
   );
 }

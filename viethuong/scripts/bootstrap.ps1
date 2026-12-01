@@ -90,6 +90,18 @@ if (-not (Test-Path $envFile)) {
   ) | Set-Content -Path $envFile -Encoding ASCII
   Write-Host '   da tao viethuong\.env' -ForegroundColor DarkGray
 }
+# May dev: bat dich vu sync DB tu giao dien (profile "dev" = winsoft-sync-agent).
+# Muon tat: tao file .bootstrap\no-dev-profile roi bo "dev" khoi COMPOSE_PROFILES trong .env
+if (-not (Test-Path (Join-Path $Vh '.bootstrap\no-dev-profile'))) {
+  $envLines = @(Get-Content $envFile)
+  $cpLine = $envLines | Where-Object { $_ -match '^\s*COMPOSE_PROFILES\s*=' } | Select-Object -First 1
+  if (-not $cpLine) {
+    Add-Content -Path $envFile -Value 'COMPOSE_PROFILES=dev' -Encoding ASCII
+  } elseif ((($cpLine -split '=', 2)[1] -split ',' | ForEach-Object { $_.Trim() }) -notcontains 'dev') {
+    $envLines = $envLines | ForEach-Object { if ($_ -eq $cpLine) { $_.TrimEnd() + ',dev' } else { $_ } }
+    Set-Content -Path $envFile -Value $envLines -Encoding ASCII
+  }
+}
 $legacyEnv = Join-Path $Vh 'services\legacy-gateway\.env'
 if (-not (Test-Path $legacyEnv)) {
   Copy-Item (Join-Path $Vh 'services\legacy-gateway\.env.example') $legacyEnv

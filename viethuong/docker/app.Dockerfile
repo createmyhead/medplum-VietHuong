@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Một Dockerfile cho mọi app Node của viethuong/ (build context = viethuong/)
 #   target core    → services/core            (:4100)
-#   target legacy  → services/legacy-gateway  (:4110)
+#   target legacy  → services/legacy-gateway  (:4110) · cũng chạy winsoft-sync-agent (:4120, máy dev)
 #   target tools   → scripts/*.mjs (seed)
 #   target web     → nginx phục vụ HIS (:3010), kiosk STT (:3011), LCD (:3012)
 
@@ -34,11 +34,13 @@ ARG MEDPLUM_BASE_URL=http://localhost:8103/
 ARG MEDPLUM_PROJECT_ID=
 ARG VIETHUONG_CORE_URL=http://localhost:4100
 ARG VIETHUONG_LEGACY_URL=http://localhost:4110
+ARG VIETHUONG_SYNC_URL=http://localhost:4120
 # Vite đọc biến tiền tố MEDPLUM_/VIETHUONG_ từ môi trường (ưu tiên hơn file .env)
 ENV MEDPLUM_BASE_URL=$MEDPLUM_BASE_URL \
     MEDPLUM_PROJECT_ID=$MEDPLUM_PROJECT_ID \
     VIETHUONG_CORE_URL=$VIETHUONG_CORE_URL \
-    VIETHUONG_LEGACY_URL=$VIETHUONG_LEGACY_URL
+    VIETHUONG_LEGACY_URL=$VIETHUONG_LEGACY_URL \
+    VIETHUONG_SYNC_URL=$VIETHUONG_SYNC_URL
 RUN cd apps/his && npx vite build \
  && cd ../kiosk-stt && npx vite build \
  && cd ../lcd-display && npx vite build

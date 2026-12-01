@@ -1,3 +1,4 @@
+import { chargeSnapshotExtension } from './bhyt-catalog';
 import type { MedplumClient } from '@medplum/core';
 import type {
   ChargeItem,
@@ -82,6 +83,7 @@ export async function createServiceOrder(
         currency: 'VND',
       },
       supportingInformation: [{ reference: `ServiceRequest/${sr.id}` }],
+      extension: chargeSnapshotExtension(opts.code),
       meta: siteMeta(opts.site),
     });
   }
@@ -166,6 +168,7 @@ export async function createMedicationOrder(
         currency: 'VND',
       },
       supportingInformation: [{ reference: `MedicationRequest/${mr.id}` }],
+      extension: chargeSnapshotExtension(code),
       meta: siteMeta(opts.site),
     });
   }

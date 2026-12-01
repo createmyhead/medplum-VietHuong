@@ -157,6 +157,8 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     moduleKey: 'giam-dinh',
     children: [
       { label: 'Kiểm duyệt BV01', path: '/giam-dinh', winsoft: 'BHYT_KiemDuyet_BV01' },
+      { label: 'Gửi hồ sơ GĐ BHXH (xuất XML 130)', path: '/giam-dinh/xuat-xml', winsoft: 'GDBH_UploadALL_QD130' },
+      { label: 'Danh mục BHYT', path: '/danh-muc/bhyt', winsoft: 'VP_DMDichVuBHYT' },
       { label: 'Báo cáo BHYT', path: '/giam-dinh/bao-cao', winsoft: 'BHYT_BaoCao' },
     ],
   },
@@ -182,7 +184,10 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     label: 'HSBA',
     path: '/hsba',
     moduleKey: 'hsba',
-    children: [{ label: 'Tra cứu HSBA', path: '/hsba', winsoft: 'HSBA_TraCuu' }],
+    children: [
+      { label: 'Tra cứu HSBA', path: '/hsba', winsoft: 'HSBA_TraCuu' },
+      { label: 'Tiện ích HSBA (gộp mã, đóng/mở)', path: '/hsba/tien-ich', winsoft: 'His_GopMaHSBA' },
+    ],
   },
 ];
 

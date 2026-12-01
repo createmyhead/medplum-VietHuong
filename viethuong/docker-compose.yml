@@ -167,8 +167,40 @@ services:
       LEGACY_USE_DEV_COPY: ${LEGACY_USE_DEV_COPY:-0}
       WINSOFT_DEV_SITES: ${WINSOFT_DEV_SITES:-}
       WINSOFT_DEV_SA_PASSWORD: ${WINSOFT_DEV_SA_PASSWORD:-}
+      # Bản sao chọn trên giao diện (sync-agent) — chỉ đọc
+      WINSOFT_DEV_REGISTRY_DIR: /data/winsoft-dev
+    volumes:
+      - winsoft_dev_registry:/data/winsoft-dev:ro
     ports:
       - '4110:4110'
+
+  # ---------- Sync CSDL WinSoft về máy DEV từ giao diện (Cấu hình HT › DB WinSoft) ----------
+  # Điều khiển Docker qua docker.sock: mỗi server nguồn = 1 container SQL Server riêng (vh-winsoft-<server>).
+  # CHỈ dùng trên máy dev (profile "dev", docker-up.cmd tự bật). KHÔNG bật trên server production.
+  winsoft-sync-agent:
+    <<: *node-app
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: legacy
+    command: ['node', 'src/sync-agent.mjs']
+    profiles: ['dev']
+    depends_on:
+      medplum-server: { condition: service_healthy }
+    env_file:
+      - path: services/legacy-gateway/.env
+        required: false
+    environment:
+      PORT: 4120
+      MEDPLUM_BASE_URL: http://medplum-server:8103
+      CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
+      WINSOFT_DEV_REGISTRY_DIR: /data/winsoft-dev
+      WINSOFT_DEV_IMAGE: ${WINSOFT_DEV_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+    volumes:
+      - winsoft_dev_registry:/data/winsoft-dev
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - '4120:4120'
 
   # ---------- Giao diện: HIS, kiosk STT, LCD (nginx) ----------
   web:
@@ -181,6 +213,7 @@ services:
         MEDPLUM_PROJECT_ID: ${MEDPLUM_PROJECT_ID:-}
         VIETHUONG_CORE_URL: ${VIETHUONG_CORE_URL:-http://localhost:4100}
         VIETHUONG_LEGACY_URL: ${VIETHUONG_LEGACY_URL:-http://localhost:4110}
+        VIETHUONG_SYNC_URL: ${VIETHUONG_SYNC_URL:-http://localhost:4120}
     restart: unless-stopped
     depends_on:
       - medplum-server
@@ -253,3 +286,5 @@ volumes:
   winsoft_75298:
   winsoft_75461:
   winsoft_75466:
+  # Sổ đăng ký bản sao dev (sync-agent ghi, legacy-gateway đọc)
+  winsoft_dev_registry:

@@ -493,7 +493,7 @@ async function startSync(body, { scheduled = false } = {}) {
         };
         // Sync xong lần đầu cho cơ sở chưa dùng bản sao nào → tự chuyển cơ sở đó sang bản sao này
         const code = reg2.servers[sid].cskcbCode;
-        if (r.ok && body.useForSite !== false && code && !reg2.active[code]) reg2.active[code] = sid;
+        if (r.ok && body.useForSite !== false && code) reg2.active[code] = sid;
         saveRegistry(reg2);
       }
     } catch (err) {

@@ -291,7 +291,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathName === '/legacy/defaults') {
       let caller = await resolveCaller(req);
       if (!caller && AUTH_OPTIONAL) caller = { ok: true, admin: true };
-      if (!caller) return reply(401, { error: 'Authorization Bearer required' });
+      // Màn đăng nhập gọi trước khi có phiên → không lộ cấu hình, chỉ trả rỗng (tránh lỗi 401 trên console)
+      if (!caller) return reply(200, {});
       const url0 = new URL(req.url || '/', 'http://x');
       const built = buildConfig({ cskcbCode: url0.searchParams.get('cskcbCode') || undefined }, caller);
       if (built.error && built.status === 403) return reply(403, { error: built.error });

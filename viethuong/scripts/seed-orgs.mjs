@@ -59,7 +59,7 @@ const ROLES = [
   {
     code: 'tiep-don',
     name: 'Tiếp đón',
-    resources: [
+    resources: [ 'ChargeItemDefinition', 'ChargeItem',
       'Patient',
       'Coverage',
       'CoverageEligibilityRequest',
@@ -87,7 +87,7 @@ const ROLES = [
   {
     code: 'bac-si',
     name: 'Bác sĩ khám',
-    resources: [
+    resources: [ 'Coverage', 'CoverageEligibilityRequest', 'CoverageEligibilityResponse', 'ChargeItemDefinition', 'Claim', 'ClaimResponse', 'Invoice', 'Account',
       'Patient',
       'Encounter',
       'Condition',
@@ -175,12 +175,12 @@ const ROLES = [
   {
     code: 'thu-ngan',
     name: 'Thu ngân',
-    resources: ['Patient', 'Encounter', 'ChargeItem', 'Invoice', 'Account', 'Organization', 'Location'],
+    resources: [ 'Coverage', 'ChargeItemDefinition', 'Claim', 'MedicationRequest', 'ServiceRequest','Patient', 'Encounter', 'ChargeItem', 'Invoice', 'Account', 'Organization', 'Location'],
   },
   {
     code: 'giam-dinh-bhyt',
     name: 'Giám định BHYT',
-    resources: [
+    resources: [ 'ChargeItemDefinition', 'MedicationRequest', 'ServiceRequest', 'CoverageEligibilityResponse',
       'Patient',
       'Encounter',
       'Coverage',

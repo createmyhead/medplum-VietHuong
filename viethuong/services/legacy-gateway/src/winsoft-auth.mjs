@@ -286,7 +286,43 @@ async function resolveOrgAndPolicy(medplum, cskcbCode) {
     policies.find((p) => /^VH tiep-don —/.test(p.name || '')) ||
     policies[0];
   if (!policy?.id) throw new Error('Chưa có AccessPolicy VH — chạy npm run seed:orgs');
+  await ensureWinsoftStaffResources(medplum, policy);
   return { org, policy };
+}
+
+/**
+ * Tài khoản WinSoft dùng chung 1 AccessPolicy (phân quyền chi tiết vẫn theo nhóm nhân viên WinSoft).
+ * Bổ sung các loại tài nguyên luồng KCB/BHYT cần (danh mục giá BHYT, thẻ, kiểm tra thẻ, hồ sơ BV01, thu ngân)
+ * nếu policy tạo từ seed cũ còn thiếu — không cần chạy lại seed:orgs. Chỉ thêm, không bớt quyền.
+ */
+const WINSOFT_STAFF_TYPES = [
+  'Coverage',
+  'CoverageEligibilityRequest',
+  'CoverageEligibilityResponse',
+  'ChargeItem',
+  'ChargeItemDefinition',
+  'Claim',
+  'ClaimResponse',
+  'Invoice',
+  'Account',
+  'ServiceRequest',
+  'MedicationRequest',
+];
+async function ensureWinsoftStaffResources(medplum, policy) {
+  const have = new Set((policy.resource || []).map((r) => r.resourceType));
+  if (have.has('Resource')) return;
+  const missing = WINSOFT_STAFF_TYPES.filter((t) => !have.has(t));
+  if (!missing.length) return;
+  try {
+    const updated = await medplum.updateResource({
+      ...policy,
+      resource: [...(policy.resource || []), ...missing.map((t) => ({ resourceType: t, criteria: `${t}?_compartment=%organization` }))],
+    });
+    policy.resource = updated.resource;
+    console.log(`[winsoft-auth] AccessPolicy ${policy.name}: thêm ${missing.join(', ')}`);
+  } catch (err) {
+    console.warn(`[winsoft-auth] không cập nhật được AccessPolicy: ${err.message}`);
+  }
 }
 
 /**

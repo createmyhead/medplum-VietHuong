@@ -126,6 +126,7 @@ export function ReceptionPage(): React.JSX.Element {
   const [deptStats, setDeptStats] = useState<LegacyDeptStatRow[]>([]);
   const [todayQueue, setTodayQueue] = useState<LegacyQueueRow[]>([]);
   const [legacyBusy, setLegacyBusy] = useState(false);
+  const [legacyErr, setLegacyErr] = useState<string>();
 
   // KSK
   const [hinhThuc, setHinhThuc] = useState<string | null>('dinh-ky');
@@ -228,12 +229,14 @@ export function ReceptionPage(): React.JSX.Element {
         legacyQueueToday({ ...conn, cskcbCode: site.cskcbCode }),
       ]);
       if (stats.ok) setDeptStats(stats.rows || []);
+      setLegacyErr(stats.ok ? undefined : stats.error);
       if (queue.ok) {
         setTodayQueue(queue.rows || []);
         if (queue.totalToday != null) setTodayCount(queue.totalToday);
       }
-    } catch {
-      /* gateway / SQL không sẵn — giữ FHIR count */
+    } catch (err) {
+      setLegacyErr((err as Error).message);
+            /* gateway / SQL không sẵn — giữ FHIR count */
     } finally {
       setLegacyBusy(false);
     }
@@ -905,7 +908,7 @@ export function ReceptionPage(): React.JSX.Element {
                   <Table.Tr>
                     <Table.Td colSpan={4}>
                       <Text c="dimmed" size="xs">
-                        {legacyBusy ? 'Đang tải…' : 'Chưa có thống kê WinSoft (gateway).'}
+                        {legacyBusy ? 'Đang tải…' : legacyErr ? `WinSoft: ${legacyErr}` : 'Chưa có thống kê WinSoft (gateway).'}
                       </Text>
                     </Table.Td>
                   </Table.Tr>

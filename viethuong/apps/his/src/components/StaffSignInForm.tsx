@@ -47,6 +47,8 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
   const [loginId, setLoginId] = useState<string>();
   const [memberships, setMemberships] = useState<ProjectMembership[]>();
   const [winsoftReady, setWinsoftReady] = useState<boolean | null>(null);
+  /** Cơ sở đang đọc bản sao CSDL trên máy dev (đã sync) */
+  const [winsoftDevCopy, setWinsoftDevCopy] = useState(false);
   /** Máy dev có dịch vụ sync (winsoft-sync-agent) → cho chọn sync CSDL sau khi đăng nhập */
   const [syncAgentOk, setSyncAgentOk] = useState(false);
   const [offerSync, setOfferSync] = useState(true);
@@ -83,6 +85,7 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
         ).then((r) => r.json());
         if (!cancelled) {
           setWinsoftReady(!!h?.winsoftLogin?.[cskcbCode]);
+          setWinsoftDevCopy(h?.winsoftSource?.[cskcbCode] === 'dev-copy');
         }
       } catch {
         if (!cancelled) setWinsoftReady(false);
@@ -211,6 +214,12 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
       return;
     }
     if (password.length < MEDPLUM_MIN_PASSWORD_LENGTH) {
+      // MK ngắn (vd 1111) chỉ có ở WinSoft → tự chuyển sang đăng nhập tài khoản WinSoft
+      if (winsoftReady !== false && !account.includes('@')) {
+        setAuthMode('winsoft');
+        await submitWinsoft();
+        return;
+      }
       setError(
         localizeLoginError(`Password must be at least ${MEDPLUM_MIN_PASSWORD_LENGTH} characters`)
       );
@@ -242,7 +251,15 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
       }
       setError('Đăng nhập chưa hoàn tất');
     } catch (err) {
-      setError(localizeLoginError(normalizeErrorString(err)));
+      const msg = normalizeErrorString(err);
+      // Sai MK HIS nhưng cơ sở có WinSoft → thử luôn tài khoản Employee WinSoft
+      if (winsoftReady && !account.includes('@') && /invalid|password|not found/i.test(msg)) {
+        setLoading(false);
+        setAuthMode('winsoft');
+        await submitWinsoft();
+        return;
+      }
+      setError(localizeLoginError(msg));
     } finally {
       setLoading(false);
     }
@@ -357,7 +374,9 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
                   )}
                   {winsoftReady === true && (
                     <Alert color="teal" p="xs">
-                      Đã lưu kết nối SQL WinSoft của cơ sở này trên server — chỉ cần tài khoản Employee.
+                      {winsoftDevCopy
+                        ? 'Cơ sở này đang dùng bản sao CSDL WinSoft đã sync về máy dev — đăng nhập bằng tài khoản / mật khẩu WinSoft (như phần mềm WinSoft).'
+                        : 'Đã lưu kết nối SQL WinSoft của cơ sở này trên server — chỉ cần tài khoản Employee.'}
                     </Alert>
                   )}
                   {winsoftReady !== true && (

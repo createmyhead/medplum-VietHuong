@@ -17,6 +17,7 @@ import {
   type Qd130Row,
 } from '@viethuong/xml130';
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
 import {
@@ -85,8 +86,9 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
   const [byQt, setByQt] = useState(false);
   const [thangQt, setThangQt] = useState(now.getMonth() + 1);
   const [namQt, setNamQt] = useState(now.getFullYear());
-  const [maLk, setMaLk] = useState('');
-  const [filter, setFilter] = useState<Filter>('luu-bv01');
+  const [sp] = useSearchParams();
+  const [maLk, setMaLk] = useState(sp.get('malk') || '');
+  const [filter, setFilter] = useState<Filter>(sp.get('malk') ? 'chua-gd' : 'luu-bv01');
   const [items, setItems] = useState<Loaded[]>([]);
   const [tab, setTab] = useState<Qd130Kind>('XML1');
   const [busy, setBusy] = useState<string>();

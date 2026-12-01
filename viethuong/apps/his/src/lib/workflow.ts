@@ -1,4 +1,5 @@
 import { activeCatalogItems, chargeSnapshotExtension, readChargeSnapshot } from './bhyt-catalog';
+import { chargeAmountVnd } from './bhyt-share';
 import type { MedplumClient } from '@medplum/core';
 import type { ChargeItem, Encounter, MedicationRequest, ServiceRequest, Task } from '@medplum/fhirtypes';
 import { isBhytEncounter, maybeDraftClaimOnFinish } from './bhyt-claim';
@@ -230,7 +231,7 @@ export async function markChargesPaidAndUnlock(
 export function sumChargesVnd(items: ChargeItem[]): number {
   let total = 0;
   for (const c of items) {
-    total += c.priceOverride?.value || 0;
+    total += chargeAmountVnd(c);
   }
   return total;
 }

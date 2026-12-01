@@ -303,6 +303,11 @@ export function savedSourceForSite(code, env = process.env) {
 }
 
 export function resolveSource(body, env = process.env) {
+  // Không gửi host: dùng kết nối WinSoft đã lưu của cơ sở (cau-hinh-winsoft.cmd)
+  if (!String(body.host || '').trim() && body.cskcbCode) {
+    const saved = savedSourceForSite(String(body.cskcbCode), env);
+    if (saved.host) body = { ...body, host: saved.host, port: saved.port, database: body.database || saved.database, user: saved.user, encrypt: saved.encrypt };
+  }
   const host = String(body.host || '').trim();
   const p = Number(body.port) || 1433;
   let { user, password } = body;
@@ -562,11 +567,30 @@ async function resolveAdmin(req) {
   if (!r.ok) return null;
   const me = await r.json();
   const m = me.membership || me.projectMembership || {};
-  const scoped = (m.access || []).some((a) => (a.parameter || []).some((p) => p?.name === 'organization'));
+  const orgIds = [];
+  for (const a of m.access || []) {
+    for (const p of a.parameter || []) {
+      const ref = p?.name === 'organization' ? p.valueReference?.reference || '' : '';
+      if (ref.startsWith('Organization/')) orgIds.push(ref.slice('Organization/'.length));
+    }
+  }
+  const sites = [];
+  for (const id of orgIds) {
+    try {
+      const o = await fetch(`${MEDPLUM_BASE}/fhir/R4/Organization/${encodeURIComponent(id)}`, { headers: { authorization: `Bearer ${token}` } });
+      if (!o.ok) continue;
+      const org = await o.json();
+      const code = org.identifier?.find?.((x) => x.system === 'https://viethuong.vn/fhir/sid/ma-cskcb')?.value;
+      if (code) sites.push(String(code));
+    } catch {
+      /* bỏ qua */
+    }
+  }
   const v = {
     email: me.profile?.telecom?.find?.((t) => t.system === 'email')?.value || me.login?.email,
-    // Chỉ admin project hoặc tài khoản toàn chuỗi (không gắn cơ sở) được sync / chuyển bản sao
-    admin: !!m.admin || !scoped,
+    // Admin project / tài khoản toàn chuỗi: mọi thao tác. Nhân viên theo cơ sở: chỉ sync server của cơ sở mình
+    admin: !!m.admin || orgIds.length === 0,
+    sites,
   };
   tokenCache.set(token, { at: Date.now(), v });
   return v;
@@ -626,12 +650,16 @@ export function createServer() {
 
       const caller = await resolveAdmin(req);
       if (!caller) return reply(401, { error: 'Cần đăng nhập' });
-      if (!caller.admin) return reply(403, { error: 'Chỉ quản trị hệ thống được sync DB' });
+      const staffAllowed = p === '/sync/servers' || p === '/sync/test' || p === '/sync/start' || p.startsWith('/sync/jobs/');
+      if (!caller.admin && !(staffAllowed && caller.sites?.length)) {
+        return reply(403, { error: 'Chỉ quản trị hệ thống được thao tác này' });
+      }
 
       if (req.method === 'GET' && p === '/sync/servers') {
         const reg = loadRegistry();
         const servers = [];
         for (const s of Object.values(reg.servers)) {
+          if (!caller.admin && !caller.sites.includes(String(s.cskcbCode))) continue;
           servers.push({
             ...publicServer(s, reg),
             state: await containerState(s.container),
@@ -642,8 +670,13 @@ export function createServer() {
         return reply(200, { ok: true, servers, active: reg.active, sites: SITES, lastJobs });
       }
 
+      const siteGuard = (b) =>
+        caller.admin || (b.cskcbCode && caller.sites.includes(String(b.cskcbCode))) ? null : 'Chỉ được sync CSDL WinSoft của cơ sở mình';
       if (req.method === 'POST' && p === '/sync/test') {
-        const src = resolveSource(await readJson(req));
+        const tb = await readJson(req);
+        const g = siteGuard(tb);
+        if (g) return reply(403, { ok: false, error: g });
+        const src = resolveSource(tb);
         if (src.error) return reply(400, { ok: false, error: src.error });
         try {
           const r = await testSource(src);
@@ -656,7 +689,10 @@ export function createServer() {
       }
 
       if (req.method === 'POST' && p === '/sync/start') {
-        const r = await startSync(await readJson(req));
+        const sb = await readJson(req);
+        const g = siteGuard(sb);
+        if (g) return reply(403, { ok: false, error: g });
+        const r = await startSync(sb);
         if (r.error) return reply(r.status, { ok: false, error: r.error });
         console.log(`[sync] start by ${caller.email} server=${r.server.id}`);
         return reply(200, { ok: true, jobId: r.job.id, serverId: r.server.id });

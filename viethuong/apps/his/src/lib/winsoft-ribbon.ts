@@ -156,7 +156,8 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     path: '/giam-dinh',
     moduleKey: 'giam-dinh',
     children: [
-      { label: 'Kiểm duyệt BV01', path: '/giam-dinh', winsoft: 'BHYT_KiemDuyet_BV01' },
+      { label: 'Kiểm duyệt BV01', path: '/giam-dinh', winsoft: 'ConfirmReportBV01_GDBH_130' },
+      { label: 'BV01 WinSoft (xem)', path: '/giam-dinh/winsoft', winsoft: 'ConfirmReportBV01_GDBH_130' },
       { label: 'Gửi hồ sơ GĐ BHXH (xuất XML 130)', path: '/giam-dinh/xuat-xml', winsoft: 'GDBH_UploadALL_QD130' },
       { label: 'Danh mục BHYT', path: '/danh-muc/bhyt', winsoft: 'VP_DMDichVuBHYT' },
       { label: 'Báo cáo BHYT', path: '/giam-dinh/bao-cao', winsoft: 'BHYT_BaoCao' },

@@ -17,6 +17,8 @@ import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { openPrintHtml, renderPhieuThuHtml } from '@viethuong/print-templates';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { mucHuongForEncounter } from '../lib/bhyt-claim';
+import { chargeAmountVnd, computeBhytShare } from '../lib/bhyt-share';
 import { advanceBalance, listCashToday, postCashReceipt } from '../lib/core-api';
 import { isFeatureEnabled } from '../lib/feature-flags';
 import { refundCharges } from '../lib/refunds';
@@ -42,6 +44,8 @@ export function CashierPage(): React.JSX.Element {
   const [encounterId, setEncounterId] = useState('');
   const [encounter, setEncounter] = useState<Encounter>();
   const [charges, setCharges] = useState<ChargeItem[]>([]);
+  /** Mức hưởng thẻ BHYT (%) — có giá trị khi lượt khám là BHYT */
+  const [mucHuongCard, setMucHuongCard] = useState<number>();
   const [loading, setLoading] = useState(false);
   const [advanceAmt, setAdvanceAmt] = useState<number | string>(100000);
   const [advBal, setAdvBal] = useState<{
@@ -142,6 +146,7 @@ export function CashierPage(): React.JSX.Element {
       setEncounter(enc);
       const items = await ensureEncounterCharges(medplum, enc, site);
       setCharges(items);
+      setMucHuongCard(await mucHuongForEncounter(medplum, enc).catch(() => undefined));
       await refreshAdvance(eid);
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
@@ -171,7 +176,11 @@ export function CashierPage(): React.JSX.Element {
     }
     try {
       const toPay = charges.filter((c) => c.status === 'billable');
-      let amount = sumChargesVnd(toPay);
+      // BHYT: chỉ thu phần người bệnh (cùng chi trả + tự trả + phụ thu); tính trên cả lần khám
+      const share = mucHuongCard != null ? computeBhytShare(charges, mucHuongCard) : null;
+      const patientOf = (c: ChargeItem): number =>
+        share ? share.lines.find((l) => l.id === c.id)?.patient ?? chargeAmountVnd(c) : chargeAmountVnd(c);
+      let amount = toPay.reduce((a, c) => a + patientOf(c), 0);
       if (uuPercent > 0) {
         amount = applyUuDaiAmount(amount, uuPercent);
       }
@@ -208,7 +217,7 @@ export function CashierPage(): React.JSX.Element {
               cskcbName: site.organizationRef.display || 'Việt Hương',
               receiptNo,
               patientName: encounter?.subject?.display || '',
-              amount: amount > 0 ? amount : sumChargesVnd(toPay),
+              amount: amount > 0 ? amount : toPay.reduce((a, c) => a + patientOf(c), 0),
               method:
                 payMethod === 'chuyen-khoan'
                   ? 'Chuyển khoản'
@@ -217,7 +226,7 @@ export function CashierPage(): React.JSX.Element {
                     : 'Tiền mặt',
               lines: toPay.map((c) => ({
                 name: c.code?.text || 'Hạng mục',
-                amount: c.priceOverride?.value || 0,
+                amount: patientOf(c),
               })),
             })
           );
@@ -240,7 +249,11 @@ export function CashierPage(): React.JSX.Element {
     }
     const reason = window.prompt('Lý do hoàn tiền (bắt buộc):');
     if (!reason?.trim()) return;
-    const amount = sumChargesVnd(billed);
+    // BHYT: hoàn đúng phần người bệnh đã trả
+    const shareR = mucHuongCard != null ? computeBhytShare(charges, mucHuongCard) : null;
+    const amount = shareR
+      ? billed.reduce((a, c) => a + (shareR.lines.find((l) => l.id === c.id)?.patient ?? chargeAmountVnd(c)), 0)
+      : sumChargesVnd(billed);
     try {
       const r = await refundCharges(medplum, {
         site,
@@ -294,8 +307,11 @@ export function CashierPage(): React.JSX.Element {
     return <Text>Cần đăng nhập theo cơ sở.</Text>;
   }
 
-  const total = sumChargesVnd(charges);
+  const share = mucHuongCard != null ? computeBhytShare(charges, mucHuongCard) : null;
+  const lineShare = (c: ChargeItem) => share?.lines.find((l) => l.id === c.id);
   const unpaid = charges.filter((c) => c.status === 'billable');
+  const total = share ? share.patient : sumChargesVnd(charges);
+  const unpaidTotal = share ? unpaid.reduce((a, c) => a + (lineShare(c)?.patient ?? chargeAmountVnd(c)), 0) : sumChargesVnd(unpaid);
 
   return (
     <Stack gap="md" maw={960}>
@@ -404,18 +420,30 @@ export function CashierPage(): React.JSX.Element {
             <Table.Th>Hạng mục</Table.Th>
             <Table.Th>SL</Table.Th>
             <Table.Th>Số tiền</Table.Th>
+            {share ? <Table.Th>Quỹ BHYT</Table.Th> : null}
+            {share ? <Table.Th>BN trả</Table.Th> : null}
             <Table.Th>TT</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
           {charges.map((c) => {
-            const amount = c.priceOverride?.value || 0;
+            const amount = chargeAmountVnd(c);
             const qty = c.quantity?.value || 1;
+            const ls = lineShare(c);
             return (
               <Table.Tr key={c.id}>
-                <Table.Td>{c.code?.text}</Table.Td>
+                <Table.Td>
+                  {c.code?.text}
+                  {share && ls && !ls.inBhyt ? (
+                    <Badge size="xs" color="gray" ml={4}>
+                      ngoài BHYT
+                    </Badge>
+                  ) : null}
+                </Table.Td>
                 <Table.Td>{qty}</Table.Td>
                 <Table.Td>{amount.toLocaleString('vi-VN')} ₫</Table.Td>
+                {share ? <Table.Td>{(ls?.bhyt ?? 0).toLocaleString('vi-VN')} ₫</Table.Td> : null}
+                {share ? <Table.Td>{(ls?.patient ?? amount).toLocaleString('vi-VN')} ₫</Table.Td> : null}
                 <Table.Td>
                   <Badge color={c.status === 'billed' ? 'teal' : 'yellow'}>{c.status}</Badge>
                 </Table.Td>
@@ -424,7 +452,7 @@ export function CashierPage(): React.JSX.Element {
           })}
           {charges.length === 0 && (
             <Table.Tr>
-              <Table.Td colSpan={4}>
+              <Table.Td colSpan={share ? 6 : 4}>
                 <Text c="dimmed">Chọn Encounter ở hàng đợi hoặc nhập id.</Text>
               </Table.Td>
             </Table.Tr>
@@ -484,14 +512,21 @@ export function CashierPage(): React.JSX.Element {
             />
           </Group>
           <Group justify="space-between">
+            {share ? (
+              <Text size="sm">
+                BHYT {share.mucHuong}%{share.mucHuong !== share.mucHuongCard ? ` (dưới ${share.underPrice.toLocaleString('vi-VN')}₫ → 100%)` : ''} · Tổng chi phí{' '}
+                {share.total.toLocaleString('vi-VN')}₫ · Quỹ BHYT {share.bhyt.toLocaleString('vi-VN')}₫ · Cùng chi trả {share.copay.toLocaleString('vi-VN')}₫ · Tự trả{' '}
+                {share.selfPay.toLocaleString('vi-VN')}₫{share.phuThu ? ` · Phụ thu ${share.phuThu.toLocaleString('vi-VN')}₫` : ''}
+              </Text>
+            ) : null}
             <Text fw={700} size="lg">
-              Tổng: {total.toLocaleString('vi-VN')} ₫
+              {share ? 'Người bệnh trả' : 'Tổng'}: {total.toLocaleString('vi-VN')} ₫
               {uuPercent > 0
                 ? ` · sau ưu đãi ${applyUuDaiAmount(total, uuPercent).toLocaleString('vi-VN')}₫ (−${uuPercent}%)`
                 : ''}
               {unpaid.length ? ` · còn ${unpaid.length} dòng chưa thu` : ' · đã thu đủ'}
               {advBal && advBal.balance > 0
-                ? ` · trừ tạm ứng còn thu ${Math.max(0, applyUuDaiAmount(sumChargesVnd(unpaid), uuPercent) - advBal.balance).toLocaleString('vi-VN')}₫`
+                ? ` · trừ tạm ứng còn thu ${Math.max(0, applyUuDaiAmount(unpaidTotal, uuPercent) - advBal.balance).toLocaleString('vi-VN')}₫`
                 : ''}
             </Text>
             <Group>
@@ -514,7 +549,9 @@ export function CashierPage(): React.JSX.Element {
                     const billed = charges.filter((c) => c.status === 'billed');
                     const b = await issueHddtStub(medplum, site, {
                       encounter,
-                      amountVnd: sumChargesVnd(billed),
+                      amountVnd: share
+                        ? billed.reduce((a, c) => a + (lineShare(c)?.patient ?? chargeAmountVnd(c)), 0)
+                        : sumChargesVnd(billed),
                       patientDisplay: encounter.subject?.display,
                     });
                     showNotification({

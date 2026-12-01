@@ -9,6 +9,7 @@ import { RequireWorkingSite } from './components/RequireWorkingSite';
 import { SiteSwitcher } from './components/SiteSwitcher';
 import { StaffSignInForm } from './components/StaffSignInForm';
 import { WinSoftRibbon } from './components/WinSoftRibbon';
+import { PostLoginSyncPrompt } from './components/PostLoginSyncPrompt';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
 import { setCoreAccessTokenProvider } from './lib/core-api';
@@ -18,6 +19,7 @@ import { BaoCaoPage } from './pages/BaoCaoPage';
 import { BhytClaimPage } from './pages/BhytClaimPage';
 import { BhytReportPage } from './pages/BhytReportPage';
 import { DanhMucBhytPage } from './pages/DanhMucBhytPage';
+import { KiemDuyetBv01Page } from './pages/KiemDuyetBv01Page';
 import { loadCatalog } from './lib/bhyt-catalog';
 import { GiamDinhXuatXmlPage } from './pages/GiamDinhXuatXmlPage';
 import { CashierPage } from './pages/CashierPage';
@@ -175,6 +177,7 @@ function AppShellLayout(): React.JSX.Element {
           </Group>
         </Group>
         <WinSoftRibbon />
+        <PostLoginSyncPrompt />
       </AppShell.Header>
 
       <AppShell.Main>
@@ -212,8 +215,18 @@ function AppShellLayout(): React.JSX.Element {
               </RequireWorkingSite>
             }
           />
+          {/* WinSoft frmConfirmReportBV01_GDBH_130 — Kiểm duyệt BV01 (hồ sơ HIS mới) */}
           <Route
             path="/giam-dinh"
+            element={
+              <RequireWorkingSite>
+                <KiemDuyetBv01Page />
+              </RequireWorkingSite>
+            }
+          />
+          {/* BV01 của WinSoft — chỉ xem */}
+          <Route
+            path="/giam-dinh/winsoft"
             element={
               <RequireWorkingSite>
                 <BhytClaimPage />

@@ -24,6 +24,8 @@ import {
   storeLoginCskcb,
 } from '../lib/login-account';
 import { readLegacyConnSaved, saveLegacyConn } from '../lib/legacy-session';
+import { SYNC_OFFER_KEY } from './PostLoginSyncPrompt';
+import { syncAgentHealth } from '../lib/sync-api';
 import { storeWorkingCskcb } from '../lib/site';
 import { SITES } from '../sites';
 
@@ -45,6 +47,14 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
   const [loginId, setLoginId] = useState<string>();
   const [memberships, setMemberships] = useState<ProjectMembership[]>();
   const [winsoftReady, setWinsoftReady] = useState<boolean | null>(null);
+  /** Máy dev có dịch vụ sync (winsoft-sync-agent) → cho chọn sync CSDL sau khi đăng nhập */
+  const [syncAgentOk, setSyncAgentOk] = useState(false);
+  const [offerSync, setOfferSync] = useState(true);
+  useEffect(() => {
+    syncAgentHealth()
+      .then((h) => setSyncAgentOk(!!h.docker))
+      .catch(() => setSyncAgentOk(false));
+  }, []);
   const [sqlHost, setSqlHost] = useState(() => readLegacyConnSaved()?.host || '');
   const [sqlPort, setSqlPort] = useState(() => String(readLegacyConnSaved()?.port || 1433));
   const [sqlDatabase, setSqlDatabase] = useState(
@@ -154,6 +164,20 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
         encrypt: readLegacyConnSaved()?.encrypt,
         cskcbCode,
       });
+      if (syncAgentOk && offerSync) {
+        try {
+          sessionStorage.setItem(
+            SYNC_OFFER_KEY,
+            JSON.stringify(
+              winsoftReady
+                ? { cskcbCode }
+                : { cskcbCode, host: sqlHost.trim(), port: Number(sqlPort) || 1433, database: sqlDatabase.trim(), user: sqlUser.trim() }
+            )
+          );
+        } catch {
+          /* ignore */
+        }
+      }
       if (result.login?.accessToken) {
         storeLoginCskcb(cskcbCode);
         storeWorkingCskcb(cskcbCode);
@@ -317,6 +341,14 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
               </div>
               {authMode === 'winsoft' && (
                 <Stack gap="xs">
+                  {syncAgentOk ? (
+                    <Checkbox
+                      size="xs"
+                      checked={offerSync}
+                      onChange={(e) => setOfferSync(e.currentTarget.checked)}
+                      label="Máy dev: sau khi đăng nhập, hỏi sync CSDL WinSoft của server này về máy (container SQL riêng)"
+                    />
+                  ) : null}
                   {winsoftReady === false && (
                     <Alert color="yellow" p="xs">
                       Cơ sở này chưa lưu kết nối SQL WinSoft trên server. Nhập tạm bên dưới (user chỉ đọc),

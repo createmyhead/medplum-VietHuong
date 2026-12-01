@@ -52,6 +52,8 @@ export function WinsoftSyncPanel(props: {
   source: SyncSource;
   /** Tăng lên mỗi lần kiểm tra kết nối thành công → hiện câu hỏi sync */
   offerToken: number;
+  /** Bấm "Không sync" */
+  onDecline?: () => void;
   /** Điền lại form kết nối (nút "Sync lại") */
   onPickSource?: (s: { host: string; port: number; database?: string; user?: string }) => void;
 }): React.JSX.Element | null {
@@ -102,7 +104,7 @@ export function WinsoftSyncPanel(props: {
 
   // Kiểm tra kết nối OK → hỏi sync
   useEffect(() => {
-    if (!offerToken || agent !== 'ok' || !source.host) return;
+    if (!offerToken || agent !== 'ok' || (!source.host && !source.cskcbCode)) return;
     setOfferBusy(true);
     setOffer(null);
     syncTest(source)
@@ -110,7 +112,7 @@ export function WinsoftSyncPanel(props: {
         setOffer(r);
         const names = (r.databases ?? []).map((d) => d.name);
         setDbs(WINSOFT_DBS.filter((d) => d !== 'winsoft_Img' && names.includes(d)));
-        setLabel(r.existing?.label || `${site ? site + ' · ' : ''}${source.host}`);
+        setLabel(r.existing?.label || `${site ? site + ' · ' : ''}${source.host || r.serverName || ''}`);
         setMode(r.existing?.lastSync?.ok ? 'merge' : 'replace');
       })
       .catch((err: Error) => setOffer({ ok: false, error: err.message }))
@@ -223,7 +225,7 @@ export function WinsoftSyncPanel(props: {
         <Paper withBorder p="md" bg="blue.0">
           <Stack gap="xs">
             <Text fw={600}>
-              Kết nối OK. Sync CSDL của server {source.host}:{source.port || 1433} về máy dev?
+              Kết nối OK. Sync CSDL của server {source.host ? `${source.host}:${source.port || 1433}` : `WinSoft đã lưu của cơ sở ${site}`} về máy dev?
             </Text>
             <Text size="sm" c="dimmed">
               {offer.existing
@@ -313,7 +315,13 @@ export function WinsoftSyncPanel(props: {
               <Button onClick={() => void start()} disabled={!!busyServer && busyServer === offer.serverId}>
                 Sync ngay
               </Button>
-              <Button variant="default" onClick={() => setOffer(null)}>
+              <Button
+                variant="default"
+                onClick={() => {
+                  setOffer(null);
+                  props.onDecline?.();
+                }}
+              >
                 Không sync
               </Button>
             </Group>

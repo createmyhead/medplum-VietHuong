@@ -1,4 +1,5 @@
 import { readChargeSnapshot } from './bhyt-catalog';
+import { chargeAmountVnd, effectiveMucHuong } from './bhyt-share';
 import type { MedplumClient, WithId } from '@medplum/core';
 import type {
   ChargeItem,
@@ -224,7 +225,7 @@ export async function loadBangKe(
     .map((c) => ({
       code: c.code?.coding?.[0]?.code || c.code?.text || 'DV',
       name: c.code?.text || 'Chi phí',
-      amount: (c.priceOverride?.value || 0) * (c.quantity?.value || 1),
+      amount: chargeAmountVnd(c),
       inCatalog: true,
     }));
 
@@ -271,7 +272,8 @@ export function toXmlInput(bundle: BangKeBundle, site: ActiveSite): Xml130Input 
     bundle.coverage?.identifier?.find((i) => i.system === BHYT_CARD_SYSTEM)?.value;
   const maDkbd = bundle.coverage?.class?.[0]?.value;
   /** WinSoft ReportBHYT.RateBHYT — % mức hưởng từ RateBHYT catalog */
-  const mucHuongPct = Math.round(benefitRateFromCard(maThe, bundle.dungTuyen) * 100);
+  // Mức hưởng thẻ; = 100% khi tổng chi phí BHYT của lần khám < 15% lương cơ sở (như thu ngân)
+  const mucHuongPct = effectiveMucHuong(bundle.charges, Math.round(benefitRateFromCard(maThe, bundle.dungTuyen) * 100));
 
   return {
     maLk: bundle.maLk,
@@ -713,4 +715,28 @@ export async function maybeDraftClaimOnFinish(
   } catch {
     return undefined;
   }
+}
+
+/** Mức hưởng theo thẻ BHYT (đã xét đúng/trái tuyến) của 1 lượt khám — 0–100; undefined nếu không phải BHYT. */
+export async function mucHuongForEncounter(
+  medplum: MedplumClient,
+  encounter: Encounter
+): Promise<number | undefined> {
+  if (!isBhytEncounter(encounter)) return undefined;
+  const patientId = encounter.subject?.reference?.split('/')[1];
+  const coverage = patientId
+    ? await medplum.searchOne('Coverage', { beneficiary: `Patient/${patientId}`, status: 'active' })
+    : undefined;
+  const maThe = coverage?.subscriberId || coverage?.identifier?.find((i) => i.system === BHYT_CARD_SYSTEM)?.value;
+  const dungTuyen = encounter.hospitalization?.admitSource?.coding?.[0]?.code !== 'trai-tuyen';
+  return Math.round(benefitRateFromCard(maThe, dungTuyen) * 100);
+}
+
+/** WinSoft "Hủy" trên Kiểm duyệt BV01: bỏ trạng thái đã lưu BV01 (chưa gửi giám định). */
+export async function cancelSavedClaim(medplum: MedplumClient, claim: Claim, site: ActiveSite): Promise<Claim> {
+  if (claimStatusOf(claim) === 'submitted') throw new Error('Hồ sơ đã gửi giám định — không hủy được');
+  return medplum.updateResource<Claim>({
+    ...claim,
+    meta: { ...claim.meta, ...siteMeta(site), tag: [statusTag('draft', `Hủy lưu BV01 · ${new Date().toLocaleString('vi-VN')}`)] },
+  });
 }

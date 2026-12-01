@@ -69,3 +69,24 @@ export function activeCopyForSite(cskcbCode) {
   const id = reg.active?.[String(cskcbCode || '').trim()];
   return id ? reg.servers?.[id] || null : null;
 }
+
+/** Bản sao đã sync của cơ sở (mới nhất, có lastSync) — dùng khi cơ sở chưa chọn bản sao và không có cấu hình server. */
+export function latestCopyForSite(cskcbCode) {
+  const code = String(cskcbCode || '').trim();
+  const list = Object.values(loadRegistry().servers || {}).filter((s) => String(s.cskcbCode || '') === code && s.lastSync?.at);
+  list.sort((a, b) => String(b.lastSync.at).localeCompare(String(a.lastSync.at)));
+  return list[0] || null;
+}
+
+/** Mô tả tình trạng bản sao của cơ sở (cho thông báo lỗi). */
+export function copyStatusForSite(cskcbCode) {
+  const code = String(cskcbCode || '').trim();
+  const reg = loadRegistry();
+  const all = Object.values(reg.servers || {});
+  const mine = all.filter((s) => String(s.cskcbCode || '') === code);
+  if (!all.length) return 'Máy này chưa có bản sao CSDL nào (hoặc gateway không đọc được sổ bản sao).';
+  if (!mine.length) return `Có ${all.length} bản sao nhưng không bản nào gắn cơ sở ${code}.`;
+  return mine
+    .map((s) => `${s.label || s.id}: ${s.lastSync ? (s.lastSync.ok ? 'sync OK' : 'sync có lỗi') + ' lúc ' + s.lastSync.at : 'chưa sync xong'}`)
+    .join('; ');
+}

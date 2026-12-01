@@ -2,7 +2,7 @@
  * Đăng nhập bằng tài khoản Employee WinSoft → phiên Medplum HIS.
  * Xác thực Username/[Password] trên SQL (chỉ đọc), rồi invite/upsert + startLogin.
  */
-import { activeCopyForSite } from './winsoft-dev-registry.mjs';
+import { activeCopyForSite, copyStatusForSite, latestCopyForSite } from './winsoft-dev-registry.mjs';
 import { createHmac, createHash } from 'node:crypto';
 import { ClientStorage, MedplumClient, MemoryStorage } from '@medplum/core';
 import sql from 'mssql';
@@ -45,7 +45,8 @@ export function authRateLimit(ip) {
  */
 function devCopyValue(code, key) {
   // 1) Bản sao chọn trên giao diện (sync-agent → registry.json): mỗi server nguồn = 1 container riêng
-  const copy = activeCopyForSite(code);
+  // Chưa chọn bản sao nhưng cơ sở không có cấu hình server nào → dùng bản sao mới nhất đã sync của cơ sở
+  const copy = activeCopyForSite(code) || (!hasLiveConfig(code) ? latestCopyForSite(code) : null);
   if (copy) {
     if (key === 'HOST') return copy.container;
     if (key === 'PORT') return '1433';
@@ -68,6 +69,11 @@ function devCopyValue(code, key) {
   if (key === 'PASSWORD') return process.env.WINSOFT_DEV_SA_PASSWORD || undefined;
   if (key === 'ENCRYPT') return 'false';
   return undefined; // DATABASE: giữ tên DB gốc
+}
+
+function hasLiveConfig(code) {
+  const prefixes = code === '75298' ? ['LEGACY_75298_', 'LEGACY_DQ_'] : [`LEGACY_${code}_`];
+  return prefixes.some((p) => !!process.env[`${p}HOST`]);
 }
 
 export function isDevCopySite(cskcbCode) {
@@ -116,8 +122,10 @@ export function sqlConfigForCskcb(cskcbCode, bodyOverride = {}) {
   if (!host || !user || !password) {
     return {
       error:
-        `Chưa cấu hình SQL cho CSKCB ${code || '?'}. ` +
-        `Chạy .\\cau-hinh-winsoft.cmd (hoặc đặt LEGACY_${code}_HOST/USER/PASSWORD trong services/legacy-gateway/.env).`,
+        `Chưa có kết nối CSDL WinSoft cho cơ sở ${code || '?'}. ` +
+        `Bản sao trên máy dev: ${copyStatusForSite(code)} ` +
+        `→ Cấu hình HT › DB WinSoft: sync / bấm "Dùng bản sao này"; hoặc đăng nhập WinSoft có nhập kết nối SQL; ` +
+        `hoặc chạy .\\cau-hinh-winsoft.cmd để lưu kết nối server.`,
     };
   }
 

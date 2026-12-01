@@ -493,7 +493,9 @@ async function startSync(body, { scheduled = false } = {}) {
         };
         // Sync xong lần đầu cho cơ sở chưa dùng bản sao nào → tự chuyển cơ sở đó sang bản sao này
         const code = reg2.servers[sid].cskcbCode;
-        if (r.ok && body.useForSite !== false && code) reg2.active[code] = sid;
+        // Dùng được khi CSDL chính đã chép (vài bảng lỗi không chặn — xem log); hủy giữa chừng thì không chuyển
+        const mainOk = (r.results || []).some((x) => x.db === src.database && !x.skipped && x.tables > 0);
+        if ((r.ok || mainOk) && !job.controller.signal.aborted && body.useForSite !== false && code) reg2.active[code] = sid;
         saveRegistry(reg2);
       }
     } catch (err) {

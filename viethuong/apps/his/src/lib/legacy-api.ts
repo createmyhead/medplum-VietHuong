@@ -1,4 +1,5 @@
 /** Client legacy-gateway (WinSoft SQL L0/L1 — chỉ đọc). */
+import { getLegacyConnForRequest } from './legacy-session';
 
 const LEGACY_URL = import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110';
 
@@ -31,10 +32,26 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   const token = accessTokenProvider?.();
   if (token) headers.authorization = `Bearer ${token}`;
 
+  // Kết nối production chỉ lưu trên trình duyệt (màn "Kết nối CSDL") → tự gửi kèm cho mọi lệnh có mã cơ sở,
+  // để mọi màn (HSBA, BV01, danh mục, báo cáo…) đọc đúng server đã chọn. Bản sao đang chọn: gateway bỏ qua phần này.
+  let payload = body;
+  if (
+    method === 'POST' &&
+    body &&
+    typeof body === 'object' &&
+    !path.startsWith('/legacy/auth/') &&
+    (body as { cskcbCode?: string }).cskcbCode &&
+    !(body as { host?: string }).host
+  ) {
+    const conn = getLegacyConnForRequest((body as { cskcbCode: string }).cskcbCode);
+    if (conn.host && conn.password) {
+      payload = { ...conn, ...(body as object), host: conn.host, user: conn.user, password: conn.password, database: (body as { database?: string }).database || conn.database };
+    }
+  }
   const res = await fetch(`${LEGACY_URL}${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: payload ? JSON.stringify(payload) : undefined,
   });
   const json = (await res.json().catch(() => ({}))) as T & { error?: string; ok?: boolean };
   if (!res.ok) {

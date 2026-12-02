@@ -12,6 +12,7 @@ import { WinSoftRibbon } from './components/WinSoftRibbon';
 import { SyncJobIndicator } from './components/SyncJobIndicator';
 import { HsbaDongBoPage } from './pages/HsbaDongBoPage';
 import { HsbaBenhAnDtPage } from './pages/HsbaBenhAnDtPage';
+import { HsbaGhepHoSoPage } from './pages/HsbaGhepHoSoPage';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -224,6 +225,15 @@ function AppShellLayout(): React.JSX.Element {
             element={
               <RequireWorkingSite>
                 <HsbaHoSoPage />
+              </RequireWorkingSite>
+            }
+          />
+          {/* Ghép hồ sơ bệnh nhân trùng (HIS mới ↔ WinSoft) */}
+          <Route
+            path="/hsba/ghep-ho-so"
+            element={
+              <RequireWorkingSite>
+                <HsbaGhepHoSoPage />
               </RequireWorkingSite>
             }
           />

@@ -190,6 +190,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Tiện ích HSBA (gộp mã, đóng/mở)', path: '/hsba/tien-ich', winsoft: 'His_GopMaHSBA' },
       { label: 'Bệnh án điện tử (ký số)', path: '/hsba/benh-an-dt', winsoft: 'HSBA_HoSo' },
       { label: 'Đồng bộ HSBA', path: '/hsba/dong-bo', winsoft: 'HSBA_Synchronize' },
+      { label: 'Ghép hồ sơ trùng', path: '/hsba/ghep-ho-so', winsoft: 'HSBA_Synchronize' },
     ],
   },
 ];

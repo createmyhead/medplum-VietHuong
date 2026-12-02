@@ -39,7 +39,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     method === 'POST' &&
     body &&
     typeof body === 'object' &&
-    !/^\/legacy\/(auth\/|emr\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
+    !/^\/legacy\/(auth\/|emr\/|patient-merge\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
     (body as { cskcbCode?: string }).cskcbCode &&
     !(body as { host?: string }).host
   ) {
@@ -373,6 +373,33 @@ export type BhytCongResult = {
 /** Cổng giám định: 'token' | 'gui-ho-so' | 'check-in'. Không gửi thật khi chưa bật / chưa xác nhận. */
 export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-in', xml?: string, confirm = false): Promise<BhytCongResult> {
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
+}
+
+export type DupPatient = {
+  id: string;
+  name: string;
+  birthDate: string;
+  gender: string;
+  phone: string;
+  address: string;
+  cccd: string;
+  source: 'WinSoft' | 'HIS';
+  winsoftCode: string;
+  encounters: number | null;
+  lastUpdated: string;
+};
+export type DupGroup = { key: string; reason: string; sure: boolean; patients: DupPatient[] };
+/** Nhóm hồ sơ bệnh nhân nghi trùng trong cơ sở (cùng CCCD / cùng họ tên + ngày sinh). */
+export function patientDupCandidates(cskcbCode: string): Promise<{ ok: boolean; scanned?: number; groups?: DupGroup[]; error?: string }> {
+  return req('POST', '/legacy/patient-merge/candidates', { cskcbCode });
+}
+/** Ghép hồ sơ: chuyển mọi dữ liệu của dupIds sang masterId; hồ sơ phụ ngừng hoạt động (không xóa). */
+export function patientMerge(
+  cskcbCode: string,
+  masterId: string,
+  dupIds: string[]
+): Promise<{ ok: boolean; masterId?: string; moved?: Record<string, number>; error?: string }> {
+  return req('POST', '/legacy/patient-merge/merge', { cskcbCode, masterId, dupIds });
 }
 
 export type EmrCertInfo = { subject: string; issuer: string; serial: string; validFrom: string; validTo: string; expired: boolean };

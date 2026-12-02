@@ -16,6 +16,7 @@ import {
   adminMedplum,
 } from './winsoft-auth.mjs';
 import { emrJob, startEmrSync } from './emr-sync.mjs';
+import { findDuplicates, mergePatients } from './patient-link.mjs';
 import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytReport } from './winsoft-bhyt-report.mjs';
@@ -553,6 +554,26 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathName === '/legacy/emr/verify') {
       const body = await readJson(req);
       return reply(200, verifySignature(body));
+    }
+
+    /** Ghép hồ sơ bệnh nhân trùng (HIS mới ↔ WinSoft) — chỉ trong Medplum của dự án, trong 1 cơ sở. */
+    if (req.method === 'POST' && (pathName === '/legacy/patient-merge/candidates' || pathName === '/legacy/patient-merge/merge')) {
+      const body = await readJson(req);
+      const code = String(body.cskcbCode || caller.sites?.[0] || '').trim();
+      if (!caller.email) return reply(401, { ok: false, error: 'Cần đăng nhập' });
+      if (!caller.siteWide && !(caller.sites || []).includes(code)) return reply(403, { ok: false, error: `Không có quyền với cơ sở ${code}` });
+      try {
+        const { medplum } = await adminMedplum();
+        const org = await medplum.searchOne('Organization', { identifier: `https://viethuong.vn/fhir/sid/ma-cskcb|${code}` });
+        if (!org?.id) return reply(400, { ok: false, error: `Chưa có Organization cơ sở ${code}` });
+        if (pathName.endsWith('/candidates')) return reply(200, { ok: true, ...(await findDuplicates(medplum, org.id)) });
+        const dupIds = Array.isArray(body.dupIds) ? body.dupIds.map(String) : [];
+        if (!body.masterId || !dupIds.length) return reply(400, { ok: false, error: 'Chọn hồ sơ chính và hồ sơ cần ghép' });
+        const r = await mergePatients(medplum, org.id, String(body.masterId), dupIds, caller.email);
+        return reply(200, { ok: true, masterId: r.master.id, moved: r.moved });
+      } catch (err) {
+        return reply(500, { ok: false, error: err.message || String(err) });
+      }
     }
 
     /** Đồng bộ HSBA: WinSoft (chỉ đọc) → FHIR Medplum — nền hồ sơ bệnh án điện tử. */

@@ -16,6 +16,7 @@
  *   https://viethuong.vn/fhir/sid/ihis-<mã CSKCB>-patient | -receive | -record | -survive
  */
 import sql from 'mssql';
+import { linkedPatientResource, resolvePatients } from './patient-link.mjs';
 
 export const SID = (cskcb, kind) => `https://viethuong.vn/fhir/sid/ihis-${cskcb}-${kind}`;
 const CCCD_SYSTEM = 'https://viethuong.vn/fhir/sid/cccd';
@@ -233,8 +234,23 @@ function patientRes(cs, p, orgRef) {
     telecom: s(p.PatientMobile) ? [{ system: 'phone', value: s(p.PatientMobile) }] : undefined,
     address: s(p.PatientAddress) ? [{ use: 'home', text: s(p.PatientAddress), country: 'VN' }] : undefined,
     managingOrganization: orgRef,
-    meta: { accounts: [orgRef] },
+    meta: { accounts: [orgRef], tag: [{ system: 'https://viethuong.vn/fhir/CodeSystem/nguon-du-lieu', code: 'winsoft' }] },
   };
+}
+
+/** Thông tin để ghép BN với hồ sơ đã có (mã WinSoft · CCCD · thẻ BHYT · năm sinh). */
+export function patientKeys(cs, orgRef, data, receiveIds) {
+  const want = new Set(receiveIds.map(String));
+  const codes = new Set(data.receives.filter((r) => want.has(String(r.PatientReceiveID))).map((r) => s(r.PatientCode)));
+  const out = [];
+  for (const code of codes) {
+    const p = data.patients.find((x) => s(x.PatientCode) === code);
+    if (!p) continue;
+    const resource = patientRes(cs, p, orgRef);
+    const card = s(data.cards.find((c) => s(c.PatientCode) === code)?.Serial).toUpperCase();
+    out.push({ code, cccd: /^\d{9,12}$/.test(s(p.CMND)) ? s(p.CMND) : '', card, birthDate: resource.birthDate, resource });
+  }
+  return out;
 }
 
 const VITALS = [
@@ -248,7 +264,8 @@ const VITALS = [
 ];
 
 /** Bundle transaction cho các lượt khám (ref nội bộ urn:uuid, PUT có điều kiện theo identifier). */
-export function buildBundle(cs, orgRef, data, receiveIds) {
+/** linked: Map mã BN WinSoft → Patient có sẵn (đã gộp, có id) — ghi vào đó thay vì tạo BN mới. */
+export function buildBundle(cs, orgRef, data, receiveIds, linked) {
   const want = new Set(receiveIds.map(String));
   const recs = data.receives.filter((r) => want.has(String(r.PatientReceiveID)));
   const entries = [];
@@ -265,6 +282,12 @@ export function buildBundle(cs, orgRef, data, receiveIds) {
   for (const code of new Set(recs.map((r) => s(r.PatientCode)))) {
     const p = data.patients.find((x) => s(x.PatientCode) === code);
     if (!p) continue;
+    const lk = linked?.get(code);
+    if (lk?.id) {
+      entries.push({ resource: lk, request: { method: 'PUT', url: `Patient/${lk.id}` } });
+      patRef.set(code, { reference: `Patient/${lk.id}`, display: s(p.PatientName) });
+      continue;
+    }
     const ref = put(patientRes(cs, p, orgRef), SID(cs, 'patient'), code);
     patRef.set(code, { ...ref, display: s(p.PatientName) });
   }
@@ -595,7 +618,25 @@ export function startEmrSync({ cskcb, pool, medplum, from, to, dryRun, by }) {
       const CHUNK = 10;
       for (let i = 0; i < ids.length; i += CHUNK) {
         const part = ids.slice(i, i + CHUNK);
-        const bundle = buildBundle(cskcb, orgRef, data, part);
+        // Ghép với BN đã có (cùng cơ sở): mã WinSoft → CCCD → thẻ BHYT — chỉ đọc Medplum
+        const keys = patientKeys(cskcb, orgRef, data, part);
+        const linked = new Map();
+        try {
+          const found = await resolvePatients(medplum, org.id, keys, SID(cskcb, 'patient'));
+          for (const k of keys) {
+            const m = found.get(k.code);
+            if (m?.existing) {
+              linked.set(k.code, linkedPatientResource(m, k.resource));
+              if (m.how !== 'winsoft') job.counts[`Ghép BN theo ${m.how === 'cccd' ? 'CCCD' : 'thẻ BHYT'}`] = (job.counts[`Ghép BN theo ${m.how === 'cccd' ? 'CCCD' : 'thẻ BHYT'}`] || 0) + 1;
+            } else if (m?.ambiguous) {
+              job.counts['BN trùng cần ghép tay'] = (job.counts['BN trùng cần ghép tay'] || 0) + 1;
+              log(`! BN WinSoft ${k.code}: trùng ${m.ambiguous.length} hồ sơ theo ${m.how} — tạo riêng, ghép tay ở "Ghép hồ sơ trùng"`);
+            }
+          }
+        } catch (err) {
+          log(`! không dò được BN có sẵn: ${err.message}`);
+        }
+        const bundle = buildBundle(cskcb, orgRef, data, part, linked);
         for (const e of bundle.entry) job.counts[e.resource.resourceType] = (job.counts[e.resource.resourceType] || 0) + 1;
         if (!job.dryRun && bundle.entry.length) {
           try {

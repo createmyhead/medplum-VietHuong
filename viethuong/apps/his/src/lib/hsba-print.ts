@@ -285,6 +285,245 @@ export function phieuTheoDoiHtml(c: HsbaPrintCtx, kind: 'cham-soc' | 'sinh-ton' 
   return page(def.t, `${header(c)}<h1>${def.t}</h1>${hanhChinh(c, false)}${field('Chẩn đoán', c.chanDoan)}${blankTable(def.cols)}`, { landscape: def.land });
 }
 
+
+// ---------------------------------------------------------------- biểu mẫu pháp lý
+
+const BOX = '☐';
+const lines = (n: number): string => Array.from({ length: n }, () => '<div class="dot" style="display:block;min-height:20px"></div>').join('');
+const fill = (v: unknown, n = 2): string => (s(v) ? `<div>${nl(v)}</div>` : lines(n));
+/** Tiêu ngữ 2 cột: cơ quan chủ quản / tên cơ sở — Quốc hiệu */
+function quocHieu(c: HsbaPrintCtx, right = ''): string {
+  return `<table style="width:100%;font-size:11.5pt"><tr><td style="width:45%;text-align:center;vertical-align:top">${esc(c.soYTe || 'SỞ Y TẾ ĐỒNG NAI')}<br/><b>${esc(
+    c.cskcbName
+  )}</b><br/>-------</td><td style="text-align:center;vertical-align:top"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br/><b>Độc lập - Tự do - Hạnh phúc</b><br/>---------------${
+    right ? `<div style="text-align:right;margin-top:4px">${right}</div>` : ''
+  }</td></tr></table>`;
+}
+const tenBn = (c: HsbaPrintCtx): string => `<b>${esc(s(c.patient.HOTEN).toUpperCase())}</b>`;
+const tuoi = (c: HsbaPrintCtx): string => esc(c.patient.TUOI ?? '');
+const namSinh = (c: HsbaPrintCtx): string => esc(s(c.patient.NAMSINH) || s(c.patient.NGAYSINH).slice(0, 4));
+const cccd = (c: HsbaPrintCtx): string => esc(c.patient.CMND);
+const thuocDaDung = (c: HsbaPrintCtx): string =>
+  [...new Set([...(c.toa || []), ...(c.tuTruc || [])].map((r) => s(r.ItemName || r.MedicineName || r.TEN_THUOC)).filter(Boolean))].join('; ');
+const hm = (gio?: string): [string, string] => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(s(gio));
+  return m ? [m[1], m[2]] : ['…', '…'];
+};
+const dmyParts = (v?: string): [string, string, string] => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s(v));
+  return m ? [m[3], m[2], m[1]] : ['…', '…', '…'];
+};
+const luc = (t?: { ngay?: string; gio?: string }): string => {
+  const [h, mi] = hm(t?.gio);
+  const [d, mo, y] = dmyParts(t?.ngay);
+  return `${h} giờ ${mi} phút, ngày ${d} tháng ${mo} năm ${y}`;
+};
+const ky = (title: string, note = '(Ký, ghi rõ họ tên)', name = ''): string =>
+  `<div><b>${esc(title)}</b><br/><i>${esc(note)}</i><br/><br/><br/><br/>${esc(name)}</div>`;
+
+/** Phiếu chuyển cơ sở KBCB BHYT — Phụ lục VI Thông tư 01/2025/TT-BYT */
+export function chuyenTuyenHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const o = c.out || {};
+  const [d, mo, y] = dmyParts(s(p.NGAY_KT));
+  return page(
+    'Phiếu chuyển cơ sở KBCB',
+    `${quocHieu(c, `Số hồ sơ: ${esc(c.maHoSo || '…')}<br/>Vào sổ chuyển cơ sở KCB số: …`)}
+<div>Số: ……/20……/PCCSKBCB</div>
+<h1>PHIẾU CHUYỂN CƠ SỞ KHÁM BỆNH, CHỮA BỆNH BẢO HIỂM Y TẾ</h1>
+<div style="text-align:center">Kính gửi: ……………………………………………………</div>
+<div>Cơ sở khám bệnh, chữa bệnh: <b>${esc(c.cskcbName)}</b> trân trọng giới thiệu:</div>
+<div class="row"><div>Họ và tên người bệnh: ${tenBn(c)}</div><div>Nam/Nữ: ${gioiTinhText(p)}</div><div>Năm sinh: ${namSinh(c)}</div></div>
+<div>Địa chỉ: ${esc(diaChi(p))}</div>
+<div class="row"><div>Dân tộc: ${esc(p.DANTOC)}</div><div>Quốc tịch: ${esc(p.QUOCTICH || 'Việt Nam')}</div><div>Nghề nghiệp: ${esc(p.NGHENGHIEP)}</div><div>Nơi làm việc: ${esc(p.NOILAMVIEC || p.CONGTY)}</div></div>
+<div>Số thẻ bảo hiểm y tế: <b>${esc(p.SOTHE_BHYT)}</b></div>
+<div>Thời hạn sử dụng của thẻ bảo hiểm y tế đến ngày ${d} tháng ${mo} năm ${y} &nbsp; ${BOX} Hết thời hạn &nbsp; ${BOX} Không xác định được thời hạn</div>
+<div>Đã được khám bệnh, điều trị:</div>
+<div>+ Tại: <b>${esc(c.cskcbName)}</b> (Cấp: ……) từ ngày ${dmy(c.vaoVien?.ngay) || '…'} đến ngày ${dmy(c.raVien?.ngay || c.vaoVien?.ngay) || '…'}</div>
+<div>+ Tại: …………………… (Cấp: ……) từ ngày ……… đến ngày ………</div>
+<div class="sec">Tóm tắt bệnh án</div>
+<div>- Tóm tắt dấu hiệu lâm sàng:</div>${fill(o.KQ_Process_BenhLi_LamSang || o.Pathological_Process || o.KB_Totality)}
+<div>- Tóm tắt kết quả xét nghiệm, cận lâm sàng chính có giá trị chẩn đoán, theo dõi điều trị:</div>${fill(o.KQ_Summary_CLS_CDoan || o.KB_Summary_CLS)}
+<div>- Chẩn đoán (bệnh chính): <b>${nl(c.chanDoan) || '…'}</b></div>
+<div>- Phương pháp, thủ thuật đã thực hiện (nếu có): ……… Thời gian bắt đầu: ……… Thời gian kết thúc: ………</div>
+<div>- Kỹ thuật, thuốc điều trị chính đã sử dụng:</div>${fill(o.KQ_PhuongPhapDieuTri || thuocDaDung(c))}
+<div>- Tình trạng người bệnh lúc chuyển cơ sở khám bệnh, chữa bệnh:</div>${fill(o.KQ_TTRaVien)}
+<div><b>Lí do chuyển cơ sở khám bệnh, chữa bệnh:</b> (khoanh tròn mục 1 hoặc 2; đánh dấu vào ô tương ứng của mục 1)</div>
+<div>1. Đủ điều kiện chuyển cơ sở khám bệnh, chữa bệnh:</div>
+<div style="margin-left:16px">a) Phù hợp với quy định chuyển cấp chuyên môn kỹ thuật ${BOX}<br/>b) Không phù hợp với khả năng đáp ứng của cơ sở khám bệnh, chữa bệnh ${BOX}</div>
+<div>2. Theo yêu cầu của người bệnh hoặc người đại diện hợp pháp của người bệnh.</div>
+<div>- Hướng điều trị:</div>${fill(o.KQ_HuongDieuTriTiepTheo)}
+<div>- Chuyển cơ sở khám bệnh, chữa bệnh hồi …… giờ …… phút, ngày …… tháng …… năm 20……</div>
+<div>- Trường hợp chuyển cơ sở khám bệnh, chữa bệnh có giá trị trong 01 năm (có/không): ……</div>
+<div>- Phương tiện vận chuyển: ……………………………………</div>
+<div>- Họ tên, chức danh, trình độ chuyên môn của người hộ tống (nếu có): ……………………………………</div>
+<div class="sign"><div></div><div><i>Ngày …… tháng …… năm 20……</i><br/><b>ĐẠI DIỆN CƠ SỞ KCB/BS ĐIỀU TRỊ</b><br/><i>(Ký tên, đóng dấu)</i><br/><br/><br/><br/>${esc(c.bacSi || '')}</div></div>
+<div style="font-size:10pt;margin-top:8px"><i>Phiếu có giá trị sử dụng trong 10 ngày làm việc kể từ ngày ký; riêng bệnh, nhóm bệnh thuộc Phụ lục III TT 01/2025/TT-BYT có giá trị 01 năm.</i></div>`
+  );
+}
+
+/** Giấy ra viện — Mẫu số 02 Phụ lục II Thông tư 25/2025/TT-BYT */
+export function raVienHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const o = c.out || {};
+  return page(
+    'Giấy ra viện',
+    `${quocHieu(c, `MS: 01/BV-01<br/>Số hồ sơ/Số BA: ${esc(c.maHoSo || '…')}<br/>Số: ……/……`)}
+<h1>GIẤY RA VIỆN</h1>
+<div class="row"><div>- Họ tên người bệnh: ${tenBn(c)}</div><div>Ngày/tháng/năm sinh: ${esc(dmy(p.NGAYSINH) || namSinh(c))}</div></div>
+<div class="row"><div>- Giới: ${gioiTinhText(p)}</div><div>Dân tộc: ${esc(p.DANTOC)}</div><div>Nghề nghiệp: ${esc(p.NGHENGHIEP)}</div></div>
+<div>- Mã số BHXH/Thẻ BHYT số: <b>${esc(p.SOTHE_BHYT)}</b></div>
+<div>- Số căn cước công dân/hộ chiếu/số định danh cá nhân: ${cccd(c) || '……………………'}</div>
+<div>- Địa chỉ: ${esc(diaChi(p))}</div>
+<div>- Vào viện lúc: ${luc(c.vaoVien)}</div>
+<div>- Ra viện lúc: ${luc(c.raVien)}</div>
+<div>- Chẩn đoán: <b>${nl(c.chanDoan) || '…'}</b></div>
+<div>- Phương pháp điều trị:</div>${fill(o.KQ_PhuongPhapDieuTri || o.Drug_Process)}
+<div>- Ghi chú:</div>${fill(o.KQ_HuongDieuTriTiepTheo, 2)}
+<div class="sign">${ky('THỦ TRƯỞNG ĐƠN VỊ', '(Ký tên, đóng dấu)')}<div><i>Ngày …… tháng …… năm 20……</i><br/><b>TRƯỞNG KHOA</b><br/><i>(Ký, ghi rõ họ tên)</i><br/><br/><br/><br/>${esc(c.bacSi || '')}</div></div>`
+  );
+}
+
+/** Biên bản hội chẩn (mẫu hồ sơ bệnh án QĐ 4069/2001/QĐ-BYT) */
+export function hoiChanHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const o = c.out || {};
+  return page(
+    'Biên bản hội chẩn',
+    `${quocHieu(c, `Số vào viện/Mã BN: ${esc(p.MABN)}`)}
+<h1>BIÊN BẢN HỘI CHẨN</h1>
+<div class="row"><div>Họ tên người bệnh: ${tenBn(c)}</div><div>Tuổi: ${tuoi(c)}</div><div>Nam/Nữ: ${gioiTinhText(p)}</div></div>
+<div>Địa chỉ: ${esc(diaChi(p))}</div>
+<div>Đã điều trị từ ngày ${dmy(c.vaoVien?.ngay) || '……'} đến ngày ……… &nbsp; Tại: ${esc(c.cskcbName)}</div>
+<div>Chẩn đoán: <b>${nl(c.chanDoan) || '…'}</b></div>
+<div>Hội chẩn lúc: …… giờ …… phút, ngày …… tháng …… năm 20……</div>
+<div>Chủ tọa: …………………………………… &nbsp; Thư ký: ……………………………………</div>
+<div>Thành viên tham gia:</div>${lines(3)}
+<div class="sec">Tóm tắt quá trình diễn biến bệnh, quá trình điều trị và chăm sóc người bệnh</div>${fill(o.KQ_Process_BenhLi_LamSang || o.Pathological_Process, 6)}
+<div class="sec">Kết luận (sau khi đã khám lại và thảo luận)</div>${lines(5)}
+<div class="sec">Hướng điều trị tiếp</div>${lines(4)}
+<div class="sign">${ky('THƯ KÝ')}${ky('CHỦ TỌA')}</div>`
+  );
+}
+
+/** Biên bản kiểm điểm tử vong (mẫu hồ sơ bệnh án QĐ 4069/2001/QĐ-BYT) */
+export function tuVongHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const o = c.out || {};
+  return page(
+    'Biên bản kiểm điểm tử vong',
+    `${quocHieu(c, `Số vào viện/Mã BN: ${esc(p.MABN)}`)}
+<h1>BIÊN BẢN KIỂM ĐIỂM TỬ VONG</h1>
+<div class="row"><div>Họ tên người bệnh: ${tenBn(c)}</div><div>Tuổi: ${tuoi(c)}</div><div>Nam/Nữ: ${gioiTinhText(p)}</div></div>
+<div>Địa chỉ: ${esc(diaChi(p))}</div>
+<div>Vào viện lúc: ${luc(c.vaoVien)}</div>
+<div>Tử vong lúc: …… giờ …… phút, ngày …… tháng …… năm 20……</div>
+<div>Kiểm điểm tử vong lúc: …… giờ …… phút, ngày …… tháng …… năm 20……</div>
+<div>Chủ tọa: …………………………………… &nbsp; Thư ký: ……………………………………</div>
+<div>Thành viên tham gia:</div>${lines(3)}
+<div class="sec">Tóm tắt quá trình diễn biến bệnh, quá trình điều trị, chăm sóc người bệnh</div>${fill(o.KQ_Process_BenhLi_LamSang || o.Pathological_Process, 6)}
+<div class="sec">Kết luận</div>
+<div>1. Chẩn đoán trước khi tử vong: ${nl(c.chanDoan) || '……………………………………'}</div>
+<div>2. Nguyên nhân chính gây tử vong:</div>${lines(2)}
+<div>3. Kiểm điểm quá trình chẩn đoán, điều trị, chăm sóc:</div>${lines(4)}
+<div>4. Rút kinh nghiệm:</div>${lines(3)}
+<div class="sign">${ky('THƯ KÝ')}${ky('CHỦ TỌA')}</div>`
+  );
+}
+
+/** Thẻ theo dõi dị ứng — Phụ lục VII Thông tư 51/2017/TT-BYT (khổ nhỏ, 2 mặt) */
+export function diUngHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const known = s(p.DIUNG || p.Allergy || p.TIENSU_DIUNG);
+  const g = gioiTinhText(p);
+  const rows = known
+    ? known
+        .split(/[;\n]+/)
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => `<tr><td>${esc(x)}</td><td class="c"></td><td class="c"></td><td></td></tr>`)
+        .join('')
+    : '';
+  const blank = Array.from({ length: Math.max(0, 5 - (known ? known.split(/[;\n]+/).filter((x) => x.trim()).length : 0)) }, () => '<tr class="blank"><td></td><td></td><td></td><td></td></tr>').join('');
+  const card = 'border:1.5px solid #000;width:130mm;padding:6px 8px;margin:0 auto 10mm';
+  return page(
+    'Thẻ dị ứng',
+    `<div style="${card}">
+<div style="display:flex;justify-content:space-between;font-size:10.5pt"><div>${esc(c.soYTe || 'SỞ Y TẾ ĐỒNG NAI')}<br/><b>${esc(c.cskcbName)}</b></div><div>Khoa/Trung tâm: ……………</div></div>
+<h1 style="font-size:14pt">THẺ DỊ ỨNG</h1>
+<div class="row"><div>Họ tên: ${tenBn(c)}</div><div>${g === 'Nam' ? '☒' : BOX} Nam &nbsp; ${g === 'Nữ' ? '☒' : BOX} Nữ</div><div>Tuổi: ${tuoi(c)}</div></div>
+<div>Số CMND/thẻ căn cước/số định danh công dân: ${cccd(c) || '……………………'}</div>
+<table class="g"><tr><th>Dị nguyên/thuốc</th><th style="width:55px">Nghi ngờ</th><th style="width:60px">Chắc chắn</th><th>Biểu hiện lâm sàng</th></tr>${rows}${blank}</table>
+<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11pt"><div>Bác sĩ xác nhận chẩn đoán ký: <br/><br/>Họ và tên: ………………………<br/>ĐT: ………………</div><div>Ngày cấp thẻ: ……/……/20……</div></div>
+</div>
+<div style="${card}"><b>Mặt sau — lưu ý cho người bệnh</b><ul style="margin:4px 0 0 18px;font-size:11pt"><li>Luôn mang thẻ này theo người.</li><li>Đưa thẻ cho bác sĩ, dược sĩ, nhân viên y tế mỗi lần khám bệnh, chữa bệnh hoặc mua thuốc.</li><li>Không dùng lại các thuốc, dị nguyên đã ghi trong thẻ.</li></ul><div style="font-size:9.5pt;margin-top:4px"><i>Đối chiếu nội dung mặt sau với Phụ lục VII TT 51/2017/TT-BYT trước khi dùng chính thức.</i></div></div>`
+  );
+}
+
+/** Phiếu khám và chỉ định PHCN — Mẫu phiếu số 2, QĐ 3730/QĐ-BYT (2021) */
+export function phcnKhamHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const o = c.out || {};
+  return page(
+    'Phiếu khám và chỉ định PHCN',
+    `${header(c, 'MS: …… · Số vào viện: ……')}
+<h1>PHIẾU KHÁM VÀ CHỈ ĐỊNH PHỤC HỒI CHỨC NĂNG</h1>
+<div class="row"><div>Họ tên người bệnh: ${tenBn(c)}</div><div>Tuổi: ${tuoi(c)}</div><div>Nam/Nữ: ${gioiTinhText(p)}</div></div>
+<div class="row"><div>Khoa: ……………</div><div>Buồng: ……</div><div>Giường: ……</div></div>
+<div class="sec">1. Khám chuyên khoa PHCN</div>${fill([o.KB_Totality, o.KB_Parts].map(s).filter(Boolean).join('\n'), 8)}
+<div class="sec">2. Chẩn đoán</div>${fill(c.chanDoan, 2)}
+<div class="sec">3. Chỉ định phương pháp/danh mục kỹ thuật PHCN</div>${
+      (c.orders || []).length
+        ? `<table class="g"><tr><th>STT</th><th>Kỹ thuật</th><th>SL</th></tr>${(c.orders || [])
+            .map((r, i) => `<tr><td class="c">${i + 1}</td><td>${esc(r.ServiceName)}</td><td class="c">${esc(r.Quantity ?? 1)}</td></tr>`)
+            .join('')}</table>`
+        : lines(6)
+    }
+<div class="sign"><div></div><div><i>Ngày …… tháng …… năm 20……</i><br/><b>BÁC SỸ</b><br/><i>(Ký và ghi rõ họ tên)</i><br/><br/><br/><br/>${esc(c.bacSi || '')}</div></div>`
+  );
+}
+
+/** Phiếu lượng giá hoạt động chức năng và sự tham gia — Mẫu phiếu số 1, QĐ 3730/QĐ-BYT (2021) */
+export function luongGiaHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  return page(
+    'Phiếu lượng giá hoạt động chức năng',
+    `${header(c, 'MS: …… · Số vào viện: ……')}
+<h1>PHIẾU LƯỢNG GIÁ HOẠT ĐỘNG CHỨC NĂNG VÀ SỰ THAM GIA</h1>
+<div class="row"><div>Họ tên người bệnh: ${tenBn(c)}</div><div>Tuổi: ${tuoi(c)}</div><div>Nam/Nữ: ${gioiTinhText(p)}</div></div>
+<div class="row"><div>Khoa: ……………</div><div>Buồng: ……</div><div>Giường: ……</div></div>
+<div>Chẩn đoán: ${nl(c.chanDoan) || '…'}</div>
+<div class="sec">1. Hoạt động chức năng</div>
+<div><b>1.1. Vận động và di chuyển</b></div>${lines(3)}
+<div><b>1.2. Chức năng sinh hoạt hàng ngày</b></div>${lines(3)}
+<div><b>1.3. Nhận thức, giao tiếp</b></div>${lines(2)}
+<div><b>1.4. Các chức năng khác</b></div>${lines(2)}
+<div class="sec">2. Sự tham gia các hoạt động trong gia đình và xã hội</div>${lines(3)}
+<div class="sec">3. Yếu tố môi trường</div>${lines(2)}
+<div class="sec">4. Yếu tố cá nhân</div>${lines(2)}
+<div class="sign"><div></div><div><i>Ngày …… tháng …… năm 20……</i><br/><b>NGƯỜI THỰC HIỆN</b><br/><i>(Ký và ghi rõ họ tên)</i></div></div>`
+  );
+}
+
+/** Giấy cam đoan (mẫu nội bộ phòng khám — thay bằng mẫu riêng nếu có) */
+export function camDoanHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  return page(
+    'Giấy cam đoan',
+    `${quocHieu(c)}
+<h1>GIẤY CAM ĐOAN</h1>
+<div class="sub">Chấp nhận khám bệnh, chữa bệnh, thực hiện thủ thuật / dịch vụ kỹ thuật</div>
+<div>Tôi tên là: ……………………………………… Tuổi: …… CCCD: ………………………</div>
+<div>Là: ${BOX} người bệnh &nbsp; ${BOX} người đại diện hợp pháp của người bệnh (quan hệ: ……………)</div>
+<div class="row"><div>Họ tên người bệnh: ${tenBn(c)}</div><div>Tuổi: ${tuoi(c)}</div><div>Giới: ${gioiTinhText(p)}</div></div>
+<div>Địa chỉ: ${esc(diaChi(p))}</div>
+<div>Chẩn đoán: ${nl(c.chanDoan) || '…'}</div>
+<div>Sau khi được bác sĩ giải thích rõ về tình trạng bệnh, phương pháp, thủ thuật/dịch vụ dự kiến thực hiện là: ………………………………………………, lợi ích, nguy cơ, tai biến có thể xảy ra và chi phí (phần BHYT chi trả và phần người bệnh tự chi trả),</div>
+<div>Tôi tự nguyện: ${BOX} đồng ý &nbsp; ${BOX} không đồng ý thực hiện và cam đoan chấp hành nội quy, hướng dẫn của phòng khám.</div>
+<div class="sign">${ky('BÁC SĨ GIẢI THÍCH', '(Ký, ghi rõ họ tên)', c.bacSi || '')}<div><i>…, ${today()}</i><br/><b>NGƯỜI CAM ĐOAN</b><br/><i>(Ký, ghi rõ họ tên)</i></div></div>`
+  );
+}
+
 /** Nút in: nhãn trên form WinSoft → loại mẫu (undefined = chưa có mẫu chuẩn). */
 export type HsbaPrintKind =
   | { t: 'hoso' }
@@ -293,7 +532,8 @@ export type HsbaPrintKind =
   | { t: 'chidinh'; vltl?: boolean }
   | { t: 'congkhai'; k: 'dvkt' | 'thuoc' | 'ca-hai' | 'pttt' }
   | { t: 'theodoi'; k: 'cham-soc' | 'sinh-ton' | 'chuc-nang-song' | 'truyen-dich' }
-  | { t: 'bv01' };
+  | { t: 'bv01' }
+  | { t: 'phaply'; k: 'chuyen-tuyen' | 'ra-vien' | 'hoi-chan' | 'tu-vong' | 'di-ung' | 'phcn-kham' | 'luong-gia' | 'cam-doan' };
 
 export const HSBA_PRINT_MAP: Record<string, HsbaPrintKind | undefined> = {
   'In - Hồ sơ ngoại trú': { t: 'hoso' },
@@ -310,6 +550,14 @@ export const HSBA_PRINT_MAP: Record<string, HsbaPrintKind | undefined> = {
   'In - Chỉ định': { t: 'chidinh' },
   'In - Chỉ Định Trước VLTL - YHCT': { t: 'chidinh', vltl: true },
   'In - Tóm tắt HSBA KCB': { t: 'tomtat' },
+  'In - Giấy Chuyển tuyến': { t: 'phaply', k: 'chuyen-tuyen' },
+  'In - Giấy xin ra viện': { t: 'phaply', k: 'ra-vien' },
+  'BB Hội Chẩn': { t: 'phaply', k: 'hoi-chan' },
+  'BB Tử Vong': { t: 'phaply', k: 'tu-vong' },
+  'Dị ứng thuốc': { t: 'phaply', k: 'di-ung' },
+  'In - Phiếu Khám và CĐ PHCN': { t: 'phaply', k: 'phcn-kham' },
+  'In - Phiếu lượng giá hoạt động chức năng': { t: 'phaply', k: 'luong-gia' },
+  'In - Giấy cam đoan': { t: 'phaply', k: 'cam-doan' },
 };
 
 export function renderHsbaPrint(kind: HsbaPrintKind, c: HsbaPrintCtx): string | undefined {
@@ -326,6 +574,17 @@ export function renderHsbaPrint(kind: HsbaPrintKind, c: HsbaPrintCtx): string | 
       return congKhaiHtml(c, kind.k);
     case 'theodoi':
       return phieuTheoDoiHtml(c, kind.k);
+    case 'phaply':
+      return {
+        'chuyen-tuyen': chuyenTuyenHtml,
+        'ra-vien': raVienHtml,
+        'hoi-chan': hoiChanHtml,
+        'tu-vong': tuVongHtml,
+        'di-ung': diUngHtml,
+        'phcn-kham': phcnKhamHtml,
+        'luong-gia': luongGiaHtml,
+        'cam-doan': camDoanHtml,
+      }[kind.k](c);
     default:
       return undefined;
   }

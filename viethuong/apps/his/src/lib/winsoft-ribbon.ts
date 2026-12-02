@@ -56,6 +56,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Thu tiền', path: '/thu-ngan', winsoft: 'VP_ThuTien' },
       { label: 'Báo cáo thu', path: '/bao-cao', winsoft: 'VP_BaoCao' },
+      { label: 'Báo cáo viện phí (WinSoft)', path: '/vien-phi/bao-cao-winsoft', winsoft: 'VP_BaoCao' },
     ],
   },
   {
@@ -138,6 +139,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Cấp thuốc', path: '/duoc', winsoft: 'Duoc_CapThuoc' },
       { label: 'Kho dược', path: '/duoc/kho', winsoft: 'Duoc_Kho' },
       { label: 'Bán lẻ', path: '/duoc/ban-le', winsoft: 'Duoc_BanLe' },
+      { label: 'Báo cáo & tồn kho (WinSoft)', path: '/duoc/bao-cao-winsoft', winsoft: 'Duoc_BaoCao' },
     ],
   },
   {
@@ -148,6 +150,11 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Báo cáo tổng hợp', path: '/bao-cao', winsoft: 'BC_*' },
       { label: 'TK lượt khám', path: '/bao-cao/luot-kham', winsoft: 'BC_LuotKham' },
+      { label: 'Báo cáo WinSoft — tổng hợp', path: '/bao-cao/winsoft/bao-cao', winsoft: 'BC_*' },
+      { label: 'Báo cáo WinSoft — khám bệnh', path: '/bao-cao/winsoft/kham', winsoft: 'BC_*' },
+      { label: 'Báo cáo WinSoft — CLS', path: '/bao-cao/winsoft/cls', winsoft: 'BC_*' },
+      { label: 'Báo cáo WinSoft — BHYT', path: '/bao-cao/winsoft/bhyt', winsoft: 'BC_*' },
+      { label: 'Báo cáo WinSoft — khác', path: '/bao-cao/winsoft/khac', winsoft: 'BC_*' },
     ],
   },
   {
@@ -170,6 +177,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     moduleKey: 'tien-ich',
     children: [
       { label: 'Liên thông QG', path: '/lien-thong', winsoft: 'LT_*' },
+      { label: 'Liên thông KSK (BYT / VNeID)', path: '/lien-thong/ksk', winsoft: 'KSK_LienThong' },
       { label: 'Lịch hẹn', path: '/lich-hen', winsoft: 'His_LichHen' },
       { label: 'CSKH', path: '/cskh', winsoft: 'CSKH' },
       { label: 'Mở rộng', path: '/mo-rong', winsoft: 'MoRong' },

@@ -7,6 +7,7 @@
  * Kỳ: theo ngày ra viện (from/to) hoặc theo tháng quyết toán (THANG_QT/NAM_QT, isFor_QT_BHYT = 1).
  */
 import sql from 'mssql';
+import { ensureReadOnlySp } from './sp-guard.mjs';
 
 /** mẫu → SP + tham số SP khai báo (chỉ truyền tham số SP có). */
 export const BHYT_REPORTS = {
@@ -64,6 +65,8 @@ export async function bhytReport(pool, body = {}) {
   };
   const rq = pool.request();
   for (const p of def.params) rq.input(p, values[p][0], values[p][1]);
+  const guard = await ensureReadOnlySp(pool, def.sp, 'bhyt');
+  if (!guard.ok) return { error: `Từ chối chạy ${def.sp}: SP ghi dữ liệu WinSoft trên server này (${guard.reasons.slice(0, 3).join('; ')})` };
   const r = await rq.execute(def.sp);
   const sets = r.recordsets || [];
   const rows = sets.find((x) => x?.length) || sets[0] || [];

@@ -375,6 +375,104 @@ export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-i
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
 }
 
+export type WsReportForm = { form: string; name: string; group: string; variants: { index: number; label: string; steps: string[]; temp: boolean }[] };
+export type WsReportParam = { name: string; type: string; kind: string; default?: string; dateStyle?: number };
+export type WsReportResult = {
+  ok: boolean;
+  error?: string;
+  blocked?: string[];
+  name?: string;
+  label?: string;
+  temp?: boolean;
+  ms?: number;
+  total?: number;
+  truncated?: boolean;
+  columns?: { field: string; caption: string }[];
+  rows?: Record<string, unknown>[];
+};
+export type WsCode = { code: string; name: string };
+/** Danh mục báo cáo WinSoft (theo form) — group: duoc | vien-phi | bao-cao | bhyt | kham | cls | khac */
+export function wsReportCatalog(group?: string): Promise<{ ok: boolean; forms: WsReportForm[] }> {
+  return req('GET', `/legacy/report/catalog${group ? `?group=${encodeURIComponent(group)}` : ''}`);
+}
+export function wsReportParams(
+  cskcbCode: string,
+  form: string,
+  index: number
+): Promise<{ ok: boolean; error?: string; params?: WsReportParam[]; blocked?: string[]; temp?: boolean; steps?: string[]; label?: string }> {
+  return req('POST', '/legacy/report/params', { cskcbCode, form, index });
+}
+export function wsReportRun(cskcbCode: string, form: string, index: number, values: Record<string, unknown>): Promise<WsReportResult> {
+  return req('POST', '/legacy/report/run', { cskcbCode, form, index, values });
+}
+export function wsReportLookups(
+  cskcbCode: string
+): Promise<{ ok: boolean; kho?: WsCode[]; khoa?: WsCode[]; nhanVien?: WsCode[]; loaiThuoc?: WsCode[]; doiTuong?: WsCode[]; phanHe?: WsCode[]; goi?: WsCode[] }> {
+  return req('POST', '/legacy/report/lookups', { cskcbCode });
+}
+export function wsReportItems(cskcbCode: string, q: string): Promise<{ ok: boolean; items?: WsCode[] }> {
+  return req('POST', '/legacy/report/items', { cskcbCode, q });
+}
+/** Tồn kho hiện tại (SELECT trên sổ kho WinSoft). */
+export function wsTonKho(cskcbCode: string, opts: { kho?: string; byLot?: boolean; duoiHanMuc?: boolean; sapHetHanNgay?: number }): Promise<WsReportResult> {
+  return req('POST', '/legacy/report/ton-kho', { cskcbCode, ...opts });
+}
+
+export type KskLtRow = {
+  receiveId: string;
+  hoTen: string;
+  ngaySinh: string;
+  cccd: string;
+  ngayKham: string;
+  nhom: 'A' | 'B' | 'C';
+  tuoi?: number;
+  phanLoai: number | null;
+  soCls: number;
+  bacSi: string;
+  missing: string[];
+  sent: { status: string; at?: string; note?: string } | null;
+};
+export type KskLtStatus = {
+  ok: boolean;
+  base: string;
+  sandbox: boolean;
+  enabled: boolean;
+  senderId: string | null;
+  account: string | null;
+  rsaKey: { configured: boolean; error?: string };
+  caKey: boolean;
+  defaults: { doiTuong: string; nguonChiTra: string; maLoaiKcb: string };
+};
+/** Liên thông KSK (Trục dữ liệu sức khỏe BYT, QĐ 1551 + 2062) — cấu hình của cơ sở. */
+export function kskLtStatus(cskcbCode: string): Promise<KskLtStatus> {
+  return req('GET', `/legacy/ksk-lt/status?cskcbCode=${encodeURIComponent(cskcbCode)}`);
+}
+/** Danh sách lượt KSK WinSoft (chỉ đọc) + kiểm tra đủ trường bắt buộc + trạng thái đã gửi. */
+export function kskLtList(cskcbCode: string, from: string, to: string): Promise<{ ok: boolean; rows?: KskLtRow[]; warnings?: string[]; error?: string }> {
+  return req('POST', '/legacy/ksk-lt/list', { cskcbCode, from, to });
+}
+/** Dựng + ký bản tin; chỉ gửi thật khi gateway bật KSK_CONG_ENABLED=1 và confirm=true. */
+export function kskLtPush(
+  cskcbCode: string,
+  from: string,
+  to: string,
+  receiveIds: string[],
+  confirm: boolean
+): Promise<{
+  ok: boolean;
+  dryRun?: boolean;
+  message?: string;
+  error?: string;
+  url?: string;
+  sandbox?: boolean;
+  errors?: string[];
+  preview?: { receiveId: string; header: Record<string, string>; dataBytes: number; signature: string; selfCheck: boolean | null }[];
+  sample?: { header: Record<string, string>; data: unknown } | null;
+  results?: { receiveId: string; ok: boolean; resCode?: string; resMsg?: string; txnId?: string; error?: string }[];
+}> {
+  return req('POST', '/legacy/ksk-lt/push', { cskcbCode, from, to, receiveIds, confirm });
+}
+
 export type DupPatient = {
   id: string;
   name: string;

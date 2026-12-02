@@ -171,6 +171,9 @@ services:
       WINSOFT_DEV_REGISTRY_DIR: /data/winsoft-dev
       # Gửi cổng giám định BHXH: 0 = chỉ ký số + xem trước (mặc định), 1 = cho phép gửi thật (có xác nhận)
       BHXH_CONG_ENABLED: ${BHXH_CONG_ENABLED:-0}
+      # Liên thông KSK → Trục dữ liệu sức khỏe BYT: mặc định SANDBOX + chỉ chạy thử
+      KSK_CONG_ENABLED: ${KSK_CONG_ENABLED:-0}
+      KSK_CONG_BASE_URL: ${KSK_CONG_BASE_URL:-https://api-sandbox.emrhub.vn}
     volumes:
       - winsoft_dev_registry:/data/winsoft-dev:ro
       # Khóa riêng + chứng thư số của cơ sở (PEM) — thư mục .secrets/ky-so, KHÔNG commit

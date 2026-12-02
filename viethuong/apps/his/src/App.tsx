@@ -2,7 +2,7 @@ import { AppShell, Button, Group, Select, Text } from '@mantine/core';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router';
 import { RequireModule } from './components/RequireModule';
 import { RequireWorkStation } from './components/RequireWorkStation';
 import { RequireWorkingSite } from './components/RequireWorkingSite';
@@ -13,6 +13,8 @@ import { SyncJobIndicator } from './components/SyncJobIndicator';
 import { HsbaDongBoPage } from './pages/HsbaDongBoPage';
 import { HsbaBenhAnDtPage } from './pages/HsbaBenhAnDtPage';
 import { HsbaGhepHoSoPage } from './pages/HsbaGhepHoSoPage';
+import { KskLienThongPage } from './pages/KskLienThongPage';
+import { WinsoftReportPage } from './pages/WinsoftReportPage';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -422,6 +424,11 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/danh-muc/bhyt" element={<DanhMucBhytPage />} />
             <Route path="/bao-cao" element={<BaoCaoPage />} />
             <Route path="/lien-thong" element={<LienThongPage />} />
+            <Route path="/lien-thong/ksk" element={<RequireWorkingSite><KskLienThongPage /></RequireWorkingSite>} />
+            {/* Báo cáo WinSoft theo form (chỉ đọc): dược, viện phí, thống kê… */}
+            <Route path="/duoc/bao-cao-winsoft" element={<RequireWorkingSite><WinsoftReportPage group="duoc" /></RequireWorkingSite>} />
+            <Route path="/vien-phi/bao-cao-winsoft" element={<RequireWorkingSite><WinsoftReportPage group="vien-phi" /></RequireWorkingSite>} />
+            <Route path="/bao-cao/winsoft/:group" element={<RequireWorkingSite><WinsoftReportByGroup /></RequireWorkingSite>} />
             <Route path="/mo-rong" element={<MoRongPage />} />
             <Route path="/lich-hen" element={<LichHenPage />} />
             <Route path="/cskh" element={<CskhPage />} />
@@ -461,4 +468,9 @@ export function App(): React.JSX.Element {
       <AppShellLayout />
     </ActiveSiteProvider>
   );
+}
+
+function WinsoftReportByGroup(): React.JSX.Element {
+  const { group = 'bao-cao' } = useParams();
+  return <WinsoftReportPage key={group} group={group} />;
 }

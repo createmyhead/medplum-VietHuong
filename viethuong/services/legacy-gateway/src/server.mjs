@@ -17,6 +17,8 @@ import {
 } from './winsoft-auth.mjs';
 import { emrJob, startEmrSync } from './emr-sync.mjs';
 import { findDuplicates, mergePatients } from './patient-link.mjs';
+import { reportCatalog, reportLookups, reportParams, runReport, searchItems, tonKho } from './winsoft-report.mjs';
+import { buildKskRecord, findKskDb, kskConfig, kskPush, kskStatus, readKsk } from './ksk-lienthong.mjs';
 import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytReport } from './winsoft-bhyt-report.mjs';
@@ -620,6 +622,134 @@ const server = http.createServer(async (req, res) => {
         lastSync: copy?.lastSync ? { at: copy.lastSync.at, ok: copy.lastSync.ok } : undefined,
         chosen: (loadRegistry().active || {})[code] || null,
       });
+    }
+
+    /** Báo cáo WinSoft theo form (dược, viện phí, thống kê…) — không ghi CSDL WinSoft (xem winsoft-report.mjs). */
+    if (pathName.startsWith('/legacy/report/')) {
+      const url0 = new URL(req.url || '/', 'http://x');
+      if (req.method === 'GET' && pathName === '/legacy/report/catalog') {
+        return reply(200, { ok: true, forms: reportCatalog(url0.searchParams.get('group') || undefined) });
+      }
+      if (req.method !== 'POST') return reply(405, { ok: false, error: 'POST' });
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const cacheKey = `${built.meta.host}|${built.meta.database}`;
+      let pool;
+      try {
+        pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 300000 }).connect();
+        if (pathName === '/legacy/report/params') {
+          const r = await reportParams(pool, body.form, body.index, cacheKey);
+          return reply(r.error ? 400 : 200, { ok: !r.error, ...r });
+        }
+        if (pathName === '/legacy/report/run') {
+          const r = await runReport(pool, body.form, body.index, body.values || {}, cacheKey);
+          console.log(`[report] ${body.form}#${body.index} site=${built.meta.cskcbCode} user=${caller.email || '?'} ${r.error ? 'LỖI ' + r.error.slice(0, 120) : r.total + ' dòng ' + r.ms + 'ms'}`);
+          return reply(r.error ? 400 : 200, { ok: !r.error, ...r });
+        }
+        if (pathName === '/legacy/report/lookups') return reply(200, { ok: true, ...(await reportLookups(pool)) });
+        if (pathName === '/legacy/report/items') return reply(200, { ok: true, items: await searchItems(pool, body.q) });
+        if (pathName === '/legacy/report/ton-kho') return reply(200, { ok: true, ...(await tonKho(pool, body)) });
+        return reply(404, { ok: false, error: 'Không có' });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      } finally {
+        await pool?.close().catch(() => {});
+      }
+    }
+
+    /** Liên thông KSK lên Trục dữ liệu sức khỏe BYT (QĐ 1551 + 2062) — đọc WinSoft chỉ SELECT; mặc định chạy thử. */
+    if (pathName.startsWith('/legacy/ksk-lt/')) {
+      const url0 = new URL(req.url || '/', 'http://x');
+      const body = req.method === 'POST' ? await readJson(req) : {};
+      const code = String(body.cskcbCode || url0.searchParams.get('cskcbCode') || caller.sites?.[0] || '').trim();
+      if (!code) return reply(400, { ok: false, error: 'Thiếu mã CSKCB' });
+      if (!caller.siteWide && !(caller.sites || []).includes(code)) return reply(403, { ok: false, error: `Không có quyền với cơ sở ${code}` });
+      if (req.method === 'GET' && pathName === '/legacy/ksk-lt/status') return reply(200, { ok: true, ...kskStatus(code) });
+      const iso = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+      const from = iso(body.from);
+      const to = iso(body.to);
+      if (!from || !to || from > to) return reply(400, { ok: false, error: 'Chọn từ ngày – đến ngày hợp lệ' });
+      if ((Date.parse(to) - Date.parse(from)) / 86400000 > 93) return reply(400, { ok: false, error: 'Tối đa 3 tháng mỗi lần' });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const SENT_SYS = `https://viethuong.vn/fhir/sid/ksk-byt-${code}`;
+      let pool;
+      try {
+        pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 180000 }).connect();
+        const cfg = kskConfig(code);
+        const kskDb = await findKskDb(pool, cfg.kskDb);
+        if (!kskDb) return reply(400, { ok: false, error: 'Không thấy CSDL kết quả KSK (bảng health_MedicalRecordOutput_KSK, thường là winsoftBase) trên server này. Nếu dùng bản sao máy dev: sync thêm CSDL winsoftBase.' });
+        const data = await readKsk(pool, { from, to, kskDb, receiveIds: pathName.endsWith('/push') ? body.receiveIds : undefined });
+        const built2 = data.base.map((row) => ({ row, ...buildKskRecord(code, cfg, data, row) }));
+        const { medplum } = await adminMedplum();
+        const org = await medplum.searchOne('Organization', { identifier: `https://viethuong.vn/fhir/sid/ma-cskcb|${code}` });
+        const sentMap = new Map();
+        if (built2.length) {
+          for (let i = 0; i < built2.length; i += 100) {
+            const part = built2.slice(i, i + 100).map((b) => `${SENT_SYS}|${b.row.PatientReceiveID}`);
+            const list = await medplum.searchResources('Communication', { identifier: part.join(','), _count: '200' }).catch(() => []);
+            for (const c of list) {
+              const v = c.identifier?.find((x) => x.system === SENT_SYS)?.value;
+              if (v) sentMap.set(v, { status: c.status, at: c.sent, note: c.note?.[0]?.text });
+            }
+          }
+        }
+        if (pathName === '/legacy/ksk-lt/list') {
+          return reply(200, {
+            ok: true,
+            kskDb,
+            warnings: data.warnings,
+            rows: built2.map((b) => ({
+              receiveId: String(b.row.PatientReceiveID),
+              hoTen: b.record.HO_TEN || '',
+              ngaySinh: b.record.NGAY_SINH || '',
+              cccd: b.record.SO_CCCD || '',
+              ngayKham: b.record.NGAY_VAO || '',
+              nhom: b.group,
+              tuoi: b.tuoi,
+              phanLoai: b.record.PHAN_LOAI_SK ?? null,
+              soCls: (b.record.CHI_TIET_CLS || []).length,
+              bacSi: b.doctor,
+              missing: b.missing,
+              sent: sentMap.get(String(b.row.PatientReceiveID)) || null,
+            })),
+          });
+        }
+        if (pathName === '/legacy/ksk-lt/push') {
+          const want = new Set((body.receiveIds || []).map(String));
+          const items = built2
+            .filter((b) => want.has(String(b.row.PatientReceiveID)) && !b.missing.length)
+            .map((b) => ({ receiveId: String(b.row.PatientReceiveID), record: b.record }));
+          if (!items.length) return reply(400, { ok: false, error: 'Không có hồ sơ đủ dữ liệu để gửi' });
+          const r = await kskPush(code, items, { confirm: !!body.confirm });
+          if (!r.dryRun && org?.id) {
+            for (const x of r.results || []) {
+              await medplum
+                .upsertResource(
+                  {
+                    resourceType: 'Communication',
+                    identifier: [{ system: SENT_SYS, value: x.receiveId }],
+                    status: x.ok ? 'completed' : 'stopped',
+                    category: [{ text: 'Liên thông KSK — Trục dữ liệu BYT' }],
+                    sent: new Date().toISOString(),
+                    note: [{ text: [x.resCode, x.resMsg, x.txnId && `txn ${x.txnId}`, x.error].filter(Boolean).join(' · ') }],
+                    meta: { accounts: [{ reference: `Organization/${org.id}` }] },
+                  },
+                  { identifier: `${SENT_SYS}|${x.receiveId}` }
+                )
+                .catch((e) => console.log(`[ksk-lt] ghi trạng thái lỗi ${x.receiveId}: ${e.message}`));
+            }
+            console.log(`[ksk-lt] gửi site=${code} n=${items.length} ok=${(r.results || []).filter((x) => x.ok).length} by=${caller.email || '?'}`);
+          }
+          return reply(200, { ok: !r.error, ...r });
+        }
+        return reply(404, { ok: false, error: 'Không có' });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      } finally {
+        await pool?.close().catch(() => {});
+      }
     }
 
     /** Ký số XML BHYT + cổng giám định (mặc định chỉ thử, không gửi — xem cong-bhxh.mjs). */

@@ -1,7 +1,7 @@
-import { Badge, Group, Select, Text } from '@mantine/core';
+import { Badge, Button, Checkbox, Group, NumberInput, PasswordInput, Paper, Select, Stack, Text, TextInput } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { readSiteConn } from '../lib/legacy-session';
+import { readLegacyConnSaved, readSiteConn, saveSiteConn } from '../lib/legacy-session';
 import { syncAgentHealth, syncServers, syncSetActive, type SyncServer } from '../lib/sync-api';
 
 const LEGACY_URL = import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110';
@@ -25,6 +25,24 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
   const [agentOk, setAgentOk] = useState(false);
   const [liveEnv, setLiveEnv] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Ô nhập kết nối production ngay trên màn đăng nhập */
+  const [editLive, setEditLive] = useState(false);
+  const [connVer, setConnVer] = useState(0);
+  const [lf, setLf] = useState({ host: '', port: 1433 as number | string, database: 'iHIS_VietHuong', user: 'db_remote', password: '', encrypt: false });
+  useEffect(() => {
+    const c = readSiteConn(cskcbCode);
+    const old = readLegacyConnSaved();
+    const src = c || (old && (!old.cskcbCode || old.cskcbCode === cskcbCode) ? old : null);
+    setLf({
+      host: src?.host || '',
+      port: src?.port || 1433,
+      database: src?.database || 'iHIS_VietHuong',
+      user: src?.user || 'db_remote',
+      password: '',
+      encrypt: !!src?.encrypt,
+    });
+    setEditLive(false);
+  }, [cskcbCode]);
 
   const load = useCallback(async () => {
     try {
@@ -54,7 +72,8 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
     void load();
   }, [load, props.refreshToken]);
 
-  const siteConn = readSiteConn(cskcbCode);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const siteConn = useMemo(() => readSiteConn(cskcbCode), [cskcbCode, connVer]);
   const liveLabel = siteConn?.host
     ? `Server production · ${siteConn.host}:${siteConn.port} (chỉ đọc)${siteConn.hasPassword ? '' : ' — cần nhập lại mật khẩu'}`
     : liveEnv
@@ -82,6 +101,28 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
   useEffect(() => {
     onChange({ value: current, needsLiveConn: current === 'live' && !liveEnv, ready: current === 'live' ? liveReady : true });
   }, [current, liveEnv, liveReady, onChange]);
+
+  const saveLive = async (): Promise<void> => {
+    if (!lf.host.trim() || !lf.user.trim() || !lf.password) {
+      showNotification({ color: 'orange', message: 'Nhập SQL Host, User và Password' });
+      return;
+    }
+    saveSiteConn(cskcbCode, {
+      host: lf.host.trim(),
+      port: Number(lf.port) || 1433,
+      database: lf.database.trim() || 'iHIS_VietHuong',
+      user: lf.user.trim(),
+      password: lf.password,
+      encrypt: lf.encrypt,
+    });
+    if (agentOk) {
+      await syncSetActive(cskcbCode, 'live').catch(() => undefined);
+      setActive('live');
+    }
+    setConnVer((x) => x + 1);
+    setEditLive(false);
+    showNotification({ color: 'teal', message: `Đã lưu kết nối production ${lf.host.trim()} cho cơ sở ${cskcbCode} — đăng nhập để làm việc trên server thật (chỉ đọc)` });
+  };
 
   const pick = async (v: string | null): Promise<void> => {
     if (!v || v === current) return;
@@ -134,6 +175,64 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
           </Text>
         ) : null}
       </Group>
+      {current !== 'live' && sel?.lastSync?.at ? (
+        <Text size="xs" c="orange.9" mt={4}>
+          Bản sao chỉ có dữ liệu tới <b>{new Date(sel.lastSync.at).toLocaleString('vi-VN')}</b> — lượt khám sau thời điểm này (vd hôm nay)
+          sẽ không có. Muốn dữ liệu mới: chọn &quot;Server production&quot; hoặc sync lại.
+          {(sel.lastSync.lines || []).slice(0, 2).map((l) => (
+            <span key={l} style={{ display: 'block', color: '#666' }}>
+              {l}
+            </span>
+          ))}
+        </Text>
+      ) : null}
+      {current === 'live' && (!liveReady || editLive) ? (
+        <Paper withBorder p="xs" mt={6} bg="blue.0">
+          <Stack gap={6}>
+            <Text size="xs" fw={600}>
+              Kết nối server WinSoft production của cơ sở (user SQL chỉ đọc)
+            </Text>
+            <Group grow gap={6} align="flex-end">
+              <TextInput size="xs" label="SQL Host" placeholder="100.x.x.x" value={lf.host} onChange={(e) => setLf({ ...lf, host: e.currentTarget.value })} />
+              <NumberInput size="xs" label="Port" value={lf.port} onChange={(v) => setLf({ ...lf, port: v })} hideControls maw={90} />
+            </Group>
+            <Group grow gap={6} align="flex-end">
+              <TextInput size="xs" label="Database" value={lf.database} onChange={(e) => setLf({ ...lf, database: e.currentTarget.value })} />
+              <TextInput size="xs" label="SQL User" value={lf.user} onChange={(e) => setLf({ ...lf, user: e.currentTarget.value })} />
+            </Group>
+            <PasswordInput
+              size="xs"
+              label="SQL Password"
+              description="Chỉ giữ trong tab trình duyệt này"
+              value={lf.password}
+              onChange={(e) => setLf({ ...lf, password: e.currentTarget.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void saveLive();
+                }
+              }}
+            />
+            <Group justify="space-between">
+              <Checkbox size="xs" label="Mã hóa (encrypt)" checked={lf.encrypt} onChange={(e) => setLf({ ...lf, encrypt: e.currentTarget.checked })} />
+              <Group gap={4}>
+                {editLive ? (
+                  <Button size="compact-xs" variant="default" onClick={() => setEditLive(false)}>
+                    Hủy
+                  </Button>
+                ) : null}
+                <Button size="compact-xs" onClick={() => void saveLive()}>
+                  Lưu kết nối
+                </Button>
+              </Group>
+            </Group>
+          </Stack>
+        </Paper>
+      ) : current === 'live' && siteConn?.host ? (
+        <Text size="xs" c="blue" mt={2} style={{ cursor: 'pointer' }} onClick={() => setEditLive(true)}>
+          Sửa kết nối production…
+        </Text>
+      ) : null}
     </div>
   );
 }

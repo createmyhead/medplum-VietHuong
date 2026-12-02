@@ -285,7 +285,7 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
                 <Stack gap={6}>
                   <DataSourceSelect cskcbCode={cskcbCode} refreshToken={sourceRefresh} onChange={onSourceChange} />
                   <Button variant="light" size="xs" onClick={() => setConnectOpen(true)}>
-                    Kết nối CSDL &amp; Sync…
+                    Kết nối CSDL &amp; Sync CSDL về máy…
                   </Button>
                 </Stack>
               )}

@@ -375,6 +375,21 @@ export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-i
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
 }
 
+export type LegacySourceInfo = {
+  ok: boolean;
+  error?: string;
+  kind?: 'copy' | 'live';
+  host?: string;
+  database?: string;
+  label?: string;
+  lastSync?: { at: string; ok: boolean };
+  chosen?: string | null;
+};
+/** CSDL WinSoft gateway đang dùng cho cơ sở (bản sao máy dev / server production). */
+export function legacySource(cskcbCode: string): Promise<LegacySourceInfo> {
+  return req('POST', '/legacy/source', { cskcbCode });
+}
+
 /** Hồ sơ XML 130 WinSoft (SP p_130_xml1…15) của 1 MA_LK — bảng → dòng như QĐ 130. */
 export async function legacyBv01Xml130(
   conn: Partial<LegacyConnInput> & { cskcbCode?: string; maLk: string; date?: string }

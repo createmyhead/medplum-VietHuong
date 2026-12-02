@@ -16,6 +16,7 @@ import {
 } from './winsoft-auth.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytReport } from './winsoft-bhyt-report.mjs';
+import { loadRegistry } from './winsoft-dev-registry.mjs';
 import { congCall, signForSite, signerStatus } from './cong-bhxh.mjs';
 import { bhytItems, bhytRefCatalogs, bhytServices } from './winsoft-catalog.mjs';
 import {
@@ -531,6 +532,25 @@ const server = http.createServer(async (req, res) => {
           meta: built.meta,
         });
       }
+    }
+
+    /** Đang đọc CSDL WinSoft nào cho cơ sở (hiện trên thanh đầu trang): bản sao máy dev hay server production. */
+    if (req.method === 'POST' && pathName === '/legacy/source') {
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(200, { ok: false, error: built.error });
+      const code = built.meta.cskcbCode;
+      const copy = Object.values(loadRegistry().servers || {}).find((x) => x.container === built.meta.host);
+      return reply(200, {
+        ok: true,
+        cskcbCode: code,
+        kind: copy ? 'copy' : 'live',
+        host: copy ? `localhost,${copy.hostPort}` : built.meta.host,
+        database: built.meta.database,
+        label: copy?.label,
+        lastSync: copy?.lastSync ? { at: copy.lastSync.at, ok: copy.lastSync.ok } : undefined,
+        chosen: (loadRegistry().active || {})[code] || null,
+      });
     }
 
     /** Ký số XML BHYT + cổng giám định (mặc định chỉ thử, không gửi — xem cong-bhxh.mjs). */

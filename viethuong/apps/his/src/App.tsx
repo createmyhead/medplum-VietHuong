@@ -10,6 +10,7 @@ import { SiteSwitcher } from './components/SiteSwitcher';
 import { StaffSignInForm } from './components/StaffSignInForm';
 import { WinSoftRibbon } from './components/WinSoftRibbon';
 import { SyncJobIndicator } from './components/SyncJobIndicator';
+import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
 import { setCoreAccessTokenProvider } from './lib/core-api';
@@ -167,6 +168,7 @@ function AppShellLayout(): React.JSX.Element {
             </Text>
           </Text>
           <Group gap="sm">
+            <DbSourceBadge cskcbCode={site?.cskcbCode} />
             <SiteSwitcher />
             <Select
               size="xs"

@@ -18,7 +18,10 @@ const LABEL: Record<string, string> = {
   Encounter: 'Lượt khám',
   Coverage: 'Thẻ BHYT',
   Condition: 'Chẩn đoán (hồ sơ khám)',
-  Observation: 'Chỉ số sinh hiệu',
+  Observation: 'Sinh hiệu + chỉ số xét nghiệm',
+  ServiceRequest: 'Chỉ định dịch vụ / CLS',
+  DiagnosticReport: 'Phiếu kết quả XN / CĐHA',
+  MedicationRequest: 'Dòng toa thuốc',
 };
 const BTN: React.CSSProperties = { height: 26, fontSize: 12, padding: '0 12px', cursor: 'pointer', background: 'linear-gradient(#fdfdfd,#e2e8f0)', border: '1px solid #a5acb5' };
 
@@ -89,8 +92,8 @@ export function HsbaDongBoPage(): React.JSX.Element {
           </button>
         </div>
         <Text size="xs" c="dimmed" mt={6}>
-          Đọc CSDL WinSoft của cơ sở theo nguồn đang chọn (nhãn bên phải) — chỉ đọc. Lượt này chép: người bệnh, thẻ BHYT, lượt khám, chẩn đoán ICD-10
-          (kèm triệu chứng, điều trị, lời dặn), chỉ số sinh hiệu. Lượt sau: chỉ định / kết quả CLS, toa thuốc, bệnh án ngoại trú + ký số.
+          Đọc CSDL WinSoft của cơ sở theo nguồn đang chọn (nhãn bên phải) — chỉ đọc. Chép: người bệnh, thẻ BHYT, lượt khám, chẩn đoán ICD-10
+          (kèm triệu chứng, điều trị, lời dặn), sinh hiệu, chỉ định, kết quả xét nghiệm / CĐHA, toa thuốc.
         </Text>
       </WsGroup>
       {err ? <Alert color="red">{err}</Alert> : null}

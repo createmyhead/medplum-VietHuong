@@ -11,6 +11,7 @@ import { StaffSignInForm } from './components/StaffSignInForm';
 import { WinSoftRibbon } from './components/WinSoftRibbon';
 import { SyncJobIndicator } from './components/SyncJobIndicator';
 import { HsbaDongBoPage } from './pages/HsbaDongBoPage';
+import { HsbaBenhAnDtPage } from './pages/HsbaBenhAnDtPage';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -223,6 +224,15 @@ function AppShellLayout(): React.JSX.Element {
             element={
               <RequireWorkingSite>
                 <HsbaHoSoPage />
+              </RequireWorkingSite>
+            }
+          />
+          {/* Bệnh án điện tử (TT 13/2025): dựng bệnh án ngoại trú + ký số cá nhân */}
+          <Route
+            path="/hsba/benh-an-dt"
+            element={
+              <RequireWorkingSite>
+                <HsbaBenhAnDtPage />
               </RequireWorkingSite>
             }
           />

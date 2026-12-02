@@ -39,7 +39,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     method === 'POST' &&
     body &&
     typeof body === 'object' &&
-    !path.startsWith('/legacy/auth/') &&
+    !/^\/legacy\/(auth\/|emr\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
     (body as { cskcbCode?: string }).cskcbCode &&
     !(body as { host?: string }).host
   ) {
@@ -373,6 +373,27 @@ export type BhytCongResult = {
 /** Cổng giám định: 'token' | 'gui-ho-so' | 'check-in'. Không gửi thật khi chưa bật / chưa xác nhận. */
 export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-in', xml?: string, confirm = false): Promise<BhytCongResult> {
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
+}
+
+export type EmrCertInfo = { subject: string; issuer: string; serial: string; validFrom: string; validTo: string; expired: boolean };
+/** Chứng thư số cá nhân của người đang đăng nhập (bệnh án điện tử). */
+export function emrSigner(): Promise<{ ok: boolean; email?: string | null; configured: boolean; error?: string } & Partial<EmrCertInfo>> {
+  return req('GET', '/legacy/emr/signer');
+}
+/** Ký số tài liệu (gửi mã băm SHA-256, không gửi nội dung). */
+export function emrSign(
+  cskcbCode: string,
+  docSha256: string,
+  target: string,
+  title: string
+): Promise<{ ok: boolean; jws?: string; signedAt?: string; cert?: EmrCertInfo; error?: string }> {
+  return req('POST', '/legacy/emr/sign', { cskcbCode, docSha256, target, title });
+}
+export function emrVerify(
+  jws: string,
+  docSha256: string
+): Promise<{ ok: boolean; error?: string; payload?: { signer: string; signedAt: string; target: string }; cert?: EmrCertInfo; certValidAtSigning?: boolean }> {
+  return req('POST', '/legacy/emr/verify', { jws, docSha256 });
 }
 
 export type EmrSyncJob = {

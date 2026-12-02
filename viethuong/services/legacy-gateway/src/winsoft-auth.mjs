@@ -353,6 +353,12 @@ const WINSOFT_STAFF_TYPES = [
   'Account',
   'ServiceRequest',
   'MedicationRequest',
+  // Bệnh án điện tử: tài liệu đã ký + dấu vết chữ ký
+  'DocumentReference',
+  'Provenance',
+  'DiagnosticReport',
+  'Observation',
+  'Condition',
 ];
 async function ensureWinsoftStaffResources(medplum, policy) {
   const have = new Set((policy.resource || []).map((r) => r.resourceType));

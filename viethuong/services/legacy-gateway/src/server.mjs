@@ -16,6 +16,7 @@ import {
   adminMedplum,
 } from './winsoft-auth.mjs';
 import { emrJob, startEmrSync } from './emr-sync.mjs';
+import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytReport } from './winsoft-bhyt-report.mjs';
 import { loadRegistry } from './winsoft-dev-registry.mjs';
@@ -534,6 +535,24 @@ const server = http.createServer(async (req, res) => {
           meta: built.meta,
         });
       }
+    }
+
+    /** Bệnh án điện tử: ký số bằng chứng thư CÁ NHÂN của người đang đăng nhập (email từ phiên Medplum). */
+    if (req.method === 'GET' && pathName === '/legacy/emr/signer') {
+      return reply(200, { ok: true, email: caller.email || null, ...userSignerStatus(caller.email) });
+    }
+    if (req.method === 'POST' && pathName === '/legacy/emr/sign') {
+      const body = await readJson(req);
+      const code = String(body.cskcbCode || caller.sites?.[0] || '').trim();
+      if (!caller.siteWide && !(caller.sites || []).includes(code)) return reply(403, { ok: false, error: `Không có quyền ký hồ sơ của cơ sở ${code}` });
+      const r = signWithUser(caller.email, body);
+      if (r.error) return reply(400, { ok: false, error: r.error });
+      console.log(`[emr] ký số ${body.target || ''} by=${caller.email} cert=${r.cert.serial}`);
+      return reply(200, { ok: true, ...r });
+    }
+    if (req.method === 'POST' && pathName === '/legacy/emr/verify') {
+      const body = await readJson(req);
+      return reply(200, verifySignature(body));
     }
 
     /** Đồng bộ HSBA: WinSoft (chỉ đọc) → FHIR Medplum — nền hồ sơ bệnh án điện tử. */

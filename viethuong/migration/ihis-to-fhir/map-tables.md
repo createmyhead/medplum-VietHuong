@@ -28,4 +28,14 @@ Identifier có kèm mã cơ sở, vì mã BN và mã tiếp nhận WinSoft chỉ
 | `MedicalRecord` | `Condition` (ICD-10; triệu chứng, điều trị, lời dặn ghi vào note) | `…/sid/ihis-<CSKCB>-record` |
 | `SurviveSign` (theo RefID = lượt) | `Observation` sinh hiệu (LOINC) | `…/sid/ihis-<CSKCB>-survive` |
 
-Lượt sau: CLS (chỉ định / kết quả), toa thuốc, `Composition` bệnh án ngoại trú + ký số (TT 13/2025).
+Lượt 2:
+
+| Bảng WinSoft | FHIR | Identifier |
+|---|---|---|
+| `SuggestedServiceReceipt` (RefID = lượt) | `ServiceRequest` | `…/sid/ihis-<CSKCB>-order` (ReceiptID) |
+| `ServiceLaboratoryEntry` | `DiagnosticReport` LAB | `…/sid/ihis-<CSKCB>-lab` |
+| `ServiceLaboratoryDetail` | `Observation` laboratory (basedOn = SuggestedID) | `…/sid/ihis-<CSKCB>-labresult` |
+| `ServiceRadiologyEntry` | `DiagnosticReport` RAD (mô tả RTF/HTML → presentedForm text) | `…/sid/ihis-<CSKCB>-rad` |
+| `MedicalPrescriptionDetail` (+ MedicalRecord) | `MedicationRequest` | `…/sid/ihis-<CSKCB>-rx` |
+
+Lượt 3: `Composition` bệnh án ngoại trú + ký số (TT 13/2025).

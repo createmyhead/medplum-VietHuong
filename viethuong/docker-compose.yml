@@ -169,8 +169,12 @@ services:
       WINSOFT_DEV_SA_PASSWORD: ${WINSOFT_DEV_SA_PASSWORD:-}
       # Bản sao chọn trên giao diện (sync-agent) — chỉ đọc
       WINSOFT_DEV_REGISTRY_DIR: /data/winsoft-dev
+      # Gửi cổng giám định BHXH: 0 = chỉ ký số + xem trước (mặc định), 1 = cho phép gửi thật (có xác nhận)
+      BHXH_CONG_ENABLED: ${BHXH_CONG_ENABLED:-0}
     volumes:
       - winsoft_dev_registry:/data/winsoft-dev:ro
+      # Khóa riêng + chứng thư số của cơ sở (PEM) — thư mục .secrets/ky-so, KHÔNG commit
+      - ./.secrets/ky-so:/secrets/ky-so:ro
     ports:
       - '4110:4110'
 
@@ -196,11 +200,14 @@ services:
       CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
       WINSOFT_DEV_REGISTRY_DIR: /data/winsoft-dev
       WINSOFT_DEV_IMAGE: ${WINSOFT_DEV_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+      # Cho màn đăng nhập dùng "Kết nối CSDL & Sync" khi chưa đăng nhập (chỉ máy dev; cổng chỉ mở 127.0.0.1)
+      SYNC_AGENT_LOCAL_OPEN: ${SYNC_AGENT_LOCAL_OPEN:-1}
     volumes:
       - winsoft_dev_registry:/data/winsoft-dev
       - /var/run/docker.sock:/var/run/docker.sock
     ports:
-      - '4120:4120'
+      # Chỉ máy này truy cập được (không mở ra mạng LAN)
+      - '127.0.0.1:4120:4120'
 
   # ---------- Giao diện: HIS, kiosk STT, LCD (nginx) ----------
   web:

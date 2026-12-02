@@ -2,7 +2,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  Group,
   SegmentedControl,
   Select,
   Stack,
@@ -14,8 +13,8 @@ import { normalizeErrorString } from '@medplum/core';
 import type { ProjectMembership } from '@medplum/fhirtypes';
 import { Document, PasswordInput, useMedplum } from '@medplum/react';
 import { useTranslate } from '@viethuong/i18n';
-import React, { useEffect, useMemo, useState } from 'react';
-import { legacyDefaults, winsoftDbLogin } from '../lib/legacy-api';
+import React, { useCallback, useMemo, useState } from 'react';
+import { winsoftDbLogin } from '../lib/legacy-api';
 import {
   localizeLoginError,
   MEDPLUM_MIN_PASSWORD_LENGTH,
@@ -23,9 +22,9 @@ import {
   resolveStaffLoginEmail,
   storeLoginCskcb,
 } from '../lib/login-account';
-import { readLegacyConnSaved, saveLegacyConn } from '../lib/legacy-session';
-import { SYNC_OFFER_KEY } from './PostLoginSyncPrompt';
-import { syncAgentHealth } from '../lib/sync-api';
+import { getLegacyConnForRequest } from '../lib/legacy-session';
+import { ConnectDbModal } from './ConnectDbModal';
+import { DataSourceSelect, type SourceInfo } from './DataSourceSelect';
 import { storeWorkingCskcb } from '../lib/site';
 import { SITES } from '../sites';
 
@@ -46,24 +45,13 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
   const [error, setError] = useState<string>();
   const [loginId, setLoginId] = useState<string>();
   const [memberships, setMemberships] = useState<ProjectMembership[]>();
-  const [winsoftReady, setWinsoftReady] = useState<boolean | null>(null);
-  /** Cơ sở đang đọc bản sao CSDL trên máy dev (đã sync) */
-  const [winsoftDevCopy, setWinsoftDevCopy] = useState(false);
-  /** Máy dev có dịch vụ sync (winsoft-sync-agent) → cho chọn sync CSDL sau khi đăng nhập */
-  const [syncAgentOk, setSyncAgentOk] = useState(false);
-  const [offerSync, setOfferSync] = useState(true);
-  useEffect(() => {
-    syncAgentHealth()
-      .then((h) => setSyncAgentOk(!!h.docker))
-      .catch(() => setSyncAgentOk(false));
-  }, []);
-  const [sqlHost, setSqlHost] = useState(() => readLegacyConnSaved()?.host || '');
-  const [sqlPort, setSqlPort] = useState(() => String(readLegacyConnSaved()?.port || 1433));
-  const [sqlDatabase, setSqlDatabase] = useState(
-    () => readLegacyConnSaved()?.database || 'iHIS_VietHuong'
-  );
-  const [sqlUser, setSqlUser] = useState(() => readLegacyConnSaved()?.user || 'db_remote');
-  const [sqlPassword, setSqlPassword] = useState('');
+  /** Nguồn CSDL WinSoft đang chọn cho cơ sở (production / container bản sao) */
+  const [source, setSource] = useState<SourceInfo>({ value: null, needsLiveConn: false, ready: false });
+  const onSourceChange = useCallback((v: SourceInfo) => setSource(v), []);
+  const winsoftReady = source.ready;
+  /** Nút "Kết nối CSDL & Sync" */
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [sourceRefresh, setSourceRefresh] = useState(0);
 
   const siteOptions = useMemo(
     () =>
@@ -76,49 +64,6 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
 
   const selectedSite = SITES.find((s) => s.code === cskcbCode);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const h = await fetch(
-          `${import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110'}/health`
-        ).then((r) => r.json());
-        if (!cancelled) {
-          setWinsoftReady(!!h?.winsoftLogin?.[cskcbCode]);
-          setWinsoftDevCopy(h?.winsoftSource?.[cskcbCode] === 'dev-copy');
-        }
-      } catch {
-        if (!cancelled) setWinsoftReady(false);
-      }
-      // Prefill SQL từ gateway LEGACY_DQ_* nếu form còn trống / port mặc định sai
-      try {
-        const d = await legacyDefaults();
-        if (cancelled || !d.host) return;
-        const saved = readLegacyConnSaved();
-        if (!sqlHost.trim()) setSqlHost(d.host);
-        if (!sqlPort.trim() || sqlPort === '1433') setSqlPort(String(d.port || 1433));
-        if (!sqlDatabase.trim() || sqlDatabase === 'iHIS_VietHuong') {
-          setSqlDatabase(d.database || 'iHIS_VietHuong');
-        }
-        if (!sqlUser.trim() || sqlUser === 'db_remote') setSqlUser(d.user || 'db_remote');
-        if (!saved?.host && d.host) {
-          saveLegacyConn({
-            host: d.host,
-            port: d.port,
-            database: d.database,
-            user: d.user,
-            encrypt: d.encrypt,
-            cskcbCode: d.cskcbCode || cskcbCode,
-          });
-        }
-      } catch {
-        /* gateway chưa sẵn sàng */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [cskcbCode]);
 
   const finishWithCode = async (code: string): Promise<void> => {
     storeLoginCskcb(cskcbCode);
@@ -127,7 +72,19 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
     props.onSuccess();
   };
 
+  const liveConnBody = (): Record<string, unknown> => {
+    const c = getLegacyConnForRequest(cskcbCode);
+    return c.host
+      ? { host: c.host, port: c.port || 1433, database: c.database, sqlUser: c.user, sqlPassword: c.password, encrypt: c.encrypt }
+      : {};
+  };
+
   const submitWinsoft = async (): Promise<void> => {
+    if (!source.ready) {
+      setError('Chưa có kết nối CSDL cho cơ sở này — bấm "Kết nối CSDL & Sync" để nhập kết nối server hoặc chọn bản sao đã sync.');
+      setConnectOpen(true);
+      return;
+    }
     const username = account.trim();
     if (!username || !password) {
       setError('Nhập tài khoản / mật khẩu WinSoft (bảng Employee).');
@@ -142,44 +99,12 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
         cskcbCode,
         username,
         password,
-        // Cơ sở đã cấu hình SQL trên server (setup / cau-hinh-winsoft) → chỉ gửi mã CSKCB
-        ...(winsoftReady
-          ? {}
-          : {
-              host: sqlHost.trim() || undefined,
-              port: Number(sqlPort) || 1433,
-              database: sqlDatabase.trim() || undefined,
-              sqlUser: sqlUser.trim() || undefined,
-              sqlPassword: sqlPassword || undefined,
-              encrypt: readLegacyConnSaved()?.encrypt,
-            }),
+        // Nguồn = production nhập ở "Kết nối CSDL" → gửi kết nối của đúng cơ sở; bản sao / cấu hình server → chỉ mã CSKCB
+        ...(source.value === 'live' && source.needsLiveConn ? liveConnBody() : {}),
       });
       if (!result.ok) {
         setError(result.error || 'Đăng nhập WinSoft thất bại');
         return;
-      }
-      saveLegacyConn({
-        host: sqlHost.trim(),
-        port: Number(sqlPort) || 1433,
-        database: sqlDatabase.trim(),
-        user: sqlUser.trim(),
-        password: sqlPassword,
-        encrypt: readLegacyConnSaved()?.encrypt,
-        cskcbCode,
-      });
-      if (syncAgentOk && offerSync) {
-        try {
-          sessionStorage.setItem(
-            SYNC_OFFER_KEY,
-            JSON.stringify(
-              winsoftReady
-                ? { cskcbCode }
-                : { cskcbCode, host: sqlHost.trim(), port: Number(sqlPort) || 1433, database: sqlDatabase.trim(), user: sqlUser.trim() }
-            )
-          );
-        } catch {
-          /* ignore */
-        }
       }
       if (result.login?.accessToken) {
         storeLoginCskcb(cskcbCode);
@@ -357,63 +282,11 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
                 />
               </div>
               {authMode === 'winsoft' && (
-                <Stack gap="xs">
-                  {syncAgentOk ? (
-                    <Checkbox
-                      size="xs"
-                      checked={offerSync}
-                      onChange={(e) => setOfferSync(e.currentTarget.checked)}
-                      label="Máy dev: sau khi đăng nhập, hỏi sync CSDL WinSoft của server này về máy (container SQL riêng)"
-                    />
-                  ) : null}
-                  {winsoftReady === false && (
-                    <Alert color="yellow" p="xs">
-                      Cơ sở này chưa lưu kết nối SQL WinSoft trên server. Nhập tạm bên dưới (user chỉ đọc),
-                      hoặc chạy <b>{".\\cau-hinh-winsoft.cmd"}</b> trong thư mục viethuong để lưu lâu dài.
-                    </Alert>
-                  )}
-                  {winsoftReady === true && (
-                    <Alert color="teal" p="xs">
-                      {winsoftDevCopy
-                        ? 'Cơ sở này đang dùng bản sao CSDL WinSoft đã sync về máy dev — đăng nhập bằng tài khoản / mật khẩu WinSoft (như phần mềm WinSoft).'
-                        : 'Đã lưu kết nối SQL WinSoft của cơ sở này trên server — chỉ cần tài khoản Employee.'}
-                    </Alert>
-                  )}
-                  {winsoftReady !== true && (
-                    <>
-                    <TextInput
-                      label="SQL Host"
-                      placeholder="100.x.x.x"
-                      value={sqlHost}
-                      onChange={(e) => setSqlHost(e.currentTarget.value)}
-                    />
-                    <Group grow>
-                      <TextInput
-                        label="Port"
-                        value={sqlPort}
-                        onChange={(e) => setSqlPort(e.currentTarget.value)}
-                      />
-                      <TextInput
-                        label="Database"
-                        value={sqlDatabase}
-                        onChange={(e) => setSqlDatabase(e.currentTarget.value)}
-                      />
-                    </Group>
-                    <Group grow>
-                      <TextInput
-                        label="SQL User"
-                        value={sqlUser}
-                        onChange={(e) => setSqlUser(e.currentTarget.value)}
-                      />
-                      <PasswordInput
-                        label="SQL Password"
-                        description="Không lưu — chỉ dùng lúc đăng nhập"
-                        value={sqlPassword}
-                        onChange={(e) => setSqlPassword(e.currentTarget.value)}
-                      />
-                    </Group>
-                    </>
-                  )}
+                <Stack gap={6}>
+                  <DataSourceSelect cskcbCode={cskcbCode} refreshToken={sourceRefresh} onChange={onSourceChange} />
+                  <Button variant="light" size="xs" onClick={() => setConnectOpen(true)}>
+                    Kết nối CSDL &amp; Sync…
+                  </Button>
                 </Stack>
               )}
               <TextInput
@@ -467,6 +340,15 @@ export function StaffSignInForm(props: { onSuccess: () => void }): React.JSX.Ele
           </form>
         )}
       </Stack>
+      <ConnectDbModal
+        opened={connectOpen}
+        cskcbCode={cskcbCode}
+        onClose={() => {
+          setConnectOpen(false);
+          setSourceRefresh((x) => x + 1);
+        }}
+        onUseLive={() => setSourceRefresh((x) => x + 1)}
+      />
     </Document>
   );
 }

@@ -167,7 +167,7 @@ export function utf8FromBase64(b64: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-/** Gói GIAMDINHHS gửi cổng (chưa ký số). ngayLap: yyyyMMdd. */
+/** Gói GIAMDINHHS gửi cổng (chưa ký số — <CHUKYDONVI /> rỗng, gateway ký). ngayLap: yyyyMMdd. */
 export function buildGiamDinhHs(params: { maCskcb: string; ngayLap: string; hoSo: Qd130HoSo[] }): string {
   const hs = params.hoSo
     .map(
@@ -192,6 +192,7 @@ export function buildGiamDinhHs(params: { maCskcb: string; ngayLap: string; hoSo
 ${hs}
     </DANHSACHHOSO>
   </THONGTINHOSO>
+  <CHUKYDONVI />
 </GIAMDINHHS>`;
 }
 

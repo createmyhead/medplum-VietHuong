@@ -9,7 +9,6 @@ import { RequireWorkingSite } from './components/RequireWorkingSite';
 import { SiteSwitcher } from './components/SiteSwitcher';
 import { StaffSignInForm } from './components/StaffSignInForm';
 import { WinSoftRibbon } from './components/WinSoftRibbon';
-import { PostLoginSyncPrompt } from './components/PostLoginSyncPrompt';
 import { SyncJobIndicator } from './components/SyncJobIndicator';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -195,8 +194,7 @@ function AppShellLayout(): React.JSX.Element {
         </Group>
         <WinSoftRibbon />
         </div>
-        <PostLoginSyncPrompt />
-        <SyncJobIndicator />
+        <SyncJobIndicator siteCode={site?.cskcbCode} />
       </AppShell.Header>
 
       <AppShell.Main>
@@ -417,7 +415,13 @@ export function App(): React.JSX.Element {
   useDomTranslator();
 
   if (!profile) {
-    return <StaffSignInForm onSuccess={() => window.location.reload()} />;
+    return (
+      <>
+        <StaffSignInForm onSuccess={() => window.location.reload()} />
+        {/* Sync CSDL chạy nền: tiến độ hiện cả trên màn đăng nhập */}
+        <SyncJobIndicator />
+      </>
+    );
   }
 
   return (

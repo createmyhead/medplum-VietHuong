@@ -10,10 +10,13 @@ import {
   winsoftAuthConfigured,
   winsoftLoginToMedplum,
   isDevCopySite,
+  hasLiveServerConfig,
   sqlConfigForCskcb,
   ensureWinsoftStaffPolicyOnStartup,
 } from './winsoft-auth.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
+import { bhytReport } from './winsoft-bhyt-report.mjs';
+import { congCall, signForSite, signerStatus } from './cong-bhxh.mjs';
 import { bhytItems, bhytRefCatalogs, bhytServices } from './winsoft-catalog.mjs';
 import {
   bv01Detail,
@@ -235,6 +238,8 @@ const server = http.createServer(async (req, res) => {
         winsoftSource: Object.fromEntries(
           ['75440', '75298', '75461', '75466'].map((c) => [c, isDevCopySite(c) ? 'dev-copy' : 'live'])
         ),
+        // Có cấu hình server production (.env) cho cơ sở — màn đăng nhập hiện lựa chọn "Server production"
+        winsoftLive: Object.fromEntries(['75440', '75298', '75461', '75466'].map((c) => [c, hasLiveServerConfig(c)])),
         winsoftLogin: Object.fromEntries(
           ['75440', '75298', '75461', '75466'].map((c) => [c, winsoftAuthConfigured(c)])
         ),
@@ -525,6 +530,56 @@ const server = http.createServer(async (req, res) => {
           ms: Date.now() - started,
           meta: built.meta,
         });
+      }
+    }
+
+    /** Ký số XML BHYT + cổng giám định (mặc định chỉ thử, không gửi — xem cong-bhxh.mjs). */
+    if (pathName.startsWith('/legacy/bhyt/ky-so') || pathName.startsWith('/legacy/bhyt/cong/')) {
+      const url0 = new URL(req.url || '/', 'http://x');
+      const body = req.method === 'POST' ? await readJson(req) : {};
+      const code = String(body.cskcbCode || url0.searchParams.get('cskcbCode') || caller.sites?.[0] || '').trim();
+      if (!code) return reply(400, { ok: false, error: 'Thiếu mã CSKCB' });
+      if (!caller.siteWide && !(caller.sites || []).includes(code)) {
+        return reply(403, { ok: false, error: `Không có quyền ký / gửi hồ sơ của cơ sở ${code}` });
+      }
+      try {
+        if (req.method === 'GET' && pathName === '/legacy/bhyt/ky-so/status') {
+          return reply(200, { ok: true, ...signerStatus(code) });
+        }
+        if (req.method === 'POST' && pathName === '/legacy/bhyt/ky-so') {
+          const r = signForSite(code, String(body.xml || ''));
+          if (r.error) return reply(400, { ok: false, error: r.error });
+          console.log(`[bhyt] ký số user=${caller.email || '?'} site=${code} bytes=${r.xml.length}`);
+          return reply(200, { ok: true, ...r });
+        }
+        if (req.method === 'POST' && pathName.startsWith('/legacy/bhyt/cong/')) {
+          const op = pathName.slice('/legacy/bhyt/cong/'.length);
+          const r = await congCall(code, op, body);
+          if (r.error) return reply(400, { ok: false, error: r.error });
+          console.log(`[bhyt] cổng ${op} user=${caller.email || '?'} site=${code} ${r.dryRun ? 'DRY-RUN' : `maKetQua=${r.maKetQua} maGiaoDich=${r.maGiaoDich || ''}`}`);
+          return reply(200, { ok: r.ok !== false, ...r });
+        }
+        return reply(404, { error: 'not found' });
+      } catch (err) {
+        console.warn(`[bhyt] ký số / cổng lỗi: ${err.message}`);
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+
+    /** Báo cáo BHYT 19/20/21/79a/80a — SP WinSoft (whitelist, chỉ đọc). */
+    if (req.method === 'POST' && pathName === '/legacy/bhyt/report') {
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { error: built.error });
+      const started = Date.now();
+      try {
+        const result = await withPool(built.config, async (pool) => bhytReport(pool, body));
+        if (result.error) return reply(400, { ok: false, error: result.error });
+        console.log(`[legacy] bhyt-report ${result.sp} ok user=${caller.email || '?'} site=${built.meta?.cskcbCode} rows=${result.rows.length} ms=${Date.now() - started}`);
+        return reply(200, { ok: true, ms: Date.now() - started, ...result });
+      } catch (err) {
+        console.warn(`[legacy] bhyt-report fail: ${err.message}`);
+        return reply(502, { ok: false, error: err.message || String(err), ms: Date.now() - started });
       }
     }
 

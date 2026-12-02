@@ -1,4 +1,4 @@
-import { Alert, Box, Text, Tooltip } from '@mantine/core';
+import { Alert, Box, Button, Code, Group, Modal, Stack, Text, Tooltip } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import type { Claim, Encounter } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
@@ -16,7 +16,8 @@ import {
   type Qd130Kind,
   type Qd130Row,
 } from '@viethuong/xml130';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { bhytCong, bhytKySo, bhytKySoStatus, type BhytCongResult, type BhytKySoStatus } from '../lib/legacy-api';
 import { useSearchParams } from 'react-router';
 import { WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
@@ -94,6 +95,14 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
   const [busy, setBusy] = useState<string>();
   const [issues, setIssues] = useState<Qd130Issue[] | null>(null);
   const [lastFile, setLastFile] = useState<string>();
+  const [kySo, setKySo] = useState<BhytKySoStatus>();
+  const [congRes, setCongRes] = useState<BhytCongResult & { file?: string; count?: number }>();
+  useEffect(() => {
+    if (!site?.cskcbCode) return;
+    bhytKySoStatus(site.cskcbCode)
+      .then(setKySo)
+      .catch((e: Error) => setKySo({ ok: false, error: e.message, signer: { configured: false, error: e.message }, cong: { enabled: false, account: null, base: '' } }));
+  }, [site?.cskcbCode]);
 
   const load = async (): Promise<void> => {
     if (!site) return;
@@ -152,20 +161,64 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
     return all;
   };
 
-  const exportXml = (): void => {
-    if (!site?.cskcbCode || !items.length) return;
+  /** Gói GIAMDINHHS các hồ sơ hợp lệ (bỏ hồ sơ lỗi). */
+  const buildPackage = (): { name: string; xml: string; count: number; skipped: number } | undefined => {
+    if (!site?.cskcbCode || !items.length) return undefined;
     const all = check();
     const errLk = new Set(all.filter((i) => i.level === 'error').map((i) => i.maLk));
     const ok = items.filter((i) => !errLk.has(i.hoSo.maLk));
-    if (!ok.length) return;
+    if (!ok.length) return undefined;
     const ngayLap = vn12(new Date().toISOString()).slice(0, 8);
     const name = giamDinhFileName(site.cskcbCode, ngayLap, ok.length === 1 ? ok[0].hoSo.maLk : undefined);
-    downloadText(name, buildGiamDinhHs({ maCskcb: site.cskcbCode, ngayLap, hoSo: ok.map((i) => i.hoSo) }), 'application/xml');
-    setLastFile(name);
+    return { name, xml: buildGiamDinhHs({ maCskcb: site.cskcbCode, ngayLap, hoSo: ok.map((i) => i.hoSo) }), count: ok.length, skipped: errLk.size };
+  };
+
+  const exportXml = (): void => {
+    const p = buildPackage();
+    if (!p) return;
+    downloadText(p.name, p.xml, 'application/xml');
+    setLastFile(p.name);
     showNotification({
-      color: errLk.size ? 'orange' : 'teal',
-      message: `Đã xuất ${ok.length} hồ sơ vào ${name}${errLk.size ? ` · bỏ qua ${errLk.size} hồ sơ lỗi` : ''}. File chưa ký số.`,
+      color: p.skipped ? 'orange' : 'teal',
+      message: `Đã xuất ${p.count} hồ sơ vào ${p.name}${p.skipped ? ` · bỏ qua ${p.skipped} hồ sơ lỗi` : ''}. File chưa ký số.`,
     });
+  };
+
+  /** Ký số bằng chứng thư của cơ sở rồi tải file (tải lên cổng thủ công nếu chưa bật gửi API). */
+  const exportSigned = async (): Promise<void> => {
+    const p = buildPackage();
+    if (!p || !site?.cskcbCode) return;
+    setBusy('Đang ký số...');
+    try {
+      const r = await bhytKySo(site.cskcbCode, p.xml);
+      if (!r.ok || !r.xml) throw new Error(r.error || 'Ký số thất bại');
+      downloadText(p.name, r.xml, 'application/xml');
+      setLastFile(p.name);
+      showNotification({ color: 'teal', message: `Đã ký số ${p.count} hồ sơ (${r.cert?.subject?.split('\n')[0] || 'chứng thư cơ sở'}) → ${p.name}` });
+    } catch (e) {
+      showNotification({ color: 'red', title: 'Ký số', message: (e as Error).message });
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  /** Gửi HS GĐ qua API cổng: luôn ký số; gửi thật chỉ khi cổng đã bật + người dùng xác nhận. */
+  const sendCong = async (): Promise<void> => {
+    const p = buildPackage();
+    if (!p || !site?.cskcbCode) return;
+    const real =
+      !!kySo?.cong.enabled &&
+      window.confirm(`GỬI THẬT ${p.count} hồ sơ (${p.name}) lên cổng giám định BHXH?\nHồ sơ sẽ được ký số bằng chứng thư của cơ sở trước khi gửi.`);
+    setBusy(real ? 'Đang gửi cổng BHXH...' : 'Đang ký số (chế độ thử)...');
+    try {
+      const r = await bhytCong(site.cskcbCode, 'gui-ho-so', p.xml, real);
+      setCongRes({ ...r, file: p.name, count: p.count });
+      if (!r.dryRun && r.ok) setLastFile(`${p.name}${r.maGiaoDich ? ` · mã GD ${r.maGiaoDich}` : ''}`);
+    } catch (e) {
+      showNotification({ color: 'red', title: 'Cổng BHXH', message: (e as Error).message });
+    } finally {
+      setBusy(undefined);
+    }
   };
 
   const markSent = async (): Promise<void> => {
@@ -257,17 +310,40 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
                 Xuất File HSSK
               </button>
             </Tooltip>
-            <Tooltip label="Gửi thẳng qua API cổng BHXH: chưa bật (cần tài khoản cổng giám định của cơ sở). Hiện tại: Xuất XML rồi tải lên cổng.">
-              <button type="button" style={{ ...BTN, color: '#888' }} disabled>
-                Gửi HS GĐ
+            <Tooltip
+              label={
+                kySo?.cong.enabled
+                  ? 'Ký số rồi gửi qua API cổng giám định (có hỏi xác nhận)'
+                  : 'Chế độ thử: ký số + xem trước yêu cầu gửi, KHÔNG gửi (bật BHXH_CONG_ENABLED=1 để gửi thật)'
+              }
+            >
+              <button type="button" style={BTN} onClick={() => void sendCong()} disabled={!items.length || !!busy}>
+                Gửi HS GĐ{kySo?.cong.enabled ? '' : ' (thử)'}
               </button>
             </Tooltip>
+            <button
+              type="button"
+              style={{ ...BTN, gridColumn: 'span 2' }}
+              onClick={() => void exportSigned()}
+              disabled={!items.length || !!busy || !kySo?.signer.configured}
+              title={kySo?.signer.configured ? '' : kySo?.signer.error}
+            >
+              Xuất XML &amp; Ký số
+            </button>
           </div>
           {lastFile ? (
             <button type="button" style={{ ...BTN, background: '#e6f4ea' }} onClick={() => void markSent()} disabled={!!busy}>
               Đánh dấu đã gửi GĐ ({lastFile})
             </button>
           ) : null}
+          <Text size="xs" c={kySo?.signer.configured ? (kySo.signer.expired ? 'red' : 'teal.8') : 'orange.8'}>
+            {kySo?.signer.configured
+              ? `Chứng thư: ${(kySo.signer.subject || '').split('\n').find((x) => x.startsWith('CN=')) || kySo.signer.subject} · hạn ${kySo.signer.validTo}${kySo.signer.expired ? ' (HẾT HẠN)' : ''}`
+              : `Ký số: ${kySo?.signer.error || 'đang kiểm tra...'}`}
+          </Text>
+          <Text size="xs" c={kySo?.cong.enabled ? 'red.8' : 'dimmed'}>
+            Cổng BHXH: {kySo?.cong.enabled ? `ĐANG BẬT GỬI THẬT · TK ${kySo.cong.account || '(chưa cấu hình)'}` : 'chế độ thử (không gửi)'}
+          </Text>
           <Text size="sm" fw={700} mt="auto">
             Tổng HS: {items.length}
           </Text>
@@ -325,6 +401,43 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
           </Box>
         </Box>
       </WsGroup>
+      <Modal opened={!!congRes} onClose={() => setCongRes(undefined)} title={congRes?.label || 'Gửi hồ sơ giám định'} size="lg">
+        {congRes ? (
+          <Stack gap="xs">
+            {congRes.dryRun ? (
+              <Alert color="yellow" p="xs" title="Chế độ thử — CHƯA gửi lên cổng">
+                {congRes.message}
+              </Alert>
+            ) : (
+              <Alert color={congRes.ok ? 'teal' : 'red'} p="xs" title={congRes.ok ? 'Cổng đã tiếp nhận' : 'Cổng trả lỗi'}>
+                Mã kết quả: <b>{String(congRes.maKetQua ?? '')}</b> · Mã giao dịch: <b>{congRes.maGiaoDich || '—'}</b> · Thời gian:{' '}
+                {congRes.thoiGianTiepNhan || '—'}
+                <br />
+                {congRes.thongDiep}
+              </Alert>
+            )}
+            <Text size="sm">
+              {congRes.count} hồ sơ · {congRes.file} · đã ký số {congRes.signedXml ? '✓' : '—'}
+            </Text>
+            {congRes.request ? (
+              <Code block>
+                {`POST ${congRes.request.url}\nHeader: ${congRes.request.headers.join(', ')}\n` +
+                  Object.entries(congRes.request.fields)
+                    .map(([k, v]) => `${k} = ${v}`)
+                    .join('\n')}
+              </Code>
+            ) : null}
+            <Group justify="flex-end">
+              {congRes.signedXml && congRes.file ? (
+                <Button variant="default" onClick={() => downloadText(congRes.file as string, congRes.signedXml as string, 'application/xml')}>
+                  Tải file đã ký
+                </Button>
+              ) : null}
+              <Button onClick={() => setCongRes(undefined)}>Đóng</Button>
+            </Group>
+          </Stack>
+        ) : null}
+      </Modal>
     </Box>
   );
 }

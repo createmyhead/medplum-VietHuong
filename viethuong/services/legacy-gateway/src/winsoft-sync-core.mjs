@@ -212,6 +212,9 @@ function bindRange(request, range) {
   return request;
 }
 
+/** Bảng nhật ký: tên bắt đầu bằng "Log" hoặc kết thúc "_Log" (không bắt "Catalog"). */
+export const LOG_TABLE_RE = /^log|_log$/i;
+
 async function copyTable(src, tgt, schema, table, cols, opts, rowEst, where) {
   const log = opts.log;
   const sel = cols.map(selectExpr).join(', ');
@@ -258,15 +261,45 @@ async function copyTable(src, tgt, schema, table, cols, opts, rowEst, where) {
     let chain = Promise.resolve();
     let failed = null;
     let lastLog = Date.now();
+    let settled = false;
+    // Watchdog: nguồn không trả dòng nào quá STALL_MS (VPN rớt / server treo) → hủy bảng này, sang bảng sau.
+    // (requestTimeout = 0 để bảng lớn đọc lâu vẫn chạy, nên cần watchdog thay cho timeout.)
+    const STALL_MS = Number(process.env.WINSOFT_SYNC_STALL_MS || 180000);
+    let lastActivity = Date.now();
+    let flushing = false;
+    const finish = (fn, v) => {
+      if (settled) return;
+      settled = true;
+      clearInterval(watch);
+      fn(v);
+    };
+    const watch = setInterval(() => {
+      if (opts.signal?.aborted && !failed) {
+        failed = new Error('Đã hủy');
+        rq.cancel();
+      } else if (!flushing && !failed && Date.now() - lastActivity > STALL_MS) {
+        failed = new Error(`nguồn không trả dữ liệu > ${Math.round(STALL_MS / 60000)} phút (VPN rớt / server chậm) — bỏ qua bảng, sync lại sau`);
+        log(`   ! ${schema}.${table}: ${failed.message}`);
+        rq.cancel();
+      } else {
+        return;
+      }
+      // Kết nối chết có thể không bao giờ báo "done" → tự kết thúc sau 30 giây
+      setTimeout(() => finish(reject, failed), 30000);
+    }, 10000);
     rq.on('row', (row) => {
+      lastActivity = Date.now();
       batch.push(row);
       if (batch.length >= opts.batch) {
         rq.pause();
         const rows = batch;
         batch = [];
+        flushing = true;
         chain = chain
           .then(() => flush(rows))
           .then(() => {
+            flushing = false;
+            lastActivity = Date.now();
             total += rows.length;
             if (Date.now() - lastLog > 5000) {
               lastLog = Date.now();
@@ -275,6 +308,7 @@ async function copyTable(src, tgt, schema, table, cols, opts, rowEst, where) {
             rq.resume();
           })
           .catch((err) => {
+            flushing = false;
             failed = err;
             rq.cancel();
           });
@@ -289,9 +323,9 @@ async function copyTable(src, tgt, schema, table, cols, opts, rowEst, where) {
           if (failed) throw failed;
           await flush(batch);
           total += batch.length;
-          resolve(total);
+          finish(resolve, total);
         })
-        .catch(reject);
+        .catch((err) => finish(reject, err));
     });
     if (where) bindRange(rq, opts.rangeResolved);
     rq.query(`${iso}SELECT ${sel} FROM ${q(schema)}.${q(table)}${where ? ` WHERE ${where}` : ''}`);
@@ -428,6 +462,14 @@ export async function syncDatabase(dbName, srcBase, tgtBase, opts) {
 
     const filter = opts.tables ? new RegExp(opts.tables, 'i') : null;
     let list = [...tables.values()].filter((t) => !filter || filter.test(t.table) || filter.test(`${t.schema}.${t.table}`));
+    if (opts.excludeLogs) {
+      // Bảng nhật ký (vd LogEventInsUpdDel): rất lớn, HIS không dùng → bỏ qua cho nhanh
+      const logs = list.filter((t) => LOG_TABLE_RE.test(t.table));
+      if (logs.length) {
+        list = list.filter((t) => !LOG_TABLE_RE.test(t.table));
+        log(`${dbName}: bỏ qua ${logs.length} bảng nhật ký (${logs.slice(0, 8).map((t) => t.table).join(', ')}${logs.length > 8 ? ', …' : ''})`);
+      }
+    }
     const range = opts.rangeResolved || null;
     const merge = !!range && opts.mode === 'merge';
     if (merge) list = mergeOrder(list);

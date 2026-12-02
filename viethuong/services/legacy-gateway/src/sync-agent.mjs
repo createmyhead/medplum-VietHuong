@@ -440,9 +440,11 @@ async function startSync(body, { scheduled = false } = {}) {
   if (body.savePassword && body.password) server.secret = sealSecret(body.password);
   const firstCopy = !server.lastSync?.ok;
   reg.servers[sid] = server;
-  saveRegistry(reg);
 
   const job = newJob(sid);
+  // Đánh dấu đang sync (nếu dịch vụ sync bị khởi động lại giữa chừng → lần chạy sau báo "bị gián đoạn")
+  reg.servers[sid].running = { jobId: job.id, startedAt: new Date().toISOString() };
+  saveRegistry(reg);
   job.scheduled = scheduled;
   const dbs = Array.isArray(body.dbs) && body.dbs.length ? body.dbs.map(String) : defaultDatabases(src.database, !!body.withImages);
   (async () => {
@@ -464,6 +466,8 @@ async function startSync(body, { scheduled = false } = {}) {
           log: job.log,
           signal: job.controller.signal,
           tables: body.tables || undefined,
+          // Mặc định bỏ qua bảng nhật ký (Log…, …_Log) — rất lớn, HIS không dùng
+          excludeLogs: body.excludeLogs !== false,
           skipExisting: !!body.skipExisting,
           range: body.range,
           mode,
@@ -504,6 +508,23 @@ async function startSync(body, { scheduled = false } = {}) {
       job.log(`LỖI: ${job.error}`);
     } finally {
       job.finishedAt = new Date().toISOString();
+      try {
+        const reg3 = loadRegistry();
+        if (reg3.servers[sid]) {
+          delete reg3.servers[sid].running;
+          if (job.status === 'failed' || job.status === 'cancelled') {
+            reg3.servers[sid].lastSync = {
+              ...(reg3.servers[sid].lastSync || {}),
+              at: job.finishedAt,
+              ok: false,
+              lines: [job.status === 'cancelled' ? 'Đã hủy' : `Lỗi: ${job.error || ''}`],
+            };
+          }
+          saveRegistry(reg3);
+        }
+      } catch {
+        /* ignore */
+      }
     }
   })();
   return { status: 200, job, server };
@@ -544,6 +565,29 @@ export async function schedulerTick(now = new Date()) {
 }
 
 /** Khi máy dev bật lại (docker-up): khởi động container của các bản sao đang được cơ sở dùng. */
+/** Khởi động: job đang dở từ lần chạy trước (dịch vụ sync bị khởi động lại / build lại) → ghi "bị gián đoạn". */
+function markInterruptedJobs() {
+  try {
+    const reg = loadRegistry();
+    let changed = false;
+    for (const sv of Object.values(reg.servers)) {
+      if (!sv.running) continue;
+      sv.lastSync = {
+        ...(sv.lastSync || {}),
+        at: new Date().toISOString(),
+        ok: false,
+        interrupted: true,
+        lines: [`Sync bắt đầu ${sv.running.startedAt} bị gián đoạn (dịch vụ sync khởi động lại) — bấm Sync lại`],
+      };
+      delete sv.running;
+      changed = true;
+    }
+    if (changed) saveRegistry(reg);
+  } catch {
+    /* ignore */
+  }
+}
+
 async function startActiveCopies() {
   const reg = loadRegistry();
   for (const sid of new Set(Object.values(reg.active))) {
@@ -565,10 +609,16 @@ async function startActiveCopies() {
 
 const tokenCache = new Map();
 
+/**
+ * Máy dev: cho dùng màn "Kết nối CSDL & Sync" ngay trên màn đăng nhập (chưa có phiên Medplum).
+ * Chỉ an toàn vì cổng 4120 chỉ mở trên 127.0.0.1 (docker-compose) và dịch vụ chỉ chạy ở profile dev.
+ */
+const LOCAL_OPEN = process.env.SYNC_AGENT_LOCAL_OPEN === '1';
+
 async function resolveAdmin(req) {
   if (AUTH_OPTIONAL) return { email: 'dev', admin: true };
   const auth = req.headers.authorization || '';
-  if (!auth.startsWith('Bearer ')) return null;
+  if (!auth.startsWith('Bearer ')) return LOCAL_OPEN ? { email: 'local-dev', admin: true, sites: [], local: true } : null;
   const token = auth.slice(7).trim();
   const hit = tokenCache.get(token);
   if (hit && Date.now() - hit.at < 30_000) return hit.v;
@@ -654,7 +704,7 @@ export function createServer() {
         } catch {
           /* không có docker.sock */
         }
-        return reply(200, { ok: true, service: 'winsoft-sync-agent', docker: dockerOk });
+        return reply(200, { ok: true, service: 'winsoft-sync-agent', docker: dockerOk, localOpen: LOCAL_OPEN });
       }
 
       const caller = await resolveAdmin(req);
@@ -726,9 +776,12 @@ export function createServer() {
         const code = String(b.cskcbCode || '').trim();
         if (!SITES.includes(code)) return reply(400, { error: 'Mã cơ sở không hợp lệ' });
         const reg = loadRegistry();
-        if (b.serverId) {
+        if (b.serverId === 'live') {
+          // Chọn rõ "server production (chỉ đọc)" — không tự dùng bản sao dự phòng
+          reg.active[code] = 'live';
+        } else if (b.serverId) {
           if (!reg.servers[b.serverId]) return reply(404, { error: 'Không thấy bản sao' });
-          if (!reg.servers[b.serverId].lastSync?.ok) return reply(400, { error: 'Bản sao chưa sync thành công lần nào' });
+          if (!reg.servers[b.serverId].lastSync?.at) return reply(400, { error: 'Bản sao chưa sync lần nào' });
           reg.active[code] = b.serverId;
         } else {
           delete reg.active[code];
@@ -800,6 +853,7 @@ import path from 'node:path';
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   createServer().listen(port, () => {
     console.log(`winsoft-sync-agent on :${port} (docker ${DOCKER_SOCK})`);
+    markInterruptedJobs();
     void startActiveCopies();
     setInterval(() => {
       schedulerTick().catch((err) => console.warn('[sync] lịch lỗi:', err.message));

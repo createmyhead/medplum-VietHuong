@@ -73,6 +73,8 @@ export function WinsoftSyncPanel(props: {
   const [days, setDays] = useState<number | string>(30);
   const [mode, setMode] = useState<SyncMode>('merge');
   const [savePassword, setSavePassword] = useState(false);
+  const [excludeLogs, setExcludeLogs] = useState(true);
+  const pollFails = useRef(0);
   const [scheduleFor, setScheduleFor] = useState<SyncServer | null>(null);
   const [job, setJob] = useState<SyncJob | null>(null);
   const logsRef = useRef<string[]>([]);
@@ -113,7 +115,7 @@ export function WinsoftSyncPanel(props: {
         const names = (r.databases ?? []).map((d) => d.name);
         setDbs(WINSOFT_DBS.filter((d) => d !== 'winsoft_Img' && names.includes(d)));
         setLabel(r.existing?.label || `${site ? site + ' · ' : ''}${source.host || r.serverName || ''}`);
-        setMode(r.existing?.lastSync?.ok ? 'merge' : 'replace');
+        setMode(r.existing?.lastSync?.at ? 'merge' : 'replace');
       })
       .catch((err: Error) => setOffer({ ok: false, error: err.message }))
       .finally(() => setOfferBusy(false));
@@ -126,6 +128,7 @@ export function WinsoftSyncPanel(props: {
     const t = setInterval(async () => {
       try {
         const j = await syncJob(job.id, logsRef.current.length);
+        pollFails.current = 0;
         logsRef.current = [...logsRef.current, ...j.logs].slice(-400);
         setJob(j);
         force((x) => x + 1);
@@ -136,8 +139,22 @@ export function WinsoftSyncPanel(props: {
           });
           void reload();
         }
-      } catch {
-        /* agent tạm thời không trả lời */
+      } catch (err) {
+        // Dịch vụ sync khởi động lại (vd chạy docker-up khi đang sync) → job mất; báo thay vì đứng im
+        pollFails.current++;
+        const lost = /Không thấy job|404/.test((err as Error).message || '');
+        if (lost || pollFails.current >= 15) {
+          pollFails.current = 0;
+          setJob({
+            ...job,
+            status: 'failed',
+            error: lost
+              ? 'Mất job: dịch vụ sync đã khởi động lại (vd chạy docker-up khi đang sync) — bấm Sync lại'
+              : 'Không liên lạc được dịch vụ sync — kiểm tra Docker (winsoft-sync-agent) rồi Sync lại',
+          });
+          showNotification({ color: 'red', message: 'Sync bị gián đoạn — bấm Sync lại' });
+          void reload();
+        }
       }
     }, 2000);
     return () => clearInterval(t);
@@ -160,6 +177,7 @@ export function WinsoftSyncPanel(props: {
         label,
         dbs,
         tables: tables.trim() || undefined,
+        excludeLogs,
         useForSite,
         range,
         mode: rangeKind === 'all' ? 'replace' : mode,
@@ -237,8 +255,8 @@ export function WinsoftSyncPanel(props: {
             </Text>
             <Text size="sm" c="dimmed">
               {offer.existing
-                ? `Server này đã có bản sao (container ${offer.existing.container}, cổng máy ${offer.existing.hostPort}) — sync lại sẽ chép đè toàn bộ.`
-                : 'Sẽ tạo 1 container SQL Server riêng cho server này trên máy dev.'}{' '}
+                ? `Đã có container SQL Server cho server này (${offer.existing.container}, cổng máy ${offer.existing.hostPort}) — chỉ thiết lập và chạy sync dữ liệu vào container này.`
+                : 'Chưa có container cho server này — sẽ tạo 1 container SQL Server mới (vh-winsoft-…) rồi sync dữ liệu vào đó.'}{' '}
               Chỉ đọc server nguồn. Dữ liệu bệnh nhân thật — chỉ dùng nội bộ.
             </Text>
             <Group gap="lg">
@@ -298,14 +316,19 @@ export function WinsoftSyncPanel(props: {
                     <Radio
                       value="merge"
                       label="Bổ sung vào bản sao hiện có"
-                      disabled={!offer.existing?.lastSync?.ok}
-                      description={offer.existing?.lastSync?.ok ? 'Giữ dữ liệu cũ, cập nhật phần trong khoảng' : 'Chưa có bản sao để bổ sung'}
+                      disabled={!offer.existing?.lastSync?.at}
+                      description={offer.existing?.lastSync?.at ? 'Giữ dữ liệu cũ, cập nhật phần trong khoảng' : 'Chưa có bản sao để bổ sung'}
                     />
                     <Radio value="replace" label="Thay thế bản sao" description="Bản sao chỉ còn dữ liệu trong khoảng" />
                   </Group>
                 </Radio.Group>
               ) : null}
             </Stack>
+            <Checkbox
+              label="Bỏ qua bảng nhật ký (Log…, …_Log — rất lớn, HIS không dùng)"
+              checked={excludeLogs}
+              onChange={(e) => setExcludeLogs(e.currentTarget.checked)}
+            />
             {source.password ? (
               <Checkbox
                 label="Lưu mật khẩu này (mã hóa, trên máy dev) để đặt lịch tự sync"
@@ -315,7 +338,7 @@ export function WinsoftSyncPanel(props: {
             ) : null}
             {site ? (
               <Checkbox
-                label={`Sync xong: cơ sở ${site} dùng bản sao này (nếu cơ sở chưa dùng bản sao nào)`}
+                label={`Sync xong: cơ sở ${site} dùng bản sao này`}
                 checked={useForSite}
                 onChange={(e) => setUseForSite(e.currentTarget.checked)}
               />

@@ -1,6 +1,5 @@
 import { Button, Group, Modal, Paper, Progress, Text } from '@mantine/core';
 import React, { useEffect, useRef, useState } from 'react';
-import { useActiveSite } from '../hooks/useActiveSite';
 import { syncAgentHealth, syncServers, type SyncServer } from '../lib/sync-api';
 import { WinsoftSyncPanel } from './WinsoftSyncPanel';
 
@@ -8,8 +7,7 @@ import { WinsoftSyncPanel } from './WinsoftSyncPanel';
  * Sync CSDL chạy nền trong dịch vụ sync (không phụ thuộc màn hình). Ô nổi góc phải dưới hiện tiến độ ở mọi trang
  * khi đang có sync; bấm "Xem" mở lại màn sync (log, hủy). Chỉ hiện trên máy dev có dịch vụ sync.
  */
-export function SyncJobIndicator(): React.JSX.Element | null {
-  const { site } = useActiveSite();
+export function SyncJobIndicator(props: { siteCode?: string }): React.JSX.Element | null {
   const [running, setRunning] = useState<SyncServer[]>([]);
   const [finished, setFinished] = useState<string>();
   const [open, setOpen] = useState(false);
@@ -102,7 +100,7 @@ export function SyncJobIndicator(): React.JSX.Element | null {
         <Text size="xs" c="dimmed" mb="xs">
           Sync chạy nền trong dịch vụ sync — đóng cửa sổ này hay chuyển trang không làm dừng sync.
         </Text>
-        <WinsoftSyncPanel source={{ host: '', cskcbCode: site?.cskcbCode }} offerToken={0} />
+        <WinsoftSyncPanel source={{ host: '', cskcbCode: props.siteCode }} offerToken={0} />
       </Modal>
     </>
   );

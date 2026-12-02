@@ -67,12 +67,14 @@ export function newSaPassword() {
 export function activeCopyForSite(cskcbCode) {
   const reg = loadRegistry();
   const id = reg.active?.[String(cskcbCode || '').trim()];
-  return id ? reg.servers?.[id] || null : null;
+  return id && id !== 'live' ? reg.servers?.[id] || null : null;
 }
 
 /** Bản sao đã sync của cơ sở (mới nhất, có lastSync) — dùng khi cơ sở chưa chọn bản sao và không có cấu hình server. */
 export function latestCopyForSite(cskcbCode) {
   const code = String(cskcbCode || '').trim();
+  // Người dùng đã chọn rõ server production → không tự chuyển sang bản sao
+  if (loadRegistry().active?.[code] === 'live') return null;
   const list = Object.values(loadRegistry().servers || {}).filter((s) => String(s.cskcbCode || '') === code && s.lastSync?.at);
   list.sort((a, b) => String(b.lastSync.at).localeCompare(String(a.lastSync.at)));
   return list[0] || null;

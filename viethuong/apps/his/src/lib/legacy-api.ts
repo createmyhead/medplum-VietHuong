@@ -308,6 +308,56 @@ export async function legacyBv01Detail(
   return req('POST', '/legacy/bv01/detail', conn);
 }
 
+export type LegacyBhytReportMau = '19' | '20' | '21' | '79a' | '79a-qt' | '79a-th' | '79a-tt102' | '80a';
+/** Báo cáo BHYT 19/20/21/79a/80a — SP WinSoft (pro_BM19, pro_BM20_3360, pro_BM21_3360, pro_BM_79a…, pro_BM_80a). */
+export async function legacyBhytReport(
+  conn: Partial<LegacyConnInput> & {
+    cskcbCode?: string;
+    mau: LegacyBhytReportMau;
+    kind: 'ngay' | 'qt';
+    from?: string;
+    to?: string;
+    thangQt?: number;
+    namQt?: number;
+    round?: number;
+    groupKcbbd?: boolean;
+  }
+): Promise<{ ok: boolean; title?: string; sp?: string; columns?: string[]; rows?: Record<string, unknown>[]; ms?: number; error?: string }> {
+  return req('POST', '/legacy/bhyt/report', conn);
+}
+
+export type BhytCertInfo = { subject: string; issuer: string; serial: string; validFrom: string; validTo: string; expired: boolean };
+export type BhytKySoStatus = {
+  ok: boolean;
+  signer: { configured: boolean; error?: string } & Partial<BhytCertInfo>;
+  cong: { enabled: boolean; account: string | null; base: string };
+  error?: string;
+};
+export function bhytKySoStatus(cskcbCode: string): Promise<BhytKySoStatus> {
+  return req('GET', `/legacy/bhyt/ky-so/status?cskcbCode=${encodeURIComponent(cskcbCode)}`);
+}
+/** Ký số gói GIAMDINHHS / check-in bằng chứng thư của cơ sở (trên gateway). */
+export function bhytKySo(cskcbCode: string, xml: string): Promise<{ ok: boolean; xml?: string; cert?: BhytCertInfo; error?: string }> {
+  return req('POST', '/legacy/bhyt/ky-so', { cskcbCode, xml });
+}
+export type BhytCongResult = {
+  ok: boolean;
+  dryRun?: boolean;
+  label?: string;
+  message?: string;
+  request?: { url: string; headers: string[]; fields: Record<string, string> };
+  maKetQua?: string | number;
+  maGiaoDich?: string;
+  thoiGianTiepNhan?: string;
+  thongDiep?: string;
+  signedXml?: string;
+  error?: string;
+};
+/** Cổng giám định: 'token' | 'gui-ho-so' | 'check-in'. Không gửi thật khi chưa bật / chưa xác nhận. */
+export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-in', xml?: string, confirm = false): Promise<BhytCongResult> {
+  return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
+}
+
 /** Hồ sơ XML 130 WinSoft (SP p_130_xml1…15) của 1 MA_LK — bảng → dòng như QĐ 130. */
 export async function legacyBv01Xml130(
   conn: Partial<LegacyConnInput> & { cskcbCode?: string; maLk: string; date?: string }
@@ -369,6 +419,7 @@ export type HsbaSearchFilters = {
 };
 
 export type HsbaOp =
+  | 'maLk'
   | 'years'
   | 'visits'
   | 'records'

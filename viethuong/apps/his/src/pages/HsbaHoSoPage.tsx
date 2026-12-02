@@ -1,9 +1,15 @@
 import { Alert, Box, Text, Tooltip } from '@mantine/core';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { showNotification } from '@mantine/notifications';
+import { openPrintHtml } from '@viethuong/print-templates';
+import type { Qd130HoSo, Qd130Row } from '@viethuong/xml130';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { formatWsDate, WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
-import { legacyHsba, type HsbaOp, type HsbaRow } from '../lib/legacy-api';
+import { legacyBv01Xml130, legacyHsba, type HsbaOp, type HsbaRow } from '../lib/legacy-api';
+import { getLegacyConnForRequest } from '../lib/legacy-session';
+import { renderBv01Html } from '../lib/bv01-print';
+import { HSBA_PRINT_MAP, renderHsbaPrint, type HsbaPrintCtx, type HsbaPrintKind } from '../lib/hsba-print';
 
 /**
  * WinSoft frmHis_HSBA_HoSo — HỒ SƠ KHÁM BỆNH (1268×782). Mở từ Tra cứu HSBA (double-click).
@@ -348,6 +354,65 @@ export function HsbaHoSoPage(): React.JSX.Element {
       .finally(() => setLoadingTab(false));
   }, [sel, tab, year, byEpisode, call]);
 
+  // Dữ liệu cho mẫu in (nạp khi bấm in, giữ theo hồ sơ đang chọn)
+  const printCache = useRef<{ key: string; ctx?: Omit<HsbaPrintCtx, 'cskcbName' | 'patient'> }>({ key: '' });
+  const [printing, setPrinting] = useState<string>();
+  const doPrint = async (label: string, kind: HsbaPrintKind): Promise<void> => {
+    if (!sel || !patient) {
+      showNotification({ color: 'yellow', message: 'Chọn một hồ sơ (phòng khám) bên trái trước khi in' });
+      return;
+    }
+    setPrinting(label);
+    try {
+      const p = { patientReceiveId: sel.patientReceiveId, medicalRecordCode: sel.medicalRecordCode, isOld: sel.isOld, year: year || new Date().getFullYear(), byEpisode: true };
+      if (kind.t === 'bv01') {
+        const [lk] = await call('maLk', p);
+        const maLk = s(lk?.MA_LK);
+        if (!maLk) throw new Error('Lần khám chưa có MA_LK (chưa lưu BV01 trên WinSoft)');
+        const r = await legacyBv01Xml130({ ...getLegacyConnForRequest(cskcbCode), cskcbCode, maLk, date: s(lk?.NGAY) });
+        if (!r.ok) throw new Error(r.error || 'Không đọc được BV01');
+        const tables: Qd130HoSo['tables'] = {};
+        for (const [k, v] of Object.entries(r.tables || {})) if (/^XML\d+$/.test(k) && Array.isArray(v)) (tables as Record<string, Qd130Row[]>)[k] = v as Qd130Row[];
+        if (!tables.XML1) throw new Error('Hồ sơ chưa lưu BV01 trên WinSoft (F3 - Lưu ở Kiểm duyệt BV01)');
+        openPrintHtml(renderBv01Html({ hoSo: { maLk, tables }, cskcbName: site?.organizationRef.display || '', soYTe: 'SỞ Y TẾ ĐỒNG NAI', khoa: 'Khám bệnh' }));
+        return;
+      }
+      const key = `${sel.patientReceiveId}|${sel.medicalRecordCode}|${sel.isOld}`;
+      if (printCache.current.key !== key || !printCache.current.ctx) {
+        const op = OUTPUT_OP[sel.typeHS];
+        const [out, orders, cls, toa, tuTruc] = await Promise.all([
+          op && sel.medicalRecordCode && !sel.isOld ? call(op, p) : Promise.resolve([] as HsbaRow[]),
+          call('clsOrders', p),
+          call('clsResults', p),
+          sel.isOld ? Promise.resolve([] as HsbaRow[]) : call('prescriptions', p),
+          call('realMedicines', p),
+        ]);
+        const bacSi = s(toa[0]?.EmployeeNameDoctor) || s(orders[0]?.EmployeeNameDoctor) || s(cls[0]?.EmployeeNameDoctor);
+        printCache.current = {
+          key,
+          ctx: {
+            out: out[0],
+            chanDoan: rec.cd,
+            vaoVien: { ngay: rec.in, gio: rec.inH },
+            raVien: { ngay: rec.out, gio: rec.outH },
+            maHoSo: sel.medicalRecordCode,
+            orders,
+            cls,
+            toa,
+            tuTruc,
+            bacSi,
+          },
+        };
+      }
+      const html = renderHsbaPrint(kind, { ...printCache.current.ctx, cskcbName: site?.organizationRef.display || '', patient });
+      if (html) openPrintHtml(html);
+    } catch (e) {
+      showNotification({ color: 'red', title: label, message: (e as Error).message });
+    } finally {
+      setPrinting(undefined);
+    }
+  };
+
   const g = TAB_GROUP[tab];
   const isBhyt = Number(patient?.MA_DOITUONG) === 1;
   const gioiTinh = useMemo(() => {
@@ -517,17 +582,30 @@ export function HsbaHoSoPage(): React.JSX.Element {
         </Box>
 
         <Box style={{ width: 234, flex: 'none', padding: 4, border: '1px solid #9db4d6', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 1 }}>
-          {HSBA_PRINT_BUTTONS.map((b) => (
-            <Tooltip key={b} label="Mẫu in đang làm — chưa dùng được" openDelay={300}>
-              <button
-                type="button"
-                disabled
-                style={{ height: 22, fontSize: 12, textAlign: 'left', padding: '0 6px', background: 'linear-gradient(#fdfdfd,#e2e8f0)', border: '1px solid #a5acb5', color: '#777' }}
-              >
-                {b}
+          {HSBA_PRINT_BUTTONS.map((b) => {
+            const kind = HSBA_PRINT_MAP[b];
+            const style: React.CSSProperties = {
+              height: 22,
+              fontSize: 12,
+              textAlign: 'left',
+              padding: '0 6px',
+              background: 'linear-gradient(#fdfdfd,#e2e8f0)',
+              border: '1px solid #a5acb5',
+              cursor: kind ? 'pointer' : undefined,
+              color: kind ? undefined : '#999',
+            };
+            return kind ? (
+              <button key={b} type="button" style={style} disabled={!!printing} onClick={() => void doPrint(b, kind)}>
+                {printing === b ? 'Đang chuẩn bị...' : b}
               </button>
-            </Tooltip>
-          ))}
+            ) : (
+              <Tooltip key={b} label="Biểu mẫu pháp lý — làm khi có mẫu chuẩn (file .repx WinSoft / thông tư)" openDelay={300}>
+                <button type="button" disabled style={style}>
+                  {b}
+                </button>
+              </Tooltip>
+            );
+          })}
         </Box>
       </Box>
     </Box>

@@ -193,8 +193,14 @@ export function renderPhieuThuHtml(p: PrintPhieuThu): string {
 }
 
 export function openPrintHtml(html: string): void {
-  const w = window.open('', '_blank', 'noopener,noreferrer,width=800,height=900');
-  if (!w) throw new Error('Trình duyệt chặn cửa sổ in');
+  // Không dùng "noopener" ở đây: với noopener, window.open trả về null nên không ghi được nội dung in
+  const w = window.open('', '_blank', 'width=1000,height=900');
+  if (!w) throw new Error('Trình duyệt chặn cửa sổ in — cho phép popup cho trang này');
+  try {
+    w.opener = null;
+  } catch {
+    /* ignore */
+  }
   w.document.open();
   w.document.write(html);
   w.document.close();

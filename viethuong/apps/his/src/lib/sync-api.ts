@@ -95,7 +95,7 @@ export type SyncJob = {
   logs: string[];
 };
 
-export async function syncAgentHealth(): Promise<{ ok: boolean; docker: boolean }> {
+export async function syncAgentHealth(): Promise<{ ok: boolean; docker: boolean; localOpen?: boolean }> {
   const res = await fetch(`${SYNC_URL}/health`);
   return res.json();
 }
@@ -124,6 +124,8 @@ export function syncStart(
     dbs?: string[];
     withImages?: boolean;
     tables?: string;
+    /** Bỏ qua bảng nhật ký (Log…, …_Log) — mặc định có */
+    excludeLogs?: boolean;
     skipExisting?: boolean;
     useForSite?: boolean;
     range?: SyncRange;
@@ -144,6 +146,7 @@ export function syncCancel(id: string): Promise<{ ok: boolean }> {
   return req('POST', `/sync/jobs/${id}/cancel`, {});
 }
 
+/** serverId: id bản sao · 'live' = chọn rõ server production · null = bỏ chọn */
 export function syncSetActive(cskcbCode: string, serverId: string | null): Promise<{ ok: boolean }> {
   return req('POST', '/sync/active', { cskcbCode, serverId });
 }

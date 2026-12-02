@@ -43,10 +43,10 @@ export function authRateLimit(ip) {
  * Bản sao dev: cơ sở được gán bản sao trên giao diện (Kết nối DB WinSoft → Sync) đọc container
  * `vh-winsoft-<server>`; hoặc cách cũ LEGACY_USE_DEV_COPY=1 + WINSOFT_DEV_SITES → `winsoft-<mã CSKCB>`.
  */
-function devCopyValue(code, key) {
+function devCopyValue(code, key, opts = {}) {
   // 1) Bản sao chọn trên giao diện (sync-agent → registry.json): mỗi server nguồn = 1 container riêng
-  // Chưa chọn bản sao nhưng cơ sở không có cấu hình server nào → dùng bản sao mới nhất đã sync của cơ sở
-  const copy = activeCopyForSite(code) || (!hasLiveConfig(code) ? latestCopyForSite(code) : null);
+  // Chưa chọn bản sao nhưng cơ sở không có cấu hình server nào (và form không gửi kết nối) → bản sao mới nhất
+  const copy = activeCopyForSite(code) || (!opts.noFallback && !hasLiveConfig(code) ? latestCopyForSite(code) : null);
   if (copy) {
     if (key === 'HOST') return copy.container;
     if (key === 'PORT') return '1433';
@@ -76,12 +76,17 @@ function hasLiveConfig(code) {
   return prefixes.some((p) => !!process.env[`${p}HOST`]);
 }
 
+/** Cơ sở có cấu hình server production trong .env (gateway). */
+export function hasLiveServerConfig(cskcbCode) {
+  return hasLiveConfig(String(cskcbCode || '').trim());
+}
+
 export function isDevCopySite(cskcbCode) {
   return devCopyValue(String(cskcbCode || '').trim(), 'HOST') !== undefined;
 }
 
-function envForSite(code, key) {
-  const dev = devCopyValue(code, key);
+function envForSite(code, key, opts = {}) {
+  const dev = devCopyValue(code, key, opts);
   if (dev !== undefined) return dev;
   const prefixes = code === '75298' ? ['LEGACY_75298_', 'LEGACY_DQ_'] : [`LEGACY_${code}_`];
   for (const p of prefixes) {
@@ -93,13 +98,17 @@ function envForSite(code, key) {
 
 export function sqlConfigForCskcb(cskcbCode, bodyOverride = {}) {
   const code = String(cskcbCode || '').trim();
-  // Cơ sở đang dùng bản sao dev → luôn nối bản sao, bỏ qua host/user/mật khẩu gửi từ form
-  if (isDevCopySite(code)) bodyOverride = {};
-  const envHost = envForSite(code, 'HOST') || '';
-  const envDatabase = envForSite(code, 'DATABASE') || 'iHIS_VietHuong';
-  const envUser = envForSite(code, 'USER') || '';
-  const envPassword = envForSite(code, 'PASSWORD') || '';
-  const envPort = Number(envForSite(code, 'PORT') || 1433) || 1433;
+  // Thứ tự nguồn: (1) bản sao cơ sở đang CHỌN → luôn dùng, bỏ qua kết nối gửi từ form;
+  // (2) form gửi kết nối server (production) → dùng nó, không tự chuyển sang bản sao;
+  // (3) cấu hình server trong .env; (4) bản sao mới nhất đã sync của cơ sở (máy dev).
+  const explicitCopy = !!activeCopyForSite(code);
+  if (explicitCopy) bodyOverride = {};
+  const o = { noFallback: !explicitCopy && !!String(bodyOverride.host || '').trim() };
+  const envHost = envForSite(code, 'HOST', o) || '';
+  const envDatabase = envForSite(code, 'DATABASE', o) || 'iHIS_VietHuong';
+  const envUser = envForSite(code, 'USER', o) || '';
+  const envPassword = envForSite(code, 'PASSWORD', o) || '';
+  const envPort = Number(envForSite(code, 'PORT', o) || 1433) || 1433;
 
   const host = String(bodyOverride.host || envHost || '').trim();
   const database = String(bodyOverride.database || envDatabase || 'iHIS_VietHuong').trim();
@@ -117,7 +126,7 @@ export function sqlConfigForCskcb(cskcbCode, bodyOverride = {}) {
   const encrypt =
     bodyOverride.encrypt != null
       ? !!bodyOverride.encrypt
-      : envForSite(code, 'ENCRYPT') === 'true';
+      : envForSite(code, 'ENCRYPT', o) === 'true';
 
   if (!host || !user || !password) {
     return {

@@ -139,6 +139,11 @@ const P = {
 
 /** Thao tác được phép trên màn Hồ sơ khám bệnh — mỗi thao tác = đúng 1 SP/câu SELECT WinSoft dùng. */
 export const HSBA_OPS = {
+  // MA_LK của lần vào viện (mẫu in "BK - Chi phí KCB" lấy hồ sơ XML 130 theo MA_LK)
+  maLk: {
+    query: 'SELECT TOP 1 MA_LK, CONVERT(varchar(10), CreateDate, 23) AS NGAY FROM PatientReceive WHERE PatientReceiveID = @PatientReceiveID',
+    params: [P.receiveId],
+  },
   // Năm có lượt khám (lkupNam_KCB)
   years: {
     query: 'SELECT DISTINCT YEAR(CreateDate) AS YYYY FROM PatientReceive WHERE PatientCode = @PatientCode ORDER BY YYYY DESC',

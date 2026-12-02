@@ -188,6 +188,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Tra cứu HSBA', path: '/hsba', winsoft: 'HSBA_TraCuu' },
       { label: 'Tiện ích HSBA (gộp mã, đóng/mở)', path: '/hsba/tien-ich', winsoft: 'His_GopMaHSBA' },
+      { label: 'Đồng bộ HSBA', path: '/hsba/dong-bo', winsoft: 'HSBA_Synchronize' },
     ],
   },
 ];

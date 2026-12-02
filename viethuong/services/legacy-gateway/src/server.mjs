@@ -13,7 +13,9 @@ import {
   hasLiveServerConfig,
   sqlConfigForCskcb,
   ensureWinsoftStaffPolicyOnStartup,
+  adminMedplum,
 } from './winsoft-auth.mjs';
+import { emrJob, startEmrSync } from './emr-sync.mjs';
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytReport } from './winsoft-bhyt-report.mjs';
 import { loadRegistry } from './winsoft-dev-registry.mjs';
@@ -532,6 +534,33 @@ const server = http.createServer(async (req, res) => {
           meta: built.meta,
         });
       }
+    }
+
+    /** Đồng bộ HSBA: WinSoft (chỉ đọc) → FHIR Medplum — nền hồ sơ bệnh án điện tử. */
+    if (req.method === 'POST' && pathName === '/legacy/emr-sync/start') {
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const iso = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+      const from = iso(body.from);
+      const to = iso(body.to);
+      if (!from || !to || from > to) return reply(400, { ok: false, error: 'Chọn từ ngày – đến ngày hợp lệ' });
+      if ((Date.parse(to) - Date.parse(from)) / 86400000 > 366) return reply(400, { ok: false, error: 'Tối đa 1 năm mỗi lần đồng bộ' });
+      try {
+        const pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 300000 }).connect();
+        const { medplum } = await adminMedplum();
+        const job = startEmrSync({ cskcb: built.meta.cskcbCode, pool, medplum, from, to, dryRun: !!body.dryRun, by: caller.email });
+        console.log(`[emr-sync] start ${job.id} site=${built.meta.cskcbCode} ${from}→${to} dry=${!!body.dryRun} by=${caller.email || '?'} src=${built.meta.host}`);
+        return reply(200, { ok: true, jobId: job.id });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+    if (req.method === 'GET' && pathName.startsWith('/legacy/emr-sync/jobs/')) {
+      const j = emrJob(pathName.split('/').pop());
+      if (!j) return reply(404, { ok: false, error: 'Không thấy job (gateway đã khởi động lại?)' });
+      if (!caller.siteWide && !(caller.sites || []).includes(j.cskcb)) return reply(403, { ok: false, error: 'Không có quyền' });
+      return reply(200, { ok: true, job: j });
     }
 
     /** Đang đọc CSDL WinSoft nào cho cơ sở (hiện trên thanh đầu trang): bản sao máy dev hay server production. */

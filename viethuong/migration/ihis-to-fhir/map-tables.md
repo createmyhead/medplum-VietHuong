@@ -13,3 +13,19 @@
 | `p_130_xml1…15` | nguồn BHYT sạch nhất | đối chiếu `@viethuong/xml130` |
 
 Không migrate: SSRS, kết quả máy thô iLAB (chỉ ConceptMap máy).
+
+## Đồng bộ thật (2026-12-02): `services/legacy-gateway/src/emr-sync.mjs`
+
+Màn HIS **HSBA › Đồng bộ HSBA** (`/hsba/dong-bo`). Đọc CSDL WinSoft của cơ sở (chỉ SELECT) theo ngày tiếp nhận rồi ghi vào Medplum bằng transaction gồm các PUT có điều kiện theo identifier, nên chạy lại không tạo trùng.
+
+Identifier có kèm mã cơ sở, vì mã BN và mã tiếp nhận WinSoft chỉ duy nhất trong CSDL của 1 cơ sở:
+
+| Bảng WinSoft | FHIR | Identifier |
+|---|---|---|
+| `Patients` | `Patient` (+ CCCD nếu có) | `…/sid/ihis-<CSKCB>-patient` |
+| `BHYT` (thẻ theo lượt) | `Coverage` | `…/sid/ma-the-bhyt` |
+| `PatientReceive` | `Encounter` (+ `xml130-malik` = MA_LK) | `…/sid/ihis-<CSKCB>-receive` |
+| `MedicalRecord` | `Condition` (ICD-10; triệu chứng, điều trị, lời dặn ghi vào note) | `…/sid/ihis-<CSKCB>-record` |
+| `SurviveSign` (theo RefID = lượt) | `Observation` sinh hiệu (LOINC) | `…/sid/ihis-<CSKCB>-survive` |
+
+Lượt sau: CLS (chỉ định / kết quả), toa thuốc, `Composition` bệnh án ngoại trú + ký số (TT 13/2025).

@@ -10,6 +10,7 @@ import { SiteSwitcher } from './components/SiteSwitcher';
 import { StaffSignInForm } from './components/StaffSignInForm';
 import { WinSoftRibbon } from './components/WinSoftRibbon';
 import { SyncJobIndicator } from './components/SyncJobIndicator';
+import { HsbaDongBoPage } from './pages/HsbaDongBoPage';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -222,6 +223,15 @@ function AppShellLayout(): React.JSX.Element {
             element={
               <RequireWorkingSite>
                 <HsbaHoSoPage />
+              </RequireWorkingSite>
+            }
+          />
+          {/* WinSoft frmHSBA_Synchronize — Đồng bộ HSBA WinSoft → FHIR (hồ sơ bệnh án điện tử) */}
+          <Route
+            path="/hsba/dong-bo"
+            element={
+              <RequireWorkingSite>
+                <HsbaDongBoPage />
               </RequireWorkingSite>
             }
           />

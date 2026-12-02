@@ -274,7 +274,7 @@ export async function verifyWinsoftEmployee(sqlConfig, username, password) {
   }
 }
 
-async function adminMedplum() {
+export async function adminMedplum() {
   const email = process.env.MEDPLUM_EMAIL || 'admin@example.com';
   const password = process.env.MEDPLUM_PASSWORD || 'medplum_admin';
   // Node không có localStorage — MemoryStorage giữ PKCE code_verifier giữa startLogin và processCode

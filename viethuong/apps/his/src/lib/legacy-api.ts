@@ -375,6 +375,29 @@ export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-i
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
 }
 
+export type EmrSyncJob = {
+  id: string;
+  cskcb: string;
+  from: string;
+  to: string;
+  dryRun: boolean;
+  status: 'running' | 'done' | 'done-with-errors' | 'failed';
+  startedAt: string;
+  finishedAt?: string;
+  counts: Record<string, number>;
+  done: number;
+  total: number;
+  errors: string[];
+  logs: string[];
+};
+/** Đồng bộ HSBA WinSoft → FHIR (chạy nền trên gateway). */
+export function emrSyncStart(cskcbCode: string, from: string, to: string, dryRun: boolean): Promise<{ ok: boolean; jobId?: string; error?: string }> {
+  return req('POST', '/legacy/emr-sync/start', { cskcbCode, from, to, dryRun });
+}
+export function emrSyncJob(id: string): Promise<{ ok: boolean; job?: EmrSyncJob; error?: string }> {
+  return req('GET', `/legacy/emr-sync/jobs/${encodeURIComponent(id)}`);
+}
+
 export type LegacySourceInfo = {
   ok: boolean;
   error?: string;

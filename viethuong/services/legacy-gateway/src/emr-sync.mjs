@@ -5,9 +5,12 @@
  * Nguồn: CSDL WinSoft của cơ sở (bản sao máy dev hoặc server production — CHỈ ĐỌC, chỉ SELECT).
  * Đích: Medplum, ghi bằng PUT có điều kiện theo identifier → chạy lại bao nhiêu lần cũng không nhân bản.
  *
- * Lượt 1 (bản này): Patient · Coverage (thẻ BHYT) · Encounter (PatientReceive) · Condition (MedicalRecord: ICD-10,
+ * Lượt 1: Patient · Coverage (thẻ BHYT) · Encounter (PatientReceive) · Condition (MedicalRecord: ICD-10,
  * triệu chứng, hướng điều trị) · Observation sinh hiệu (SurviveSign).
- * Lượt sau: chỉ định / kết quả CLS, toa thuốc, bệnh án ngoại trú (Composition) + ký số.
+ * Lượt 2: ServiceRequest (SuggestedServiceReceipt) · DiagnosticReport + Observation xét nghiệm
+ * (ServiceLaboratoryEntry/Detail) · DiagnosticReport CĐHA-TDCN (ServiceRadiologyEntry) · MedicationRequest
+ * (MedicalPrescriptionDetail). Liên kết lượt khám đúng như SP HSBA WinSoft (SSR.RefID = PatientReceiveID, toa theo MedicalRecord).
+ * Lượt sau: bệnh án ngoại trú (Composition) + ký số.
  *
  * Identifier theo cơ sở (mã BN / mã tiếp nhận WinSoft chỉ duy nhất trong CSDL 1 cơ sở):
  *   https://viethuong.vn/fhir/sid/ihis-<mã CSKCB>-patient | -receive | -record | -survive
@@ -60,6 +63,57 @@ export async function readWinsoft(pool, { from, to }) {
     const rq = pool.request().input('f', sql.Date, from).input('t', sql.Date, to);
     return (await rq.query(`SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; ${text}`)).recordset || [];
   };
+  // Bảng lượt 2: lỗi 1 truy vấn (bản WinSoft khác cột) không chặn phần còn lại
+  const warnings = [];
+  const opt = async (name, text) => {
+    try {
+      return await q(text);
+    } catch (err) {
+      warnings.push(`${name}: ${err.message}`);
+      return [];
+    }
+  };
+  const [orders, labs, labDetails, rads, rx] = await Promise.all([
+    opt(
+      'Chỉ định',
+      `SELECT sg.ReceiptID, sg.RefID, sg.ServiceCode, sv.ServiceName, sv.ServiceGroupCode, sg.Quantity, sg.CreateDate, sg.WorkDateOrder,
+              sg.WorkDateDone, e.EmployeeName AS DoctorName
+         FROM SuggestedServiceReceipt sg INNER JOIN PatientReceive pr ON pr.PatientReceiveID = sg.RefID
+         LEFT JOIN Service sv ON sv.ServiceCode = sg.ServiceCode LEFT JOIN Employee e ON e.EmployeeCode = sg.EmployeeCodeDoctor
+        WHERE ${RANGE} AND sg.ServiceCode <> 'DV000000' AND ISNULL(sg.ReceiptID_DisparityPrice, 0) = 0`
+    ),
+    opt(
+      'Phiếu xét nghiệm',
+      `SELECT le.RowID, le.PatientReceiveID, le.PostingDate, le.Conclusion
+         FROM ServiceLaboratoryEntry le INNER JOIN PatientReceive pr ON pr.PatientReceiveID = le.PatientReceiveID WHERE ${RANGE}`
+    ),
+    opt(
+      'Kết quả xét nghiệm',
+      `SELECT d.RowID, d.RowIDLaboratoryEnTry, d.ServiceCode, d.LaboratoryName, d.ValuesEntry, d.UnitValues, d.ValuedMale, d.ValuedFemale,
+              d.SuggestedID, d.Ma_ChiSoXN_CLS, d.STT
+         FROM ServiceLaboratoryDetail d INNER JOIN ServiceLaboratoryEntry le ON le.RowID = d.RowIDLaboratoryEnTry
+         INNER JOIN PatientReceive pr ON pr.PatientReceiveID = le.PatientReceiveID WHERE ${RANGE}`
+    ),
+    opt(
+      'Kết quả CĐHA',
+      `SELECT r.RowID, r.PatientReceiveID, r.ServiceCode, sv.ServiceName, r.Contents, r.Conclusion, r.PostingDate, r.SuggestedID,
+              e.EmployeeName AS DoctorName
+         FROM ServiceRadiologyEntry r INNER JOIN PatientReceive pr ON pr.PatientReceiveID = r.PatientReceiveID
+         LEFT JOIN Service sv ON sv.ServiceCode = r.ServiceCode LEFT JOIN Employee e ON e.EmployeeCode = r.EmployeeCodeDoctor
+        WHERE ${RANGE}`
+    ),
+    opt(
+      'Toa thuốc',
+      `SELECT a1.RowID, m.PatientReceiveID, m.MedicalRecordCode, a1.ItemCode, i.ItemName, i.ItemContent, a1.Quantity, a1.Morning, a1.Noon,
+              a1.Afternoon, a1.Evening, a1.Instruction, a1.DateOfIssues, a1.PostingDate, dvt.UnitOfMeasureName, dd.UsageName,
+              e.EmployeeName AS DoctorName
+         FROM MedicalPrescriptionDetail a1 INNER JOIN MedicalRecord m ON m.MedicalRecordCode = a1.MedicalRecordCode
+         INNER JOIN PatientReceive pr ON pr.PatientReceiveID = m.PatientReceiveID
+         LEFT JOIN Items i ON i.ItemCode = a1.ItemCode LEFT JOIN UnitOfMeasure dvt ON dvt.UnitOfMeasureCode = a1.UnitOfMeasureCode_Medi
+         LEFT JOIN Usage dd ON dd.UsageCode = i.UsageCode LEFT JOIN Employee e ON e.EmployeeCode = m.EmployeeCodeDoctor
+        WHERE ${RANGE}`
+    ),
+  ]);
   const [receives, patients, cards, records, vitals] = await Promise.all([
     q(`SELECT pr.PatientReceiveID, pr.PatientCode, pr.CreateDate, pr.OutDate, pr.Reason, pr.ObjectCode, pr.MA_LK,
               pr.MA_DOITUONG_KCB, pr.MA_LOAI_KCB, pr.DepartmentCode, d.DepartmentName, pr.Status
@@ -82,8 +136,86 @@ export async function readWinsoft(pool, { from, to }) {
          FROM SurviveSign sv INNER JOIN PatientReceive pr ON pr.PatientReceiveID = sv.RefID
         WHERE ${RANGE}`),
   ]);
-  return { receives, patients, cards, records, vitals };
+  return { receives, patients, cards, records, vitals, orders, labs, labDetails, rads, rx, warnings };
 }
+
+/** RTF → văn bản: bỏ nhóm khai báo (fonttbl, colortbl, stylesheet, info, \\*…), đổi \\par → xuống dòng, \\uN / \\'hh → ký tự. */
+export function rtfToText(rtf) {
+  const SKIP = /^(fonttbl|colortbl|stylesheet|info|pict|header|footer|listtable|listoverridetable|generator|themedata|latentstyles|rsidtbl|xmlnstbl|datastore)$/;
+  let out = '';
+  const stack = [];
+  let skip = false;
+  let ucSkip = 0;
+  for (let i = 0; i < rtf.length; i++) {
+    const c = rtf[i];
+    if (c === '{') {
+      stack.push(skip);
+      continue;
+    }
+    if (c === '}') {
+      skip = stack.pop() ?? false;
+      continue;
+    }
+    if (c === '\\') {
+      const n = rtf[i + 1];
+      if (n === '\\' || n === '{' || n === '}') {
+        if (!skip) out += n;
+        i++;
+        continue;
+      }
+      if (n === '*') {
+        skip = true;
+        i++;
+        continue;
+      }
+      if (n === "'") {
+        const hex = rtf.slice(i + 2, i + 4);
+        if (!skip && ucSkip <= 0) out += String.fromCharCode(parseInt(hex, 16));
+        ucSkip = Math.max(0, ucSkip - 1);
+        i += 3;
+        continue;
+      }
+      const m = /^([a-zA-Z]+)(-?\d+)? ?/.exec(rtf.slice(i + 1));
+      if (!m) {
+        i++;
+        continue;
+      }
+      i += m[0].length;
+      const word = m[1];
+      if (SKIP.test(word)) skip = true;
+      else if (!skip) {
+        if (word === 'par' || word === 'line') out += '\n';
+        else if (word === 'tab') out += '\t';
+        else if (word === 'u') {
+          const code = Number(m[2]);
+          out += String.fromCharCode(code < 0 ? code + 65536 : code);
+          ucSkip = 1;
+        }
+      }
+      continue;
+    }
+    if (c === '\r' || c === '\n') continue;
+    if (!skip) {
+      if (ucSkip > 0) ucSkip--;
+      else out += c;
+    }
+  }
+  return out;
+}
+
+/** Nội dung kết quả CĐHA WinSoft có thể là RTF / HTML → văn bản thường. */
+export function plainText(v) {
+  let t = s(v);
+  if (!t) return '';
+  if (t.startsWith('{\\rtf')) {
+    t = rtfToText(t);
+  } else if (/<\/?[a-z][^>]*>/i.test(t)) {
+    t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  }
+  return t.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+const b64 = (t) => Buffer.from(t, 'utf8').toString('base64');
 
 // ---------------------------------------------------------------- ánh xạ → FHIR (thuần, test được)
 
@@ -259,6 +391,154 @@ export function buildBundle(cs, orgRef, data, receiveIds) {
         );
       }
     }
+    // ---- Lượt 2: chỉ định, kết quả CLS, toa thuốc
+    const srRef = new Map();
+    for (const o of (data.orders || []).filter((x) => s(x.RefID) === id)) {
+      const key = s(o.ReceiptID);
+      const ref = put(
+        {
+          resourceType: 'ServiceRequest',
+          identifier: [{ system: SID(cs, 'order'), value: key }],
+          status: o.WorkDateDone ? 'completed' : 'active',
+          intent: 'order',
+          category: [{ text: s(o.ServiceGroupCode) === 'XN' ? 'Xét nghiệm' : s(o.ServiceGroupCode) || 'Dịch vụ' }],
+          code: { coding: [{ system: SID(cs, 'service'), code: s(o.ServiceCode), display: s(o.ServiceName) || undefined }], text: s(o.ServiceName) || s(o.ServiceCode) },
+          quantityQuantity: num(o.Quantity) ? { value: num(o.Quantity) } : undefined,
+          subject,
+          encounter: enc,
+          authoredOn: vnIso(o.WorkDateOrder || o.CreateDate),
+          requester: s(o.DoctorName) ? { display: s(o.DoctorName) } : undefined,
+          occurrenceDateTime: vnIso(o.WorkDateDone),
+          meta: { accounts: [orgRef] },
+        },
+        SID(cs, 'order'),
+        key
+      );
+      srRef.set(key, ref);
+    }
+    for (const le of (data.labs || []).filter((x) => s(x.PatientReceiveID) === id)) {
+      const when = vnIso(le.PostingDate);
+      const details = (data.labDetails || []).filter((d) => s(d.RowIDLaboratoryEnTry) === s(le.RowID));
+      const results = [];
+      const basedOn = new Map();
+      for (const d of details) {
+        const key = s(d.RowID);
+        const raw = s(d.ValuesEntry);
+        const n = /^-?\d+([.,]\d+)?$/.test(raw) ? Number(raw.replace(',', '.')) : undefined;
+        const range = [s(d.ValuedMale) && `Nam: ${s(d.ValuedMale)}`, s(d.ValuedFemale) && `Nữ: ${s(d.ValuedFemale)}`].filter(Boolean).join(' · ');
+        const sr = srRef.get(s(d.SuggestedID));
+        if (sr) basedOn.set(s(d.SuggestedID), sr);
+        results.push(
+          put(
+            {
+              resourceType: 'Observation',
+              identifier: [{ system: SID(cs, 'labresult'), value: key }],
+              status: 'final',
+              category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: 'laboratory' }] }],
+              code: {
+                coding: s(d.Ma_ChiSoXN_CLS) ? [{ system: SID(cs, 'chiso-xn'), code: s(d.Ma_ChiSoXN_CLS), display: s(d.LaboratoryName) || undefined }] : undefined,
+                text: s(d.LaboratoryName) || s(d.ServiceCode),
+              },
+              subject,
+              encounter: enc,
+              basedOn: sr ? [sr] : undefined,
+              effectiveDateTime: when,
+              valueQuantity: n != null ? { value: n, unit: s(d.UnitValues) || undefined } : undefined,
+              valueString: n == null && raw ? raw : undefined,
+              referenceRange: range ? [{ text: range }] : undefined,
+              meta: { accounts: [orgRef] },
+            },
+            SID(cs, 'labresult'),
+            key
+          )
+        );
+      }
+      put(
+        {
+          resourceType: 'DiagnosticReport',
+          identifier: [{ system: SID(cs, 'lab'), value: s(le.RowID) }],
+          status: 'final',
+          category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0074', code: 'LAB', display: 'Xét nghiệm' }] }],
+          code: { text: 'Phiếu kết quả xét nghiệm' },
+          subject,
+          encounter: enc,
+          basedOn: basedOn.size ? [...basedOn.values()] : undefined,
+          effectiveDateTime: when,
+          issued: when,
+          result: results.length ? results : undefined,
+          conclusion: s(le.Conclusion) || undefined,
+          meta: { accounts: [orgRef] },
+        },
+        SID(cs, 'lab'),
+        s(le.RowID)
+      );
+    }
+    for (const r of (data.rads || []).filter((x) => s(x.PatientReceiveID) === id)) {
+      const when = vnIso(r.PostingDate);
+      const moTa = plainText(r.Contents);
+      const sr = srRef.get(s(r.SuggestedID));
+      put(
+        {
+          resourceType: 'DiagnosticReport',
+          identifier: [{ system: SID(cs, 'rad'), value: s(r.RowID) }],
+          status: 'final',
+          category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0074', code: 'RAD', display: 'Chẩn đoán hình ảnh - TDCN' }] }],
+          code: { coding: [{ system: SID(cs, 'service'), code: s(r.ServiceCode), display: s(r.ServiceName) || undefined }], text: s(r.ServiceName) || s(r.ServiceCode) },
+          subject,
+          encounter: enc,
+          basedOn: sr ? [sr] : undefined,
+          effectiveDateTime: when,
+          issued: when,
+          resultsInterpreter: s(r.DoctorName) ? [{ display: s(r.DoctorName) }] : undefined,
+          conclusion: plainText(r.Conclusion) || undefined,
+          presentedForm: moTa ? [{ contentType: 'text/plain; charset=utf-8', language: 'vi', title: 'Mô tả', data: b64(moTa) }] : undefined,
+          meta: { accounts: [orgRef] },
+        },
+        SID(cs, 'rad'),
+        s(r.RowID)
+      );
+    }
+    for (const m of (data.rx || []).filter((x) => s(x.PatientReceiveID) === id)) {
+      const key = s(m.RowID);
+      const lieu = [
+        s(m.Morning) && `Sáng ${s(m.Morning)}`,
+        s(m.Noon) && `Trưa ${s(m.Noon)}`,
+        s(m.Afternoon) && `Chiều ${s(m.Afternoon)}`,
+        s(m.Evening) && `Tối ${s(m.Evening)}`,
+      ]
+        .filter(Boolean)
+        .join(', ');
+      const days = num(m.DateOfIssues);
+      put(
+        {
+          resourceType: 'MedicationRequest',
+          identifier: [{ system: SID(cs, 'rx'), value: key }],
+          status: 'completed',
+          intent: 'order',
+          medicationCodeableConcept: {
+            coding: [{ system: SID(cs, 'item'), code: s(m.ItemCode), display: s(m.ItemName) || undefined }],
+            text: [s(m.ItemName), s(m.ItemContent)].filter(Boolean).join(' ') || s(m.ItemCode),
+          },
+          subject,
+          encounter: enc,
+          authoredOn: vnIso(m.PostingDate),
+          requester: s(m.DoctorName) ? { display: s(m.DoctorName) } : undefined,
+          dosageInstruction: [
+            {
+              text: [s(m.UsageName), lieu, s(m.Instruction)].filter(Boolean).join(' · ') || undefined,
+              route: s(m.UsageName) ? { text: s(m.UsageName) } : undefined,
+            },
+          ],
+          dispenseRequest: {
+            quantity: num(m.Quantity) ? { value: num(m.Quantity), unit: s(m.UnitOfMeasureName) || undefined } : undefined,
+            expectedSupplyDuration: days ? { value: days, unit: 'ngày', system: 'http://unitsofmeasure.org', code: 'd' } : undefined,
+          },
+          meta: { accounts: [orgRef] },
+        },
+        SID(cs, 'rx'),
+        key
+      );
+    }
   }
   return { resourceType: 'Bundle', type: 'transaction', entry: entries };
 }
@@ -303,12 +583,16 @@ export function startEmrSync({ cskcb, pool, medplum, from, to, dryRun, by }) {
       const orgRef = { reference: `Organization/${org.id}`, display: org.name };
       log(`Đọc WinSoft cơ sở ${cskcb}: ${from} → ${to}`);
       const data = await readWinsoft(pool, { from, to });
+      for (const w of data.warnings || []) {
+        job.errors.push(`Không đọc được ${w}`);
+        log(`! Không đọc được ${w}`);
+      }
       log(
-        `Đọc xong: ${data.receives.length} lượt khám · ${data.patients.length} BN · ${data.cards.length} thẻ BHYT · ${data.records.length} hồ sơ khám · ${data.vitals.length} lần đo sinh hiệu`
+        `Đọc xong: ${data.receives.length} lượt khám · ${data.patients.length} BN · ${data.cards.length} thẻ BHYT · ${data.records.length} hồ sơ khám · ${data.vitals.length} lần đo sinh hiệu · ${data.orders.length} chỉ định · ${data.labDetails.length} chỉ số XN · ${data.rads.length} kết quả CĐHA · ${data.rx.length} dòng toa`
       );
       const ids = data.receives.map((r) => r.PatientReceiveID);
       job.total = ids.length;
-      const CHUNK = 20;
+      const CHUNK = 10;
       for (let i = 0; i < ids.length; i += CHUNK) {
         const part = ids.slice(i, i + CHUNK);
         const bundle = buildBundle(cskcb, orgRef, data, part);

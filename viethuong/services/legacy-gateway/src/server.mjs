@@ -18,6 +18,7 @@ import {
 import { emrJob, startEmrSync } from './emr-sync.mjs';
 import { findDuplicates, mergePatients } from './patient-link.mjs';
 import { xml130Range } from './doi-soat.mjs';
+import { winsoftMenuPages } from './winsoft-menu.mjs';
 import { reportCatalog, reportLookups, reportParams, runReport, searchItems, tonKho } from './winsoft-report.mjs';
 import { buildKskRecord, findKskDb, kskConfig, kskPush, kskStatus, readKsk } from './ksk-lienthong.mjs';
 import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
@@ -120,10 +121,17 @@ async function resolveCaller(req) {
       /* bỏ qua org lỗi */
     }
   }
+  // Mã nhân viên WinSoft theo cơ sở (Practitioner.identifier ihis-<CSKCB>-employee) — dùng cho phân quyền menu WinSoft
+  const winsoftEmployee = {};
+  for (const id of me.profile?.identifier || []) {
+    const m = /ihis-(\d+)-employee$/.exec(String(id?.system || ''));
+    if (m && id.value) winsoftEmployee[m[1]] = String(id.value);
+  }
   const caller = {
     at: Date.now(),
     ok: true,
     email,
+    winsoftEmployee,
     admin: !!membership.admin,
     sites,
     // Không có tham số organization (quản trị hệ thống) hoặc admin project → toàn chuỗi
@@ -623,6 +631,63 @@ const server = http.createServer(async (req, res) => {
         lastSync: copy?.lastSync ? { at: copy.lastSync.at, ok: copy.lastSync.ok } : undefined,
         chosen: (loadRegistry().active || {})[code] || null,
       });
+    }
+
+    /** Dược: danh sách kho như WinSoft frmChonKho (nhóm kho + quyền kho của nhân viên Employee.PermissionRepository). */
+    if (req.method === 'POST' && pathName === '/legacy/duoc/kho-chon') {
+      const body = await readJson(req);
+      const code = String(body.cskcbCode || caller.sites?.[0] || '').trim();
+      const groups = String(body.group || '2')
+        .split(',')
+        .map((x) => x.trim())
+        .filter((x) => /^\w{1,10}$/.test(x));
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      let pool;
+      try {
+        pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 30000 }).connect();
+        const rq = pool.request();
+        groups.forEach((g, i) => rq.input(`g${i}`, sql.VarChar(10), g));
+        let permFilter = '';
+        const emp = caller.winsoftEmployee?.[code];
+        if (emp) {
+          const e = await pool.request().input('e', sql.VarChar(50), emp).query('SELECT PermissionRepository FROM Employee WHERE EmployeeCode = @e');
+          const perms = String(e.recordset?.[0]?.PermissionRepository || '')
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean);
+          perms.forEach((p, i) => rq.input(`p${i}`, sql.VarChar(50), p));
+          permFilter = perms.length ? ` AND RepositoryCode IN (${perms.map((_, i) => `@p${i}`).join(',')})` : ' AND 1 = 0';
+        }
+        const r = await rq.query(
+          `SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; SELECT RepositoryCode AS code, RepositoryName AS name, DongY FROM RepositoryCatalog
+            WHERE Hide = 0 AND RepositoryGroupCode IN (${groups.map((_, i) => `@g${i}`).join(',') || "''"})${permFilter} ORDER BY RowID`
+        );
+        return reply(200, { ok: true, kho: r.recordset || [], byPermission: !!emp });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      } finally {
+        await pool?.close().catch(() => {});
+      }
+    }
+
+    /** Quyền menu WinSoft của nhân viên đang đăng nhập (MenuSecurity) → các tab ribbon được thấy (như e.Medical). */
+    if (req.method === 'POST' && pathName === '/legacy/menu-quyen') {
+      const body = await readJson(req);
+      const code = String(body.cskcbCode || caller.sites?.[0] || '').trim();
+      const emp = caller.winsoftEmployee?.[code];
+      if (!emp) return reply(200, { ok: true, winsoft: false });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(200, { ok: false, winsoft: true, error: built.error });
+      let pool;
+      try {
+        pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 30000 }).connect();
+        return reply(200, { ok: true, winsoft: true, employeeCode: emp, ...(await winsoftMenuPages(pool, emp)) });
+      } catch (err) {
+        return reply(200, { ok: false, winsoft: true, error: err.message || String(err) });
+      } finally {
+        await pool?.close().catch(() => {});
+      }
     }
 
     /** Đối soát tiền BHYT: số WinSoft đã xuất XML 130 theo khoảng ngày (chỉ đọc). */

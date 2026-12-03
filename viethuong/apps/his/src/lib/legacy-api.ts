@@ -375,6 +375,16 @@ export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-i
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
 }
 
+/** Dược: kho được chọn khi vào duyệt/cấp toa (nhóm 2) hoặc bán lẻ (nhóm 4) — như WinSoft frmChonKho. */
+export function duocKhoChon(cskcbCode: string, group: string): Promise<{ ok: boolean; error?: string; kho?: { code: string; name: string; DongY?: number }[]; byPermission?: boolean }> {
+  return req('POST', '/legacy/duoc/kho-chon', { cskcbCode, group });
+}
+/** Quyền menu WinSoft (MenuSecurity) của nhân viên đang đăng nhập → id tab ribbon HIS được thấy. */
+export function winsoftMenuQuyen(
+  cskcbCode: string
+): Promise<{ ok: boolean; winsoft: boolean; error?: string; employeeCode?: string; menuCount?: number; ribbon?: string[]; unmapped?: string[] }> {
+  return req('POST', '/legacy/menu-quyen', { cskcbCode });
+}
 /** Đối soát: số WinSoft đã xuất XML 130 (XML1/2/3, chỉ các trường tiền) theo khoảng ngày (≤ 31 ngày). */
 export function doiSoatXml130(
   cskcbCode: string,

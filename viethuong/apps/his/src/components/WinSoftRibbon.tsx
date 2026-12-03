@@ -1,6 +1,7 @@
 import { Button, Group, ScrollArea, Text, UnstyledButton } from '@mantine/core';
 import React, { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { useWinsoftMenu } from '../hooks/useWinsoftMenu';
 import {
   ribbonModuleFromPath,
   WINSOFT_RIBBON,
@@ -40,12 +41,15 @@ export function WinSoftRibbon(): React.JSX.Element {
     () => ribbonModuleFromPath(location.pathname),
     [location.pathname]
   );
+  // Như e.Medical: chỉ hiện tab có ít nhất 1 chức năng được phân quyền (MenuSecurity)
+  const menu = useWinsoftMenu();
+  const visible = WINSOFT_RIBBON.filter((m) => !menu.allowed || menu.allowed.has(m.id));
 
   return (
     <div style={{ width: '100%' }}>
       <ScrollArea type="hover" offsetScrollbars scrollbarSize={6}>
         <Group gap={2} wrap="nowrap" px="xs" py={4} style={{ minHeight: 56 }}>
-          {WINSOFT_RIBBON.map((m) => (
+          {visible.map((m) => (
             <UnstyledButton
               key={m.id}
               style={active?.id === m.id ? ribbonBtnActive : ribbonBtn}
@@ -58,6 +62,11 @@ export function WinSoftRibbon(): React.JSX.Element {
               </Text>
             </UnstyledButton>
           ))}
+          {menu.empty ? (
+            <Text size="xs" c="red" ml="md">
+              Tài khoản WinSoft chưa được phân quyền chức năng nào — liên hệ quản trị.
+            </Text>
+          ) : null}
         </Group>
       </ScrollArea>
       {active?.children && active.children.length > 0 && (

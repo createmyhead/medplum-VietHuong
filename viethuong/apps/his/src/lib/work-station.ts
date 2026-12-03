@@ -69,6 +69,8 @@ export function workStationFromPath(pathname: string): {
   moduleKey: string;
   kind: WorkStationKind;
   title: string;
+  /** Dược: nhóm kho WinSoft frmChonKho (2 = kho BHYT duyệt/cấp toa, 4 = nhà thuốc bán lẻ) */
+  khoGroup?: string;
 } | null {
   // WinSoft: Tiếp nhận › Nhận bệnh mở thẳng frmHis_TiepDonBHYT_New_130_02Cap,
   // KHÔNG qua frmChonphongkham — phòng khám + bác sĩ chọn trên form cho từng BN.
@@ -94,8 +96,13 @@ export function workStationFromPath(pathname: string): {
   if (pathname.startsWith('/yhct-vltl')) {
     return { moduleKey: 'yhct-vltl', kind: 'clinic', title: 'YHCT - VLTL' };
   }
-  if (pathname.startsWith('/duoc')) {
-    return { moduleKey: 'duoc', kind: 'pharmacy', title: 'Dược' };
+  // WinSoft: Dược không chọn phòng/bác sĩ mà mở frmChonKho "Chọn Kho BHYT." (chỉ khi duyệt/cấp toa, bán lẻ);
+  // kho dược (nhập/xuất) và báo cáo chọn kho ngay trên form.
+  if (pathname.startsWith('/duoc/ban-le')) {
+    return { moduleKey: 'duoc-nha-thuoc', kind: 'pharmacy', title: 'Nhà thuốc', khoGroup: '4' };
+  }
+  if (pathname === '/duoc' || pathname === '/duoc/') {
+    return { moduleKey: 'duoc-kho-bhyt', kind: 'pharmacy', title: 'Dược', khoGroup: '2' };
   }
   return null;
 }

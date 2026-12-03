@@ -8,6 +8,7 @@ import {
   workStationFromPath,
   type WorkStation,
 } from '../lib/work-station';
+import { ChooseKhoModal } from './ChooseKhoModal';
 import { ChooseRoomDoctorModal } from './ChooseRoomDoctorModal';
 
 /**
@@ -67,11 +68,31 @@ export function RequireWorkStation({ children }: { children: React.ReactNode }):
             )}
           </Group>
           <Button size="compact-xs" variant="default" onClick={() => setForceOpen(true)}>
-            Đổi phòng / BS
+            {meta.khoGroup ? 'Đổi kho' : 'Đổi phòng / BS'}
           </Button>
         </Group>
       )}
 
+      {meta.khoGroup ? (
+        <ChooseKhoModal
+          opened={needModal}
+          group={meta.khoGroup}
+          moduleKey={meta.moduleKey}
+          initial={ws}
+          onConfirm={(next) => {
+            setWs(next);
+            setForceOpen(false);
+          }}
+          onCancel={() => {
+            if (!ws) {
+              clearWorkStation(cskcb, meta.moduleKey);
+              navigate('/');
+              return;
+            }
+            setForceOpen(false);
+          }}
+        />
+      ) : (
       <ChooseRoomDoctorModal
         opened={needModal}
         kind={meta.kind}
@@ -91,6 +112,7 @@ export function RequireWorkStation({ children }: { children: React.ReactNode }):
           setForceOpen(false);
         }}
       />
+      )}
 
       {!needModal && children}
     </>

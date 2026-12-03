@@ -4,7 +4,10 @@ import { openPrintHtml } from '@viethuong/print-templates';
 import React, { useEffect, useMemo, useState } from 'react';
 import { WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { renderWinsoftPrint } from '../lib/winsoft-print';
 import {
+  wsPrintLayout,
+  wsPrintLayoutList,
   wsReportCatalog,
   wsReportItems,
   wsReportLookups,
@@ -12,6 +15,7 @@ import {
   wsReportRun,
   wsTonKho,
   type WsCode,
+  type WsPrintLayoutInfo,
   type WsReportForm,
   type WsReportParam,
   type WsReportResult,
@@ -29,6 +33,7 @@ const GROUP_TITLE: Record<string, string> = {
   kham: 'Báo cáo Khám bệnh – Tiếp đón',
   cls: 'Báo cáo Cận lâm sàng',
   khac: 'Báo cáo khác',
+  all: 'Tất cả chức năng WinSoft (xem dữ liệu)',
 };
 const TON_KHO = '__ton-kho__';
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -74,6 +79,8 @@ export function WinsoftReportPage({ group }: { group: string }): React.JSX.Eleme
   const [items, setItems] = useState<WsCode[]>([]);
   const [result, setResult] = useState<WsReportResult>();
   const [busy, setBusy] = useState<string>();
+  const [layouts, setLayouts] = useState<WsPrintLayoutInfo[]>([]);
+  const [mau, setMau] = useState('');
   const [ton, setTon] = useState({ kho: '', byLot: false, duoiHanMuc: false, sapHetHanNgay: 0 });
 
   useEffect(() => {
@@ -81,6 +88,11 @@ export function WinsoftReportPage({ group }: { group: string }): React.JSX.Eleme
       .then((r) => setForms(r.forms || []))
       .catch((e: Error) => showNotification({ color: 'red', message: e.message }));
   }, [group]);
+  useEffect(() => {
+    wsPrintLayoutList()
+      .then((r) => setLayouts(r.layouts || []))
+      .catch(() => undefined);
+  }, []);
   useEffect(() => {
     if (!code) return;
     wsReportLookups(code)
@@ -145,6 +157,33 @@ export function WinsoftReportPage({ group }: { group: string }): React.JSX.Eleme
     a.click();
     URL.revokeObjectURL(a.href);
   };
+  /** Mẫu in WinSoft: mẫu form gọi trước, rồi các mẫu khác xếp theo số trường khớp với cột kết quả. */
+  const mauList = useMemo(() => {
+    const cols = new Set((result?.columns || []).map((c) => c.field.toLowerCase()));
+    const score = (l: WsPrintLayoutInfo): number => l.fields.filter((f) => cols.has(f.slice(f.lastIndexOf('.') + 1).toLowerCase())).length;
+    const own = layouts.filter((l) => form && l.forms.includes(form.form));
+    const other = layouts
+      .filter((l) => !own.includes(l) && score(l) > 0)
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 40);
+    return { own, other, score };
+  }, [layouts, result, form]);
+  useEffect(() => setMau(mauList.own[0]?.name || ''), [mauList.own]);
+  const printMau = async (): Promise<void> => {
+    if (!mau || !result?.rows) return;
+    try {
+      const r = await wsPrintLayout(mau);
+      if (!r.layout) throw new Error(r.error || 'Không tải được mẫu in');
+      const p: Record<string, unknown> = { CompanyName: site?.organizationRef.display, CompanyInfo: site?.organizationRef.display, TenBenhVien: site?.organizationRef.display };
+      for (const [k, v] of Object.entries(values)) p[k.replace(/^@/, '')] = v;
+      const ds = params.filter((x) => x.kind === 'date').map((x) => values[x.name]).filter(Boolean) as string[];
+      if (ds[0]) p.DateFrom = p.TuNgay = p.FromDate = ds[0];
+      if (ds[1]) p.DateTo = p.DenNgay = p.ToDate = ds[1];
+      openPrintHtml(renderWinsoftPrint(r.layout, result.rows as Record<string, unknown>[], p, { autoPrint: true }));
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
+    }
+  };
   const print = (): void => {
     if (!result?.columns || !result.rows) return;
     const cols = result.columns;
@@ -162,7 +201,7 @@ td.n{text-align:right}</style></head><body><div>${esc(site?.organizationRef.disp
   const setKind = (p: WsReportParam, val: unknown): void =>
     setValues((v) => {
       const n = { ...v, [p.name]: val };
-      if (!['text', 'number', 'bit'].includes(p.kind)) for (const q of params) if (q.kind === p.kind) n[q.name] = val;
+      if (!['text', 'number', 'bit', 'date'].includes(p.kind)) for (const q of params) if (q.kind === p.kind) n[q.name] = val;
       return n;
     });
   const pick = (p: WsReportParam, opts: WsCode[] | undefined, allLabel = '— Tất cả —'): React.ReactNode => (
@@ -303,7 +342,7 @@ td.n{text-align:right}</style></head><body><div>${esc(site?.organizationRef.disp
                   {form.variants.map((v) => (
                     <option key={v.index} value={v.index}>
                       {v.label}
-                      {v.temp ? ' (xử lý số liệu trên bảng tạm)' : ''}
+                      {v.temp ? ' (xử lý số liệu trên bảng tạm)' : v.sql ? ' (truy vấn của form)' : ''}
                     </option>
                   ))}
                 </select>
@@ -315,9 +354,9 @@ td.n{text-align:right}</style></head><body><div>${esc(site?.organizationRef.disp
               </Alert>
             ) : null}
             <Group gap={12}>
-              {params.filter((p, i) => ['text', 'number', 'bit'].includes(p.kind) || params.findIndex((q) => q.kind === p.kind) === i).map((p) => (
+              {params.filter((p, i) => ['text', 'number', 'bit', 'date'].includes(p.kind) || params.findIndex((q) => q.kind === p.kind) === i).map((p) => (
                 <label key={p.name} style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }} title={`${p.name} (${p.type})`}>
-                  {LABEL[p.kind] || p.name.replace('@', '')} {input(p)}
+                  {p.label || LABEL[p.kind] || p.name.replace('@', '')} {input(p)}
                 </label>
               ))}
             </Group>
@@ -338,6 +377,34 @@ td.n{text-align:right}</style></head><body><div>${esc(site?.organizationRef.disp
             <button type="button" style={BTN} onClick={print} disabled={!result?.rows?.length}>
               In
             </button>
+            {mauList.own.length || mauList.other.length ? (
+              <>
+                <select value={mau} onChange={(e) => setMau(e.target.value)} style={{ height: 24, maxWidth: 260 }} title="Mẫu in WinSoft (rpt_*)">
+                  <option value="">— Mẫu in WinSoft —</option>
+                  {mauList.own.length ? (
+                    <optgroup label="Mẫu của form này">
+                      {mauList.own.map((l) => (
+                        <option key={l.name} value={l.name}>
+                          {l.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                  {mauList.other.length ? (
+                    <optgroup label="Mẫu khác có trường khớp">
+                      {mauList.other.map((l) => (
+                        <option key={l.name} value={l.name}>
+                          {l.name} ({mauList.score(l)} trường)
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                </select>
+                <button type="button" style={BTN} onClick={() => void printMau()} disabled={!mau || !result?.rows?.length}>
+                  In theo mẫu WinSoft
+                </button>
+              </>
+            ) : null}
             {busy ? (
               <Text size="xs" c="dimmed">
                 {busy}

@@ -19,6 +19,7 @@ import { emrJob, startEmrSync } from './emr-sync.mjs';
 import { findDuplicates, mergePatients } from './patient-link.mjs';
 import { xml130Range } from './doi-soat.mjs';
 import { winsoftMenuPages } from './winsoft-menu.mjs';
+import { printLayout, printLayoutList } from './winsoft-print.mjs';
 import { reportCatalog, reportLookups, reportParams, runReport, searchItems, tonKho } from './winsoft-report.mjs';
 import { buildKskRecord, findKskDb, kskConfig, kskPush, kskStatus, readKsk } from './ksk-lienthong.mjs';
 import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
@@ -723,6 +724,16 @@ const server = http.createServer(async (req, res) => {
       } finally {
         await pool?.close().catch(() => {});
       }
+    }
+
+    /** Mẫu in WinSoft (rpt_*) dạng bố cục JSON — không truy cập CSDL. */
+    if (req.method === 'GET' && pathName === '/legacy/print-layout/list') {
+      const u = new URL(req.url || '/', 'http://x');
+      return reply(200, { ok: true, layouts: printLayoutList(u.searchParams.get('form') || undefined) });
+    }
+    if (req.method === 'GET' && pathName.startsWith('/legacy/print-layout/')) {
+      const l = printLayout(decodeURIComponent(pathName.slice('/legacy/print-layout/'.length)));
+      return l ? reply(200, { ok: true, layout: l }) : reply(404, { ok: false, error: 'Không có mẫu in này' });
     }
 
     /** Báo cáo WinSoft theo form (dược, viện phí, thống kê…) — không ghi CSDL WinSoft (xem winsoft-report.mjs). */

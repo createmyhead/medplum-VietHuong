@@ -1,3 +1,4 @@
+import { serviceUrl } from './service-url';
 import { MantineProvider, createTheme } from '@mantine/core';
 import '@mantine/core/styles.css';
 import { Notifications } from '@mantine/notifications';
@@ -13,7 +14,7 @@ const medplum = new MedplumClient({
   onUnauthenticated: () => {
     window.location.href = '/';
   },
-  baseUrl: import.meta.env.MEDPLUM_BASE_URL || 'http://localhost:8103/',
+  baseUrl: serviceUrl(import.meta.env.MEDPLUM_BASE_URL || 'http://localhost:8103/'),
 });
 
 createRoot(document.getElementById('root') as HTMLElement).render(

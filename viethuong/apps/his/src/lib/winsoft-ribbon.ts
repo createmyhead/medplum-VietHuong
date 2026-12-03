@@ -155,6 +155,8 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Báo cáo WinSoft — CLS', path: '/bao-cao/winsoft/cls', winsoft: 'BC_*' },
       { label: 'Báo cáo WinSoft — BHYT', path: '/bao-cao/winsoft/bhyt', winsoft: 'BC_*' },
       { label: 'Báo cáo WinSoft — khác', path: '/bao-cao/winsoft/khac', winsoft: 'BC_*' },
+      { label: 'Tất cả chức năng WinSoft (xem)', path: '/bao-cao/winsoft/all', winsoft: 'ALL' },
+      { label: 'Mẫu in WinSoft (353 mẫu)', path: '/bao-cao/mau-in-winsoft', winsoft: 'rpt_*' },
     ],
   },
   {

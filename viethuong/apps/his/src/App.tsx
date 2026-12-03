@@ -16,6 +16,7 @@ import { HsbaGhepHoSoPage } from './pages/HsbaGhepHoSoPage';
 import { KskLienThongPage } from './pages/KskLienThongPage';
 import { WinsoftReportPage } from './pages/WinsoftReportPage';
 import { DoiSoatBhytPage } from './pages/DoiSoatBhytPage';
+import { WinsoftPrintGalleryPage } from './pages/WinsoftPrintGalleryPage';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -430,6 +431,7 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/giam-dinh/doi-soat" element={<RequireWorkingSite><DoiSoatBhytPage /></RequireWorkingSite>} />
             <Route path="/duoc/bao-cao-winsoft" element={<RequireWorkingSite><WinsoftReportPage group="duoc" /></RequireWorkingSite>} />
             <Route path="/vien-phi/bao-cao-winsoft" element={<RequireWorkingSite><WinsoftReportPage group="vien-phi" /></RequireWorkingSite>} />
+            <Route path="/bao-cao/mau-in-winsoft" element={<WinsoftPrintGalleryPage />} />
             <Route path="/bao-cao/winsoft/:group" element={<RequireWorkingSite><WinsoftReportByGroup /></RequireWorkingSite>} />
             <Route path="/mo-rong" element={<MoRongPage />} />
             <Route path="/lich-hen" element={<LichHenPage />} />

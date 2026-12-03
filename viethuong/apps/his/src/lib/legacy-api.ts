@@ -395,8 +395,8 @@ export function doiSoatXml130(
   return req('POST', '/legacy/doi-soat/xml130', { cskcbCode, from, to });
 }
 
-export type WsReportForm = { form: string; name: string; group: string; variants: { index: number; label: string; steps: string[]; temp: boolean }[] };
-export type WsReportParam = { name: string; type: string; kind: string; default?: string; dateStyle?: number };
+export type WsReportForm = { form: string; name: string; group: string; variants: { index: number; label: string; steps: string[]; temp: boolean; sql?: boolean }[] };
+export type WsReportParam = { name: string; label?: string; type: string; kind: string; default?: string; dateStyle?: number };
 export type WsReportResult = {
   ok: boolean;
   error?: string;
@@ -412,6 +412,13 @@ export type WsReportResult = {
 };
 export type WsCode = { code: string; name: string };
 /** Danh mục báo cáo WinSoft (theo form) — group: duoc | vien-phi | bao-cao | bhyt | kham | cls | khac */
+export type WsPrintLayoutInfo = { name: string; forms: string[]; paper: string; landscape: boolean; fields: string[] };
+export function wsPrintLayoutList(form?: string): Promise<{ ok: boolean; layouts: WsPrintLayoutInfo[] }> {
+  return req('GET', `/legacy/print-layout/list${form ? `?form=${encodeURIComponent(form)}` : ''}`);
+}
+export function wsPrintLayout(name: string): Promise<{ ok: boolean; error?: string; layout?: import('./winsoft-print').PrintLayout }> {
+  return req('GET', `/legacy/print-layout/${encodeURIComponent(name)}`);
+}
 export function wsReportCatalog(group?: string): Promise<{ ok: boolean; forms: WsReportForm[] }> {
   return req('GET', `/legacy/report/catalog${group ? `?group=${encodeURIComponent(group)}` : ''}`);
 }

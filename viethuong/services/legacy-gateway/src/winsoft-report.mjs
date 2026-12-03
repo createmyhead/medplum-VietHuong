@@ -33,11 +33,11 @@ export const REPORT_GROUPS = {
 const groupKey = (g) => Object.entries(REPORT_GROUPS).find(([, r]) => r.test(g))?.[0];
 
 export function reportCatalog(group) {
-  return CATALOG.filter((f) => !group || groupKey(f.group) === group).map((f) => ({
+  return CATALOG.filter((f) => !group || group === 'all' || groupKey(f.group) === group).map((f) => ({
     form: f.form,
     name: f.name || f.form,
     group: f.group,
-    variants: f.variants.map((v, i) => ({ index: i, label: v.label, steps: v.steps, temp: !!v.work })),
+    variants: f.variants.map((v, i) => ({ index: i, label: v.label, steps: v.steps || [], temp: !!v.work, sql: !!v.sql })),
   }));
 }
 
@@ -163,6 +163,7 @@ function variantOf(form, index) {
 export async function reportParams(pool, form, index, cacheKey) {
   const x = variantOf(form, index);
   if (!x) return { error: 'Không có báo cáo này trong danh mục' };
+  if (x.v.sql) return { form: x.f.form, name: x.f.name, label: x.v.label, steps: [], temp: false, sql: true, params: sqlParams(x.v) };
   const params = [];
   const checks = [];
   for (const sp of x.v.steps) {
@@ -254,6 +255,7 @@ export function tempify(body, tables) {
 export async function runReport(pool, form, index, values = {}, cacheKey) {
   const x = variantOf(form, index);
   if (!x) return { error: 'Không có báo cáo này trong danh mục' };
+  if (x.v.sql) return runSqlVariant(pool, x, values);
   const steps = [];
   for (const sp of x.v.steps) {
     const def = await spDef(pool, sp);
@@ -323,6 +325,54 @@ export async function runReport(pool, form, index, values = {}, cacheKey) {
     truncated: (main?.length || 0) > MAX_ROWS,
     columns: columns.map((c) => ({ field: c, caption: x.f.cols?.[c] || c })),
     rows: (main || []).slice(0, MAX_ROWS),
+  };
+}
+
+/** Tham số của câu SELECT trích từ DAL WinSoft (giữ chỗ {n} đã đổi thành @pn, tên = cột được so sánh). */
+function sqlParams(v) {
+  return v.params.map((p) => {
+    const type = p.kind === 'bit' ? 'bit' : p.kind === 'number' ? 'int' : 'nvarchar';
+    const k = kindOf(`@${p.name}`, type);
+    let kind = k === 'number' || k === 'text' || k === 'bit' ? p.kind : k;
+    if (kind === 'text' && /(date|ngay)/i.test(p.name)) kind = 'date';
+    return { name: `@p${p.i}`, label: p.name, type, kind };
+  });
+}
+
+/** Chạy câu SELECT trích từ mã WinSoft — kiểm lại chỉ đọc mỗi lần, tham số gắn kiểu (không ghép chuỗi). */
+async function runSqlVariant(pool, x, values) {
+  const chk = analyzeDefinition(`CREATE PROC x AS ${x.v.sql}`);
+  if (!chk.ok || chk.calls.length || !/^\s*select\b/i.test(x.v.sql)) return { error: 'Từ chối: câu lệnh không phải SELECT chỉ đọc' };
+  const rq = pool.request();
+  for (const p of sqlParams(x.v)) {
+    const key = Object.keys(values).find((k) => k.toLowerCase() === p.name.toLowerCase());
+    let v = key != null ? values[key] : undefined;
+    if (p.type === 'bit') rq.input(p.name.slice(1), sql.Bit, v === true || v === 1 || v === '1' ? 1 : 0);
+    else if (p.type === 'int') rq.input(p.name.slice(1), sql.Decimal(18, 0), Number(v) || 0);
+    else {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+      if (m) {
+        // Ngày: theo cách câu SQL tự CONVERT (103 → dd/MM/yyyy), còn lại yyyyMMdd (SQL Server luôn hiểu đúng)
+        const s103 = new RegExp(String.raw`convert\s*\([^,]+,\s*${p.name}\s*,\s*103\s*\)`, 'i').test(x.v.sql);
+        v = s103 ? `${m[3]}/${m[2]}/${m[1]}` : `${m[1]}${m[2]}${m[3]}`;
+      }
+      rq.input(p.name.slice(1), sql.NVarChar(4000), v == null ? '' : String(v));
+    }
+  }
+  const t0 = Date.now();
+  const r = await rq.query(`SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; SET ROWCOUNT ${MAX_ROWS + 1}; ${x.v.sql}; SET ROWCOUNT 0`);
+  const main = r.recordset || [];
+  const columns = main.columns ? Object.keys(main.columns) : Object.keys(main[0] || {});
+  return {
+    form: x.f.form,
+    name: x.f.name,
+    label: x.v.label,
+    temp: false,
+    ms: Date.now() - t0,
+    total: main.length,
+    truncated: main.length > MAX_ROWS,
+    columns: columns.map((c) => ({ field: c, caption: x.f.cols?.[c] || c })),
+    rows: main.slice(0, MAX_ROWS),
   };
 }
 

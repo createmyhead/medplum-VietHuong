@@ -1,7 +1,8 @@
 /** Client legacy-gateway (WinSoft SQL L0/L1 — chỉ đọc). */
+import { serviceUrl } from './service-url';
 import { getLegacyConnForRequest } from './legacy-session';
 
-const LEGACY_URL = import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110';
+const LEGACY_URL = serviceUrl(import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110');
 
 let accessTokenProvider: (() => string | undefined) | undefined;
 

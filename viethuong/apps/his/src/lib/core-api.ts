@@ -1,6 +1,7 @@
 /** Client viethuong-core (GĐ3 kho + phiếu thu). Bearer Medplum token bắt buộc. */
+import { serviceUrl } from './service-url';
 
-const CORE_URL = import.meta.env.VIETHUONG_CORE_URL || 'http://localhost:4100';
+const CORE_URL = serviceUrl(import.meta.env.VIETHUONG_CORE_URL || 'http://localhost:4100');
 
 let accessTokenProvider: (() => string | undefined) | undefined;
 

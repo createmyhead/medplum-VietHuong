@@ -55,10 +55,21 @@ const CONNECT_TIMEOUT_MS = Number(process.env.LEGACY_CONNECT_TIMEOUT_MS || 8000)
 const tokenCache = new Map();
 const TOKEN_CACHE_MS = 30_000;
 
+/** Web HIS mở từ máy khác cùng server (IP LAN / Tailscale): cho phép origin cùng hostname, cổng web 3010–3012. */
+function sameServerOrigin(req, origin) {
+  try {
+    const o = new URL(origin);
+    const host = String(req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+    return !!host && o.hostname === host && ['3010', '3011', '3012'].includes(o.port);
+  } catch {
+    return false;
+  }
+}
+
 function corsHeaders(req) {
   const origin = req.headers.origin || '';
   const allow =
-    CORS_ORIGINS.includes('*') || CORS_ORIGINS.includes(origin)
+    CORS_ORIGINS.includes('*') || CORS_ORIGINS.includes(origin) || sameServerOrigin(req, origin)
       ? origin || CORS_ORIGINS[0]
       : CORS_ORIGINS[0];
   return {

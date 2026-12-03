@@ -14,10 +14,21 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:3010,http://
 const cache = new Map();
 const CACHE_MS = 30_000;
 
+/** Web HIS mở từ máy khác cùng server (IP LAN / Tailscale): cho phép origin cùng hostname, cổng web 3010–3012. */
+function sameServerOrigin(req, origin) {
+  try {
+    const o = new URL(origin);
+    const host = String(req.headers.host || '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+    return !!host && o.hostname === host && ['3010', '3011', '3012'].includes(o.port);
+  } catch {
+    return false;
+  }
+}
+
 export function corsHeaders(req) {
   const origin = req.headers.origin || '';
   const allow =
-    CORS_ORIGINS.includes('*') || CORS_ORIGINS.includes(origin) ? origin || CORS_ORIGINS[0] : CORS_ORIGINS[0];
+    CORS_ORIGINS.includes('*') || CORS_ORIGINS.includes(origin) || sameServerOrigin(req, origin) ? origin || CORS_ORIGINS[0] : CORS_ORIGINS[0];
   return {
     'access-control-allow-origin': allow || '*',
     'access-control-allow-methods': 'GET,POST,OPTIONS',

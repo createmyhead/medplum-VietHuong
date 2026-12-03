@@ -1,10 +1,11 @@
+import { serviceUrl } from '../lib/service-url';
 import { Badge, Button, Checkbox, Group, NumberInput, PasswordInput, Paper, Select, Stack, Text, TextInput } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { readLegacyConnSaved, readSiteConn, saveSiteConn } from '../lib/legacy-session';
 import { syncAgentHealth, syncServers, syncSetActive, type SyncServer } from '../lib/sync-api';
 
-const LEGACY_URL = import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110';
+const LEGACY_URL = serviceUrl(import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110');
 
 export type SourceInfo = {
   /** 'live' = server production (chỉ đọc) · id bản sao = container trên máy */

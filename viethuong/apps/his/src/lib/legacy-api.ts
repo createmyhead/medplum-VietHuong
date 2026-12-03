@@ -375,6 +375,15 @@ export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-i
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
 }
 
+/** Đối soát: số WinSoft đã xuất XML 130 (XML1/2/3, chỉ các trường tiền) theo khoảng ngày (≤ 31 ngày). */
+export function doiSoatXml130(
+  cskcbCode: string,
+  from: string,
+  to: string
+): Promise<{ ok: boolean; error?: string; hoSo?: { maLk: string; sendFile: number; XML1: Record<string, unknown>[]; XML2: Record<string, unknown>[]; XML3: Record<string, unknown>[] }[] }> {
+  return req('POST', '/legacy/doi-soat/xml130', { cskcbCode, from, to });
+}
+
 export type WsReportForm = { form: string; name: string; group: string; variants: { index: number; label: string; steps: string[]; temp: boolean }[] };
 export type WsReportParam = { name: string; type: string; kind: string; default?: string; dateStyle?: number };
 export type WsReportResult = {

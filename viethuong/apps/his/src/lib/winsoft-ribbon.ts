@@ -168,6 +168,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Gửi hồ sơ GĐ BHXH (xuất XML 130)', path: '/giam-dinh/xuat-xml', winsoft: 'GDBH_UploadALL_QD130' },
       { label: 'Danh mục BHYT', path: '/danh-muc/bhyt', winsoft: 'VP_DMDichVuBHYT' },
       { label: 'Báo cáo BHYT', path: '/giam-dinh/bao-cao', winsoft: 'BHYT_BaoCao' },
+      { label: 'Đối soát tiền BHYT (HIS ↔ WinSoft)', path: '/giam-dinh/doi-soat', winsoft: 'Đối soát A4' },
     ],
   },
   {

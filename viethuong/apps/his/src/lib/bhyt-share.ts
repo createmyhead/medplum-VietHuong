@@ -13,10 +13,18 @@
  * (như WinSoft: TongBH < BHYTUnderPrice → MUC_HUONG 100).
  */
 import type { ChargeItem } from '@medplum/fhirtypes';
+import { nguong15 } from '@viethuong/bhyt-calc';
 import { readChargeSnapshot } from './bhyt-catalog';
 
-/** 15% × lương cơ sở 2.530.000đ (Nghị định 161/2026/NĐ-CP, áp dụng từ 01/7/2026). */
-export const BHYT_UNDER_PRICE_DEFAULT = 379_500;
+/**
+ * 15% × lương cơ sở tại ngày khám (NĐ 73/2024: 2.340.000đ; NĐ 161/2026 từ 01/7/2026: 2.530.000đ).
+ * Mặc định theo ngày hiện tại; truyền ngày lượt khám khi tính lại hồ sơ cũ.
+ */
+export function bhytUnderPrice(at: Date = new Date()): number {
+  const p = (n: number): string => String(n).padStart(2, '0');
+  return nguong15(`${at.getFullYear()}${p(at.getMonth() + 1)}${p(at.getDate())}`);
+}
+export const BHYT_UNDER_PRICE_DEFAULT = bhytUnderPrice();
 
 const r0 = (n: number): number => Math.round(n);
 
@@ -61,7 +69,7 @@ export type BhytShare = {
 export function computeBhytShare(
   charges: ChargeItem[],
   mucHuongCardPct: number,
-  underPrice = BHYT_UNDER_PRICE_DEFAULT
+  underPrice = bhytUnderPrice()
 ): BhytShare {
   const base = charges
     .filter((c) => c.status !== 'entered-in-error')
@@ -105,6 +113,6 @@ export function computeBhytShare(
 }
 
 /** Mức hưởng áp dụng cho cả lần khám (dùng khi sinh XML 130). */
-export function effectiveMucHuong(charges: ChargeItem[], mucHuongCardPct: number, underPrice = BHYT_UNDER_PRICE_DEFAULT): number {
+export function effectiveMucHuong(charges: ChargeItem[], mucHuongCardPct: number, underPrice = bhytUnderPrice()): number {
   return computeBhytShare(charges, mucHuongCardPct, underPrice).mucHuong;
 }

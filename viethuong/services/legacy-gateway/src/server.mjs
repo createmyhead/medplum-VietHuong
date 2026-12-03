@@ -17,6 +17,7 @@ import {
 } from './winsoft-auth.mjs';
 import { emrJob, startEmrSync } from './emr-sync.mjs';
 import { findDuplicates, mergePatients } from './patient-link.mjs';
+import { xml130Range } from './doi-soat.mjs';
 import { reportCatalog, reportLookups, reportParams, runReport, searchItems, tonKho } from './winsoft-report.mjs';
 import { buildKskRecord, findKskDb, kskConfig, kskPush, kskStatus, readKsk } from './ksk-lienthong.mjs';
 import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
@@ -622,6 +623,30 @@ const server = http.createServer(async (req, res) => {
         lastSync: copy?.lastSync ? { at: copy.lastSync.at, ok: copy.lastSync.ok } : undefined,
         chosen: (loadRegistry().active || {})[code] || null,
       });
+    }
+
+    /** Đối soát tiền BHYT: số WinSoft đã xuất XML 130 theo khoảng ngày (chỉ đọc). */
+    if (req.method === 'POST' && pathName === '/legacy/doi-soat/xml130') {
+      const body = await readJson(req);
+      const iso = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+      const from = iso(body.from);
+      const to = iso(body.to);
+      if (!from || !to || from > to) return reply(400, { ok: false, error: 'Chọn từ ngày – đến ngày hợp lệ' });
+      if ((Date.parse(to) - Date.parse(from)) / 86400000 > 31) return reply(400, { ok: false, error: 'Tối đa 31 ngày mỗi lần' });
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      let pool;
+      try {
+        pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 300000 }).connect();
+        const r = await xml130Range(pool, { from, to });
+        if (r.error) return reply(400, { ok: false, error: r.error });
+        console.log(`[doi-soat] xml130 site=${built.meta.cskcbCode} ${from}→${to} n=${r.hoSo.length} user=${caller.email || '?'}`);
+        return reply(200, { ok: true, ...r });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      } finally {
+        await pool?.close().catch(() => {});
+      }
     }
 
     /** Báo cáo WinSoft theo form (dược, viện phí, thống kê…) — không ghi CSDL WinSoft (xem winsoft-report.mjs). */

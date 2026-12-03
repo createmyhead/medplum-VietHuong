@@ -279,3 +279,21 @@ Còn: DB khác (iLAB / Base / Img) · S0 3 cơ sở · **S3 ảnh** · đối so
 1. Ca mẫu S5 đối soát số liệu (XML/BHYT/tiền/kho)  
 2. **S3** — ảnh chụp từng màn hình  
 3. Đối soát song song + ký người dùng chính
+
+## Đợt R1 — Đối soát số liệu với WinSoft (2026-12-03)
+
+Mục tiêu: chứng minh lớp 3 (quy tắc) và lớp 4 (đầu ra) bằng số liệu thật, không chỉ bằng màn hình.
+
+| Hạng mục | Màn / mã | Tiêu chí đạt |
+|---|---|---|
+| Tiền BHYT (A4) | BHYT › Đối soát tiền BHYT (`/giam-dinh/doi-soat`) · `packages/bhyt-calc/src/reconcile130.ts` | ≥ 500 MA_LK, 0 hồ sơ "LỆCH" (lệch làm tròn ≤ 1đ chấp nhận, phải giải thích) |
+| Báo cáo dược / viện phí | Báo cáo WinSoft (SP gốc, chỉ đọc) | Số liệu = WinSoft (cùng SP); báo cáo do HIS tự tính (tồn kho) so tay với WinSoft 1 kho × 1 ngày |
+| Liên thông KSK | Tiện ích › Liên thông KSK | Gửi sandbox thành công 1 hồ sơ; đối chiếu Phụ lục 02/03 |
+
+Quy tắc tiền BHYT dùng chung cho thu ngân, BV01 và đối soát:
+- Mức hưởng = 100% khi tổng BH < 15% lương cơ sở **tại ngày khám**. Lương cơ sở 2.340.000đ đến 30/6/2026 và 2.530.000đ từ 01/7/2026 (NĐ 161/2026).
+- Quỹ trả = BH × mức hưởng.
+- Cùng chi trả = BH − quỹ trả, đã gồm phần Sở Y tế như WinSoft.
+- Tự trả = BV − BH.
+
+Đã biết khác biệt cần đối chiếu khi chạy thật: HIS thu ngân làm tròn đồng, WinSoft lưu 2 số lẻ.

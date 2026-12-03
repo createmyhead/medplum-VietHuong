@@ -14,6 +14,7 @@ import { showNotification } from '@mantine/notifications';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { readWorkStation } from '../lib/work-station';
 import {
   coreHealth,
   issueStockFefo,
@@ -28,6 +29,8 @@ import {
 export function PharmacyRetailPage(): React.JSX.Element {
   const navigate = useNavigate();
   const { site } = useActiveSite();
+  /** Kho nhà thuốc đã chọn (frmChonKho nhóm 4) — mặc định 'le'. */
+  const retailKho = (site?.cskcbCode && readWorkStation(site.cskcbCode, 'duoc-nha-thuoc')?.locationId) || 'le';
   const [rows, setRows] = useState<StockRow[]>([]);
   const [coreOk, setCoreOk] = useState(false);
   const [medCode, setMedCode] = useState<string | null>(null);
@@ -42,7 +45,7 @@ export function PharmacyRetailPage(): React.JSX.Element {
     if (!site?.cskcbCode) return;
     setCoreOk(await coreHealth());
     try {
-      setRows(await listStock(site.cskcbCode, 'le'));
+      setRows(await listStock(site.cskcbCode, retailKho));
     } catch {
       setRows([]);
     }
@@ -80,7 +83,7 @@ export function PharmacyRetailPage(): React.JSX.Element {
     try {
       const issue = await issueStockFefo({
         cskcbCode: site.cskcbCode,
-        warehouseCode: 'le',
+        warehouseCode: retailKho,
         medicationCode: medCode,
         qty: q,
         refFhir: 'RetailSale',
@@ -136,7 +139,7 @@ export function PharmacyRetailPage(): React.JSX.Element {
     try {
       const r = await returnStock({
         cskcbCode: site.cskcbCode,
-        warehouseCode: 'le',
+        warehouseCode: retailKho,
         medicationCode: retCode.trim(),
         lotNumber: retLot.trim(),
         qty: q,

@@ -20,6 +20,7 @@ import { findDuplicates, mergePatients } from './patient-link.mjs';
 import { xml130Range } from './doi-soat.mjs';
 import { winsoftMenuPages } from './winsoft-menu.mjs';
 import { printLayout, printLayoutList } from './winsoft-print.mjs';
+import { duocDm, duocItems } from './duoc-dm.mjs';
 import { reportCatalog, reportLookups, reportParams, runReport, searchItems, tonKho } from './winsoft-report.mjs';
 import { buildKskRecord, findKskDb, kskConfig, kskPush, kskStatus, readKsk } from './ksk-lienthong.mjs';
 import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs';
@@ -646,6 +647,23 @@ const server = http.createServer(async (req, res) => {
     }
 
     /** Dược: danh sách kho như WinSoft frmChonKho (nhóm kho + quyền kho của nhân viên Employee.PermissionRepository). */
+    /** Dược: danh mục / thuốc WinSoft để lập phiếu kho HIS mới (chỉ đọc). */
+    if (req.method === 'POST' && (pathName === '/legacy/duoc/dm' || pathName === '/legacy/duoc/items')) {
+      const body = await readJson(req);
+      const built = buildConfig(body, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      let pool;
+      try {
+        pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 30000 }).connect();
+        const rows = pathName === '/legacy/duoc/dm' ? await duocDm(pool, String(body.loai || '')) : await duocItems(pool, body.q);
+        return reply(200, { ok: true, rows });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      } finally {
+        await pool?.close().catch(() => {});
+      }
+    }
+
     if (req.method === 'POST' && pathName === '/legacy/duoc/kho-chon') {
       const body = await readJson(req);
       const code = String(body.cskcbCode || caller.sites?.[0] || '').trim();

@@ -10,6 +10,10 @@ export function setCoreAccessTokenProvider(fn: (() => string | undefined) | unde
   accessTokenProvider = fn;
 }
 
+export async function coreReq<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return req<T>(method, path, body);
+}
+
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   if (body) headers['content-type'] = 'application/json';

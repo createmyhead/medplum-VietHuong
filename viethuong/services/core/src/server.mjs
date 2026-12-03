@@ -2,6 +2,7 @@ import http from 'node:http';
 import { URL } from 'node:url';
 import pg from 'pg';
 import { corsHeaders, resolveCaller, resolveCskcb } from './auth.mjs';
+import { handleDuoc } from './duoc-phieu.mjs';
 
 const port = Number(process.env.PORT || 4100);
 const databaseUrl = process.env.DATABASE_URL || 'postgres://viethuong:viethuong@localhost:5433/viethuong_core';
@@ -68,6 +69,9 @@ const server = http.createServer(async (req, res) => {
     function cskcbOrForbid(requested) {
       return resolveCskcb(caller, requested);
     }
+
+    // Đợt 3 — Dược: phiếu kho (lập → gửi → ghi sổ → hủy ghi sổ), thẻ kho
+    if (await handleDuoc({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
 
     if (req.method === 'GET' && pathName === '/sites') {
       if (caller.isSystemWide) {

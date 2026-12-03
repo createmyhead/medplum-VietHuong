@@ -17,6 +17,8 @@ import { KskLienThongPage } from './pages/KskLienThongPage';
 import { WinsoftReportPage } from './pages/WinsoftReportPage';
 import { DoiSoatBhytPage } from './pages/DoiSoatBhytPage';
 import { WinsoftPrintGalleryPage } from './pages/WinsoftPrintGalleryPage';
+import { DuocPhieuPage } from './pages/DuocPhieuPage';
+import { DuocTheKhoPage } from './pages/DuocTheKhoPage';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
 import { useStaffRole } from './hooks/useStaffRole';
@@ -418,6 +420,16 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/cls/xn/:serviceRequestId" element={<LabWorkbenchPage />} />
             <Route path="/cls/cdha/:serviceRequestId" element={<ImagingWorkbenchPage />} />
             <Route path="/duoc/kho" element={<PharmacyStockPage />} />
+            <Route path="/duoc/nhap-kho" element={<RequireWorkingSite><DuocPhieuPage key="NHAP_NCC" type="NHAP_NCC" /></RequireWorkingSite>} />
+            <Route path="/duoc/chuyen-kho" element={<RequireWorkingSite><DuocPhieuPage key="CHUYEN_KHO" type="CHUYEN_KHO" /></RequireWorkingSite>} />
+            <Route path="/duoc/hoan-tra-kho" element={<RequireWorkingSite><DuocPhieuPage key="HOAN_TRA_KHO" type="HOAN_TRA_KHO" /></RequireWorkingSite>} />
+            <Route path="/duoc/hoan-tra-ncc" element={<RequireWorkingSite><DuocPhieuPage key="HOAN_TRA_NCC" type="HOAN_TRA_NCC" /></RequireWorkingSite>} />
+            <Route path="/duoc/du-tru" element={<RequireWorkingSite><DuocPhieuPage key="DU_TRU" type="DU_TRU" /></RequireWorkingSite>} />
+            <Route path="/duoc/xuat-hao-phi" element={<RequireWorkingSite><DuocPhieuPage key="XUAT_HAO_PHI" type="XUAT_HAO_PHI" /></RequireWorkingSite>} />
+            <Route path="/duoc/xuat-noi-bo" element={<RequireWorkingSite><DuocPhieuPage key="XUAT_NOI_BO" type="XUAT_NOI_BO" /></RequireWorkingSite>} />
+            <Route path="/duoc/xuat-huy" element={<RequireWorkingSite><DuocPhieuPage key="XUAT_HUY" type="XUAT_HUY" /></RequireWorkingSite>} />
+            <Route path="/duoc/kiem-ke" element={<RequireWorkingSite><DuocPhieuPage key="KIEM_KE" type="KIEM_KE" /></RequireWorkingSite>} />
+            <Route path="/duoc/the-kho" element={<RequireWorkingSite><DuocTheKhoPage /></RequireWorkingSite>} />
             <Route path="/duoc/ban-le" element={<PharmacyRetailPage />} />
             <Route path="/giam-dinh/bao-cao" element={<BhytReportPage />} />
             {/* WinSoft frmGDBH_UploadALL_QD130 — Kết xuất dữ liệu gửi GĐ_BHXH */}

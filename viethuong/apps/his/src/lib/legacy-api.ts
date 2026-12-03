@@ -419,6 +419,30 @@ export function wsPrintLayoutList(form?: string): Promise<{ ok: boolean; layouts
 export function wsPrintLayout(name: string): Promise<{ ok: boolean; error?: string; layout?: import('./winsoft-print').PrintLayout }> {
   return req('GET', `/legacy/print-layout/${encodeURIComponent(name)}`);
 }
+export type DuocItem = {
+  code: string;
+  name: string;
+  unit?: string;
+  content?: string;
+  packing?: string;
+  regNo?: string;
+  unitCost?: number;
+  sellPrice?: number;
+  bhytPrice?: number;
+  vatPct?: number;
+  vendorCode?: string;
+  producerCode?: string;
+  countryCode?: string;
+  minQty?: number;
+};
+/** Dược: tìm thuốc/VTTH trong danh mục WinSoft (chỉ đọc). */
+export function duocItems(cskcbCode: string, q: string): Promise<{ ok: boolean; rows?: DuocItem[]; error?: string }> {
+  return req('POST', '/legacy/duoc/items', { cskcbCode, q });
+}
+/** Dược: danh mục WinSoft — ncc | hsx | nsx | dvt | duong-dung | cach-dung | phan-nhom | phan-loai | don-vi-thau | kho. */
+export function duocDmWinsoft(cskcbCode: string, loai: string): Promise<{ ok: boolean; rows?: { code: string; name: string; [k: string]: unknown }[]; error?: string }> {
+  return req('POST', '/legacy/duoc/dm', { cskcbCode, loai });
+}
 export function wsReportCatalog(group?: string): Promise<{ ok: boolean; forms: WsReportForm[] }> {
   return req('GET', `/legacy/report/catalog${group ? `?group=${encodeURIComponent(group)}` : ''}`);
 }

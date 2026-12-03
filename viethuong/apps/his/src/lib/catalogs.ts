@@ -25,6 +25,8 @@ export type CatalogKind =
   | 'hang-sx'
   | 'nuoc-sx'
   | 'nha-cung-cap'
+  | 'cach-dung'
+  | 'don-vi-thau'
   | 'goi-vp'
   | 'pttt-loai'
   | 'vltl-cuong-do'
@@ -53,6 +55,8 @@ export const CATALOG_KIND_OPTIONS: { value: CatalogKind; label: string; winsoft:
   { value: 'hang-sx', label: 'Hãng SX', winsoft: 'Duoc_HangSanXuat' },
   { value: 'nuoc-sx', label: 'Nước SX', winsoft: 'Duoc_NuocSanXuat' },
   { value: 'nha-cung-cap', label: 'Nhà cung cấp', winsoft: 'Duoc_NhaCungCap' },
+  { value: 'cach-dung', label: 'Cách dùng thuốc', winsoft: 'Duoc_CachDung' },
+  { value: 'don-vi-thau', label: 'Đơn vị thầu', winsoft: 'Duoc_DanhMucDonViThau' },
   { value: 'goi-vp', label: 'Gói viện phí', winsoft: 'VP_DMGoi' },
   { value: 'pttt-loai', label: 'Loại PTTT', winsoft: 'PTTT_DMLoai' },
   { value: 'vltl-cuong-do', label: 'VLTL cường độ', winsoft: 'VLTL_DMCuongDo' },
@@ -65,6 +69,8 @@ export const CATALOG_KIND_OPTIONS: { value: CatalogKind; label: string; winsoft:
 ];
 
 const BUILTIN: Record<Exclude<CatalogKind, 'icd10'>, { code: string; display: string }[]> = {
+  'cach-dung': [],
+  'don-vi-thau': [],
   'dan-toc': [
     { code: '1', display: 'Kinh' },
     { code: '2', display: 'Tày' },
@@ -231,8 +237,9 @@ export async function listCatalogRows(
 
   const basics = await medplum.searchResources('Basic', {
     code: `${CATALOG_BASIC_SYSTEM}|dm-chung`,
+    _tag: `${CATALOG_KIND_SYSTEM}|${kind}`,
     _compartment: `Organization/${site.organizationId}`,
-    _count: 200,
+    _count: 1000,
   });
   const fromDb: CatalogRow[] = [];
   for (const b of basics) {
@@ -280,4 +287,69 @@ export async function upsertCatalogRow(
     return medplum.updateResource({ ...existing, ...body, id: opts.basicId });
   }
   return medplum.createResource(body);
+}
+
+/** Danh mục HIS ↔ danh mục Dược WinSoft (đọc qua legacy-gateway /legacy/duoc/dm). */
+export const WINSOFT_DUOC_DM: Partial<Record<CatalogKind, string>> = {
+  'nha-cung-cap': 'ncc',
+  'hang-sx': 'hsx',
+  'nuoc-sx': 'nsx',
+  'don-vi-tinh': 'dvt',
+  'duong-dung': 'duong-dung',
+  'cach-dung': 'cach-dung',
+  'phan-nhom-thuoc': 'phan-nhom',
+  'phan-loai-thuoc': 'phan-loai',
+  'don-vi-thau': 'don-vi-thau',
+};
+
+/** Nhập/cập nhật hàng loạt (mã trùng → cập nhật tên), một batch FHIR — không tạo bản trùng. */
+export async function importCatalogRows(
+  medplum: MedplumClient,
+  site: ActiveSite,
+  kind: CatalogKind,
+  rows: { code: string; name: string }[]
+): Promise<{ created: number; updated: number; same: number }> {
+  if (kind === 'icd10' || !site.organizationId) throw new Error('Không nhập được danh mục này');
+  const existing = await medplum.searchResources('Basic', {
+    code: `${CATALOG_BASIC_SYSTEM}|dm-chung`,
+    _tag: `${CATALOG_KIND_SYSTEM}|${kind}`,
+    _compartment: `Organization/${site.organizationId}`,
+    _count: 1000,
+  });
+  const byCode = new Map(existing.map((b) => [b.identifier?.[0]?.value || '', b]));
+  const meta = siteMeta(site);
+  const entry: { request: { method: 'POST' | 'PUT'; url: string }; resource: Basic }[] = [];
+  let created = 0;
+  let updated = 0;
+  let same = 0;
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const code = String(r.code ?? '').trim();
+    const display = String(r.name ?? '').trim();
+    if (!code || !display || seen.has(code)) continue;
+    seen.add(code);
+    const old = byCode.get(code);
+    if (old && old.code?.text === display) {
+      same++;
+      continue;
+    }
+    const body: Basic = {
+      resourceType: 'Basic',
+      ...(old?.id ? { id: old.id } : {}),
+      code: { coding: [{ system: CATALOG_BASIC_SYSTEM, code: 'dm-chung', display: 'Danh mục dùng chung' }], text: display },
+      identifier: [{ system: `${CATALOG_KIND_SYSTEM}/${kind}`, value: code }],
+      meta: { ...meta, tag: [...(meta.tag || []), { system: CATALOG_KIND_SYSTEM, code: kind, display: kind }] },
+    };
+    if (old?.id) {
+      updated++;
+      entry.push({ request: { method: 'PUT', url: `Basic/${old.id}` }, resource: body });
+    } else {
+      created++;
+      entry.push({ request: { method: 'POST', url: 'Basic' }, resource: body });
+    }
+  }
+  for (let i = 0; i < entry.length; i += 200) {
+    await medplum.executeBatch({ resourceType: 'Bundle', type: 'batch', entry: entry.slice(i, i + 200) });
+  }
+  return { created, updated, same };
 }

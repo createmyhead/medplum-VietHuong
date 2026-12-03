@@ -16,6 +16,7 @@ import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { readWorkStation } from '../lib/work-station';
 import { isWorklistReady } from '../lib/payment-gate';
 import { dispenseMedication } from '../lib/workflow';
 
@@ -33,7 +34,10 @@ export function PharmacyQueuePage(): React.JSX.Element {
   const [rows, setRows] = useState<MedicationRequest[]>([]);
   const [loading, setLoading] = useState(false);
   const [phase, setPhase] = useState('cho');
-  const [kho, setKho] = useState<string | null>('le');
+  // Kho đã chọn ở hộp "Chọn Kho BHYT." (như WinSoft frmChonKho) — mặc định cho ô kho xuất
+  const chosen = site?.cskcbCode ? readWorkStation(site.cskcbCode, 'duoc-kho-bhyt') : null;
+  const [kho, setKho] = useState<string | null>(chosen?.locationId || 'le');
+  const khoOptions = chosen && !KHO_OPTIONS.some((o) => o.value === chosen.locationId) ? [{ value: chosen.locationId, label: chosen.locationName }, ...KHO_OPTIONS] : KHO_OPTIONS;
   const [loiDan, setLoiDan] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toaFilter, setToaFilter] = useState<string | null>('all');
@@ -156,7 +160,7 @@ export function PharmacyQueuePage(): React.JSX.Element {
         />
         <Select
           label="Kho xuất (ChonKho)"
-          data={KHO_OPTIONS}
+          data={khoOptions}
           value={kho}
           onChange={setKho}
           w={220}

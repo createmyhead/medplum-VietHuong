@@ -14,9 +14,12 @@ import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { duocDmWinsoft } from '../lib/legacy-api';
 import { useStaffRole } from '../hooks/useStaffRole';
 import {
   CATALOG_KIND_OPTIONS,
+  WINSOFT_DUOC_DM,
+  importCatalogRows,
   listCatalogRows,
   upsertCatalogRow,
   type CatalogKind,
@@ -127,6 +130,32 @@ export function CatalogHubPage(): React.JSX.Element {
 
       {canEdit && kind !== 'icd10' && (
         <Group align="flex-end">
+          {kind && WINSOFT_DUOC_DM[kind as CatalogKind] ? (
+            <Button
+              variant="light"
+              color="teal"
+              loading={busy}
+              onClick={() => {
+                if (!site?.cskcbCode || !kind) return;
+                void (async () => {
+                  setBusy(true);
+                  try {
+                    const r = await duocDmWinsoft(site.cskcbCode as string, WINSOFT_DUOC_DM[kind as CatalogKind] as string);
+                    if (!r.ok) throw new Error(r.error || 'Không đọc được WinSoft');
+                    const s2 = await importCatalogRows(medplum, site, kind as CatalogKind, (r.rows || []).map((x) => ({ code: String(x.code ?? ''), name: String(x.name ?? '') })));
+                    showNotification({ color: 'teal', message: `Nhập từ WinSoft: thêm ${s2.created}, cập nhật ${s2.updated}, giữ nguyên ${s2.same}` });
+                    void reload();
+                  } catch (err) {
+                    showNotification({ color: 'red', message: (err as Error).message });
+                  } finally {
+                    setBusy(false);
+                  }
+                })();
+              }}
+            >
+              Nhập từ WinSoft (chỉ đọc WinSoft)
+            </Button>
+          ) : null}
           <Button
             component="label"
             variant="light"

@@ -84,7 +84,7 @@ export async function resolveCaller(req, pool) {
   let cskcbCodes = [];
   if (organizationIds.length) {
     const { rows } = await pool.query(
-      `SELECT cskcb_code, fhir_org_id FROM site WHERE fhir_org_id = ANY($1::text[])`,
+      `SELECT cskcb_code, fhir_org_id FROM site WHERE fhir_org_id::text = ANY($1::text[])`,
       [organizationIds]
     );
     cskcbCodes = rows.map((r) => r.cskcb_code).filter(Boolean);

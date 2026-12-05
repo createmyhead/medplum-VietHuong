@@ -4,6 +4,9 @@ import type { ActiveSite } from './site';
 import { siteMeta } from './site-meta';
 
 export const TIEM_CHUNG_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/tiem-chung';
+/** Ngày hẹn mũi tiếp theo (frmKB_TKeDanhSachHenTiemChung — AppointmentDate) */
+export const HEN_MUI_TIEP_EXT = 'https://viethuong.vn/fhir/StructureDefinition/hen-mui-tiep';
+export const henMuiTiep = (i: Immunization): string | undefined => i.extension?.find((e) => e.url === HEN_MUI_TIEP_EXT)?.valueDate;
 
 export async function recordImmunization(
   medplum: MedplumClient,
@@ -17,6 +20,10 @@ export async function recordImmunization(
     occurrence?: string;
     encounterId?: string;
     note?: string;
+    /** Mũi thứ (DoseNoName) */
+    doseNumber?: string;
+    /** Ngày hẹn mũi tiếp theo YYYY-MM-DD */
+    nextDate?: string;
   }
 ): Promise<Immunization> {
   const subject =
@@ -28,6 +35,7 @@ export async function recordImmunization(
       : opts.patient;
 
   if (!opts.vaccineName.trim()) throw new Error('Nhập tên vaccine');
+  if (opts.nextDate && opts.nextDate <= (opts.occurrence || new Date().toISOString()).slice(0, 10)) throw new Error('Ngày hẹn mũi tiếp phải sau ngày tiêm');
 
   return medplum.createResource<Immunization>({
     resourceType: 'Immunization',
@@ -42,6 +50,8 @@ export async function recordImmunization(
       : undefined,
     encounter: opts.encounterId ? { reference: `Encounter/${opts.encounterId}` } : undefined,
     note: opts.note ? [{ text: opts.note }] : undefined,
+    protocolApplied: opts.doseNumber ? [{ doseNumberString: opts.doseNumber }] : undefined,
+    extension: opts.nextDate ? [{ url: HEN_MUI_TIEP_EXT, valueDate: opts.nextDate }] : undefined,
     meta: {
       ...siteMeta(opts.site),
       tag: [{ system: TIEM_CHUNG_SYSTEM, code: 'recorded' }],

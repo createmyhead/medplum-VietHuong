@@ -32,6 +32,7 @@ import {
   toXmlInput,
   type BangKeBundle,
 } from '../lib/bhyt-claim';
+import { gdGhiNhan, gdKiemTra, gdTrangThai, type GdHoSoRef, type GdTrangThai } from '../lib/bhyt-gd';
 
 /**
  * WinSoft frmGDBH_UploadALL_QD130 — BH | Kết xuất dữ liệu gửi GĐ_BHXH (1317×602).
@@ -40,10 +41,15 @@ import {
  *  - 15 tab XML1–XML15: đúng trường QĐ 130 như WinSoft
  *  - Kiểm tra XML · Xuất XML (gói GIAMDINHHS, chưa ký số) · Xuất Excel
  *  - Sau khi tải file lên cổng BHXH thủ công: "Đánh dấu đã gửi GĐ"
- *  - Gửi HS GĐ qua API cổng: chưa bật (cần tài khoản cổng của cơ sở)
+ *  - Gửi HS GĐ qua API cổng (chế độ thử khi chưa bật) — trạng thái gửi theo MA_LK lưu core (/bhyt/gd), hồ sơ đã gửi không gửi lại
+ *  - Xuất File HS (frmBHYT_UploadHSGDBHYT_130_HSSK_VNeID): mỗi hồ sơ 1 file GIAMDINHHS, tùy chọn ký số HS
  */
 
-type Loaded = { encounter: Encounter; bundle: BangKeBundle; hoSo: Qd130HoSo; claim?: Claim };
+type Loaded = { encounter: Encounter; bundle: BangKeBundle; hoSo: Qd130HoSo; claim?: Claim; gd?: GdTrangThai };
+const refOf = (i: Loaded): GdHoSoRef => {
+  const x1 = i.hoSo.tables.XML1?.[0] || {};
+  return { maLk: i.hoSo.maLk, encounterRef: `Encounter/${i.encounter.id}`, tTongchi: Number(x1.T_TONGCHI_BV) || 0, tBhtt: Number(x1.T_BHTT) || 0 };
+};
 type Filter = 'luu-bv01' | 'chua-gd' | 'da-gd';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -97,6 +103,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
   const [lastFile, setLastFile] = useState<string>();
   const [kySo, setKySo] = useState<BhytKySoStatus>();
   const [congRes, setCongRes] = useState<BhytCongResult & { file?: string; count?: number }>();
+  const [kySoHs, setKySoHs] = useState(false);
   useEffect(() => {
     if (!site?.cskcbCode) return;
     bhytKySoStatus(site.cskcbCode)
@@ -114,20 +121,26 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
       const f = byQt ? `${namQt}-${pad(thangQt)}-01` : from;
       const t = byQt ? `${namQt}-${pad(thangQt)}-${pad(new Date(namQt, thangQt, 0).getDate())}` : to;
       const [encs, claims] = await Promise.all([listBhytEncountersBetween(medplum, site, f, t), claimsByMaLk(medplum, site)]);
+      const gdMap = new Map<string, GdTrangThai>();
+      const lks = encs.filter((e) => e.status === 'finished').map(maLkFromEncounter);
+      for (let i = 0; i < lks.length; i += 200) {
+        for (const g of (await gdTrangThai(site.cskcbCode || '', lks.slice(i, i + 200))).rows) gdMap.set(g.ma_lk, g);
+      }
       const out: Loaded[] = [];
       for (const enc of encs) {
         if (!enc.id || enc.status !== 'finished') continue;
         const lk = maLkFromEncounter(enc);
         if (maLk.trim() && !lk.includes(maLk.trim())) continue;
         const claim = claims.get(lk);
-        const st = claimStatusOf(claim);
+        const gd = gdMap.get(lk);
+        const st = gd?.status === 'da_gui' ? 'submitted' : gd?.status === 'mo_lai' ? 'ready' : claimStatusOf(claim);
         if (filter === 'da-gd' && st !== 'submitted') continue;
-        if (filter === 'chua-gd' && (st !== 'ready' || !claim)) continue;
+        if (filter === 'chua-gd' && (st !== 'ready' || (!claim && !gd))) continue;
         if (filter === 'luu-bv01' && st === 'submitted') continue;
         const bundle = await loadBangKe(medplum, enc.id, site);
         const input = toXmlInput(bundle, site);
         const hoSo = hoSoFromInput(input, byQt ? { namQt, thangQt } : {});
-        out.push({ encounter: enc, bundle, hoSo, claim });
+        out.push({ encounter: enc, bundle, hoSo, claim, gd });
       }
       setItems(out);
       if (!out.length) showNotification({ color: 'yellow', message: 'Không có hồ sơ BHYT nào khớp điều kiện' });
@@ -162,7 +175,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
   };
 
   /** Gói GIAMDINHHS các hồ sơ hợp lệ (bỏ hồ sơ lỗi). */
-  const buildPackage = (): { name: string; xml: string; count: number; skipped: number } | undefined => {
+  const buildPackage = (): { name: string; xml: string; count: number; skipped: number; items: Loaded[] } | undefined => {
     if (!site?.cskcbCode || !items.length) return undefined;
     const all = check();
     const errLk = new Set(all.filter((i) => i.level === 'error').map((i) => i.maLk));
@@ -170,7 +183,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
     if (!ok.length) return undefined;
     const ngayLap = vn12(new Date().toISOString()).slice(0, 8);
     const name = giamDinhFileName(site.cskcbCode, ngayLap, ok.length === 1 ? ok[0].hoSo.maLk : undefined);
-    return { name, xml: buildGiamDinhHs({ maCskcb: site.cskcbCode, ngayLap, hoSo: ok.map((i) => i.hoSo) }), count: ok.length, skipped: errLk.size };
+    return { name, xml: buildGiamDinhHs({ maCskcb: site.cskcbCode, ngayLap, hoSo: ok.map((i) => i.hoSo) }), count: ok.length, skipped: errLk.size, items: ok };
   };
 
   const exportXml = (): void => {
@@ -178,6 +191,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
     if (!p) return;
     downloadText(p.name, p.xml, 'application/xml');
     setLastFile(p.name);
+    if (site?.cskcbCode) gdGhiNhan(site.cskcbCode, 'xuat', p.items.map(refOf), { fileName: p.name }).catch(() => undefined);
     showNotification({
       color: p.skipped ? 'orange' : 'teal',
       message: `Đã xuất ${p.count} hồ sơ vào ${p.name}${p.skipped ? ` · bỏ qua ${p.skipped} hồ sơ lỗi` : ''}. File chưa ký số.`,
@@ -194,6 +208,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
       if (!r.ok || !r.xml) throw new Error(r.error || 'Ký số thất bại');
       downloadText(p.name, r.xml, 'application/xml');
       setLastFile(p.name);
+      await gdGhiNhan(site.cskcbCode, 'ky-so', p.items.map(refOf), { fileName: p.name, content: r.cert?.subject?.split('\n')[0] });
       showNotification({ color: 'teal', message: `Đã ký số ${p.count} hồ sơ (${r.cert?.subject?.split('\n')[0] || 'chứng thư cơ sở'}) → ${p.name}` });
     } catch (e) {
       showNotification({ color: 'red', title: 'Ký số', message: (e as Error).message });
@@ -206,6 +221,20 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
   const sendCong = async (): Promise<void> => {
     const p = buildPackage();
     if (!p || !site?.cskcbCode) return;
+    try {
+      const kt = await gdKiemTra(site.cskcbCode, p.items.map(refOf));
+      if (!kt.ok) {
+        showNotification({
+          color: 'red',
+          title: 'Không gửi lại hồ sơ',
+          message: [kt.da_gui.length ? `Đã gửi GĐ: ${kt.da_gui.join(', ')} (mở lại ở màn Upload HS GĐ)` : '', kt.khac_luot.length ? `MA_LK của lượt khám khác: ${kt.khac_luot.join(', ')}` : ''].filter(Boolean).join(' · '),
+        });
+        return;
+      }
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
+      return;
+    }
     const real =
       !!kySo?.cong.enabled &&
       window.confirm(`GỬI THẬT ${p.count} hồ sơ (${p.name}) lên cổng giám định BHXH?\nHồ sơ sẽ được ký số bằng chứng thư của cơ sở trước khi gửi.`);
@@ -213,9 +242,49 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
     try {
       const r = await bhytCong(site.cskcbCode, 'gui-ho-so', p.xml, real);
       setCongRes({ ...r, file: p.name, count: p.count });
-      if (!r.dryRun && r.ok) setLastFile(`${p.name}${r.maGiaoDich ? ` · mã GD ${r.maGiaoDich}` : ''}`);
+      const content = r.dryRun ? r.message : `Mã kết quả ${String(r.maKetQua ?? '')} · ${r.thongDiep || r.error || ''}`;
+      await gdGhiNhan(site.cskcbCode, r.dryRun ? 'gui-thu' : 'gui-cong', p.items.map(refOf), { fileName: p.name, ok: r.ok, maGiaoDich: r.maGiaoDich, content });
+      if (!r.dryRun && r.ok) {
+        // Cổng đã tiếp nhận: Claim Medplum → Đã GĐ (như WinSoft cập nhật SendFile theo MA_LK)
+        for (const it of p.items) {
+          const { claim } = await buildAndStoreXml130(medplum, it.bundle, site);
+          await markSubmittedManual(medplum, claim, site, `${p.name}${r.maGiaoDich ? ` · mã GD ${r.maGiaoDich}` : ''}`);
+        }
+        await load();
+      }
     } catch (e) {
       showNotification({ color: 'red', title: 'Cổng BHXH', message: (e as Error).message });
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  /** frmBHYT_UploadHSGDBHYT_130_HSSK_VNeID — mỗi hồ sơ hợp lệ 1 file KCB{CSKCB}_{MA_LK}_{ngày}.xml (tùy chọn ký số). */
+  const exportHssk = async (): Promise<void> => {
+    if (!site?.cskcbCode || !items.length) return;
+    const all = check();
+    const errLk = new Set(all.filter((i) => i.level === 'error').map((i) => i.maLk));
+    const ok = items.filter((i) => !errLk.has(i.hoSo.maLk));
+    if (!ok.length) return;
+    setBusy(kySoHs ? 'Đang ký số từng hồ sơ...' : 'Đang xuất file từng hồ sơ...');
+    const ngayLap = vn12(new Date().toISOString()).slice(0, 8);
+    let n = 0;
+    try {
+      for (const it of ok) {
+        const name = giamDinhFileName(site.cskcbCode, ngayLap, it.hoSo.maLk);
+        let xml = buildGiamDinhHs({ maCskcb: site.cskcbCode, ngayLap, hoSo: [it.hoSo] });
+        if (kySoHs) {
+          const r = await bhytKySo(site.cskcbCode, xml);
+          if (!r.ok || !r.xml) throw new Error(`${it.hoSo.maLk}: ${r.error || 'ký số thất bại'}`);
+          xml = r.xml;
+        }
+        downloadText(name, xml, 'application/xml');
+        n++;
+      }
+      await gdGhiNhan(site.cskcbCode, 'xuat-hssk', ok.map(refOf), { content: `${n} file${kySoHs ? ' đã ký số' : ''}` });
+      showNotification({ color: 'teal', message: `Đã xuất ${n} file hồ sơ${kySoHs ? ' (đã ký số)' : ''}${errLk.size ? ` · bỏ qua ${errLk.size} hồ sơ lỗi` : ''}` });
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
     } finally {
       setBusy(undefined);
     }
@@ -228,6 +297,7 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
     const errLk = new Set((issues || []).filter((i) => i.level === 'error').map((i) => i.maLk));
     let n = 0;
     try {
+      await gdGhiNhan(site.cskcbCode || '', 'danh-dau', items.filter((it) => !errLk.has(it.hoSo.maLk)).map(refOf), { fileName: lastFile, content: 'Tải lên cổng BHXH thủ công' });
       for (const it of items) {
         if (errLk.has(it.hoSo.maLk)) continue;
         const { claim } = await buildAndStoreXml130(medplum, it.bundle, site);
@@ -305,9 +375,9 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
             <button type="button" style={BTN} onClick={exportXml} disabled={!items.length}>
               Xuất XML
             </button>
-            <Tooltip label="Xuất file chi tiết hồ sơ cho VNeID (QĐ 4750) — làm ở bước sau">
-              <button type="button" style={{ ...BTN, color: '#888' }} disabled>
-                Xuất File HSSK
+            <Tooltip label="Xuất File Chi Tiết Từng Hồ Sơ theo QĐ4750 → QĐ3176 (mỗi hồ sơ 1 file; tick Ký số HS để ký)">
+              <button type="button" style={BTN} onClick={() => void exportHssk()} disabled={!items.length || !!busy}>
+                Xuất File HS
               </button>
             </Tooltip>
             <Tooltip
@@ -331,6 +401,9 @@ export function GiamDinhXuatXmlPage(): React.JSX.Element {
               Xuất XML &amp; Ký số
             </button>
           </div>
+          <label style={{ fontSize: 12 }} title={kySo?.signer.configured ? '' : kySo?.signer.error}>
+            <input type="checkbox" checked={kySoHs} disabled={!kySo?.signer.configured} onChange={(e) => setKySoHs(e.target.checked)} /> Ký số HS (Xuất File HS)
+          </label>
           {lastFile ? (
             <button type="button" style={{ ...BTN, background: '#e6f4ea' }} onClick={() => void markSent()} disabled={!!busy}>
               Đánh dấu đã gửi GĐ ({lastFile})

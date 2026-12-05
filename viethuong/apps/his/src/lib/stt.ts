@@ -108,3 +108,16 @@ export function compareSttTasks(a: Task, b: Task): number {
   if (na !== nb) return na - nb;
   return (a.authoredOn || '').localeCompare(b.authoredOn || '');
 }
+
+/** LCD 2 dãy số (frmHis_ManHinhSTT_LCD2DaySo): STT gọi vào đọc kết quả — đánh dấu businessStatus trên Task STT của lượt khám. */
+export const STT_DOC_KQ = 'doc-ket-qua';
+export async function callReadResult(medplum: MedplumClient, encounterId: string): Promise<Task | undefined> {
+  const t = await medplum.searchOne('Task', { code: `${STT_CODE_SYSTEM}|${STT_CODE}`, encounter: `Encounter/${encounterId}`, _sort: '-_lastUpdated' });
+  if (!t) return undefined;
+  return medplum.updateResource<Task>({
+    ...t,
+    status: 'in-progress',
+    businessStatus: { coding: [{ system: STT_CODE_SYSTEM, code: STT_DOC_KQ, display: 'Gọi đọc kết quả' }], text: 'Gọi đọc kết quả' },
+    lastModified: new Date().toISOString(),
+  });
+}

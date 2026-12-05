@@ -84,6 +84,8 @@ export function MoRongPage(): React.JSX.Element {
   const [immPatient, setImmPatient] = useState('');
   const [immVac, setImmVac] = useState('Vaccine cúm');
   const [immLot, setImmLot] = useState('');
+  const [immDose, setImmDose] = useState('1');
+  const [immNext, setImmNext] = useState('');
   const [immList, setImmList] = useState<Immunization[]>([]);
 
   const [adrPatient, setAdrPatient] = useState('');
@@ -266,6 +268,8 @@ export function MoRongPage(): React.JSX.Element {
         patient,
         vaccineName: immVac,
         lotNumber: immLot.trim() || undefined,
+        doseNumber: immDose.trim() || undefined,
+        nextDate: immNext || undefined,
         siteBody: 'Cánh tay trái',
         performer: 'ĐD tiêm',
       });
@@ -565,6 +569,8 @@ export function MoRongPage(): React.JSX.Element {
             />
             <TextInput label="Vaccine" value={immVac} onChange={(e) => setImmVac(e.currentTarget.value)} />
             <TextInput label="Số lô" value={immLot} onChange={(e) => setImmLot(e.currentTarget.value)} />
+            <TextInput label="Mũi thứ" value={immDose} onChange={(e) => setImmDose(e.currentTarget.value)} />
+            <TextInput label="Hẹn mũi tiếp theo" type="date" value={immNext} onChange={(e) => setImmNext(e.currentTarget.value)} />
             <Button loading={loading} onClick={() => void onImm()}>
               Ghi mũi tiêm (TC_TiemChung)
             </Button>

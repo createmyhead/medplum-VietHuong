@@ -1,0 +1,8 @@
+{
+  "frmBHYT_UploadHSGDBHYT": "Đã làm — HIS mới: /giam-dinh/upload-file (chọn gói GIAMDINHHS / XML1…XML15, Kiểm Tra File: đúng cơ sở + MA_LK của lượt khám HIS mới + QĐ130 + chưa gửi; Gửi HS GĐ qua cổng; Kết quả upload File + trạng thái/mở lại theo MA_LK — core bhyt_hs_gui/bhyt_gd_log)",
+  "frmBHYT_UploadHSGDBHYT_130_HSSK_VNeID": "Đã làm — HIS mới: /giam-dinh/xuat-xml → Xuất File HS (mỗi hồ sơ 1 file QĐ4750/3176, tùy chọn Ký số HS)",
+  "frmGDBH_UploadALL": "Đã làm — HIS mới: /giam-dinh/xuat-xml (bản QĐ 4210 cũ thay bằng QĐ 130: lọc tháng QT/Mã LK/trạng thái, Kiểm tra XML, Xuất XML, Gửi HS GĐ, Xuất Excel; hồ sơ đã gửi không gửi lại)",
+  "frmHis_ImportFileXML": "Đã làm — HIS mới: /giam-dinh/nhap-xml (Import XML gói GIAMDINHHS/XMLn/check-in, xem theo bảng, Lưu core bhyt_xml_import, đối chiếu với HIS mới)",
+  "frmBHYT_QD130_DanhSach_CheckIn": "Đã làm — HIS mới: /giam-dinh/check-in (Danh sách từ lượt khám BHYT HIS mới, Đã Gửi, Ký số HS, Xuất XML CHI_TIEU_TRANG_THAI_KCB, Sync Bảng Check-In qua cổng, Xuất Excel — core bhyt_checkin)",
+  "frmHis_ViewHistorySerialBHYT": "Đã làm — HIS mới: /tiep-don (rời ô Số thẻ BHYT → bệnh nhân TRÙNG MÃ THẺ BHYT, Chọn đúng mã BN)"
+}

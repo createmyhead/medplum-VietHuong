@@ -21,7 +21,7 @@ import type {
   QuestionnaireResponse,
   ServiceRequest,
 } from '@medplum/fhirtypes';
-import { useMedplum } from '@medplum/react';
+import { useMedplum, useMedplumProfile } from '@medplum/react';
 import {
   openPrintHtml,
   renderChiDinhHtml,
@@ -55,6 +55,7 @@ import { submitDonThuocQgForEncounter } from '../lib/lien-thong';
 import { clinicRoomsOnly, locationSelectLabel } from '../lib/locations';
 import { listMedicalPatterns, type MedicalPattern } from '../lib/medical-pattern';
 import { TOA_MAU_SEED } from '../lib/toa-mau';
+import { getToaMau, listToaMau, type ToaMauRow } from '../lib/danh-muc';
 import { loadVpLimits } from '../lib/vp-limits';
 import { createMedicationOrder, createServiceOrder } from '../lib/orders';
 import { encounterDoiTuong, hasWaitingPaymentTag } from '../lib/payment-gate';
@@ -84,12 +85,21 @@ import {
   getEncounterFinishBlockers,
   revokeServiceOrder,
 } from '../lib/workflow';
+import { ClsImagesModal } from '../components/ClsImageTools';
+import { addDiagnoses, CongNoBnModal, IcdPickerModal, PhieuDieuTriModal, ToaCuModal } from '../components/KhamTools';
+import { callReadResult } from '../lib/stt';
 
 export function ExamPage(): React.JSX.Element {
   const { encounterId } = useParams<{ encounterId: string }>();
   const medplum = useMedplum();
+  const profile = useMedplumProfile();
   const navigate = useNavigate();
   const { site } = useActiveSite();
+  /** Toa mẫu khai báo tại cơ sở (core /dm/toa-mau — frmDuoc_ToaMau); seed chỉ dùng khi cơ sở chưa khai báo. */
+  const [toaMauCoSo, setToaMauCoSo] = useState<ToaMauRow[]>([]);
+  useEffect(() => {
+    if (site?.cskcbCode) void listToaMau(site.cskcbCode).then(setToaMauCoSo).catch(() => setToaMauCoSo([]));
+  }, [site?.cskcbCode]);
   const { locations } = useSiteLocations(site);
   const clinicOptions = useMemo(() => clinicRoomsOnly(locations), [locations]);
 
@@ -104,6 +114,8 @@ export function ExamPage(): React.JSX.Element {
 
   const [orders, setOrders] = useState<ServiceRequest[]>([]);
   const [meds, setMeds] = useState<MedicationRequest[]>([]);
+  /** Hộp thoại WinSoft: ICD10/ICD10 KT, toa cũ, nợ DV-thuốc, ảnh CLS */
+  const [dlg, setDlg] = useState<'icd' | 'toa-cu' | 'cong-no' | 'anh-cls' | 'phieu-dt' | null>(null);
   const [orderCode, setOrderCode] = useState('XN-HUYET-HOC');
   const [orderName, setOrderName] = useState('Công thức máu');
   const [orderCat, setOrderCat] = useState<string | null>('xn');
@@ -571,6 +583,25 @@ export function ExamPage(): React.JSX.Element {
       >
         In toa
       </Button>
+      <Button variant="default" onClick={() => setDlg('anh-cls')}>
+        Xem hình ảnh CLS
+      </Button>
+      <Button variant="default" onClick={() => setDlg('cong-no')}>
+        Nợ DV - thuốc
+      </Button>
+      <Button variant="default" onClick={() => setDlg('phieu-dt')}>
+        Phiếu điều trị
+      </Button>
+      <Button
+        variant="default"
+        onClick={() =>
+          void callReadResult(medplum, encounterId as string)
+            .then((t) => showNotification({ color: t ? 'teal' : 'orange', message: t ? 'Đã gọi bệnh nhân vào đọc kết quả (LCD 2 dãy số)' : 'Lượt khám chưa có STT' }))
+            .catch((e: Error) => showNotification({ color: 'red', message: e.message }))
+        }
+      >
+        Gọi đọc KQ
+      </Button>
       <Button variant="default" onClick={() => navigate('/hang-doi')}>
         Hàng đợi
       </Button>
@@ -580,8 +611,53 @@ export function ExamPage(): React.JSX.Element {
     </Group>
   );
 
+  const dialogs = (
+    <>
+      <IcdPickerModal
+        opened={dlg === 'icd'}
+        cskcb={site?.cskcbCode || ''}
+        onClose={() => setDlg(null)}
+        onAccept={({ main, kt }) => {
+          setDlg(null);
+          if (!site) return;
+          const items = [...(main ? [{ code: main.code, name: main.name, role: 'chinh' as const }] : []), ...kt.map((k) => ({ code: k.code, name: k.name, role: 'kem-theo' as const }))];
+          addDiagnoses(medplum, site, encounter, items)
+            .then((created) => {
+              setConditions((prev) => [...prev, ...created]);
+              showNotification({ color: 'teal', message: `Đã ghi ${created.length} chẩn đoán` });
+            })
+            .catch((e: Error) => showNotification({ color: 'red', message: e.message }));
+        }}
+      />
+      <ToaCuModal
+        opened={dlg === 'toa-cu'}
+        patient={encounter.subject}
+        encounter={encounter}
+        site={site}
+        onClose={() => setDlg(null)}
+        onCopied={(created) => setMeds((prev) => [...prev, ...created])}
+      />
+      <CongNoBnModal
+        opened={dlg === 'cong-no'}
+        site={site}
+        patientRef={encounter.subject?.reference}
+        patientName={encounter.subject?.display}
+        onClose={() => setDlg(null)}
+      />
+      <ClsImagesModal opened={dlg === 'anh-cls'} encounterId={encounter.id} onClose={() => setDlg(null)} />
+      <PhieuDieuTriModal
+        opened={dlg === 'phieu-dt'}
+        site={site}
+        encounter={encounter}
+        nguoiNhap={profile?.resourceType === 'Practitioner' ? { reference: `Practitioner/${profile.id}`, display: profile.name?.[0]?.text || [profile.name?.[0]?.family, ...(profile.name?.[0]?.given || [])].filter(Boolean).join(' ') } : undefined}
+        onClose={() => setDlg(null)}
+      />
+    </>
+  );
+
   return (
     <Stack gap="md">
+      {dialogs}
       <div>
         <Title order={2}>Hồ sơ ngoại trú</Title>
         <Text c="dimmed" size="sm">
@@ -756,9 +832,14 @@ export function ExamPage(): React.JSX.Element {
                 onChange={(e) => setIcdDisplay(e.currentTarget.value)}
               />
             </Group>
-            <Button loading={saving} onClick={() => void save()} style={{ alignSelf: 'flex-start' }}>
-              Thêm chẩn đoán
-            </Button>
+            <Group gap="xs">
+              <Button loading={saving} onClick={() => void save()}>
+                Thêm chẩn đoán
+              </Button>
+              <Button variant="light" onClick={() => setDlg('icd')} disabled={encounter.status === 'finished'}>
+                Chọn ICD10 / ICD10 KT…
+              </Button>
+            </Group>
             <Table striped>
               <Table.Thead>
                 <Table.Tr>
@@ -1018,18 +1099,49 @@ export function ExamPage(): React.JSX.Element {
 
         <Tabs.Panel value="toa" pt="md">
           <Stack gap="md" maw={900}>
-            <Text size="sm" c="dimmed">
-              WinSoft KB_KeToaThuoc · DongY · MuaNgoai · His_LoiDan · DiUngThuoc
-            </Text>
+            <Group justify="space-between">
+              <Text size="sm" c="dimmed">
+                WinSoft KB_KeToaThuoc · DongY · MuaNgoai · His_LoiDan · DiUngThuoc
+              </Text>
+              <Group gap="xs">
+                <Button size="xs" variant="light" onClick={() => setDlg('toa-cu')} disabled={encounter.status === 'finished'}>
+                  Toa thuốc cũ (copy)
+                </Button>
+                <Button size="xs" variant="default" onClick={() => setDlg('anh-cls')}>
+                  Xem hình ảnh CLS
+                </Button>
+              </Group>
+            </Group>
             <Group align="flex-end" grow>
               <Select
                 label="Toa mẫu (Duoc_ToaMau / DMToaMau)"
                 clearable
-                data={TOA_MAU_SEED.map((t) => ({
-                  value: t.code,
-                  label: `${t.code} — ${t.name}`,
-                }))}
+                data={
+                  toaMauCoSo.length
+                    ? toaMauCoSo.map((t) => ({ value: `core:${t.id}`, label: `${t.code} — ${t.name}` }))
+                    : TOA_MAU_SEED.map((t) => ({ value: t.code, label: `${t.code} — ${t.name}` }))
+                }
                 onChange={(v) => {
+                  if (v?.startsWith('core:') && site?.cskcbCode) {
+                    void getToaMau(site.cskcbCode, v.slice(5))
+                      .then((t) => {
+                        const l = t.lines[0];
+                        if (!l) return;
+                        setToaLoai(t.kind);
+                        setMedCode(l.med_code);
+                        const lieu = [['Sáng', l.sang], ['Trưa', l.trua], ['Chiều', l.chieu], ['Tối', l.toi]]
+                          .filter(([, x]) => Number(x) > 0)
+                          .map(([k, x]) => `${k} ${Number(x)}`)
+                          .join(', ');
+                        setMedDose([lieu, l.usage].filter(Boolean).join(' · '));
+                        setMedQty(String(Number(l.qty)));
+                        if (t.lines.length > 1) {
+                          showNotification({ color: 'blue', message: `Toa mẫu ${t.code} có ${t.lines.length} thuốc — đã điền thuốc đầu, các thuốc còn lại: ${t.lines.slice(1).map((x) => x.med_name || x.med_code).join(', ')}` });
+                        }
+                      })
+                      .catch(() => undefined);
+                    return;
+                  }
                   const mau = TOA_MAU_SEED.find((t) => t.code === v);
                   if (!mau?.lines[0]) return;
                   setToaLoai(mau.toaLoai);

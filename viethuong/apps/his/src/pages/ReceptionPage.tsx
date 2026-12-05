@@ -3,6 +3,7 @@ import {
   Badge,
   Button,
   Group,
+  Modal,
   Paper,
   ScrollArea,
   Select,
@@ -61,6 +62,10 @@ import { checkBhytCard } from '../lib/bhyt-card-check';
 import { DMDC_DOITUONG_FALLBACK, DMDC_DOITUONG_KCB_SYSTEM, isTraiTuyen, loadDmdc, type DmdcEntry } from '../lib/bhyt-dmdc';
 import { receiveKskPatient } from '../lib/reception-ksk';
 import { readWorkStation } from '../lib/work-station';
+import { patientsBySerial, SerialBhytModal } from './BhytGdPages';
+import { CCCD_SYSTEM as CCCD_SYS } from '../lib/site';
+import { qrLogSave, type QrLogInput } from '../lib/he-thong';
+import { BacSiLichModal, HenOnlineModal, QuetMaModal } from '../components/ReceptionTools';
 
 const emptyPatient = (): PatientIntakeValues => ({
   selectedId: undefined,
@@ -89,6 +94,10 @@ export function ReceptionPage(): React.JSX.Element {
   const [saving, setSaving] = useState(false);
   const [lastMsg, setLastMsg] = useState<string>();
   const [qrRaw, setQrRaw] = useState('');
+  /** KB_ShowHistoryReceive — BN đã tiếp đón trong ngày: chọn lượt cũ hoặc tiếp đón thêm */
+  const [dupToday, setDupToday] = useState<Encounter[]>([]);
+  const dupOk = useRef(false);
+  const [tool, setTool] = useState<'' | 'quet' | 'hen' | 'bs-lich'>('');
 
   const [practitionerId, setPractitionerId] = useState<string | null>(null);
   const [doctors, setDoctors] = useState<{ value: string; label: string }[]>([]);
@@ -99,6 +108,8 @@ export function ReceptionPage(): React.JSX.Element {
   const [maDkbd, setMaDkbd] = useState('');
   const [theTu, setTheTu] = useState('');
   const [theDen, setTheDen] = useState('');
+  /** His_ViewHistorySerialBHYT — bệnh nhân đã có số thẻ này */
+  const [serialRows, setSerialRows] = useState<Awaited<ReturnType<typeof patientsBySerial>>>([]);
   const [uuTien, setUuTien] = useState<string | null>('0');
   const [lyDoVaoVien, setLyDoVaoVien] = useState<string | null>('kham');
   /** MA_DOITUONG_KCB — DMDC đối tượng đến KBCB (WinSoft DMDC_DOITUONG_KCB) */
@@ -273,8 +284,17 @@ export function ReceptionPage(): React.JSX.Element {
     };
   }, [medplum, patient.selectedId, site?.organizationId]);
 
-  const applyQr = (): void => {
-    const raw = qrRaw.trim();
+  /** frmHis_KiemTra_QRCCCD — ghi nhật ký quét (p_BHYT_Log_CheckOnline_IU), báo quét lặp trong ngày */
+  const logQr = (x: QrLogInput): void => {
+    if (!site?.cskcbCode) return;
+    qrLogSave(site.cskcbCode, x)
+      .then((r) => {
+        if (r.lan_trong_ngay > 1) showNotification({ color: 'orange', message: `${x.loai === 'cccd' ? 'CCCD' : 'Thẻ BHYT'} ${x.soGiayTo} đã quét ${r.lan_trong_ngay} lần trong ngày` });
+      })
+      .catch((e: Error) => showNotification({ color: 'red', title: 'Nhật ký QR', message: e.message }));
+  };
+  const applyQr = (input?: string): void => {
+    const raw = (input ?? qrRaw).trim();
     if (!raw) return;
     const cccd = parseCccdQr(raw);
     if (cccd) {
@@ -287,6 +307,15 @@ export function ReceptionPage(): React.JSX.Element {
         gender: cccd.gender,
         address: cccd.address || p.address,
       }));
+      logQr({
+        loai: 'cccd',
+        soGiayTo: cccd.cccd,
+        hoTen: cccd.fullName,
+        ngaySinh: cccd.birthDate ? cccd.birthDate.split('-').reverse().join('') : undefined,
+        gioiTinh: cccd.gender === 'male' ? 'Nam' : cccd.gender === 'female' ? 'Nữ' : undefined,
+        diaChi: cccd.address,
+        ngayCap: cccd.issueDate ? cccd.issueDate.split('-').reverse().join('') : undefined,
+      });
       showNotification({ color: 'teal', message: 'Đã điền từ QR CCCD (His_KiemTra_QRCCCD)' });
       setQrRaw('');
       return;
@@ -306,6 +335,15 @@ export function ReceptionPage(): React.JSX.Element {
           gender: bhyt.gender || p.gender,
         }));
       }
+      const hetHan = !!bhyt.validTo && bhyt.validTo < new Date().toISOString().slice(0, 10);
+      logQr({
+        loai: 'bhyt',
+        soGiayTo: bhyt.maThe,
+        hoTen: bhyt.fullName,
+        ngaySinh: bhyt.birthDate ? bhyt.birthDate.split('-').reverse().join('') : undefined,
+        ketQua: hetHan ? 'canh-bao' : 'hop-le',
+        ghiChu: [bhyt.maDkbd && `ĐKBĐ ${bhyt.maDkbd}`, hetHan && `Thẻ hết hạn ${bhyt.validTo}`].filter(Boolean).join(' · ') || undefined,
+      });
       showNotification({ color: 'teal', message: 'Đã điền từ QR thẻ BHYT (His_QuetBHYT_CCCD)' });
       setQrRaw('');
       return;
@@ -347,6 +385,16 @@ export function ReceptionPage(): React.JSX.Element {
         return;
       }
     }
+    // KB_ShowHistoryReceive: BN đã có lượt khám hôm nay chưa kết thúc → hỏi trước khi tạo lượt mới
+    const d0 = new Date().toDateString();
+    const todays = history.filter(
+      (e) => e.period?.start && new Date(e.period.start).toDateString() === d0 && !['cancelled', 'entered-in-error', 'finished'].includes(e.status)
+    );
+    if (todays.length && !dupOk.current) {
+      setDupToday(todays);
+      return;
+    }
+    dupOk.current = false;
     setSaving(true);
     try {
       const doctorLabel = doctors.find((d) => d.value === practitionerId)?.label;
@@ -446,6 +494,7 @@ export function ReceptionPage(): React.JSX.Element {
     clinicOptions,
     reloadTodayStats,
     reloadLegacyPanel,
+    history,
   ]);
 
   // Phím tắt WinSoft: F5 lưu · F2 focus QR/tìm
@@ -547,15 +596,12 @@ export function ReceptionPage(): React.JSX.Element {
   );
 
   const doctorSelect = (
-    <Select
-      label="Bác sĩ"
-      size="xs"
-      data={doctors}
-      value={practitionerId}
-      onChange={setPractitionerId}
-      searchable
-      clearable
-    />
+    <Group gap={4} align="flex-end" wrap="nowrap">
+      <Select label="Bác sĩ" size="xs" style={{ flex: 1 }} data={doctors} value={practitionerId} onChange={setPractitionerId} searchable clearable />
+      <Button size="xs" variant="default" px={6} title="Chọn bác sĩ theo lịch làm việc" onClick={() => setTool('bs-lich')}>
+        Lịch
+      </Button>
+    </Group>
   );
 
   const resetForm = (): void => {
@@ -639,9 +685,17 @@ export function ReceptionPage(): React.JSX.Element {
                 }
               }}
             />
-            <Button size="compact-xs" variant="light" onClick={applyQr}>
-              Áp dụng QR
-            </Button>
+            <Group gap={4}>
+              <Button size="compact-xs" variant="light" onClick={() => applyQr()}>
+                Áp dụng QR
+              </Button>
+              <Button size="compact-xs" variant="default" onClick={() => setTool('quet')}>
+                Quét BHYT/CCCD
+              </Button>
+              <Button size="compact-xs" variant="default" onClick={() => setTool('hen')}>
+                DS hẹn online
+              </Button>
+            </Group>
             <PatientIntakeFields value={patient} onChange={setPatient} />
             {history.length > 0 && (
               <Stack gap={4}>
@@ -709,6 +763,13 @@ export function ReceptionPage(): React.JSX.Element {
                       required
                       value={maThe}
                       onChange={(e) => setMaThe(e.currentTarget.value)}
+                      onBlur={() => {
+                        patientsBySerial(medplum, site.organizationId || undefined, maThe)
+                          .then((rows) => {
+                            if (rows.length > 1 || (rows.length === 1 && rows[0].id !== patient.selectedId)) setSerialRows(rows);
+                          })
+                          .catch(() => undefined);
+                      }}
                     />
                     <TextInput
                       size="xs"
@@ -984,6 +1045,84 @@ export function ReceptionPage(): React.JSX.Element {
           </ScrollArea>
         </Paper>
       </div>
+      <SerialBhytModal
+        rows={serialRows}
+        onClose={() => setSerialRows([])}
+        onSelect={(p) => {
+          setPatient({
+            selectedId: p.id,
+            fullName: p.name?.[0]?.text || [p.name?.[0]?.family, ...(p.name?.[0]?.given || [])].filter(Boolean).join(' '),
+            birthDate: p.birthDate || '',
+            gender: p.gender || 'unknown',
+            phone: p.telecom?.find((t) => t.system === 'phone')?.value || '',
+            cccd: p.identifier?.find((id) => id.system === CCCD_SYS)?.value || '',
+            address: p.address?.[0]?.text || p.address?.[0]?.line?.join(', ') || '',
+          });
+          setSerialRows([]);
+        }}
+      />
+      <QuetMaModal opened={tool === 'quet'} onClose={() => setTool('')} onScan={(raw) => applyQr(raw)} />
+      <HenOnlineModal
+        opened={tool === 'hen'}
+        onClose={() => setTool('')}
+        onSelect={(p, appt) => {
+          if (p)
+            setPatient({
+              selectedId: p.id,
+              fullName: p.name?.[0]?.text || [p.name?.[0]?.family, ...(p.name?.[0]?.given || [])].filter(Boolean).join(' '),
+              birthDate: p.birthDate || '',
+              gender: p.gender || 'unknown',
+              phone: p.telecom?.find((t) => t.system === 'phone')?.value || '',
+              cccd: p.identifier?.find((id) => id.system === CCCD_SYS)?.value || '',
+              address: p.address?.[0]?.text || p.address?.[0]?.line?.join(', ') || '',
+            });
+          const bs = appt.participant.find((x) => x.actor?.reference?.startsWith('Practitioner/'))?.actor?.reference?.split('/')[1];
+          if (bs && doctors.some((d) => d.value === bs)) setPractitionerId(bs);
+          setLyDoVaoVien('tai-kham');
+          showNotification({ color: 'teal', message: 'Đã nhận lịch hẹn — kiểm tra thông tin rồi Lưu (F5)' });
+        }}
+      />
+      <BacSiLichModal opened={tool === 'bs-lich'} onClose={() => setTool('')} locationId={locationId} onSelect={(id) => setPractitionerId(id)} />
+      <Modal opened={dupToday.length > 0} onClose={() => setDupToday([])} title="Bệnh nhân đã tiếp đón trong ngày" size={620}>
+        <Text size="xs" mb={6}>
+          {patient.fullName} đã có {dupToday.length} lượt khám hôm nay chưa kết thúc. Chọn lượt để mở, hoặc tiếp đón thêm lượt mới.
+        </Text>
+        <Table withTableBorder fz="xs" highlightOnHover>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Giờ</Table.Th>
+              <Table.Th>Phòng</Table.Th>
+              <Table.Th>Bác sĩ</Table.Th>
+              <Table.Th>Trạng thái</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {dupToday.map((e) => (
+              <Table.Tr key={e.id} style={{ cursor: 'pointer' }} onClick={() => e.id && navigate(`/kham/${e.id}`)}>
+                <Table.Td>{e.period?.start ? new Date(e.period.start).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : ''}</Table.Td>
+                <Table.Td>{e.location?.[0]?.location?.display || ''}</Table.Td>
+                <Table.Td>{e.participant?.[0]?.individual?.display || ''}</Table.Td>
+                <Table.Td>{e.status}</Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+        <Group justify="flex-end" mt={10}>
+          <Button
+            size="xs"
+            onClick={() => {
+              dupOk.current = true;
+              setDupToday([]);
+              void saveKcb();
+            }}
+          >
+            Tiếp đón thêm lượt mới
+          </Button>
+          <Button size="xs" variant="default" onClick={() => setDupToday([])}>
+            Hủy
+          </Button>
+        </Group>
+      </Modal>
     </Stack>
   );
 }

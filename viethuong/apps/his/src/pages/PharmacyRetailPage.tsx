@@ -1,7 +1,9 @@
 import {
   Alert,
   Button,
+  Checkbox,
   Group,
+  Modal,
   NumberInput,
   Select,
   Stack,
@@ -15,6 +17,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
 import { readWorkStation } from '../lib/work-station';
+import { listKho, type DmKho } from '../lib/danh-muc';
 import {
   coreHealth,
   issueStockFefo,
@@ -31,6 +34,19 @@ export function PharmacyRetailPage(): React.JSX.Element {
   const { site } = useActiveSite();
   /** Kho nhà thuốc đã chọn (frmChonKho nhóm 4) — mặc định 'le'. */
   const retailKho = (site?.cskcbCode && readWorkStation(site.cskcbCode, 'duoc-nha-thuoc')?.locationId) || 'le';
+  /** frmChonKho_Multi — bán từ nhiều kho (lưu theo cơ sở trên máy này) */
+  const khoKey = `vh.retail.khos.${site?.cskcbCode || ''}`;
+  const [khos, setKhos] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(khoKey) || '[]') as string[];
+      return v.length ? v : [retailKho];
+    } catch {
+      return [retailKho];
+    }
+  });
+  const [khoDm, setKhoDm] = useState<DmKho[]>([]);
+  const [khoOpen, setKhoOpen] = useState(false);
+  const [khoSel, setKhoSel] = useState<string[]>([]);
   const [rows, setRows] = useState<StockRow[]>([]);
   const [coreOk, setCoreOk] = useState(false);
   const [medCode, setMedCode] = useState<string | null>(null);
@@ -45,11 +61,16 @@ export function PharmacyRetailPage(): React.JSX.Element {
     if (!site?.cskcbCode) return;
     setCoreOk(await coreHealth());
     try {
-      setRows(await listStock(site.cskcbCode, retailKho));
+      const lists = await Promise.all(khos.map((k) => listStock(site.cskcbCode as string, k).catch(() => [] as StockRow[])));
+      setRows(lists.flatMap((l, j) => l.map((r) => ({ ...r, warehouse_code: r.warehouse_code || khos[j] }))));
     } catch {
       setRows([]);
     }
+  }, [site?.cskcbCode, khos]);
+  useEffect(() => {
+    if (site?.cskcbCode) listKho(site.cskcbCode).then(setKhoDm).catch(() => setKhoDm([]));
   }, [site?.cskcbCode]);
+  const khoName = (c: string): string => khoDm.find((k) => k.code === c)?.name || c;
 
   useEffect(() => {
     void reload();
@@ -58,12 +79,12 @@ export function PharmacyRetailPage(): React.JSX.Element {
   const options = Array.from(
     new Map(
       rows.map((r) => [
-        r.medication_code,
+        `${r.warehouse_code}|${r.medication_code}`,
         {
-          value: r.medication_code,
+          value: `${r.warehouse_code}|${r.medication_code}`,
           label: `${r.medication_name || r.medication_code} (tồn ${rows
-            .filter((x) => x.medication_code === r.medication_code)
-            .reduce((s, x) => s + Number(x.qty_on_hand), 0)})`,
+            .filter((x) => x.medication_code === r.medication_code && x.warehouse_code === r.warehouse_code)
+            .reduce((s, x) => s + Number(x.qty_on_hand), 0)})${khos.length > 1 ? ` · ${khoName(r.warehouse_code)}` : ''}`,
           sell: Number(r.sell_price),
         },
       ])
@@ -79,12 +100,13 @@ export function PharmacyRetailPage(): React.JSX.Element {
       showNotification({ color: 'red', message: 'SL > 0' });
       return;
     }
+    const [saleKho, saleMed] = medCode.includes('|') ? medCode.split('|') : [retailKho, medCode];
     setBusy(true);
     try {
       const issue = await issueStockFefo({
         cskcbCode: site.cskcbCode,
-        warehouseCode: retailKho,
-        medicationCode: medCode,
+        warehouseCode: saleKho,
+        medicationCode: saleMed,
         qty: q,
         refFhir: 'RetailSale',
       });
@@ -105,7 +127,7 @@ export function PharmacyRetailPage(): React.JSX.Element {
           ngay: new Date().toISOString(),
           lines: [
             {
-              medicationCode: medCode,
+              medicationCode: saleMed,
               qty: q,
               donGia: sellPrice,
             },
@@ -169,12 +191,62 @@ export function PharmacyRetailPage(): React.JSX.Element {
             WinSoft Duoc_XuatBanLe · HoanTraThuoc · FEFO + PT · CSKCB {site.cskcbCode}
           </Text>
         </div>
-        <Button variant="default" onClick={() => navigate('/duoc/kho')}>
-          Kho
-        </Button>
+        <Group gap={6}>
+          <Button
+            variant="default"
+            onClick={() => {
+              setKhoSel(khos);
+              setKhoOpen(true);
+            }}
+          >
+            Chọn kho ({khos.map(khoName).join(', ')})
+          </Button>
+          <Button variant="default" onClick={() => navigate('/duoc/kho')}>
+            Kho
+          </Button>
+        </Group>
       </Group>
 
       {!coreOk && <Alert color="orange">viethuong-core offline</Alert>}
+      <Modal opened={khoOpen} onClose={() => setKhoOpen(false)} title="Chọn Kho" size={420}>
+        <Checkbox
+          mb={6}
+          label="Chọn tất cả"
+          checked={khoDm.filter((k) => !k.locked).length > 0 && khoDm.filter((k) => !k.locked).every((k) => khoSel.includes(k.code))}
+          onChange={(e) => setKhoSel(e.currentTarget.checked ? khoDm.filter((k) => !k.locked).map((k) => k.code) : [])}
+        />
+        <Stack gap={4} mah={320} style={{ overflow: 'auto' }}>
+          {(khoDm.length ? khoDm.filter((k) => !k.locked) : [{ code: retailKho, name: retailKho } as DmKho]).map((k) => (
+            <Checkbox
+              key={k.code}
+              size="xs"
+              label={`${k.name} (${k.code})${k.is_dong_y ? ' · Đông y' : ''}`}
+              checked={khoSel.includes(k.code)}
+              onChange={(e) => setKhoSel((v) => (e.currentTarget.checked ? [...v, k.code] : v.filter((x) => x !== k.code)))}
+            />
+          ))}
+        </Stack>
+        <Group justify="flex-end" mt={10}>
+          <Button
+            size="xs"
+            onClick={() => {
+              if (!khoSel.length) {
+                showNotification({ color: 'red', message: 'Chọn ít nhất 1 kho' });
+                return;
+              }
+              setKhos(khoSel);
+              localStorage.setItem(khoKey, JSON.stringify(khoSel));
+              setMedCode(null);
+              setKhoOpen(false);
+            }}
+          >
+            Đồng ý
+          </Button>
+          <Button size="xs" variant="default" onClick={() => setKhoOpen(false)}>
+            Thoát
+          </Button>
+        </Group>
+      </Modal>
 
       <Select
         label="Thuốc"

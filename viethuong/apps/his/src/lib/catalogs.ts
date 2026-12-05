@@ -35,6 +35,13 @@ export type CatalogKind =
   | 'yhct-the-benh'
   | 'lab-loai-xn'
   | 'lab-don-vi-do'
+  | 'loi-dan'
+  | 'ly-do-kham'
+  | 'vi-tri-nv'
+  | 'tntt'
+  | 'bhxh-don-vi'
+  | 'ong-mau'
+  | 'vung-rang'
   | 'icd10';
 
 export const CATALOG_KIND_OPTIONS: { value: CatalogKind; label: string; winsoft: string }[] = [
@@ -65,10 +72,28 @@ export const CATALOG_KIND_OPTIONS: { value: CatalogKind; label: string; winsoft:
   { value: 'yhct-the-benh', label: 'YHCT thể bệnh', winsoft: 'YHCT_DMTheBenh' },
   { value: 'lab-loai-xn', label: 'Loại XN', winsoft: 'XN_DM_DMLoaiXN' },
   { value: 'lab-don-vi-do', label: 'Đơn vị đo XN', winsoft: 'Lab_DMDonViDo' },
+  { value: 'loi-dan', label: 'Lời dặn', winsoft: 'His_LoiDan' },
+  { value: 'ly-do-kham', label: 'Lý do khám', winsoft: 'His_LyDoKham' },
+  { value: 'vi-tri-nv', label: 'Vị trí / cấp bậc nhân viên', winsoft: 'His_ViTriNhanVien' },
+  { value: 'tntt', label: 'Tai nạn thương tích', winsoft: 'His_DMTNTT' },
+  { value: 'bhxh-don-vi', label: 'Đơn vị cấp giấy nghỉ hưởng BHXH', winsoft: 'His_DMDonVi_CapGiayNghiHuongBHXH' },
+  { value: 'ong-mau', label: 'Ống chứa mẫu XN', winsoft: 'Lab_DMOngChuaMau' },
+  { value: 'vung-rang', label: 'Mô tả vùng răng (mã = màu)', winsoft: 'VungRang' },
   { value: 'icd10', label: 'ICD-10 (seed)', winsoft: 'ICD10' },
 ];
 
 const BUILTIN: Record<Exclude<CatalogKind, 'icd10'>, { code: string; display: string }[]> = {
+  'loi-dan': [
+    { code: 'LD01', display: 'Uống thuốc đúng giờ, đủ liều theo đơn' },
+    { code: 'LD02', display: 'Tái khám ngay khi có dấu hiệu bất thường' },
+    { code: 'LD03', display: 'Ăn uống đủ chất, uống nhiều nước, nghỉ ngơi hợp lý' },
+  ],
+  'ly-do-kham': [],
+  'vi-tri-nv': [],
+  tntt: [],
+  'bhxh-don-vi': [],
+  'ong-mau': [],
+  'vung-rang': [],
   'cach-dung': [],
   'don-vi-thau': [],
   'dan-toc': [
@@ -289,8 +314,25 @@ export async function upsertCatalogRow(
   return medplum.createResource(body);
 }
 
-/** Danh mục HIS ↔ danh mục Dược WinSoft (đọc qua legacy-gateway /legacy/duoc/dm). */
+/** Danh mục HIS ↔ bảng WinSoft (đọc qua legacy-gateway /legacy/duoc/dm — chỉ SELECT). */
 export const WINSOFT_DUOC_DM: Partial<Record<CatalogKind, string>> = {
+  'dan-toc': 'dan-toc',
+  'quoc-tich': 'quoc-tich',
+  'nghe-nghiep': 'nghe-nghiep',
+  'ly-do-vao-vien': 'ly-do-vao-vien',
+  'trieu-chung': 'trieu-chung',
+  'loi-dan': 'loi-dan',
+  'viet-tat': 'viet-tat',
+  cchn: 'cchn',
+  'tinh-thanh': 'tinh-thanh',
+  'quan-huyen': 'quan-huyen',
+  'phuong-xa': 'phuong-xa',
+  'lab-don-vi-do': 'lab-don-vi-do',
+  'vi-tri-nv': 'vi-tri-nv',
+  tntt: 'tntt',
+  'bhxh-don-vi': 'bhxh-don-vi',
+  'ong-mau': 'ong-mau',
+  'ly-do-kham': 'ly-do-kham',
   'nha-cung-cap': 'ncc',
   'hang-sx': 'hsx',
   'nuoc-sx': 'nsx',
@@ -352,4 +394,9 @@ export async function importCatalogRows(
     await medplum.executeBatch({ resourceType: 'Bundle', type: 'batch', entry: entry.slice(i, i + 200) });
   }
   return { created, updated, same };
+}
+
+/** Xóa dòng danh mục của cơ sở (dòng seed không xóa được). */
+export async function deleteCatalogRow(medplum: MedplumClient, basicId: string): Promise<void> {
+  await medplum.deleteResource('Basic', basicId);
 }

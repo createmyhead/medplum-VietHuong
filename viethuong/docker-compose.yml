@@ -143,6 +143,9 @@ services:
       DATABASE_URL: postgres://viethuong:viethuong@viethuong-core-db:5432/viethuong_core
       MEDPLUM_BASE_URL: http://medplum-server:8103
       CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010,http://localhost:3011,http://localhost:3012
+      # Gửi mail (frmEntryEmail): smtp://user:pass@host:587 hoặc smtps://…:465 — để trống thì thư nằm hàng đợi
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     ports:
       - '4100:4100'
 

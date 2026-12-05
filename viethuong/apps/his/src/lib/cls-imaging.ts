@@ -57,9 +57,11 @@ export async function saveImagingReport(
     media: Media[];
     existing?: DiagnosticReport;
     status: 'preliminary' | 'final';
+    /** Ảnh được chọn in kết quả (UscThumbnailImage chkImg) — lưu ở media[].comment = 'in' */
+    printIds?: Set<string>;
   }
 ): Promise<DiagnosticReport> {
-  const { site, serviceRequest, conclusion, media, existing, status } = opts;
+  const { site, serviceRequest, conclusion, media, existing, status, printIds } = opts;
   if (!serviceRequest.subject) throw new Error('Thiếu Patient');
 
   const body: DiagnosticReport = {
@@ -77,7 +79,7 @@ export async function saveImagingReport(
     media: media
       .filter((m) => m.id)
       .map((m) => ({
-        comment: m.type?.text,
+        comment: printIds ? (printIds.has(m.id as string) ? 'in' : undefined) : m.type?.text,
         link: createReference(m),
       })),
     meta: siteMeta(site),

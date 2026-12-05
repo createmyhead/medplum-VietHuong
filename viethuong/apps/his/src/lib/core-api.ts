@@ -115,7 +115,16 @@ export async function postCashReceipt(input: {
   patientDisplay?: string;
   symbol?: string;
   bookType?: 'thu' | 'tam_ung' | 'hoan';
-}): Promise<{ receiptNo: string; docNumber: string; amount: number; bookType?: string }> {
+  /** Dòng thu (ChargeItem) — để hủy phiếu trả lại đúng dòng */
+  lines?: { chargeId?: string; name: string; qty?: number; amount: number; bhyt?: number; patient?: number }[];
+  /** Phần trừ vào tạm ứng (server kiểm tra số dư) */
+  advanceUsed?: number;
+  discountAmount?: number;
+  /** Hoàn trả: 'tam_ung' (hoàn ứng) hay 'dich_vu' (hoàn tiền DV đã thu) */
+  refundKind?: 'tam_ung' | 'dich_vu';
+  patientRef?: string;
+  note?: string;
+}): Promise<{ id: string; receiptNo: string; docNumber: string; amount: number; advanceUsed?: number; bookType?: string }> {
   return req('POST', '/cash/receipt', input);
 }
 
@@ -128,6 +137,11 @@ export async function listCashToday(cskcbCode: string): Promise<
     posted_at: string;
     book_type?: string;
     direction?: string;
+    id?: string;
+    status?: string;
+    advance_used?: string | number;
+    encounter_id?: string | null;
+    cancel_reason?: string | null;
   }[]
 > {
   return req('GET', `/cash/today?cskcbCode=${encodeURIComponent(cskcbCode)}`);
@@ -136,7 +150,7 @@ export async function listCashToday(cskcbCode: string): Promise<
 export async function advanceBalance(
   cskcbCode: string,
   encounterId: string
-): Promise<{ advances: number; refunds: number; paid: number; balance: number }> {
+): Promise<{ advances: number; refunds: number; paid: number; balance: number; used?: number }> {
   return req(
     'GET',
     `/cash/advance-balance?cskcbCode=${encodeURIComponent(cskcbCode)}&encounterId=${encodeURIComponent(encounterId)}`

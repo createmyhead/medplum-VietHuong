@@ -34,6 +34,9 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Nhận bệnh', path: '/tiep-don', winsoft: 'His_TiepDon' },
       { label: 'Thống kê ca tiếp nhận', path: '/bao-cao/luot-kham', winsoft: 'His_ThongKeTiepNhan' },
+      { label: 'Nhật ký quét QR CCCD / BHYT', path: '/tiep-don/nhat-ky-qr', winsoft: 'His_KiemTra_QRCCCD' },
+      { label: 'Màn hình STT LCD 2 dãy số', path: '/lcd/2-day-so', winsoft: 'His_ManHinhSTT_LCD2DaySo' },
+      { label: 'Thiết lập LCD 2 dãy số', path: '/lcd/2-day-so?setup=1', winsoft: 'His_ManHinhSTT_LCD2DaySo' },
     ],
   },
   {
@@ -46,6 +49,11 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Hàng đợi khám', path: '/hang-doi', winsoft: 'KB_HangDoi' },
       { label: 'Hồ sơ khám', path: '/kham', winsoft: 'KB_KhamBenh' },
+      { label: 'Nhập Tiền Sử Bệnh - DHST KSK', path: '/ksk/ket-qua', winsoft: 'KSK_DanhSachKSK_TienSuBenh' },
+      { label: 'DM Triệu chứng', path: '/danh-muc?kind=trieu-chung', winsoft: 'His_TrieuChung' },
+      { label: 'DM Lời dặn', path: '/danh-muc?kind=loi-dan', winsoft: 'His_LoiDan' },
+      { label: 'Toa mẫu', path: '/duoc/danh-muc/toa-mau', winsoft: 'Duoc_ToaMau' },
+      { label: 'DHST mặc định', path: '/thiet-lap/dhst', winsoft: 'Config_DauHieuSinhTon' },
     ],
   },
   {
@@ -55,6 +63,11 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     moduleKey: 'thu-ngan',
     children: [
       { label: 'Thu tiền', path: '/thu-ngan', winsoft: 'VP_ThuTien' },
+      { label: 'Danh sách phiếu thu (hủy / xuất HĐ)', path: '/vien-phi/phieu-thu', winsoft: 'VP_DSPhieuThu' },
+      { label: 'Hóa đơn', path: '/vien-phi/hoa-don', winsoft: 'NoInvoice' },
+      { label: 'Sổ thu tổng hợp', path: '/vien-phi/so-thu', winsoft: 'VP_BaoCaoThuTien' },
+      { label: 'Quyển sổ', path: '/vien-phi/quyen-so', winsoft: 'VP_QuyenSo' },
+      { label: 'Khai báo ghi chú DVKT', path: '/vien-phi/ghi-chu-dvkt', winsoft: 'VP_KhaiBaoGhiChuDVKT' },
       { label: 'Báo cáo thu', path: '/bao-cao', winsoft: 'VP_BaoCao' },
       { label: 'Báo cáo viện phí (WinSoft)', path: '/vien-phi/bao-cao-winsoft', winsoft: 'VP_BaoCao' },
     ],
@@ -69,6 +82,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'T.Thuật - P.Thuật', path: '/pt-tt', winsoft: 'PT_ThuThuat' },
       { label: 'Danh mục', path: '/pt-tt/danh-muc', winsoft: 'PT_DanhMuc' },
+      { label: 'Sổ PTTT / cam đoan', path: '/bao-cao/kb/so-pttt', winsoft: 'PTTT_BCSoPTTT' },
     ],
   },
   {
@@ -101,6 +115,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Xuất VTTH xét nghiệm', path: '/xn/vtth', winsoft: 'XN_XuatVTTH' },
       { label: 'Danh mục', path: '/xn/danh-muc', winsoft: 'XN_DanhMuc' },
       { label: 'Báo cáo XN', path: '/xn/bao-cao', winsoft: 'XN_BaoCao' },
+      { label: 'Thống kê gửi mẫu XN', path: '/bao-cao/kb/gui-mau-xn', winsoft: 'Rpt_DSGuiMauXN' },
       { label: 'Connect máy', path: '/cls/connect', winsoft: 'Lab_MapMachine' },
     ],
   },
@@ -114,6 +129,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Tiêm chủng', path: '/tiem-chung', winsoft: 'TC_TiemChung' },
       { label: 'Danh mục', path: '/tiem-chung/danh-muc', winsoft: 'TC_DanhMuc' },
+      { label: 'DS hẹn tiêm chủng', path: '/bao-cao/kb/hen-tiem-chung', winsoft: 'KB_TKeDanhSachHenTiemChung' },
     ],
   },
   {
@@ -126,6 +142,24 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'YHCT - VLTL', path: '/yhct-vltl', winsoft: 'YHCT_VLTL' },
       { label: 'Danh mục', path: '/yhct-vltl/danh-muc', winsoft: 'YHCT_DanhMuc' },
+    ],
+  },
+  {
+    id: 'ksk',
+    label: 'Khám sức khỏe',
+    path: '/ksk/hop-dong',
+    moduleKey: 'ksk',
+    children: [
+      { label: 'Khai báo hợp đồng - Gói Khám', path: '/ksk/hop-dong', winsoft: 'KSK_HopDong' },
+      { label: 'Nhập kết quả / duyệt HS KSK', path: '/ksk/ket-qua', winsoft: 'KSK_DuyetChiTietGoiDVNhanVien' },
+      { label: 'Danh sách gói khám KSK', path: '/ksk/goi', winsoft: 'KSK_DMGoiKSK' },
+      { label: 'Chức vụ / phòng ban Cty KSK', path: '/ksk/danh-muc', winsoft: 'KSK_ChucVu' },
+      { label: 'KSK - Bảng kê chi phí phát sinh chi tiết CLS', path: '/ksk/bao-cao/bang-ke', winsoft: 'KSK_BC_BangKe_ChiPhiPhatSinhHangNgay' },
+      { label: 'KSK - DS nhân viên chỉ định thêm CLS', path: '/ksk/bao-cao/chi-dinh-them', winsoft: 'KSK_BC_DSNVChiDinhCLSThem' },
+      { label: 'KSK - DS Nhân viên KSK tổng quát', path: '/ksk/bao-cao/tong-quat', winsoft: 'KSK_BC_DanhSachKSKTQ' },
+      { label: 'KSK - DS Nhân viên chưa duyệt HS khám bệnh', path: '/ksk/bao-cao/chua-duyet', winsoft: 'KSK_BC_DSNhanVienChuaDuyetHSKham' },
+      { label: 'KSK - Theo dõi công nợ KH', path: '/ksk/bao-cao/cong-no', winsoft: 'KSK_BC_TheoDoiCongNoKH' },
+      { label: 'Liên thông KSK (BYT / VNeID)', path: '/lien-thong/ksk', winsoft: 'KSK_LienThong' },
     ],
   },
   {
@@ -150,6 +184,17 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Thẻ kho', path: '/duoc/the-kho', winsoft: 'Duoc_TheKho' },
       { label: 'Bán lẻ', path: '/duoc/ban-le', winsoft: 'Duoc_BanLe' },
       { label: 'Báo cáo & tồn kho (WinSoft)', path: '/duoc/bao-cao-winsoft', winsoft: 'Duoc_BaoCao' },
+      { label: 'Danh mục Thuốc - VTYT', path: '/duoc/danh-muc/thuoc', winsoft: 'Duoc_DMThuoc_VTTH' },
+      { label: 'Danh mục kho', path: '/duoc/danh-muc/kho', winsoft: 'Duoc_DanhMucKho' },
+      { label: 'Toa mẫu', path: '/duoc/danh-muc/toa-mau', winsoft: 'Duoc_ToaMau' },
+      { label: 'Chốt số liệu kho', path: '/duoc/chot-so-lieu', winsoft: 'Duoc_ChotSoLieuKhoChiTiet' },
+      { label: 'P.Tích VEN/ABC (Dược lâm sàng)', path: '/duoc/lam-sang/abc', winsoft: 'PhanTichABC' },
+      { label: 'Phân loại VEN / Generic / TT45', path: '/duoc/lam-sang/ven', winsoft: 'PhanTichVen' },
+      { label: 'Báo cáo ADR', path: '/duoc/adr', winsoft: 'PatientsADR' },
+      { label: 'Thống kê sổ nhập hàng', path: '/duoc/thong-ke/nhap-hang', winsoft: 'Duoc_ThongKeSoNhapHang' },
+      { label: 'Thống kê thuốc sử dụng', path: '/duoc/thong-ke/su-dung', winsoft: 'BaoCao_ThongKeThuocSuDung' },
+      { label: 'Xuất VTTH tủ trực', path: '/duoc/thong-ke/xuat-vtth', winsoft: 'Lab_DS_XuatVTTH_TuTruc' },
+      { label: 'ĐVT / đường dùng / HSX / NCC…', path: '/danh-muc?kind=don-vi-tinh', winsoft: 'His_DonViTinh' },
     ],
   },
   {
@@ -160,6 +205,11 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
     children: [
       { label: 'Báo cáo tổng hợp', path: '/bao-cao', winsoft: 'BC_*' },
       { label: 'TK lượt khám', path: '/bao-cao/luot-kham', winsoft: 'BC_LuotKham' },
+      { label: 'Thống kê BN khám (tái khám)', path: '/bao-cao/kb/luot-kham-bn', winsoft: 'BaoCao_TKeLuotKhamBenh' },
+      { label: 'Thống kê chuyển tuyến', path: '/bao-cao/kb/chuyen-tuyen', winsoft: 'Rpt_DSChuyenVien' },
+      { label: '7925 Thông tư 14/2013', path: '/bao-cao/kb/7925', winsoft: 'KB_BC_TK_KCB_7925_TT_142013' },
+      { label: 'Sổ phẫu thuật - thủ thuật', path: '/bao-cao/kb/so-pttt', winsoft: 'PTTT_BCSoPTTT' },
+      { label: 'Doanh thu ngày lên App', path: '/he-thong/doanh-thu-app', winsoft: 'App_LienThong_ThongKeDoanhThuNgay' },
       { label: 'Báo cáo WinSoft — tổng hợp', path: '/bao-cao/winsoft/bao-cao', winsoft: 'BC_*' },
       { label: 'Báo cáo WinSoft — khám bệnh', path: '/bao-cao/winsoft/kham', winsoft: 'BC_*' },
       { label: 'Báo cáo WinSoft — CLS', path: '/bao-cao/winsoft/cls', winsoft: 'BC_*' },
@@ -178,6 +228,9 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Kiểm duyệt BV01', path: '/giam-dinh', winsoft: 'ConfirmReportBV01_GDBH_130' },
       { label: 'BV01 WinSoft (xem)', path: '/giam-dinh/winsoft', winsoft: 'ConfirmReportBV01_GDBH_130' },
       { label: 'Gửi hồ sơ GĐ BHXH (xuất XML 130)', path: '/giam-dinh/xuat-xml', winsoft: 'GDBH_UploadALL_QD130' },
+      { label: 'Upload hồ sơ giám định (file XML)', path: '/giam-dinh/upload-file', winsoft: 'BHYT_UploadHSGDBHYT' },
+      { label: 'Đồng bộ danh sách Check In', path: '/giam-dinh/check-in', winsoft: 'BHYT_QD130_DanhSach_CheckIn' },
+      { label: 'Nhập file XML (xem / đối chiếu)', path: '/giam-dinh/nhap-xml', winsoft: 'His_ImportFileXML' },
       { label: 'Danh mục BHYT', path: '/danh-muc/bhyt', winsoft: 'VP_DMDichVuBHYT' },
       { label: 'Báo cáo BHYT', path: '/giam-dinh/bao-cao', winsoft: 'BHYT_BaoCao' },
       { label: 'Đối soát tiền BHYT (HIS ↔ WinSoft)', path: '/giam-dinh/doi-soat', winsoft: 'Đối soát A4' },
@@ -196,6 +249,11 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Mở rộng', path: '/mo-rong', winsoft: 'MoRong' },
       { label: 'Phân quyền', path: '/phan-quyen', winsoft: 'His_PhanQuyen' },
       { label: 'Cấu hình', path: '/cau-hinh/he-thong', winsoft: 'His_CauHinh' },
+      { label: 'Kết nối hệ thống', path: '/he-thong/ket-noi', winsoft: 'His_Config' },
+      { label: 'Sao lưu dữ liệu', path: '/he-thong/sao-luu', winsoft: 'BackupDatabase' },
+      { label: 'Gửi mail', path: '/he-thong/email', winsoft: 'EntryEmail' },
+      { label: 'Doanh thu ngày lên App', path: '/he-thong/doanh-thu-app', winsoft: 'App_LienThong_ThongKeDoanhThuNgay' },
+      { label: 'Đổi mật khẩu', path: '/doi-mat-khau', winsoft: 'ChangePass' },
       { label: 'DB WinSoft', path: '/cau-hinh/winsoft-db', winsoft: 'DQ_SQL' },
       { label: 'Danh mục chung', path: '/danh-muc', winsoft: 'DM_*' },
       { label: 'Parity còn lại', path: '/parity', winsoft: 'Lớp1' },
@@ -244,7 +302,7 @@ export function ribbonModuleFromPath(pathname: string): RibbonModule | null {
   if (pathname.startsWith('/hang-doi') || pathname.startsWith('/kham')) {
     return WINSOFT_RIBBON.find((m) => m.id === 'kham-benh') || best;
   }
-  if (pathname.startsWith('/thu-ngan')) {
+  if (pathname.startsWith('/thu-ngan') || pathname.startsWith('/vien-phi')) {
     return WINSOFT_RIBBON.find((m) => m.id === 'vien-phi') || best;
   }
   if (pathname.startsWith('/giam-dinh')) {

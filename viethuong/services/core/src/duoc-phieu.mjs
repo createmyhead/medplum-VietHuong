@@ -17,6 +17,25 @@ export const VOUCHER_TYPES = {
   KIEM_KE: { dir: 'count', label: 'Biên bản kiểm kê / điều chỉnh tồn' },
 };
 
+import { closedThrough } from './duoc-ls.mjs';
+
+/** Chặn ghi sổ / hủy ghi sổ khi ngày chứng từ thuộc kỳ kho đã chốt số liệu (frmDuoc_ChotSoLieuKhoChiTiet). */
+async function assertKyMo(client, cskcb, v, usePosted) {
+  // So sánh ngày dạng text trong CSDL (múi giờ phiên) — tránh lệch ngày khi đổi Date của JS.
+  const { rows } = await client.query(
+    `SELECT CASE WHEN $2 AND posted_at IS NOT NULL THEN greatest(doc_date, posted_at::date) ELSE doc_date END::text AS d FROM stock_voucher WHERE id = $1`,
+    [v.id, !!usePosted]
+  );
+  const dt = rows[0].d;
+  for (const w of [v.warehouse_code, v.to_warehouse].filter(Boolean)) {
+    const d = await closedThrough(client, cskcb, w);
+    if (d && dt <= d) {
+      const dmy = (s) => s.split('-').reverse().join('/');
+      throw new VoucherError(`Kho ${w} đã chốt số liệu đến ${dmy(d)} — không ghi sổ / hủy ghi sổ phiếu ngày ${dmy(dt)}`, 409);
+    }
+  }
+}
+
 export class VoucherError extends Error {
   constructor(msg, status = 400) {
     super(msg);
@@ -143,6 +162,7 @@ export async function postVoucher(client, cskcb, id, by) {
   const v = await lockVoucher(client, cskcb, id);
   const t = VOUCHER_TYPES[v.voucher_type];
   if (!['luu', 'gui'].includes(v.status)) throw new VoucherError(`Phiếu đang ở trạng thái "${v.status}" — không ghi sổ được`, 409);
+  await assertKyMo(client, cskcb, v, false);
   if (t.approve && v.status !== 'gui') throw new VoucherError('Phiếu cần "Gửi duyệt" trước khi duyệt/ghi sổ', 409);
   if (t.dir === 'transfer' && (!v.to_warehouse || v.to_warehouse === v.warehouse_code)) throw new VoucherError('Chọn kho nhận khác kho xuất');
   const lines = await linesOf(client, id);
@@ -204,6 +224,7 @@ export async function unpostVoucher(client, cskcb, id, by, reason) {
   const v = await lockVoucher(client, cskcb, id);
   const t = VOUCHER_TYPES[v.voucher_type];
   if (v.status !== 'ghi_so') throw new VoucherError('Phiếu chưa ghi sổ', 409);
+  await assertKyMo(client, cskcb, v, true);
   const lines = await linesOf(client, id);
   const doc = `HUY_${v.voucher_type}`.slice(0, 32);
   for (const l of lines) {

@@ -26,8 +26,11 @@ export async function refundCharges(
     amount: opts.amount,
     encounterId: opts.encounterId,
     bookType: 'hoan',
+    refundKind: 'dich_vu',
     method: 'tien-mat',
     patientDisplay: opts.patientDisplay,
+    note: opts.reason.trim(),
+    lines: opts.charges.map((c) => ({ chargeId: c.id, name: c.code?.text || 'Hạng mục', amount: 0 })),
   });
 
   for (const c of opts.charges) {

@@ -16,7 +16,9 @@ import type { ChargeItem, Encounter } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { openPrintHtml, renderPhieuThuHtml } from '@viethuong/print-templates';
+import { CancelReceiptModal } from '../components/CancelReasonModal';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { listBooks, type ReceiptBook } from '../lib/vien-phi';
 import { mucHuongForEncounter } from '../lib/bhyt-claim';
 import { chargeAmountVnd, computeBhytShare } from '../lib/bhyt-share';
 import { advanceBalance, listCashToday, postCashReceipt } from '../lib/core-api';
@@ -62,8 +64,14 @@ export function CashierPage(): React.JSX.Element {
       patient_display: string | null;
       book_type?: string;
       direction?: string;
+      id?: string;
+      status?: string;
+      cancel_reason?: string | null;
+      advance_used?: string | number;
     }[]
   >([]);
+  const [books, setBooks] = useState<ReceiptBook[]>([]);
+  const [cancelId, setCancelId] = useState<string>();
   const [queue, setQueue] = useState<
     { encounterId: string; subject?: string; billableCount: number; totalVnd: number }[]
   >([]);
@@ -99,6 +107,9 @@ export function CashierPage(): React.JSX.Element {
         } catch {
           setReceipts([]);
         }
+        listBooks(site.cskcbCode)
+          .then((b) => setBooks(b.filter((x) => x.active && x.book_type === 'thu')))
+          .catch(() => undefined);
       }
     } catch {
       setQueue([]);
@@ -184,21 +195,29 @@ export function CashierPage(): React.JSX.Element {
       if (uuPercent > 0) {
         amount = applyUuDaiAmount(amount, uuPercent);
       }
+      // Trừ tạm ứng: ghi rõ số tiền trừ trên phiếu thu (server kiểm tra số dư, hủy phiếu sẽ trả lại tạm ứng)
       const credit = advBal?.balance || 0;
-      if (credit > 0 && amount > 0) {
-        const use = Math.min(credit, amount);
-        amount -= use;
-      }
+      const use = credit > 0 && amount > 0 ? Math.min(credit, amount) : 0;
+      amount -= use;
       let receiptNo: string | undefined;
-      if (amount > 0) {
+      if (amount > 0 || use > 0) {
         const receipt = await postCashReceipt({
           cskcbCode: site.cskcbCode,
           amount,
+          advanceUsed: use,
           encounterId: encounter?.id,
           method: payMethod || 'tien-mat',
           patientDisplay: encounter?.subject?.display,
+          patientRef: encounter?.subject?.reference,
           bookType: 'thu',
           symbol: quyenSo || 'PT',
+          lines: toPay.map((c) => ({
+            chargeId: c.id,
+            name: c.code?.text || 'Hạng mục',
+            qty: c.quantity?.value || 1,
+            amount: chargeAmountVnd(c),
+            patient: patientOf(c),
+          })),
         });
         receiptNo = receipt.receiptNo;
       }
@@ -289,6 +308,7 @@ export function CashierPage(): React.JSX.Element {
         method: 'tien-mat',
         patientDisplay: encounter.subject?.display,
         bookType,
+        refundKind: bookType === 'hoan' ? 'tam_ung' : undefined,
         symbol: bookType === 'tam_ung' ? 'TU' : 'HT',
       });
       showNotification({
@@ -314,7 +334,16 @@ export function CashierPage(): React.JSX.Element {
   const unpaidTotal = share ? unpaid.reduce((a, c) => a + (lineShare(c)?.patient ?? chargeAmountVnd(c)), 0) : sumChargesVnd(unpaid);
 
   return (
-    <Stack gap="md" maw={960}>
+    <Stack gap="md" maw={1100}>
+      <CancelReceiptModal
+        cskcbCode={site.cskcbCode || ''}
+        receiptId={cancelId}
+        onClose={() => setCancelId(undefined)}
+        onDone={() => {
+          void reloadQueue();
+          if (encounter?.id) void load(encounter.id);
+        }}
+      />
       <div>
         <Title order={2}>Thu ngân / viện phí</Title>
         <Text c="dimmed" size="sm">
@@ -502,11 +531,11 @@ export function CashierPage(): React.JSX.Element {
             />
             <Select
               label="Quyển sổ (VP_ChonQuyenSo / VP_QuyenSo)"
-              data={[
-                { value: 'PT', label: 'PT — Phiếu thu' },
-                { value: 'PT2', label: 'PT2 — Quyển 2' },
-                { value: 'BL', label: 'BL — Bán lẻ' },
-              ]}
+              data={
+                books.length
+                  ? books.map((b) => ({ value: b.symbol, label: `${b.symbol} — ${b.name || 'Phiếu thu'} (đã dùng ${b.current_no}/${b.to_no})` }))
+                  : [{ value: 'PT', label: 'PT — Phiếu thu' }]
+              }
               value={quyenSo}
               onChange={setQuyenSo}
             />
@@ -583,6 +612,9 @@ export function CashierPage(): React.JSX.Element {
                 <Table.Th>Loại</Table.Th>
                 <Table.Th>BN</Table.Th>
                 <Table.Th>Số tiền</Table.Th>
+                <Table.Th>Trừ TU</Table.Th>
+                <Table.Th>Tình trạng</Table.Th>
+                <Table.Th />
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -597,6 +629,25 @@ export function CashierPage(): React.JSX.Element {
                   </Table.Td>
                   <Table.Td>{r.patient_display || '—'}</Table.Td>
                   <Table.Td>{Number(r.amount).toLocaleString('vi-VN')} ₫</Table.Td>
+                  <Table.Td>{Number(r.advance_used || 0) ? `${Number(r.advance_used).toLocaleString('vi-VN')} ₫` : ''}</Table.Td>
+                  <Table.Td>
+                    {r.status === 'cancelled' ? (
+                      <Badge size="sm" color="red" title={r.cancel_reason || ''}>
+                        Đã hủy: {r.cancel_reason}
+                      </Badge>
+                    ) : (
+                      <Badge size="sm" color="teal" variant="light">
+                        Đã thu
+                      </Badge>
+                    )}
+                  </Table.Td>
+                  <Table.Td>
+                    {r.status !== 'cancelled' && r.id ? (
+                      <Button size="compact-xs" color="red" variant="light" onClick={() => setCancelId(r.id)}>
+                        Hủy phiếu
+                      </Button>
+                    ) : null}
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

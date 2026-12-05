@@ -1,0 +1,16 @@
+{
+  "frmLyDoHuyPhieuThu": "Đã làm — HIS mới: /thu-ngan, /vien-phi/phieu-thu (hủy phiếu thu bắt buộc lý do, lưu người/giờ hủy, nhật ký)",
+  "frmNoInvoice": "Đã làm — HIS mới: /vien-phi/phieu-thu → Xuất hóa đơn; /vien-phi/hoa-don (in, hủy có lý do)",
+  "frmVP_KhaiBaoGhiChuDVKT": "Đã làm — HIS mới: /vien-phi/ghi-chu-dvkt",
+  "frmVP_PhieuThuTien": "Đã làm — HIS mới: /thu-ngan (thu, trừ tạm ứng, hủy phiếu thu có lý do)",
+  "frmVP_PhieuThuTien_KT": "Đã làm — HIS mới: /thu-ngan",
+  "frmVP_PhieuThuTienTamUng": "Đã làm — HIS mới: /thu-ngan (tạm ứng, hoàn ứng, kiểm tra số dư)",
+  "frmVP_QuyenSo": "Đã làm — HIS mới: /vien-phi/quyen-so",
+  "frmVP_ChonQuyenSo": "Đã làm — HIS mới: /thu-ngan (chọn quyển sổ từ /vien-phi/quyen-so)",
+  "frmVP_ThongKeDoanhThuTheoUser": "Đã làm — HIS mới: /vien-phi/so-thu (theo ngày, người thu, loại phiếu, phiếu hủy)",
+  "rptVP_PhieuThuGiayA5": "Đã làm — HIS mới: /vien-phi/phieu-thu → In phiếu",
+  "rptVP_PTTamUngA5": "Đã làm — HIS mới: /vien-phi/phieu-thu → In phiếu (tạm ứng)",
+  "rptVP_PhieuHoanTraGiayA5": "Đã làm — HIS mới: /vien-phi/phieu-thu → In phiếu (hoàn trả)",
+  "rptVP_InvoiceA5": "Đã làm — HIS mới: /vien-phi/hoa-don → In hóa đơn",
+  "rpt_VP_Invoice": "Đã làm — HIS mới: /vien-phi/hoa-don → In hóa đơn"
+}

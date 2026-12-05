@@ -3,13 +3,20 @@ import { URL } from 'node:url';
 import pg from 'pg';
 import { corsHeaders, resolveCaller, resolveCskcb } from './auth.mjs';
 import { handleDuoc } from './duoc-phieu.mjs';
+import { advanceState, audit, handleVienPhi, lockEncounter } from './vien-phi.mjs';
+import { handleKsk } from './ksk.mjs';
+import { handleDanhMuc } from './danh-muc.mjs';
+import { handleDuocLs } from './duoc-ls.mjs';
+import { handleBhytGd } from './bhyt-gd.mjs';
+import { handleHeThong } from './he-thong.mjs';
 
 const port = Number(process.env.PORT || 4100);
 const databaseUrl = process.env.DATABASE_URL || 'postgres://viethuong:viethuong@localhost:5433/viethuong_core';
 /** Dev-only: skip Bearer when MEDPLUM unreachable. Never set in production. */
 const AUTH_OPTIONAL = process.env.CORE_AUTH_OPTIONAL === '1';
 
-const pool = new pg.Pool({ connectionString: databaseUrl, max: 5 });
+// Giờ Việt Nam cho CURRENT_DATE / ::date (ngày chứng từ, sổ thu theo ngày, hủy phiếu khác ngày)
+const pool = new pg.Pool({ connectionString: databaseUrl, max: 5, options: `-c timezone=${process.env.CORE_TZ || 'Asia/Ho_Chi_Minh'}` });
 
 async function readJson(req) {
   const chunks = [];
@@ -72,6 +79,14 @@ const server = http.createServer(async (req, res) => {
 
     // Đợt 3 — Dược: phiếu kho (lập → gửi → ghi sổ → hủy ghi sổ), thẻ kho
     if (await handleDuoc({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    // Luồng 1 — Viện phí: hủy phiếu thu (lý do bắt buộc), hóa đơn, quyển sổ, ghi chú DVKT, sổ thu
+    if (await handleVienPhi({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    // Luồng 2 — KSK: gói, hợp đồng, nhân viên, kết quả, bảng kê, công nợ
+    if (await handleKsk({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleDanhMuc({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleDuocLs({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleBhytGd({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleHeThong({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
 
     if (req.method === 'GET' && pathName === '/sites') {
       if (caller.isSystemWide) {
@@ -529,7 +544,6 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathName === '/cash/receipt') {
       const body = await readJson(req);
       const {
-        amount,
         encounterId,
         invoiceId,
         method = 'tien-mat',
@@ -537,15 +551,32 @@ const server = http.createServer(async (req, res) => {
         symbol,
         bookType = 'thu',
       } = body;
+      const amount = Number(body.amount) || 0;
+      const advanceUsed = Math.max(0, Number(body.advanceUsed) || 0);
+      const refundKind = bookType === 'hoan' ? (body.refundKind === 'dich_vu' ? 'dich_vu' : 'tam_ung') : null;
       const cskcbCode = cskcbOrForbid(body.cskcbCode);
-      if (!cskcbCode || !(amount > 0)) {
+      if (!cskcbCode || !(amount > 0 || (bookType === 'thu' && advanceUsed > 0)) || amount < 0) {
         return reply(403, { error: 'cskcb allowed and amount>0 required' });
+      }
+      if (!['thu', 'tam_ung', 'hoan'].includes(bookType)) return reply(400, { error: 'bookType không hợp lệ' });
+      if ((advanceUsed > 0 || (bookType === 'hoan' && refundKind === 'tam_ung')) && !encounterId) {
+        return reply(400, { error: 'Trừ/hoàn tạm ứng cần encounterId' });
       }
       const sym = symbol || (bookType === 'tam_ung' ? 'TU' : bookType === 'hoan' ? 'HT' : 'PT');
       const direction = bookType === 'hoan' ? 'O' : 'I';
+      const by = caller.profileRef || caller.email || null;
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
+        if (encounterId && (advanceUsed > 0 || bookType === 'hoan')) {
+          await lockEncounter(client, cskcbCode, encounterId);
+          const st = await advanceState(client, cskcbCode, encounterId);
+          const need = advanceUsed + (bookType === 'hoan' && refundKind === 'tam_ung' ? amount : 0);
+          if (need - st.balance > 0.001) {
+            await client.query('ROLLBACK');
+            return reply(409, { error: `Số dư tạm ứng chỉ còn ${st.balance.toLocaleString('vi-VN')}đ` });
+          }
+        }
         const { rows: books } = await client.query(
           `SELECT id, symbol, current_no, to_no, book_type
            FROM receipt_book
@@ -573,11 +604,13 @@ const server = http.createServer(async (req, res) => {
           cskcbCode,
           bookType === 'tam_ung' ? 'TAM_UNG' : bookType === 'hoan' ? 'HOAN_UNG' : 'HOA_DON'
         );
-        await client.query(
+        const ins = await client.query(
           `INSERT INTO cash_ledger
              (cskcb_code, doc_number, direction, amount, currency, encounter_id, invoice_id,
-              receipt_symbol, method, status, patient_display, book_type)
-           VALUES ($1,$2,$3,$4,'VND',$5,$6,$7,$8,'posted',$9,$10)`,
+              receipt_symbol, method, status, patient_display, book_type,
+              created_by, lines, advance_used, discount_amount, refund_kind, patient_ref, note)
+           VALUES ($1,$2,$3,$4,'VND',$5,$6,$7,$8,'posted',$9,$10,$11,$12,$13,$14,$15,$16,$17)
+           RETURNING id`,
           [
             cskcbCode,
             receiptNo,
@@ -589,13 +622,23 @@ const server = http.createServer(async (req, res) => {
             method,
             patientDisplay || null,
             bookType,
+            by,
+            Array.isArray(body.lines) ? JSON.stringify(body.lines) : null,
+            advanceUsed,
+            Math.max(0, Number(body.discountAmount) || 0),
+            refundKind,
+            body.patientRef || null,
+            body.note || null,
           ]
         );
+        await audit(client, { cskcb: cskcbCode, table: 'cash_ledger', id: ins.rows[0].id, doc: receiptNo, action: 'lap', by, data: { amount, advanceUsed, bookType } });
         await client.query('COMMIT');
         return reply( 201, {
+          id: ins.rows[0].id,
           receiptNo,
           docNumber,
           amount,
+          advanceUsed,
           method,
           symbol: book.symbol,
           bookType,
@@ -613,7 +656,8 @@ const server = http.createServer(async (req, res) => {
       const cskcb = cskcbOrForbid(url.searchParams.get('cskcbCode'));
       if (!cskcb) return reply(403, { error: 'cskcbCode required' });
       const { rows } = await pool.query(
-        `SELECT doc_number, amount, method, patient_display, posted_at, status, direction, book_type
+        `SELECT id, doc_number, amount, advance_used, method, patient_display, posted_at, status, direction, book_type,
+                encounter_id, cancel_reason, cancelled_at, cancelled_by, created_by
          FROM cash_ledger
          WHERE cskcb_code = $1 AND posted_at::date = CURRENT_DATE
          ORDER BY posted_at DESC
@@ -630,24 +674,8 @@ const server = http.createServer(async (req, res) => {
       if (!cskcb || !encounterId) {
         return reply(403, { error: 'cskcbCode/encounterId required or not allowed' });
       }
-      const { rows } = await pool.query(
-        `SELECT
-           COALESCE(SUM(CASE WHEN book_type='tam_ung' AND direction='I' THEN amount ELSE 0 END),0) AS advances,
-           COALESCE(SUM(CASE WHEN book_type='hoan' AND direction='O' THEN amount ELSE 0 END),0) AS refunds,
-           COALESCE(SUM(CASE WHEN book_type='thu' AND direction='I' THEN amount ELSE 0 END),0) AS paid
-         FROM cash_ledger
-         WHERE cskcb_code = $1 AND encounter_id::text = $2 AND status = 'posted'`,
-        [cskcb, encounterId]
-      );
-      const advances = Number(rows[0].advances);
-      const refunds = Number(rows[0].refunds);
-      const paid = Number(rows[0].paid);
-      return reply( 200, {
-        advances,
-        refunds,
-        paid,
-        balance: advances - refunds,
-      });
+      const st = await advanceState(pool, cskcb, encounterId);
+      return reply(200, st);
     }
 
     // --- GĐ5: sync_queue liên thông QG ---

@@ -4,17 +4,16 @@ import {
   Button,
   FileButton,
   Group,
-  Image,
   NumberInput,
   Select,
-  SimpleGrid,
   Stack,
   Text,
   Textarea,
   Title,
 } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
-import type { Device, DiagnosticReport, Media, ServiceRequest } from '@medplum/fhirtypes';
+import type { Device, DiagnosticReport, Media, Patient, ServiceRequest } from '@medplum/fhirtypes';
+import { openPrintHtml } from '@viethuong/print-templates';
 import { useMedplum } from '@medplum/react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -22,6 +21,15 @@ import { useActiveSite } from '../hooks/useActiveSite';
 import { findImagingReport, saveImagingReport, uploadImagingMedia } from '../lib/cls-imaging';
 import { MAU_MOTA_CDHA } from '../lib/cls-templates';
 import { listSiteDevices } from '../lib/devices';
+import {
+  CaptureModal,
+  EditImageModal,
+  ImageDetailModal,
+  ImageThumbnails,
+  mediaDataUrl,
+  OpenFileModal,
+  ViewImageModal,
+} from '../components/ClsImageTools';
 
 export function ImagingWorkbenchPage(): React.JSX.Element {
   const { serviceRequestId } = useParams<{ serviceRequestId: string }>();
@@ -37,6 +45,12 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
   const [busy, setBusy] = useState(false);
   const [modality, setModality] = useState<string | null>('us');
   const [filmCount, setFilmCount] = useState<number | string>(1);
+  const [patient, setPatient] = useState<Patient>();
+  const [printIds, setPrintIds] = useState<Set<string>>(new Set());
+  const [dlg, setDlg] = useState<'capture' | 'open' | null>(null);
+  const [viewing, setViewing] = useState<Media>();
+  const [editing, setEditing] = useState<Media>();
+  const [detail, setDetail] = useState<Media>();
 
   useEffect(() => {
     if (!serviceRequestId || !site?.organizationId) return;
@@ -46,6 +60,8 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         const order = await medplum.readResource('ServiceRequest', serviceRequestId);
         if (cancelled) return;
         setSr(order);
+        const pid = order.subject?.reference?.split('/')[1];
+        if (pid) medplum.readResource('Patient', pid).then(setPatient).catch(() => undefined);
         const [rp, devs] = await Promise.all([
           findImagingReport(medplum, serviceRequestId, site),
           listSiteDevices(medplum, site, 'imaging'),
@@ -65,7 +81,10 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
             // ignore
           }
         }
-        if (!cancelled) setMedia(loaded);
+        if (!cancelled) {
+          setMedia(loaded);
+          setPrintIds(new Set((rp?.media || []).filter((x) => x.comment === 'in').map((x) => x.link?.reference?.split('/')[1] || '')));
+        }
       } catch (err) {
         showNotification({ color: 'red', message: (err as Error).message });
       }
@@ -144,6 +163,7 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         media,
         existing: report,
         status,
+        printIds,
       });
       setReport(rp);
       if (status === 'final') setSr({ ...sr, status: 'completed' });
@@ -155,6 +175,62 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
       showNotification({ color: 'red', message: (err as Error).message });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const uploadFiles = async (files: File[]): Promise<void> => {
+    if (!sr || !site) return;
+    setBusy(true);
+    try {
+      for (const file of files) {
+        const m = await uploadImagingMedia(medplum, { site, serviceRequest: sr, file });
+        setMedia((prev) => [...prev, m]);
+        if (!file.type.startsWith('video/')) setPrintIds((s) => new Set(s).add(m.id as string));
+      }
+      showNotification({ color: 'teal', message: `Đã lưu ${files.length} hình ảnh/video — bấm Lưu để cập nhật kết quả` });
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** frmViewImage: xóa ảnh (chỉ khi kết quả chưa duyệt — p_ServiceRadiologyDetail_del_allow). */
+  const removeMedia = async (m: Media): Promise<void> => {
+    if (report?.status === 'final') {
+      showNotification({ color: 'red', message: 'Kết quả đã duyệt — không xóa được hình ảnh' });
+      return;
+    }
+    try {
+      const rest = media.filter((x) => x.id !== m.id);
+      if (report?.id && sr && site) {
+        setReport(await saveImagingReport(medplum, { site, serviceRequest: sr, conclusion, media: rest, existing: report, status: 'preliminary', printIds }));
+      }
+      await medplum.deleteResource('Media', m.id as string);
+      setMedia(rest);
+      setViewing(undefined);
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
+
+  const printResult = async (): Promise<void> => {
+    if (!sr) return;
+    const chosen = media.filter((m) => printIds.has(m.id as string)).slice(0, 6);
+    try {
+      const imgs = await Promise.all(chosen.map((m) => mediaDataUrl(medplum, m)));
+      const esc = (s: unknown): string => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string);
+      const pName = patient?.name?.[0]?.text || sr.subject?.display || '';
+      openPrintHtml(
+        `<html><head><meta charset="utf-8"><title>Kết quả CĐHA</title><style>body{font:13px 'Times New Roman',serif}h3{text-align:center}.g{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.g img{width:${imgs.length > 2 ? 31 : 45}%;border:1px solid #888}</style></head><body>` +
+          `<b>${esc(site?.organizationRef.display)}</b><h3>PHIẾU KẾT QUẢ ${esc((sr.code?.text || 'CHẨN ĐOÁN HÌNH ẢNH').toUpperCase())}</h3>` +
+          `<p>Họ tên: <b>${esc(pName)}</b> · Năm sinh: ${esc(patient?.birthDate?.slice(0, 4))} · Giới: ${patient?.gender === 'male' ? 'Nam' : patient?.gender === 'female' ? 'Nữ' : ''}</p>` +
+          `<div class="g">${imgs.map((u) => `<img src="${u}"/>`).join('')}</div>` +
+          `<p><b>Mô tả / kết luận:</b></p><div style="white-space:pre-wrap">${esc(conclusion)}</div>` +
+          `<p style="text-align:right;margin-top:20px">Ngày ${new Date().toLocaleDateString('vi-VN')}<br/><b>BÁC SĨ THỰC HIỆN</b></p></body></html>`
+      );
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
     }
   };
 
@@ -268,6 +344,15 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         >
           Capture USB (WinSoft)
         </Button>
+        <Button variant="light" disabled={report?.status === 'final' || sr.status !== 'active'} onClick={() => setDlg('open')}>
+          Mở file ảnh
+        </Button>
+        <Button variant="light" disabled={report?.status === 'final' || sr.status !== 'active'} onClick={() => setDlg('capture')}>
+          Chụp hình / quay
+        </Button>
+        <Button variant="default" disabled={!media.length} onClick={() => void printResult()}>
+          In kết quả ({printIds.size} ảnh)
+        </Button>
         <Button variant="default" onClick={() => navigate('/cls/connect')}>
           Connect máy
         </Button>
@@ -276,18 +361,32 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         </Text>
       </Group>
 
-      <SimpleGrid cols={3}>
-        {media.map((m) => {
-          const url = m.content?.url;
-          return url ? (
-            <Image key={m.id} src={url} alt={m.content?.title || 'Ảnh'} radius="sm" />
-          ) : (
-            <Text key={m.id} size="xs">
-              Media/{m.id}
-            </Text>
-          );
-        })}
-      </SimpleGrid>
+      <ImageThumbnails
+        media={media}
+        printIds={printIds}
+        onTogglePrint={(id, on) =>
+          setPrintIds((s) => {
+            const n = new Set(s);
+            if (on) n.add(id);
+            else n.delete(id);
+            return n;
+          })
+        }
+        onOpen={setViewing}
+        onDetail={setDetail}
+      />
+      <CaptureModal opened={dlg === 'capture'} onClose={() => setDlg(null)} onAccept={uploadFiles} />
+      <OpenFileModal opened={dlg === 'open'} onClose={() => setDlg(null)} onAccept={uploadFiles} />
+      <ViewImageModal
+        media={media}
+        current={viewing}
+        onClose={() => setViewing(undefined)}
+        onNavigate={setViewing}
+        onDelete={report?.status === 'final' ? undefined : removeMedia}
+        onEdit={report?.status === 'final' ? undefined : (m) => (setViewing(undefined), setEditing(m))}
+      />
+      <EditImageModal media={editing} onClose={() => setEditing(undefined)} onSave={(f) => uploadFiles([f])} />
+      <ImageDetailModal media={detail} patient={patient} service={sr.code?.text} conclusion={conclusion} onClose={() => setDetail(undefined)} />
 
       <Group>
         <Button

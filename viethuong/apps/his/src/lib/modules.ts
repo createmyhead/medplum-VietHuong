@@ -18,6 +18,7 @@ export type ModuleCode =
   | 'xn'
   | 'pt-tt'
   | 'tiem-chung'
+  | 'ksk'
   | 'yhct-vltl'
   | 'tien-ich'
   | 'duoc'
@@ -87,6 +88,7 @@ export const HIS_MODULES: HisModule[] = [
     group: 'KCB',
     winsoft: 'TC_TiemChung',
   },
+  { code: 'ksk', label: 'Khám sức khỏe (hợp đồng)', path: '/ksk', group: 'KCB', winsoft: 'KSK_HopDong' },
   {
     code: 'yhct-vltl',
     label: 'YHCT - VLTL',
@@ -241,6 +243,7 @@ export const DEFAULT_MODULES_BY_ROLE: Record<StaffRoleCode, ModuleCode[]> = {
     'xn',
     'pt-tt',
     'tiem-chung',
+    'ksk',
     'yhct-vltl',
     'thu-ngan',
     'duoc',
@@ -342,6 +345,7 @@ export function pathToModuleCode(pathname: string): ModuleCode | undefined {
   if (pathname.startsWith('/tiem-chung')) return 'tiem-chung';
   if (pathname.startsWith('/yhct-vltl')) return 'yhct-vltl';
   if (pathname.startsWith('/tien-ich')) return 'tien-ich';
+  if (pathname.startsWith('/vien-phi')) return 'thu-ngan';
   if (pathname.startsWith('/cls/sieu-am') || pathname.startsWith('/cls/noi-soi') || pathname.startsWith('/cls/x-quang') || pathname.startsWith('/cls/dien-tim') || pathname.startsWith('/cls/mat-do-xuong') || pathname.startsWith('/cls/danh-muc')) {
     return 'cls';
   }

@@ -181,7 +181,7 @@ export function isDuocQgMapped(medicationCode: string): boolean {
 
 export type DuocQgPhieuInput = {
   maCskcb: string;
-  loai: 'nhap' | 'xuat' | 'ban-le';
+  loai: 'nhap' | 'xuat' | 'ban-le' | 'don-thuoc';
   soPhieu: string;
   ngay: string;
   lines: {

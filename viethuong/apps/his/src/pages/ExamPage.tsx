@@ -1,5 +1,6 @@
 import { GiayToModal } from '../components/GiayToModal';
 import { ChiDinhGoiModal } from './VpGoiPage';
+import { ChiDinhDvModal } from '../components/ChiDinhDvModal';
 import { AnhBenhNhanModal, LichSuXnModal, VanBanModal } from '../components/CaptureTools';
 type VanBanProps = React.ComponentProps<typeof VanBanModal>;
 import {
@@ -120,7 +121,7 @@ export function ExamPage(): React.JSX.Element {
   const [orders, setOrders] = useState<ServiceRequest[]>([]);
   const [meds, setMeds] = useState<MedicationRequest[]>([]);
   /** Hộp thoại WinSoft: ICD10/ICD10 KT, toa cũ, nợ DV-thuốc, ảnh CLS */
-  const [dlg, setDlg] = useState<'icd' | 'toa-cu' | 'cong-no' | 'anh-cls' | 'phieu-dt' | 'di-ung' | 'tien-su' | 'giay-to' | 'anh-bn' | 'van-ban' | 'ls-xn' | 'goi' | null>(null);
+  const [dlg, setDlg] = useState<'icd' | 'toa-cu' | 'cong-no' | 'anh-cls' | 'phieu-dt' | 'di-ung' | 'tien-su' | 'giay-to' | 'anh-bn' | 'van-ban' | 'ls-xn' | 'goi' | 'uu-dai' | 'hen' | null>(null);
   const [orderCode, setOrderCode] = useState('XN-HUYET-HOC');
   const [orderName, setOrderName] = useState('Công thức máu');
   const [orderCat, setOrderCat] = useState<string | null>('xn');
@@ -688,6 +689,7 @@ export function ExamPage(): React.JSX.Element {
         onChanged={setAllergies}
         onClose={() => setDlg(null)}
       />
+      <ChiDinhDvModal opened={dlg === 'uu-dai' || dlg === 'hen'} mode={dlg === 'hen' ? 'hen' : 'uu-dai'} site={site} encounter={encounter} patient={patientRef()} onDone={() => void reloadOrders()} onClose={() => setDlg(null)} />
       <ChiDinhGoiModal opened={dlg === 'goi'} site={site} encounter={encounter} patient={patientRef() as VanBanProps['patient']} onDone={() => void reloadOrders()} onClose={() => setDlg(null)} />
       <AnhBenhNhanModal opened={dlg === 'anh-bn'} patientId={encounter.subject?.reference?.split('/')[1]} onClose={() => setDlg(null)} />
       <VanBanModal opened={dlg === 'van-ban'} site={site} patient={encounter.subject as VanBanProps['patient']} encounter={encounter} onClose={() => setDlg(null)} />
@@ -1099,6 +1101,8 @@ export function ExamPage(): React.JSX.Element {
               />
               <Button onClick={() => void addOrder()}>Thêm</Button>
               <Button variant="default" onClick={() => setDlg('goi')}>Theo gói</Button>
+              <Button variant="default" onClick={() => setDlg('uu-dai')}>Ưu đãi</Button>
+              <Button variant="default" onClick={() => setDlg('hen')}>Hẹn CLS</Button>
             </Group>
             <Table>
               <Table.Thead>

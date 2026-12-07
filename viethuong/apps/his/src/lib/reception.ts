@@ -1,4 +1,5 @@
 import type { MedplumClient } from '@medplum/core';
+import { gioiThieuExt } from './chiet-khau';
 import type {
   CodeableConcept,
   Coverage,
@@ -38,6 +39,8 @@ export type ReceptionInput = {
   lyDoVaoVien?: string;
   /** His_DSUuTien: 0 thường · 1 ưu tiên · 2 cấp cứu · 3 khác */
   uuTien?: string;
+  /** Người giới thiệu (/dmc/nguoi-gioi-thieu) — tính chiết khấu giới thiệu / gửi mẫu */
+  gioiThieu?: { ma: string; ten: string };
   /** Sinh hiệu đo tại tiếp đón (tùy chọn) */
   vitals?: VitalsInput;
   bhyt?: BhytCardInput;
@@ -174,6 +177,7 @@ export async function receivePatient(
         ]
       : undefined,
     period: { start: new Date().toISOString() },
+    extension: input.gioiThieu?.ma ? [gioiThieuExt(input.gioiThieu.ma, input.gioiThieu.ten)] : undefined,
     type,
     priority:
       input.uuTien && input.uuTien !== '0'

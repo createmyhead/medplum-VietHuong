@@ -1,0 +1,9 @@
+{
+  "frmPacs_CTScanner": "Đã làm — HIS mới: /cls/doc-kq/ct (danh sách chờ / đã trả KQ chỉ định CT theo mã / tên DV, lịch sử thực hiện, chuyển phòng; mở /cls/cdha/:id để mô tả, kết luận, máy TH, hình ảnh, in)",
+  "frmPacs_DoMatDoXuong": "Đã làm — HIS mới: /cls/doc-kq/dmdx (đo mật độ xương / DEXA, cùng luồng đọc trả KQ)",
+  "frmChonPhong_MayThucHien": "Đã làm — HIS mới: chọn máy thực hiện trên /cls/cdha/:id; chuyển phòng thực hiện trên /cls/doc-kq/:loai",
+  "frmHis_KB_ChuyenPhongDocTraKQ": "Đã làm — HIS mới: Chuyển phòng trên /cls/doc-kq/:loai (ServiceRequest chưa có KQ) và /kham/stt-ket-luan (lượt khám đang mở; hồ sơ đã đóng bị chặn)",
+  "frm_KB_CapSTT_KL": "Đã làm — HIS mới: /kham/stt-ket-luan (lọc Đã có KQ CLS / Không CĐ CLS / Đã cấp STT, chi tiết CLS từng lượt, cấp STT KL theo dãy số riêng trong ngày của cơ sở, in phiếu)",
+  "frmHis_CapSTTKL_Kham": "Đã làm — HIS mới: /kham/stt-ket-luan (lấy STT kết luận khám, in phiếu STT)",
+  "frmLab_PopLabResult": "Đã làm — HIS mới: /cls/xn/:id (nhập kết quả, sơ bộ / duyệt, in, lịch sử KQ)"
+}

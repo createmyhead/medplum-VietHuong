@@ -1,0 +1,8 @@
+{
+  "frmHoSoNgoaiTru_DieuChinh_KB": "Đã làm — HIS mới: /kham/:id › Giấy tờ › Bệnh án ngoại trú (MS 01/BV2: hành chính, lý do, hỏi bệnh, khám, sinh hiệu, CLS, chẩn đoán ICD, xử trí, tổng kết bệnh án; in; lưu Composition theo cơ sở)",
+  "frmHoSoNgoaiTru_DieuChinh_MAT": "Đã làm — HIS mới: Bệnh án ngoại trú Mắt (thị lực có / không kính, nhãn áp, thị trường, phần trước / sau nhãn cầu, thị lực / nhãn áp ra viện)",
+  "frmHoSoNgoaiTru_DieuChinh_RHM": "Đã làm — HIS mới: Bệnh án ngoại trú RHM (tổn thương, sơ đồ răng, tóm tắt HSBA, xử trí tuyến dưới, kế hoạch điều trị, lời dặn)",
+  "frmHoSoNgoaiTru_DieuChinh_TMH": "Đã làm — HIS mới: Bệnh án ngoại trú TMH (màng nhĩ, mũi trước / sau, họng, thanh quản, cổ)",
+  "frmHoSoNgoaiTru_YHCT": "Đã làm — HIS mới: Bệnh án ngoại trú YHCT (tứ chẩn, mạch, biện chứng luận trị, bệnh danh, bát cương, tạng phủ, kinh mạch, pháp / phương dược, điều trị không dùng thuốc)",
+  "frmKB_InDanhSachHoSoNgoaiTru": "Đã làm — HIS mới: /bao-cao/kb/ho-so-ngoai-tru (danh sách bệnh án ngoại trú theo kỳ: chẩn đoán, ICD, kết quả, in lại từng bệnh án)"
+}

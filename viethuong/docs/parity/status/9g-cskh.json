@@ -1,0 +1,9 @@
+{
+  "frmCSKHListSendSMS": "Đã làm — HIS mới: /cskh/sms-hen (lịch hẹn theo khoảng ngày, chỉ chưa gửi, kiểm tra số di động, chọn / chọn tất cả → gửi tin theo mẫu, đánh dấu đã gửi; chạy thử tới khi có brandname)",
+  "frmKB_SendSMSContent": "Đã làm — HIS mới: hộp soạn tin trên /cskh/sms-hen, /cskh/ds-dang-ky, /lich-hen/:id (mẫu nhắc hẹn / xác nhận / báo kết quả / tùy chỉnh, biến {ten} {ngay} {gio} {bac_si} {phong_kham} {hotline}, xem trước, đếm ký tự / số tin)",
+  "frmCSKH_DSBenhNhanTiepNhan": "Đã làm — HIS mới: /cskh/ds-dang-ky (lượt đăng ký khám trong kỳ: SĐT, email, địa chỉ, đối tượng, phòng, BS, lý do, trạng thái; tìm, gửi tin, Excel)",
+  "frmHSBA_SendEmail": "Đã làm — HIS mới: /cskh/gui-ho-so (lượt khám trong kỳ, email BN, nội dung tự lập từ chẩn đoán + kết luận CLS + toa thuốc, sửa được, lưu vết đã gửi; chạy thử tới khi khai báo SMTP)",
+  "frmHis_SchedulesForDoctor": "Đã làm — HIS mới: /he-thong/lich-lam-viec (core /llv: tuần × ca sáng / chiều / tối / cả ngày theo nhân viên + chức danh, phòng / giờ từng ca, chặn trùng ca, chép tuần trước, in lịch; dùng gợi ý BS trên chi tiết hẹn)",
+  "frmApp_ChiTietHenKB": "Đã làm — HIS mới: /lich-hen/:id (thông tin hẹn, nguồn đặt, xác nhận / check-in / hủy có lý do, gửi tin nhắc, nhân viên có lịch lúc hẹn + cảnh báo BS không có lịch, tin đã gửi)",
+  "frmApp_ChiTietHenKB_CreateControl": "Đã làm — thành phần giao diện của chi tiết hẹn, gộp vào /lich-hen/:id"
+}

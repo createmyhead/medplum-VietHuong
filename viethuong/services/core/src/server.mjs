@@ -14,6 +14,13 @@ import { handleBaoCao } from './bao-cao.mjs';
 import { handleTiepDon } from './tiep-don.mjs';
 import { handleVpGoi } from './vp-goi.mjs';
 import { handleKskXn } from './ksk-xn.mjs';
+import { handleChietKhau } from './chiet-khau.mjs';
+import { handleTuTruc } from './tu-truc.mjs';
+import { handleLienThongDs } from './lien-thong-ds.mjs';
+import { handleLichLamViec } from './lich-lam-viec.mjs';
+import { handleBv01 } from './bv01.mjs';
+import { handleBanLeToa, handleDuocKhoBs, handleSst } from './duoc-9i.mjs';
+import { handleGift, handleKskBc } from './gift-ksk.mjs';
 
 const port = Number(process.env.PORT || 4100);
 const databaseUrl = process.env.DATABASE_URL || 'postgres://viethuong:viethuong@localhost:5433/viethuong_core';
@@ -97,6 +104,16 @@ const server = http.createServer(async (req, res) => {
     if (await handleTiepDon({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
     if (await handleVpGoi({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
     if (await handleKskXn({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleChietKhau({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleTuTruc({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleLienThongDs({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleLichLamViec({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleBv01({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleDuocKhoBs({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleBanLeToa({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleSst({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleGift({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleKskBc({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
 
     if (req.method === 'GET' && pathName === '/sites') {
       if (caller.isSystemWide) {
@@ -626,8 +643,8 @@ const server = http.createServer(async (req, res) => {
           `INSERT INTO cash_ledger
              (cskcb_code, doc_number, direction, amount, currency, encounter_id, invoice_id,
               receipt_symbol, method, status, patient_display, book_type,
-              created_by, lines, advance_used, discount_amount, refund_kind, patient_ref, note)
-           VALUES ($1,$2,$3,$4,'VND',$5,$6,$7,$8,'posted',$9,$10,$11,$12,$13,$14,$15,$16,$17)
+              created_by, lines, advance_used, discount_amount, refund_kind, patient_ref, note, promotion_code, promotion_name)
+           VALUES ($1,$2,$3,$4,'VND',$5,$6,$7,$8,'posted',$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
            RETURNING id`,
           [
             cskcbCode,
@@ -647,6 +664,8 @@ const server = http.createServer(async (req, res) => {
             refundKind,
             body.patientRef || null,
             body.note || null,
+            body.promotionCode ? String(body.promotionCode).trim().slice(0, 40) : null,
+            body.promotionName ? String(body.promotionName).trim().slice(0, 300) : null,
           ]
         );
         await audit(client, { cskcb: cskcbCode, table: 'cash_ledger', id: ins.rows[0].id, doc: receiptNo, action: 'lap', by, data: { amount, advanceUsed, bookType } });

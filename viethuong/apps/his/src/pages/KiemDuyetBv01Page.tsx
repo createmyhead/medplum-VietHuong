@@ -13,6 +13,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Bv01EditModal } from '../components/Bv01EditModal';
+import { DienBienModal, KqClsModal, NgayVaoRaModal, ThemDvktModal, TrungGioModal } from '../components/Bv01Popups';
 import { WsGrid, WsGroup, type WsColumn } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
 import {
@@ -147,6 +148,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
   const [tab, setTab] = useState<'info' | 'dv' | 'thuoc' | 'check'>('dv');
   const [busy, setBusy] = useState<string>();
   const [editing, setEditing] = useState(false);
+  const [pop, setPop] = useState<'' | 'cls' | 'xn' | 'dien-bien' | 'ngay' | 'trung' | 'them'>('');
 
   const load = useCallback(async (): Promise<void> => {
     if (!site) return;
@@ -547,6 +549,24 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
                 <button type="button" style={BTN} onClick={() => navigate(`/giam-dinh/xuat-xml?malk=${encodeURIComponent(sel?.maLk || '')}`)} disabled={readOnly || st !== 'ready'}>
                   Gửi GĐ
                 </button>
+                <button type="button" style={BTN} onClick={() => setPop('cls')} disabled={readOnly}>
+                  KQ CLS
+                </button>
+                <button type="button" style={BTN} onClick={() => setPop('xn')} disabled={readOnly}>
+                  KQ XN
+                </button>
+                <button type="button" style={BTN} onClick={() => setPop('dien-bien')} disabled={readOnly}>
+                  Diễn biến LS
+                </button>
+                <button type="button" style={BTN} onClick={() => setPop('ngay')} disabled={readOnly || st === 'submitted'}>
+                  Ngày vào / ra
+                </button>
+                <button type="button" style={BTN} onClick={() => setPop('them')} disabled={readOnly || st === 'submitted'}>
+                  Thêm DVKT
+                </button>
+                <button type="button" style={BTN} onClick={() => setPop('trung')} disabled={readOnly}>
+                  Trùng giờ DVKT
+                </button>
                 {detail.note ? (
                   <Text size="xs" c={detail.hoSo.tables.XML1 ? 'dimmed' : 'orange.8'} ml={8} style={{ alignSelf: 'center' }}>
                     {detail.note}
@@ -635,6 +655,7 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
           opened={editing}
           charges={detail.bundle.charges}
           locked={st === 'submitted'}
+          logCtx={{ maLk: sel.maLk, encounterRef: `Encounter/${detail.bundle.encounter.id}`, patient: sel.hoTen, trangThaiHs: st }}
           onClose={() => setEditing(false)}
           onSaved={() => {
             setEditing(false);
@@ -642,6 +663,15 @@ export function KiemDuyetBv01Page(): React.JSX.Element {
             void open(sel);
           }}
         />
+      ) : null}
+      {detail?.bundle && sel ? (
+        <>
+          <KqClsModal opened={pop === 'cls' || pop === 'xn'} tab={pop === 'xn' ? 'xn' : 'cls'} onClose={() => setPop('')} ctx={{ bundle: detail.bundle, maLk: sel.maLk, trangThai: st }} />
+          <DienBienModal opened={pop === 'dien-bien'} onClose={() => setPop('')} ctx={{ bundle: detail.bundle, maLk: sel.maLk, trangThai: st }} />
+          <TrungGioModal opened={pop === 'trung'} onClose={() => setPop('')} ctx={{ bundle: detail.bundle, maLk: sel.maLk, trangThai: st }} />
+          <NgayVaoRaModal opened={pop === 'ngay'} onClose={() => setPop('')} ctx={{ bundle: detail.bundle, maLk: sel.maLk, trangThai: st }} onSaved={() => { setPop(''); void open(sel); }} />
+          <ThemDvktModal opened={pop === 'them'} onClose={() => setPop('')} ctx={{ bundle: detail.bundle, maLk: sel.maLk, trangThai: st }} onSaved={() => { setPop(''); void open(sel); }} />
+        </>
       ) : null}
     </Box>
   );

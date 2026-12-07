@@ -1,0 +1,9 @@
+{
+  "frmDuoc_ShipmentDateEnd": "Đã làm — HIS mới: /duoc/lo-han (tìm theo thuốc / số lô / cận hạn, phiếu nhập gốc; sửa số lô, hạn dùng, ngày SX trên lưới → áp cho mọi kho, thẻ kho, dòng phiếu nhập; đổi sang lô đã có thì gộp tồn; nhật ký core duoc_lo_han_log)",
+  "frmUpdateInventory": "Đã làm — HIS mới: /duoc/cap-nhat-phieu-nhap (phiếu nhập đã ghi sổ: sửa hóa đơn / NCC / giá mua / CK / VAT / giá DV / giá BHYT / số ĐK, giá vốn lô cập nhật theo; bắt buộc lý do, chặn kỳ kho đã chốt, lịch sử trước / sau)",
+  "frmDuoc_CapNhatToaThuocBanLe": "Đã làm — HIS mới: /duoc/toa-ban-le → Cập nhật thông tin toa (số hiệu, số HĐ, họ tên, năm sinh, giới, địa chỉ, bác sĩ, chẩn đoán, ghi chú; giữ nguyên thuốc / tiền)",
+  "frmDuoc_XuatBanLe_KeToa": "Đã làm — HIS mới: /duoc/ke-toa-ban-le/tan-duoc và /dong-y (toa nhiều thuốc, xuất FEFO bỏ lô hết hạn trong một giao dịch core, đông y: lượng / thang × số thang, cách sắc; in toa; DS toa / hủy toa trả đúng lô)",
+  "frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu": "Đã làm — HIS mới: /duoc/ke-toa-ban-le/dong-y → Lưu toa && Xuất phiếu thu (sổ thu PT core), thu sau tại /duoc/toa-ban-le",
+  "frmPhanTichSST": "Đã làm — HIS mới: /duoc/sai-sot-thuoc (phiếu sai sót: khoa, thời gian, địa điểm, mô tả, hình thức theo giai đoạn, mức độ A–I NCC MERP, xử trí, giải pháp, trách nhiệm; thêm / sửa / xóa, nhập CSV từ Excel, xuất Excel; tab tổng kết theo khoa / hình thức / mức độ)",
+  "rptTongKetSST": "Đã làm — HIS mới: /duoc/sai-sot-thuoc tab Tổng kết → Xuất báo cáo (Bảng 1 khoa / phòng, Bảng 2 hình thức, Bảng 3 mức độ theo nhóm, tỷ lệ trên tổng lượt khám, kết luận tự sinh)"
+}

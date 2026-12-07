@@ -1,0 +1,22 @@
+{
+  "frmBC_BHYT_BangKeDVThem_BV01": "Đã làm — HIS mới: nút Thêm DVKT trên /giam-dinh/kiem-duyet (chỉ định thêm khi duyệt, gắn nhãn dv-them, ghi nhật ký core bv01_nhat_ky) + bảng kê /giam-dinh/nhat-ky/dv-them (lọc kỳ, in, xuất Excel)",
+  "frmBHYT_ChiTietKQCLS": "Đã làm — HIS mới: nút KQ CLS trên kiểm duyệt BV01 (popup kết quả CĐHA / thăm dò chức năng của lượt khám)",
+  "frmBHYT_ChiTietKQXN": "Đã làm — HIS mới: nút KQ XN trên kiểm duyệt BV01 (popup kết quả xét nghiệm, chỉ số, đơn vị, khoảng tham chiếu)",
+  "frmBHYT_DienBienLamSang": "Đã làm — HIS mới: nút Diễn biến LS trên kiểm duyệt BV01 (sinh hiệu, triệu chứng, chẩn đoán, y lệnh theo thời gian)",
+  "frmConfirmPatientBV01_TrungGio_DVKT": "Đã làm — HIS mới: nút Trùng giờ DVKT trên kiểm duyệt BV01 (cặp DVKT cùng người thực hiện, khác người bệnh, giao nhau thời gian; in danh sách)",
+  "frmConfirmReportBV01_CapNhat_NgayVaoRa": "Đã làm — HIS mới: nút Ngày vào / ra trên kiểm duyệt BV01 (sửa ngày vào, ra, tháng quyết toán; chặn ra trước vào / ra tương lai, cảnh báo DV ngoài khoảng; bắt buộc lý do khi hồ sơ đã lưu / gửi; nhật ký /giam-dinh/nhat-ky/ngay-vao-ra)",
+  "frmGDBH_CapNhat_ThuocDuyetBv01": "Đã làm — HIS mới: /giam-dinh/thuoc-duyet (tổng SL thuốc BHYT trên hồ sơ đã lưu / gửi BV01 đối chiếu SL xuất kho theo toa, chênh lệch; Cập nhật = chốt số liệu kỳ vào nhật ký core)",
+  "frmGDBH_DSChinhSuaHSBADaGuiBV01": "Đã làm — HIS mới: /giam-dinh/nhat-ky/da-gui (mọi chỉnh sửa trên hồ sơ đã lưu / gửi BV01, trước / sau, lý do, người sửa; in, xuất Excel)",
+  "frmGDBH_DanhSachBenhNhanTachToaThuoc": "Đã làm — HIS mới: bỏ thuốc khỏi BHYT trên F4 kiểm duyệt ghi nhật ký tach-toa + danh sách /giam-dinh/nhat-ky/tach-toa",
+  "frmGDBH_UploadALL_QD130": "Đã làm — HIS mới: /giam-dinh/xuat-xml (xuất / gửi hàng loạt XML QĐ 130; gửi cổng BHXH chạy thử trừ khi bật BHXH_CONG_ENABLED và xác nhận)",
+  "frmHis_BC_Popupdate": "Đã làm — HIS mới: báo cáo /bao-cao/kb/bhyt-te (Mẫu TE — KCB BHYT trẻ em thẻ TE: tháng tuổi, chẩn đoán, tổng chi phí, BHYT thanh toán, trạng thái BV01)",
+  "frmHis_BC_Popupdate_QTBHYT": "Đã làm — HIS mới: chọn kỳ / tháng quyết toán trên các báo cáo BHYT (/giam-dinh/bao-cao) + tháng QT gán theo hồ sơ ở popup Ngày vào / ra",
+  "frmHis_ChiPhiBHYTTra": "Đã làm — HIS mới: /dmc/bhyt-gioi-han (giới hạn chi phí BHYT trả: lương cơ sở, tỷ lệ, hiệu lực từ ≤ đến ngày)",
+  "frmHis_DMDungTuyen": "Đã làm — HIS mới: /dmc/bhyt-dung-tuyen",
+  "frmHis_DMQuyenLoi": "Đã làm — HIS mới: /dmc/bhyt-quyen-loi",
+  "frmHis_KCBBD": "Đã làm — HIS mới: /dmc/bhyt-kcbbd (mã nơi ĐK KCB ban đầu 5 số, tỉnh)",
+  "frmHis_TiLeBHYT": "Đã làm — HIS mới: /dmc/bhyt-ti-le (mức hưởng đúng / trái tuyến ≤ 100%)",
+  "frmVP_DMNhomBHYT": "Đã làm — HIS mới: /dmc/vp-nhom-bhyt",
+  "frmDuoc_DMThuocBHYT": "Đã làm — HIS mới: /dmc/bhyt-thuoc (danh mục thuốc BHYT của Bộ Y tế)",
+  "frmDuoc_DMThuoc_VTTH_BHYT": "Đã làm — HIS mới: /dmc/bhyt-thuoc-thau (thuốc / VTYT trúng thầu BHYT)"
+}

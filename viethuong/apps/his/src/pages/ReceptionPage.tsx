@@ -65,6 +65,7 @@ import { readWorkStation } from '../lib/work-station';
 import { patientsBySerial, SerialBhytModal } from './BhytGdPages';
 import { CCCD_SYSTEM as CCCD_SYS } from '../lib/site';
 import { qrLogSave, type QrLogInput } from '../lib/he-thong';
+import { dmList } from '../lib/dm-chung';
 import { BacSiLichModal, HenOnlineModal, QuetMaModal } from '../components/ReceptionTools';
 import { AnhBenhNhanModal, VanBanModal } from '../components/CaptureTools';
 
@@ -112,6 +113,14 @@ export function ReceptionPage(): React.JSX.Element {
   /** His_ViewHistorySerialBHYT — bệnh nhân đã có số thẻ này */
   const [serialRows, setSerialRows] = useState<Awaited<ReturnType<typeof patientsBySerial>>>([]);
   const [uuTien, setUuTien] = useState<string | null>('0');
+  const [gioiThieu, setGioiThieu] = useState<string | null>(null);
+  const [dsGioiThieu, setDsGioiThieu] = useState<{ value: string; label: string }[]>([]);
+  useEffect(() => {
+    if (!site?.cskcbCode) return;
+    dmList(site.cskcbCode, 'nguoi-gioi-thieu')
+      .then((r) => setDsGioiThieu(r.rows.filter((x) => !x.an).map((x) => ({ value: x.ma, label: `${x.ma} · ${x.ten}` }))))
+      .catch(() => setDsGioiThieu([]));
+  }, [site?.cskcbCode]);
   const [lyDoVaoVien, setLyDoVaoVien] = useState<string | null>('kham');
   /** MA_DOITUONG_KCB — DMDC đối tượng đến KBCB (WinSoft DMDC_DOITUONG_KCB) */
   const [maDoiTuongKcb, setMaDoiTuongKcb] = useState<string | null>(null);
@@ -415,6 +424,7 @@ export function ReceptionPage(): React.JSX.Element {
         chiefComplaint: vitalsForm.chiefComplaint.trim() || undefined,
         lyDoVaoVien: lyDoVaoVien || undefined,
         uuTien: uuTien || '0',
+        gioiThieu: gioiThieu ? { ma: gioiThieu, ten: dsGioiThieu.find((d) => d.value === gioiThieu)?.label.split(' · ').slice(1).join(' · ') || gioiThieu } : undefined,
         vitals: hasAnyVital(vitalsForm) ? vitalsFromForm(vitalsForm) : undefined,
         patientId: patient.selectedId,
         bhyt:
@@ -464,6 +474,7 @@ export function ReceptionPage(): React.JSX.Element {
       setMaThe('');
       setMaDoiTuongKcb(null);
       setUuTien('0');
+      setGioiThieu(null);
       setLyDoVaoVien('kham');
       void reloadTodayStats();
       void reloadLegacyPanel();
@@ -612,6 +623,7 @@ export function ReceptionPage(): React.JSX.Element {
     setMaDoiTuongKcb(null);
     setQrRaw('');
     setUuTien('0');
+    setGioiThieu(null);
     setLyDoVaoVien('kham');
     setLastMsg(undefined);
   };
@@ -871,6 +883,16 @@ export function ReceptionPage(): React.JSX.Element {
                     onChange={setLyDoVaoVien}
                   />
                 </Group>
+                <Select
+                  size="xs"
+                  label="Người giới thiệu"
+                  placeholder="(không)"
+                  data={dsGioiThieu}
+                  value={gioiThieu}
+                  onChange={setGioiThieu}
+                  searchable
+                  clearable
+                />
                 <VitalsFields value={vitalsForm} onChange={setVitalsForm} />
                 <Group gap="xs" wrap="wrap">
                   <Button size="xs" variant="default" onClick={resetForm}>

@@ -141,6 +141,26 @@ export function aggregateBacSi(lines: ChargeLine[]): Out[] {
     .sort((a, b) => b.tong - a.tong);
 }
 
+/** Bảng kê CP dịch vụ - thuốc + VTYT mẫu kế toán (frmVP_BangKeChiPhiDV_TienKhamKeToan): theo ngày — tiền khám / CLS / thuốc - VTYT / khác. */
+export function aggregateKeToanNgay(lines: ChargeLine[]): Out[] {
+  const g = new Map<string, { enc: Set<string>; bn: Set<string>; kham: number; cls: number; thuoc: number; khac: number; daThu: number; chuaThu: number }>();
+  for (const l of lines) {
+    const o = g.get(l.date) || { enc: new Set<string>(), bn: new Set<string>(), kham: 0, cls: 0, thuoc: 0, khac: 0, daThu: 0, chuaThu: 0 };
+    if (l.encounter) o.enc.add(l.encounter);
+    if (l.patient) o.bn.add(l.patient);
+    if (l.nhom === 'kham') o.kham += l.amount;
+    else if (l.nhom === 'xn' || l.nhom === 'cdha' || l.nhom === 'tt') o.cls += l.amount;
+    else if (l.nhom === 'thuoc') o.thuoc += l.amount;
+    else o.khac += l.amount;
+    if (l.paid) o.daThu += l.amount;
+    else o.chuaThu += l.amount;
+    g.set(l.date, o);
+  }
+  return [...g.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([d, o]) => ({ _key: d, ngay: d, so_luot: o.enc.size, so_bn: o.bn.size, kham: r0(o.kham), cls: r0(o.cls), thuoc: r0(o.thuoc), khac: r0(o.khac), tong: r0(o.kham + o.cls + o.thuoc + o.khac), da_thu: r0(o.daThu), chua_thu: r0(o.chuaThu) }));
+}
+
 /** Doanh thu theo dịch vụ (lọc nhóm nếu cần). */
 export function aggregateDichVu(lines: ChargeLine[], only?: Nhom): Out[] {
   const g = new Map<string, { code: string; name: string; nhom: Nhom; qty: number; tien: number; bn: Set<string> }>();

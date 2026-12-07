@@ -1,0 +1,9 @@
+{
+  "frmYHCT_ThucHien": "Đã làm — HIS mới: /yhct-vltl/thuc-hien?loai=yhct (DS chờ / đã thực hiện chỉ định YHCT; ghi buổi: BS, KTV, máy, phòng, giờ BĐ/KT, nội dung / diễn biến, phác đồ huyệt, CĐ trước / sau, tai biến; hủy buổi có lý do; in phiếu; lịch sử buổi / lần thứ)",
+  "frmVLTL_ThucHien_Old": "Đã làm — HIS mới: /yhct-vltl/thuc-hien?loai=vltl (như YHCT + thông số kỹ thuật kéo giãn: vùng, trọng lượng, KL / TG kéo, KL / TG nghỉ, vị trí, bên, cường độ, thuốc; kiểm tra hợp lệ)",
+  "frmYHCT_VLTL_ThucHien_Orthers": "Đã làm — HIS mới: tab DS / thống kê trên /yhct-vltl/thuc-hien (theo KTV / BS / máy / dịch vụ: số buổi, số BN, tổng phút) + báo cáo /bao-cao/kb/yhct-vltl-ds (in, Excel)",
+  "frmVLTL_PTTT": "Đã làm — HIS mới: /yhct-vltl/pttt?loai=vltl (ghi thực hiện + loại PTTT, phương pháp vô cảm, tường trình, ekip BS/KTV → vào Sổ PTTT)",
+  "frmYHCT_PTTT": "Đã làm — HIS mới: /yhct-vltl/pttt?loai=yhct (như VLTL PTTT)",
+  "frmKB_VLTL_XemThongSoKyThuat": "Đã làm — HIS mới: nút Xem thông số kỹ thuật trên /yhct-vltl/thuc-hien (bảng thông số các buổi trước; buổi mới gợi ý theo buổi gần nhất)",
+  "frmKB_ChiDinhDichVu_Truoc": "Đã làm — HIS mới: nút Chỉ định lần tiếp theo trên /yhct-vltl/thuc-hien (chọn dịch vụ, số ngày tiếp theo, bỏ Chủ nhật → tạo chỉ định có ngày hẹn thực hiện, in phiếu chỉ định liệu trình)"
+}

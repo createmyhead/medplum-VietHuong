@@ -79,3 +79,18 @@ các hàm giao diện kiểm bằng bundle esbuild. Còn lại: các form "Đang
 - Thêm khai báo dùng chung `icd-yhhd`, `icd-yhct` (nhập từ WinSoft chỉ đọc), `icd-btn`, `atc-icd` (nhập tay / Excel; WinSoft không có khóa ổn định cho bảng map).
 - BM06: nếu cơ sở có khai báo `icd-btn` thì gom theo bệnh đã khai báo (mã đơn, tiền tố, khoảng A00-A09); không có thì giữ quy tắc ICD chương I / cúm / COVID.
 - Kê toa: `atc-icd` dòng "cấm kết nối" khớp chẩn đoán lượt khám → cảnh báo cao; hoạt chất có ICD phù hợp đã khai báo mà chẩn đoán không khớp → cảnh báo vừa (nguy cơ xuất toán).
+
+## Đợt 8i — tiêm chủng, chiết khấu, khuyến mãi
+
+- **Thực hiện tiêm (frmTiemChung_ThucHien, frmDuyetCapTiemChung)** — `/tiem-chung/thuc-hien`. Mũi tiêm là `Immunization` Medplum. Vaccine được chọn từ tồn kho core. Khi tiêm, core xuất kho FEFO một liều trước (`/stock/issue`, gắn lượt khám), rồi mới ghi mũi tiêm kèm số lô. Nếu ghi mũi tiêm lỗi sau khi đã xuất kho, màn hình báo số phiếu xuất để người dùng xử lý. Không tự hoàn kho ngầm.
+- **Gợi ý mũi tiêm** — Mũi thứ là số mũi cùng vaccine đã tiêm + 1. Tên vaccine được so khớp bỏ dấu, chứa nhau. Ngày hẹn và khoảng cách tối thiểu lấy theo `/dmc/lich-tiem`. Tiêm sớm hoặc vượt phác đồ chỉ cảnh báo và hỏi lại, không chặn: bác sĩ quyết định.
+- **Báo cáo** — `tiem-chung` (BM04 YTTN / THTC) và `tiem-vaccin` (nhóm tuổi < 1, 1–5, ≥ 6, tính theo ngày tiêm). Phản ứng sau tiêm ghi vào `Immunization.reaction`.
+- **Chiết khấu (frmConfirmDiscount*)** — Dòng dịch vụ lấy từ ChargeItem đã thu. Người hưởng theo loại:
+  - BS thực hiện
+  - BS chỉ định
+  - Người giới thiệu: chọn ở tiếp đón, ghi extension `nguoi-gioi-thieu` trên Encounter
+  - Người gửi mẫu: chỉ dòng xét nghiệm
+- **Tỷ lệ chiết khấu** — Khai báo ở `/dmc/ck-ty-le`. Khi nhiều dòng khai báo cùng khớp, dòng cụ thể nhất được dùng: người + dịch vụ, rồi người, rồi dịch vụ / nhóm, rồi "tất cả". Gửi mẫu khi chưa khai báo thì dùng "% chiết khấu gửi mẫu" của người giới thiệu.
+- **Xác nhận chi** — Ghi vào bảng core `ck_xac_nhan`, chốt % và số tiền tại thời điểm xác nhận. Dòng đã chốt không tính lại và không ghi đè. Muốn bỏ chốt phải nhập lý do; dòng bị bỏ được lưu vào `ck_xac_nhan_huy`. Màn hình cảnh báo dòng đã chốt mà không còn trong dữ liệu thu (hủy thu / hoàn).
+- **Khuyến mãi (frm_KB_KhuyenMai)** — Thu ngân ghi mã / tên chương trình ưu đãi và tiền giảm vào phiếu thu core (`cash_ledger.promotion_code`, `promotion_name`, `discount_amount`). Báo cáo `/bao-cao/kb/khuyen-mai` đọc từ đó.
+- **Chưa làm** — frmVP_MapChiTietDVKT_KhuyenMai (giá khuyến mãi riêng từng DVKT). Hiện ưu đãi áp % trên tổng phiếu.

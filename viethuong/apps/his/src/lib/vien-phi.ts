@@ -14,6 +14,10 @@ export type Receipt = {
   direction: 'I' | 'O';
   amount: string | number;
   advance_used: string | number;
+  discount_amount?: string | number;
+  promotion_code?: string | null;
+  promotion_name?: string | null;
+  patient_ref?: string | null;
   method: string;
   status: 'posted' | 'cancelled';
   patient_display: string | null;

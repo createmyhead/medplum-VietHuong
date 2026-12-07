@@ -1,0 +1,9 @@
+{
+  "frmCoSoTuTruc": "Đã làm — HIS mới: /tu-truc › Cơ số tủ trực (core /tt/co-so: cơ số theo tủ, tồn, cần bù, in đề nghị bù)",
+  "frmKB_XuatThuocTuTruc_BN": "Đã làm — HIS mới: /tu-truc › Xuất tủ trực cho người bệnh (FEFO theo lô, phiếu TTyy-nnnnnn, tính tiền chờ thu, in phiếu, hủy có lý do trả đúng lô)",
+  "frmHIS_KeToaThuocTuTruc_PK": "Đã làm — HIS mới: /tu-truc?nguon=kham (tủ trực phòng khám)",
+  "frmHIS_KeToaThuocTuTruc_VTTH_CLS": "Đã làm — HIS mới: /tu-truc?nguon=cls (VTTH cận lâm sàng)",
+  "frmLab_XuatVTTH_HoaChat": "Đã làm — HIS mới: /tu-truc?kho=tutruc-xn&nguon=xn (hóa chất / VTTH xét nghiệm)",
+  "frmChonKho_Phong": "Đã làm — HIS mới: chọn tủ / kho phòng trên /tu-truc",
+  "frmDuoc_BangKeThuocTuTruc": "Đã làm — HIS mới: /tu-truc › Bảng kê xuất tủ trực (core /tt/bang-ke: SL, thành tiền, số phiếu, số BN; in / Excel)"
+}

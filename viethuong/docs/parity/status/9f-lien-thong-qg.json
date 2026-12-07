@@ -1,0 +1,8 @@
+{
+  "frmDonThuocQG_LTDonThuocPK": "Đã làm — HIS mới: /lien-thong/qg/don-thuoc (toa theo lượt khám trong kỳ, trạng thái chưa gửi / đã gửi / lỗi + mã đơn QG từ hàng đợi core /ltqg/trang-thai, gửi chọn / gửi tất cả, Excel; cổng thật chưa bật = chạy thử)",
+  "frmDonThuocQG_LTDonThuocPK_KeDon": "Đã làm — HIS mới: /lien-thong/qg/don-thuoc-bs (như trên, lọc theo bác sĩ kê đơn)",
+  "frmDuocQG_LTDuocQG_DonThuocPK": "Đã làm — HIS mới: /lien-thong/qg/dqg-don-thuoc (phiếu cấp phát theo toa từ kho core /ltqg/phieu?loai=don-thuoc: lô, hạn dùng, SL, giá; gửi Dược QG)",
+  "frmDuocQG_LTDuocQG_PhieuNhap": "Đã làm — HIS mới: /lien-thong/qg/dqg-nhap (phiếu nhập NCC đã ghi sổ, chi tiết dòng, trạng thái gửi mới nhất)",
+  "frmDuocQG_LTDuocQG_PhieuXuat": "Đã làm — HIS mới: /lien-thong/qg/dqg-xuat (phiếu trả NCC / hủy / hao phí / nội bộ đã ghi sổ)",
+  "frmDuocQG_LTDuocQG_ToaThuocBanLe": "Đã làm — HIS mới: /lien-thong/qg/dqg-ban-le (hóa đơn bán lẻ = chứng từ xuất kho bán lẻ, giá bán lô)"
+}

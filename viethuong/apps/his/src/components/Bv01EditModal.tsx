@@ -5,6 +5,8 @@ import { useMedplum } from '@medplum/react';
 import React, { useMemo, useState } from 'react';
 import { MA_NHOM_QD130 } from '../lib/bhyt-catalog';
 import { chargeEditProblems, chargeEditRow, saveChargeEdits, type ChargeEdit } from '../lib/bhyt-edit';
+import { bv01Log, nhatKyTuSua } from '../lib/bhyt-bv01';
+import { useActiveSite } from '../hooks/useActiveSite';
 
 const money = (v?: number): string => (v == null ? '' : Math.round(v).toLocaleString('vi-VN'));
 
@@ -16,10 +18,15 @@ export function Bv01EditModal(props: {
   opened: boolean;
   charges: ChargeItem[];
   locked?: boolean;
+  /** Đợt 9h: ghi nhật ký chỉnh sửa (core /bv01) — hồ sơ đã lưu BV01 bắt buộc lý do */
+  logCtx?: { maLk: string; encounterRef: string; patient?: string; trangThaiHs?: string };
   onClose: () => void;
   onSaved: () => void;
 }): React.JSX.Element {
   const medplum = useMedplum();
+  const { site } = useActiveSite();
+  const [lyDo, setLyDo] = useState('');
+  const canLyDo = props.logCtx?.trangThaiHs === 'ready' || props.logCtx?.trangThaiHs === 'submitted';
   const rows = useMemo(
     () => props.charges.filter((c) => c.status !== 'entered-in-error' && c.id).map(chargeEditRow),
     [props.charges]
@@ -38,7 +45,11 @@ export function Bv01EditModal(props: {
   const save = async (): Promise<void> => {
     setBusy(true);
     try {
+      const log = props.logCtx ? nhatKyTuSua({ ...props.logCtx, lyDo: lyDo.trim() || undefined }, props.charges, edits) : [];
       const n = await saveChargeEdits(medplum, props.charges, edits);
+      if (log.length && site?.cskcbCode)
+        await bv01Log(site.cskcbCode, log).catch((e: Error) => showNotification({ color: 'orange', message: `Đã sửa nhưng chưa ghi nhật ký: ${e.message}` }));
+      setLyDo('');
       showNotification({ color: 'teal', message: `Đã sửa ${n} dòng chi phí` });
       setEdits({});
       props.onSaved();
@@ -156,10 +167,11 @@ export function Bv01EditModal(props: {
         <Text size="xs" c="dimmed" mr="auto">
           {changed ? `${changed} dòng đã sửa (tô vàng)` : 'Chưa sửa dòng nào'}
         </Text>
+        {canLyDo ? <TextInput size="xs" w={280} placeholder="Lý do sửa (bắt buộc — hồ sơ đã lưu BV01)" value={lyDo} onChange={(e) => setLyDo(e.currentTarget.value)} /> : null}
         <Button variant="default" onClick={props.onClose}>
           Đóng
         </Button>
-        <Button onClick={() => void save()} loading={busy} disabled={!changed || problems.length > 0 || props.locked}>
+        <Button onClick={() => void save()} loading={busy} disabled={!changed || problems.length > 0 || props.locked || (canLyDo && !lyDo.trim())}>
           Lưu sửa
         </Button>
       </Group>

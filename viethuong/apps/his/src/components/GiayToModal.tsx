@@ -69,6 +69,11 @@ export function GiayToModal(props: { opened: boolean; onClose: () => void; site?
     for (const f of def.fields) if (f.t === 'datetime' && /thoi_gian$|ngay_ra/.test(f.k)) data[f.k] = localDt();
     if (loai === 'ra-vien' && props.encounter.period?.start) data.ngay_vao = localDt(new Date(props.encounter.period.start));
     if (loai === 'ra-vien' || loai === 'tu-vong' || loai === 'thuong-tich') data.chan_doan = props.encounter.reasonCode?.map((r) => r.text).filter(Boolean).join('; ') || '';
+    if (loai.startsWith('ba-')) {
+      const ld = props.encounter.reasonCode?.map((r) => r.text).filter(Boolean).join('; ') || '';
+      data.ly_do = ld;
+      data.chan_doan_ban_dau = ld;
+    }
     setCur({ loai, data });
     setErr('');
   };

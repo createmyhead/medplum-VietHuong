@@ -1,0 +1,16 @@
+{
+  "frmDelPhieu": "Không cần (HIS mới tính phân tích ABC / VEN trực tiếp từ số liệu xuất tại /duoc/phan-tich, không lưu phiếu phân tích nên không có phiếu cần xóa; phân loại VEN sửa trên danh mục thuốc)",
+  "frmChuyenDoiDoiTuong_DVKT_Thuoc": "Đã làm — HIS mới: /vien-phi/chuyen-doi-doi-tuong (chọn lượt khám, tab Dịch vụ / Thuốc, chọn dòng → đối tượng mới BHYT / Dịch vụ; chặn dòng đã thu, lượt không BHYT, DV chưa có mã BHYT, hồ sơ đã lưu / gửi BV01; ghi nhật ký kiểm duyệt BV01)",
+  "frmHis_DSUuDai_NhanGiftCode": "Đã làm — HIS mới: /uu-dai/gift-code (khai báo theo đợt, thêm / sửa / xóa, Import Excel (CSV) + tải mẫu, kiểm tra CMND / thẻ BHYT / trùng mã BN trong đợt, In Grid; core uu_dai_gift)",
+  "frmHis_ViewXacNhan_NhanGiftCode": "Đã làm — HIS mới: /uu-dai/gift-code tab “Bệnh nhân chưa nhận GiftCode” (cấp phát một lần, ghi user / ngày phát / mã code; hủy phát có lý do)",
+  "frmKB_ChiDinhDichVu_UuDai": "Đã làm — HIS mới: nút “Ưu đãi” trên màn Khám bệnh (chỉ định DVKT với % hoặc giá ưu đãi, chênh lệch, T.Toán, bác sĩ chỉ định; ghi chú giá gốc trên chỉ định, gắn nhãn ưu đãi)",
+  "frmKB_ChiDinhDichVu_Hen": "Đã làm — HIS mới: nút “Hẹn CLS” trên màn Khám bệnh (chọn DVKT + ngày hẹn ≤ 180 ngày, chỉ định ở trạng thái chờ hẹn; “Các lần chỉ định” + BN đến → chuyển thực hiện)",
+  "frmKB_ChiDinhDichVu_KSK_CDThem": "Đã làm — HIS mới: /ksk/ket-qua → Duyệt chi tiết gói NV: chọn DV chỉ định thêm (nguồn “thêm”, người trả theo HĐ), thống kê tại /ksk/bao-cao/chi-dinh-them và /ksk/thong-ke-dv",
+  "frmVP_BangKeChiPhiDV_TienKhamKeToan": "Đã làm — HIS mới: /bao-cao/kb/bang-ke-ke-toan (theo ngày: số lượt, tiền khám, dịch vụ CLS / TT, thuốc + VTYT, khác, tổng, đã thu / chưa thu; in, Excel)",
+  "frmVP_KhaiBao_MaChiSo_CLS": "Đã làm — HIS mới: /dmc/cls-ma-chi-so (mã DVKT ↔ mã XN / CLS ↔ mã chỉ số theo QĐ 7603, tên chỉ số, nội dung; nhập từ WinSoft chỉ đọc)",
+  "frmKSK_Company": "Đã làm — HIS mới: /dmc/ksk-cong-ty (mã, tên công ty, mã thuế, địa chỉ, SĐT, fax, email, khóa; kiểm tra MST / email)",
+  "frmKSK_DMPhongThucHien_DVKT": "Đã làm — HIS mới: /ksk/danh-muc (phòng ban / chức vụ công ty KSK — form WinSoft này quản lý DepartmentCode / DepartmentName)",
+  "frmKSK_DongBoHIS": "Không cần (WinSoft đồng bộ danh mục IHIS sang CSDL KSK riêng; HIS mới dùng chung một danh mục dịch vụ, máy XN (/dmc/map-may-xn) và bác sĩ cho khám bệnh và KSK nên không có bước đồng bộ)",
+  "frmKBSo_KSK_ThongKe_DVKSK": "Đã làm — HIS mới: /ksk/thong-ke-dv (theo kỳ / hợp đồng / gói hoặc CĐ thêm: số chỉ định, đã / chưa thực hiện, thành tiền, Cty trả / NV trả, số người khám; in, Excel)",
+  "frmStartupMedical_CongTy": "Đã làm — HIS mới: khung chính HIS (ribbon WinSoft + chọn cơ sở làm việc / SiteSwitcher, dữ liệu giới hạn theo cơ sở)"
+}

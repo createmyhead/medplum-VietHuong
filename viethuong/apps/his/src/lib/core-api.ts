@@ -124,6 +124,9 @@ export async function postCashReceipt(input: {
   refundKind?: 'tam_ung' | 'dich_vu';
   patientRef?: string;
   note?: string;
+  /** Chương trình ưu đãi áp trên phiếu (frm_KB_KhuyenMai) */
+  promotionCode?: string;
+  promotionName?: string;
 }): Promise<{ id: string; receiptNo: string; docNumber: string; amount: number; advanceUsed?: number; bookType?: string }> {
   return req('POST', '/cash/receipt', input);
 }

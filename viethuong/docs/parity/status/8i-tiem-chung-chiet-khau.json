@@ -1,0 +1,12 @@
+{
+  "frmTiemChung_ThucHien": "Đã làm — HIS mới: /tiem-chung/thuc-hien (lượt khám trong ngày, lịch sử mũi tiêm, gợi ý mũi thứ / ngày hẹn theo /dmc/lich-tiem, cảnh báo tiêm sớm / đủ mũi, ghi phản ứng sau tiêm)",
+  "frmDuyetCapTiemChung": "Đã làm — HIS mới: /tiem-chung/thuc-hien — chọn vaccine theo tồn kho core, xuất FEFO 1 liều (ghi lô vào mũi tiêm, phiếu xuất gắn lượt khám) rồi ghi Immunization",
+  "frm_BM04_YTTN": "Đã làm — HIS mới: /bao-cao/kb/tiem-chung (BN, ngày sinh, tỉnh / huyện / xã, ngày tiêm, vaccine, mũi, lô, phản ứng; lọc mũi có phản ứng)",
+  "frm_THTC": "Đã làm — HIS mới: /bao-cao/kb/tiem-chung (tổng hợp tiêm chủng theo kỳ, in / Excel)",
+  "frm_TiemVaccin": "Đã làm — HIS mới: /bao-cao/kb/tiem-vaccin (vaccine × mũi: trẻ < 1 tuổi, 1–5 tuổi, ≥ 6 tuổi / người lớn, số phản ứng)",
+  "frmConfirmDiscountDoctorDone": "Đã làm — HIS mới: /bao-cao/chiet-khau/thuc-hien (dòng đã thu theo BS thực hiện, % theo /dmc/ck-ty-le, xác nhận chi / bỏ xác nhận có lý do ở core /ck/*, in bảng kê, Excel)",
+  "frmConfirmDiscountDoctorPointed": "Đã làm — HIS mới: /bao-cao/chiet-khau/chi-dinh (theo BS chỉ định)",
+  "frmConfirmDiscountIntro": "Đã làm — HIS mới: /bao-cao/chiet-khau/gioi-thieu (người giới thiệu chọn lúc tiếp đón /tiep-don, ghi trên lượt khám)",
+  "frmConfirmDiscount_NguoiGuiMau": "Đã làm — HIS mới: /bao-cao/chiet-khau/gui-mau (dòng xét nghiệm của lượt có người giới thiệu; % theo khai báo hoặc % gửi mẫu của người giới thiệu)",
+  "frm_KB_KhuyenMai": "Đã làm — HIS mới: /bao-cao/kb/khuyen-mai (phiếu thu có chương trình ưu đãi: mã / tên CT, tiền giảm, thực thu, đối tượng, user thu); thu ngân ghi CT ưu đãi vào phiếu thu core"
+}

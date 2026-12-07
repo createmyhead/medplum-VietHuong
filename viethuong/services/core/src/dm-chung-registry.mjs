@@ -23,7 +23,7 @@ export const DM_CHUNG = [
     fields: [MA('Mã nhóm', 'ServiceGroupcode'), TEN('Tên nhóm', 'ServiceGroupname'), f('phan_he', 'Phân hệ', 'ref', { s: 'ServiceModuleCode', ref: 'vp-nhom-he-thong' }), f('nhom_bhyt', 'Nhóm BC BHYT', 'ref', { s: 'GroupID_BHYT', ref: 'vp-nhom-bhyt' }), STT()] },
   { loai: 'vp-loai', form: 'frmVP_DMLoai', title: 'Loại viện phí', group: 'Viện phí', src: { form: 'frmVP_DMLoai', index: 2 },
     fields: [MA('Mã', 'ServiceCategoryCode'), TEN('Tên loại viện phí', 'ServiceCategoryName'), f('nhom', 'Mã nhóm', 'ref', { s: 'ServiceGroupCode', ref: 'vp-nhom', req: true }), STT()] },
-  { loai: 'vp-nhom-bhyt', form: 'frmVP_DMNhom', title: 'Nhóm dịch vụ BHYT', group: 'Viện phí', src: { form: 'frmVP_DMNhom', index: 0 },
+  { loai: 'vp-nhom-bhyt', form: ['frmVP_DMNhom', 'frmVP_DMNhomBHYT'], title: 'Nhóm dịch vụ BHYT', group: 'Viện phí', src: { form: 'frmVP_DMNhom', index: 0 },
     fields: [MA('ID', 'GroupID'), TEN('Nhóm BHYT', 'GroupName'), f('viet_tat', 'Viết tắt', 'text', { s: 'Abbreviations' }), STT(), AN()] },
   { loai: 'vp-nhom-ck-byt', form: 'frmVP_DMNhomCK_BYT', title: 'Nhóm chuyên khoa BYT', group: 'Viện phí', src: { form: 'frmVP_DMNhomCK_BYT', index: 0, values: { '@p0': '' } },
     fields: [MA('Mã nhóm', 'NhomCKBYT_Code'), TEN('Tên nhóm chuyên khoa BYT', 'NhomCKBYT_Name'), STT()] },
@@ -60,6 +60,32 @@ export const DM_CHUNG = [
   { loai: 'giu-xe', form: 'frmVP_PhieuGiuXe', title: 'Phiếu giữ xe miễn phí', group: 'Viện phí', autoMa: true,
     fields: [MA('Số phiếu'), f('ten', 'Bệnh nhân', 'text', { req: true }), f('ma_bn', 'Mã BN / lượt khám'), f('so_luong', 'Số xe', 'int', { min: 1, req: true }), f('huy', 'Hủy', 'bool')] },
 
+  // ---------------- BHYT (đợt 9h) ----------------
+  { loai: 'bhyt-dung-tuyen', form: 'frmHis_DMDungTuyen', title: 'Danh mục đúng tuyến', group: 'BHYT', src: { form: 'frmHis_DMDungTuyen', index: 0 },
+    fields: [MA('ID', 'RowID'), TEN('Tên - nội dung diễn giải', 'Content'), f('dung_tuyen', 'Đúng tuyến', 'bool', { s: 'RateTrue' }), f('ghi_chu', 'Ghi chú', 'text', { s: 'Note' }), AN()] },
+  { loai: 'bhyt-quyen-loi', form: 'frmHis_DMQuyenLoi', title: 'Danh mục quyền lợi BHYT', group: 'BHYT', src: { form: 'frmHis_DMQuyenLoi', index: 0 },
+    fields: [MA('ID', 'RowID'), TEN('Tên - nội dung diễn giải', 'BenefitName'), f('pct_tt', '% BH thanh toán', 'num', { s: 'Rate', min: 0, max: 100 }), f('pct_ql', '% quyền lợi', 'num', { s: 'Rate_SYT', min: 0, max: 100 }), f('ghi_chu', 'Ghi chú', 'text', { s: 'Note' })] },
+  { loai: 'bhyt-kcbbd', form: 'frmHis_KCBBD', title: 'Nơi đăng ký KCB ban đầu', group: 'BHYT', src: { form: 'frmHis_KCBBD', index: 1 },
+    fields: [MA('Mã BV (tỉnh + mã KCB)', 'Ma_BV', { w: 80 }), TEN('Tên cơ sở KCB', 'KCBBDName'), f('tinh', 'Mã tỉnh', 'text', { s: 'ProvincialIDBHYT', w: 50 }), f('ma_kcb', 'Mã KCB', 'text', { s: 'KCBBDCode', w: 60 }),
+      f('huyen', 'Mã huyện', 'text', { s: 'District_Code', w: 60 }), f('hang', 'Hạng BV', 'text', { s: 'Hospital_Rank', w: 60 }), f('tuyen', 'Tuyến', 'text', { s: 'Hospital_Route', w: 60 }), f('dia_chi', 'Địa chỉ', 'text', { s: 'Hospital_Address' }), f('ghi_chu', 'Ghi chú', 'text', { s: 'Note' })],
+    check: (d) => (d.ma && !/^\d{5}$/.test(String(d.ma)) ? 'Mã BV gồm 5 chữ số (2 số tỉnh + 3 số mã KCB)' : null) },
+  { loai: 'bhyt-ti-le', form: 'frmHis_TiLeBHYT', title: 'Tỷ lệ thẻ BHYT khám chữa bệnh', group: 'BHYT', src: { form: 'frmHis_TiLeBHYT', index: 0 },
+    fields: [MA('Mã thẻ (mức hưởng)', 'RateCard', { w: 70 }), TEN('Diễn giải', 'Content'), f('dung_tuyen', 'Đúng tuyến (%)', 'num', { s: 'RateTrue', min: 0, max: 100, req: true }), f('trai_tuyen', 'Trái tuyến (%)', 'num', { s: 'RateFalse', min: 0, max: 100 }),
+      f('nhom', 'Nhóm đối tượng', 'text', { s: 'Object_Group' }), f('ghi_chu', 'Ghi chú', 'text', { s: 'Note' })] },
+  { loai: 'bhyt-gioi-han', form: 'frmHis_ChiPhiBHYTTra', title: 'Mức giới hạn cơ quan BHYT chi trả', group: 'BHYT', autoMa: true,
+    fields: [MA('ID'), TEN('Nội dung (vd: tổng chi phí lượt khám dưới 15% lương cơ sở)'), f('luong_co_so', 'Lương cơ sở (đ)', 'num', { min: 0 }), f('ty_le', 'Tỷ lệ so với lương cơ sở (%)', 'num', { min: 0, max: 100 }),
+      f('so_tien', 'Mức tiền (đ, trống = lương cơ sở × tỷ lệ)', 'num', { min: 0 }), f('tu_ngay', 'Áp dụng từ', 'date', { req: true }), f('den_ngay', 'Đến ngày', 'date'), f('ghi_chu', 'Ghi chú')],
+    check: (d) => (d.tu_ngay && d.den_ngay && d.tu_ngay > d.den_ngay ? 'Từ ngày phải trước đến ngày' : null) },
+  { loai: 'bhyt-thuoc', form: 'frmDuoc_DMThuocBHYT', title: 'Danh mục thuốc BHYT (BYT)', group: 'BHYT', src: { form: 'frmDuoc_DMThuocBHYT', index: 0 },
+    fields: [MA('STT', 'STT', { w: 60 }), TEN('Tên thuốc', 'TEN_THUOC'), f('so_dk', 'Số ĐK', 'text', { s: 'SO_DANG_KY' }), f('ma_hc', 'Mã HC TT40', 'text', { s: 'MA_HOAT_CHAT_TT40' }), f('hoat_chat', 'Hoạt chất TT40', 'text', { s: 'HOAT_CHAT_TT40' }),
+      f('hc_sodk', 'HC số ĐK', 'text', { s: 'HOAT_CHAT_SODK' }), f('ma_duong_dung', 'Mã đường dùng', 'text', { s: 'MA_DUONG_DUNG' }), f('duong_dung', 'Đường dùng', 'text', { s: 'DUONG_DUNG' }), f('ham_luong', 'Hàm lượng', 'text', { s: 'HAM_LUONG' }),
+      f('dong_goi', 'Đóng gói', 'text', { s: 'DONG_GOI' }), f('hang_sx', 'Hãng SX', 'text', { s: 'HANG_SX' }), f('nuoc_sx', 'Nước SX', 'text', { s: 'NUOC_SX' })] },
+  { loai: 'bhyt-thuoc-thau', form: 'frmDuoc_DMThuoc_VTTH_BHYT', title: 'Danh mục thuốc / VTYT thầu BHYT', group: 'BHYT', src: { form: 'frmDuoc_DMThuoc_VTTH_BHYT', index: 1 },
+    fields: [MA('Mã thuốc PK', 'ItemCode_PK'), f('ma_dau_thau', 'Mã đấu thầu', 'text', { s: 'MaDauThau_PK' }), TEN('Tên thuốc (XML BYT)', 'ItemName_BYT_XML'), f('hoat_chat', 'Hoạt chất', 'text', { s: 'ActiceName_BYT_XML' }), f('ma_hc', 'Mã HC', 'text', { s: 'ActiceCode' }),
+      f('duong_dung', 'Mã đường dùng', 'text', { s: 'UsageCode_BYT_XML' }), f('ham_luong', 'Hàm lượng', 'text', { s: 'ItemContent_BYT_XML' }), f('don_vi_thau', 'Đơn vị thầu', 'text', { s: 'TenDonViThau_PK' }), f('gia_bhyt', 'Giá BHYT', 'num', { s: 'BHYTPrice', min: 0 }),
+      f('ty_le', 'Tỷ lệ TT BHYT (%)', 'num', { s: 'Rate_BHYT', min: 0, max: 100 }), f('ngay_hl', 'Ngày hiệu lực', 'date', { s: 'Ngay_Hieu_Luc' }), f('so_dk', 'Số ĐK / GP', 'text', { s: 'SODKGP' }), f('goi_thau', 'Mã gói thầu', 'text', { s: 'MA_GOITHAU' }),
+      f('ma_byt', 'Mã BYT', 'text', { s: 'MaBYT_PK' }), f('phe_duyet', 'BHXH phê duyệt', 'bool', { s: 'PheDuyet_BHXH' }), AN()] },
+
   // ---------------- Tiếp đón / người dùng ----------------
   { loai: 'doi-tuong', form: 'frmHis_DoiTuong', title: 'Đối tượng bệnh nhân', group: 'Tiếp đón', src: { form: 'frmHis_DoiTuong', index: 0 },
     fields: [MA('Mã đối tượng', 'ObjectCode'), TEN('Tên diễn giải đối tượng', 'ObjectName'), f('nhap_the', 'Nhập thẻ BHYT', 'bool', { s: 'ObjectCard' })] },
@@ -68,6 +94,9 @@ export const DM_CHUNG = [
   { loai: 'nguoi-gioi-thieu', form: ['frmHis_NguoiGioiThieu', 'frmHis_NguoiGuiMau'], title: 'Người giới thiệu / người gửi mẫu', group: 'Tiếp đón', src: { form: 'frmHis_NguoiGioiThieu', index: 1 },
     fields: [MA('Mã', 'IntroCode'), TEN('Họ tên', 'IntroName'), f('gioi', 'Giới tính', 'select', { s: 'Sex', opts: ['Nam', 'Nữ'], map: { 0: 'Nữ', 1: 'Nam' } }), f('dien_thoai', 'Điện thoại', 'text', { s: 'Mobile' }),
       f('cmnd', 'TAX/CMND', 'text', { s: 'IDCard' }), f('dia_chi', 'Địa chỉ', 'text', { s: 'Address' }), f('ngay_sinh', 'Ngày sinh', 'date', { s: 'Birthday' }), f('ck_gui_mau', 'Chiết khấu gửi mẫu (%)', 'num', { min: 0, max: 100 }), f('ghi_chu', 'Ghi chú', 'text', { s: 'Note' })] },
+  { loai: 'ck-ty-le', form: ['frmConfirmDiscountDoctorDone', 'frmConfirmDiscountDoctorPointed', 'frmConfirmDiscountIntro', 'frmConfirmDiscount_NguoiGuiMau'], title: 'Tỷ lệ chiết khấu bác sĩ / người giới thiệu', group: 'Viện phí', autoMa: true,
+    fields: [MA('ID'), f('loai', 'Loại chiết khấu', 'select', { req: true, opts: ['thuc-hien', 'chi-dinh', 'gioi-thieu', 'gui-mau'] }), TEN('Bác sĩ / người giới thiệu (trống = tất cả)', undefined, { req: false }),
+      f('dich_vu', 'Mã DV hoặc nhóm kham/xn/cdha/tt/thuoc (cách nhau dấu phẩy; trống = tất cả)', 'text', { w: 260 }), f('pct', 'Chiết khấu %', 'num', { req: true, min: 0, max: 100 }), AN()] },
   { loai: 'khoa-bhyt', form: 'frmHis_DMKhoaphongBHYT', title: 'Khoa phòng BHYT', group: 'Tiếp đón', src: { form: 'frmHis_DMKhoaphongBHYT', index: 0 },
     fields: [MA('Mã', 'MaKhoa'), TEN('Tên khoa phòng', 'TenKhoa'), STT()] },
   { loai: 'nhan-vien-cchn', form: 'frmHis_Staff', title: 'Nhân viên CCHN', group: 'Tiếp đón', src: { form: 'frmHis_Staff', index: 1, values: { '@p0': '' } },
@@ -127,6 +156,10 @@ export const DM_CHUNG = [
     fields: [MA('Mã XN', 'ServiceCode'), TEN('Xét nghiệm', 'ServiceName'), f('ong_mau', 'Ống mẫu XN', 'text', { s: 'RowID_Sample', req: true })] },
   { loai: 'map-may-xn', form: 'frmLab_MapMachine', title: 'Map máy XN — mã chỉ số', group: 'CLS', autoMa: true,
     fields: [MA('ID'), f('ten', 'Máy', 'ref', { ref: 'may-cls', req: true }), f('ma_may', 'Mã chỉ số trên máy', 'text', { req: true }), f('dvkt', 'Mã XN (DVKT)', 'text', { req: true }), f('he_so', 'Hệ số quy đổi', 'num', { min: 0 })] },
+  { loai: 'cls-ma-chi-so', form: 'frmVP_KhaiBao_MaChiSo_CLS', title: 'Mã chỉ số CLS theo QĐ 7603/QĐ-BYT', group: 'CLS', autoMa: true, src: { form: 'frmVP_KhaiBao_MaChiSo_CLS', index: 0 },
+    fields: [MA('ID', 'RowID'), f('dvkt', 'Mã DVKT', 'text', { s: 'ServiceCode', req: true, w: 100 }), TEN('Tên dịch vụ kỹ thuật', 'ServiceName'), f('ma_xn', 'Mã XN / CLS (QĐ 7603)', 'text', { s: 'Ma_XN_CLS', req: true, w: 110 }),
+      f('ma_chi_so', 'Mã chỉ số CLS', 'text', { s: 'Ma_ChiSoXN_CLS', req: true, w: 110 }), f('ten_chi_so', 'Tên chỉ số', 'text', { s: 'Ten_XN_CLS' }), f('noi_dung', 'Nội dung / diễn giải', 'text', { s: 'NoiDung' }), f('ghi_chu', 'Ghi chú', 'text', { s: 'GhiChu' })],
+    check: (d) => (d.ma_chi_so && !/^[A-Za-z0-9._-]{1,30}$/.test(String(d.ma_chi_so)) ? 'Mã chỉ số chỉ gồm chữ, số, . _ -' : null) },
 
   // ---------------- PTTT / VLTL / YHCT ----------------
   { loai: 'pttt-loai', form: 'frmPTTT_DMLoai', title: 'Loại phẫu thuật - thủ thuật', group: 'PTTT / VLTL / YHCT', src: { form: 'frmPTTT_DMLoai', index: 0 },
@@ -166,6 +199,11 @@ export const DM_CHUNG = [
     fields: [MA('Mã YHCT', 'DiagnosisCode'), TEN('Tên chẩn đoán YHCT', 'DiagnosisName'), f('icd', 'Mã ICD10 YHHĐ tương ứng', 'text', { s: 'MaICD10' }), AN()] },
   { loai: 'bm05-yttn', form: 'frm_BM05_YTTN_MauKhaiBao', title: 'Map DVKT theo hạng mục BC SKSS (BM05_YTTN)', group: 'Báo cáo', src: { form: 'frm_BM05_YTTN_MauKhaiBao', index: 1 },
     fields: [MA('ID', 'RowIDTemplate'), TEN('Chỉ tiêu', 'TargetName'), f('muc', 'Mục', 'text', { s: 'LaMa' }), f('muc_ct', 'Mục chi tiết', 'text', { s: 'LaMa_Detail' }), f('dvkt', 'Map dịch vụ (mã, cách nhau ,)', 'text', { s: 'ServiceCode' }), STT('OrderNumber')] },
+  // ---------------- KSK ----------------
+  { loai: 'ksk-cong-ty', form: 'frmKSK_Company', title: 'Danh sách công ty khám sức khỏe', group: 'KSK', src: { form: 'frmKSK_Company', index: 0 },
+    fields: [MA('Mã công ty', 'CompanyCode', { w: 90 }), TEN('Tên công ty', 'CompanyName'), f('mst', 'Mã thuế', 'text', { s: 'TaxCode', w: 110 }), f('dia_chi', 'Địa chỉ', 'text', { s: 'Address_' }),
+      f('sdt', 'Số điện thoại', 'text', { s: 'Mobile', w: 100 }), f('fax', 'Fax', 'text', { s: 'Fax', w: 90 }), f('email', 'Email', 'text', { s: 'Email' }), AN()],
+    check: (d) => (d.mst && !/^\d{10}(-\d{3})?$/.test(String(d.mst)) ? 'Mã số thuế 10 số (hoặc 10 số - 3 số chi nhánh)' : d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.email)) ? 'Email không hợp lệ' : null) },
 ];
 
 export const DM_BY_LOAI = new Map(DM_CHUNG.map((d) => [d.loai, d]));

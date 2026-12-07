@@ -60,7 +60,7 @@ export async function audit(client, row) {
 }
 
 const RECEIPT_COLS = `id, doc_number, receipt_symbol, book_type, direction, amount, advance_used, discount_amount, method, status,
-  patient_display, patient_ref, encounter_id, lines, note, refund_kind, posted_at, created_by, cancelled_at, cancelled_by, cancel_reason,
+  patient_display, patient_ref, encounter_id, lines, note, promotion_code, promotion_name, refund_kind, posted_at, created_by, cancelled_at, cancelled_by, cancel_reason,
   (SELECT i.invoice_symbol || '-' || i.invoice_no FROM vp_invoice_receipt ir JOIN vp_invoice i ON i.id = ir.invoice_id
     WHERE ir.ledger_id = cash_ledger.id AND i.status = 'issued' LIMIT 1) AS invoice`;
 

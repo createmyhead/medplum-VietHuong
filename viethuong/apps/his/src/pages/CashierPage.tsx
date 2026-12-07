@@ -194,9 +194,11 @@ export function CashierPage(): React.JSX.Element {
       const patientOf = (c: ChargeItem): number =>
         share ? share.lines.find((l) => l.id === c.id)?.patient ?? chargeAmountVnd(c) : chargeAmountVnd(c);
       let amount = toPay.reduce((a, c) => a + patientOf(c), 0);
+      const truocUuDai = amount;
       if (uuPercent > 0) {
         amount = applyUuDaiAmount(amount, uuPercent);
       }
+      const ct = uuPercent > 0 ? programs.find((p) => (p.id || p.code) === programId) : undefined;
       // Trừ tạm ứng: ghi rõ số tiền trừ trên phiếu thu (server kiểm tra số dư, hủy phiếu sẽ trả lại tạm ứng)
       const credit = advBal?.balance || 0;
       const use = credit > 0 && amount > 0 ? Math.min(credit, amount) : 0;
@@ -213,6 +215,9 @@ export function CashierPage(): React.JSX.Element {
           patientRef: encounter?.subject?.reference,
           bookType: 'thu',
           symbol: quyenSo || 'PT',
+          discountAmount: truocUuDai - amount,
+          promotionCode: ct?.code || (uuPercent > 0 ? `UD${uuPercent}` : undefined),
+          promotionName: ct?.name || (uuPercent > 0 ? `Ưu đãi ${uuPercent}%` : undefined),
           lines: toPay.map((c) => ({
             chargeId: c.id,
             name: c.code?.text || 'Hạng mục',

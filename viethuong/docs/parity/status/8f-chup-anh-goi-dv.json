@@ -1,0 +1,14 @@
+{
+  "frmCapturePatient": "Đã làm — HIS mới: /tiep-don → Chụp hình BN, /kham → Ảnh BN (camera hoặc chọn file → Patient.photo, giữ 5 ảnh gần nhất, xóa ảnh)",
+  "frmCaptureDocument": "Đã làm — HIS mới: /tiep-don, /kham → Chụp văn bản (CCCD, thẻ BHYT, giấy chuyển tuyến, KQ nơi khác…; camera / file → DocumentReference gắn BN + lượt khám; xem, lưu về máy, hủy)",
+  "frmHoSoNgoaiTru_FileHoSo": "Đã làm — HIS mới: /kham → Chụp văn bản (file đính kèm hồ sơ ngoại trú của lượt khám, DocumentReference)",
+  "frmLab_DiaglogKetQuaXNHistory": "Đã làm — HIS mới: /cls/xn/:id → Lịch sử KQ, /kham → Lịch sử KQ XN (bảng chỉ số × 12 lần gần nhất, tô đỏ bất thường, lọc chỉ số)",
+  "frmVP_TinhTien": "Đã làm — HIS mới: /thu-ngan → Thu tiền (tiền mặt) mở hộp THANH TOÁN TIỀN: thực thu, nhận tiền mặt, hoàn trả; Đồng ý = ghi phiếu thu",
+  "frmVP_DMGoi": "Đã làm — HIS mới: /vien-phi/goi (core /vpg: danh sách gói + chi tiết DV, giá gói / chiết khấu, KSK, ẩn, xóa gói chưa dùng) + /kham → Theo gói (chỉ định CLS theo gói, giá phân bổ)",
+  "frmVP_DoanhThu_GoiKham": "Đã làm — HIS mới: /bao-cao/kb/doanh-thu-goi (số lượt chỉ định theo gói, doanh thu giá gói; in, Excel)",
+  "frmVP_DMDichVu": "Đã làm — HIS mới: /danh-muc/bhyt (thêm / sửa DVKT, giá viện phí, giá BHYT của cơ sở; nhập từ WinSoft chỉ đọc) — ribbon Viện phí › Khai báo DVKT - giá viện phí",
+  "frmVP_DMGia": "Đã làm — HIS mới: /danh-muc/bhyt (sửa giá viện phí / giá BHYT từng DVKT của cơ sở)",
+  "frmVP_DMDichVuBHYT": "Đã làm — HIS mới: /danh-muc/bhyt (nhập từ WinSoft chỉ đọc, thêm / sửa, gắn vào chỉ định và XML 130)",
+  "frmPatientDetail": "Đã làm — HIS mới: /duoc/adr (nhập báo cáo ADR)",
+  "frmDuocQG_Map_DMThuoc_DuocQG": "Đã làm — HIS mới: /lien-thong → Map DM thuốc PK ↔ Dược QG"
+}

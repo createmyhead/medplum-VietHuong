@@ -66,6 +66,7 @@ import { patientsBySerial, SerialBhytModal } from './BhytGdPages';
 import { CCCD_SYSTEM as CCCD_SYS } from '../lib/site';
 import { qrLogSave, type QrLogInput } from '../lib/he-thong';
 import { BacSiLichModal, HenOnlineModal, QuetMaModal } from '../components/ReceptionTools';
+import { AnhBenhNhanModal, VanBanModal } from '../components/CaptureTools';
 
 const emptyPatient = (): PatientIntakeValues => ({
   selectedId: undefined,
@@ -97,7 +98,7 @@ export function ReceptionPage(): React.JSX.Element {
   /** KB_ShowHistoryReceive — BN đã tiếp đón trong ngày: chọn lượt cũ hoặc tiếp đón thêm */
   const [dupToday, setDupToday] = useState<Encounter[]>([]);
   const dupOk = useRef(false);
-  const [tool, setTool] = useState<'' | 'quet' | 'hen' | 'bs-lich'>('');
+  const [tool, setTool] = useState<'' | 'quet' | 'hen' | 'bs-lich' | 'anh-bn' | 'van-ban'>('');
 
   const [practitionerId, setPractitionerId] = useState<string | null>(null);
   const [doctors, setDoctors] = useState<{ value: string; label: string }[]>([]);
@@ -695,6 +696,12 @@ export function ReceptionPage(): React.JSX.Element {
               <Button size="compact-xs" variant="default" onClick={() => setTool('hen')}>
                 DS hẹn online
               </Button>
+              <Button size="compact-xs" variant="default" disabled={!patient.selectedId} title="Chọn người bệnh cũ trước (người bệnh mới: lưu đăng ký rồi chụp)" onClick={() => setTool('anh-bn')}>
+                Chụp hình BN
+              </Button>
+              <Button size="compact-xs" variant="default" disabled={!patient.selectedId} onClick={() => setTool('van-ban')}>
+                Chụp văn bản
+              </Button>
             </Group>
             <PatientIntakeFields value={patient} onChange={setPatient} />
             {history.length > 0 && (
@@ -1061,6 +1068,8 @@ export function ReceptionPage(): React.JSX.Element {
           setSerialRows([]);
         }}
       />
+      <AnhBenhNhanModal opened={tool === 'anh-bn'} patientId={patient.selectedId} onClose={() => setTool('')} />
+      <VanBanModal opened={tool === 'van-ban'} site={site} patient={patient.selectedId ? { reference: `Patient/${patient.selectedId}`, display: patient.fullName } : undefined} onClose={() => setTool('')} />
       <QuetMaModal opened={tool === 'quet'} onClose={() => setTool('')} onScan={(raw) => applyQr(raw)} />
       <HenOnlineModal
         opened={tool === 'hen'}

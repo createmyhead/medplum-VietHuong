@@ -180,3 +180,27 @@ export function vitalsToFormStrings(v: VitalsInput): {
     spo2: s(v.spo2),
   };
 }
+
+/** frmTheoDoiDauHieuSinhTon (view_SurviveSignInf): gom sinh hiệu theo BN + ngày, buổi sáng (< 12h) / chiều — giờ VN. */
+export type DhstRow = { patient: string; ngay: string; sang: string; chieu: string };
+const DHST_LABEL: Record<string, string> = { '8867-4': 'M', '8310-5': 'T°', '9279-1': 'NT', '8302-2': 'CC', '29463-7': 'CN', '2708-6': 'SpO2' };
+const DHST_ORDER = ['M', 'HA', 'T°', 'NT', 'SpO2', 'CC', 'CN'];
+export function tongHopDhst(list: Observation[]): DhstRow[] {
+  const g = new Map<string, { patient: string; ngay: string; sang: Map<string, string>; chieu: Map<string, string> }>();
+  const sorted = [...list].filter((o) => o.status !== 'entered-in-error' && o.effectiveDateTime).sort((a, b) => (a.effectiveDateTime || '').localeCompare(b.effectiveDateTime || ''));
+  for (const o of sorted) {
+    const vn = new Date(new Date(o.effectiveDateTime as string).getTime() + 7 * 3600000).toISOString();
+    const ngay = vn.slice(0, 10);
+    const patient = o.subject?.reference || '';
+    const k = `${patient}|${ngay}`;
+    if (!g.has(k)) g.set(k, { patient, ngay, sang: new Map(), chieu: new Map() });
+    const buoi = Number(vn.slice(11, 13)) < 12 ? g.get(k)!.sang : g.get(k)!.chieu;
+    const code = o.code?.coding?.find((c) => c.system === LOINC)?.code || '';
+    if (code === '85354-9') {
+      const v = (c: string): number | undefined => o.component?.find((x) => x.code?.coding?.some((y) => y.code === c))?.valueQuantity?.value;
+      if (v('8480-6') != null) buoi.set('HA', `${v('8480-6')}/${v('8462-4') ?? ''}`);
+    } else if (DHST_LABEL[code] && o.valueQuantity?.value != null) buoi.set(DHST_LABEL[code], String(o.valueQuantity.value));
+  }
+  const fmt = (m: Map<string, string>): string => DHST_ORDER.filter((k) => m.has(k)).map((k) => `${k}: ${m.get(k)}`).join(', ');
+  return [...g.values()].map((x) => ({ patient: x.patient, ngay: x.ngay, sang: fmt(x.sang), chieu: fmt(x.chieu) }));
+}

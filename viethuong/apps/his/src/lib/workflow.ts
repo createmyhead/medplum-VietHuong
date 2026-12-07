@@ -378,6 +378,7 @@ export async function revokeMedicationOrder(
         ),
         qty: mr.dispenseRequest?.quantity?.value ?? 0,
         refFhir: `MedicationRequest/${mr.id}`,
+        reason: 'Hủy toa',
       });
     } catch {
       /* no reserve */

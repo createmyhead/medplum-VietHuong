@@ -96,6 +96,7 @@ const ROLES = [
       'MedicationRequest',
       'ChargeItem',
       'AllergyIntolerance',
+      'FamilyMemberHistory',
       'ClinicalImpression',
       'Composition',
       'DocumentReference',

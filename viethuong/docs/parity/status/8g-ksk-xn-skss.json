@@ -1,0 +1,13 @@
+{
+  "frmKSK_Lab_LayMau": "Đã làm — HIS mới: /ksk/xet-nghiem (core /kskxn: DS XN của nhân viên KSK theo HĐ / ngày / trạng thái, Lấy mẫu cấp ID mẫu theo ngày — mỗi NV 1 ID, Hủy lấy mẫu khi chưa có KQ)",
+  "frmKSK_Lab_KetQuaNew_Result": "Đã làm — HIS mới: /ksk/xet-nghiem (nhập KQ theo chỉ số, gợi ý bộ chỉ số theo dịch vụ, cờ tăng/giảm theo CSBT, tự tóm tắt bất thường, dịch vụ → đã thực hiện; in phiếu KQ XN; khóa khi hồ sơ đã duyệt)",
+  "frmKSK_BC_SoXetNghiem": "Đã làm — HIS mới: /ksk/so-xn (sổ XN KSK theo ngày KQ, lọc hợp đồng; in sổ A4 ngang)",
+  "frmKSK_BC_TongHopKQCLS_BenhLy": "Đã làm — HIS mới: /ksk/tong-hop-cls (XN theo chỉ số: số làm / tăng / giảm / tỷ lệ; CĐHA-TDCN theo dịch vụ: bệnh lý khi KQ không phải bình thường; DS nhân viên bất thường; in)",
+  "frmKBSoKhamThai": "Đã làm — HIS mới: /kham → Giấy tờ → Phiếu khám thai; sổ /bao-cao/kb/so-kham-thai (in, Excel)",
+  "frmKBSoDe": "Đã làm — HIS mới: /kham → Giấy tờ → Phiếu theo dõi đẻ; sổ /bao-cao/kb/so-de (đủ cột sổ đẻ WinSoft; in, Excel)",
+  "frmKBSode": "Đã làm — HIS mới: /bao-cao/kb/so-de (báo cáo sổ đẻ)",
+  "frmKBSoPhaThai": "Đã làm — HIS mới: /kham → Giấy tờ → Phiếu phá thai; sổ /bao-cao/kb/so-pha-thai (in, Excel)",
+  "frm_BM05_YTTN_SKSS": "Đã làm — HIS mới: /bao-cao/kb/bm05 (chỉ tiêu khai báo /dmc/bm05-yttn đếm DVKT đã map trong kỳ + chỉ tiêu tính từ sổ khám thai / đẻ / phá thai)",
+  "frm_BM04_YTTN_TNTT": "Đã làm — HIS mới: /bao-cao/kb/bm04 (TNTT theo loại: số mắc, tử vong theo biên bản tử vong cùng lượt khám)",
+  "frmKB_TK_DanhsachTNTT": "Đã làm — HIS mới: /bao-cao/kb/ds-tntt (danh sách người bệnh TNTT ghi nhận ở /bao-cao; in, Excel)"
+}

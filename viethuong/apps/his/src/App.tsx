@@ -22,6 +22,11 @@ import { DuocTheKhoPage } from './pages/DuocTheKhoPage';
 import { KskBaoCaoPage, KskDanhMucPage, KskGoiPage, KskHopDongPage, KskKetQuaPage } from './pages/KskPages';
 import { DhstMacDinhPage, DmKhoPage, DmThuocPage, ToaMauPage } from './pages/DanhMucDuocPages';
 import { AdrPage, DlsPhanTichPage, DlsVenPage, DuocThongKePage, KhoChotPage } from './pages/DuocLamSangPages';
+import { BaoCaoDuocPage } from './pages/BaoCaoDuocPages';
+import { GiuThePage, ThongTuyenPage } from './pages/TiepDonPages';
+import { DvQuaNgayPage } from './pages/DvQuaNgayPage';
+import { VpGoiPage } from './pages/VpGoiPage';
+import { KskSoXnPage, KskTongHopClsPage, KskXnPage } from './pages/KskXnPages';
 import { VienPhiGhiChuDvktPage, VienPhiHoaDonPage, VienPhiPhieuThuPage, VienPhiQuyenSoPage, VienPhiSoThuPage } from './pages/VienPhiPages';
 import { DbSourceBadge } from './components/DbSourceBadge';
 import { ActiveSiteProvider, useActiveSite } from './hooks/useActiveSite';
@@ -40,6 +45,7 @@ import { CheckInPage, NhapXmlPage, UploadHsGdPage } from './pages/BhytGdPages';
 import { AppDoanhThuPage, EmailPage, KetNoiPage, QrLogPage, SaoLuuPage } from './pages/HeThongPages';
 import { BaoCaoKbPage } from './pages/BaoCaoKbPages';
 import { Lcd2DaySoPage } from './pages/Lcd2DaySoPage';
+import { DmChungHubPage, DmChungPage } from './pages/DmChungPages';
 import { CashierPage } from './pages/CashierPage';
 import { ClsConnectPage } from './pages/ClsConnectPage';
 import { ClsQueuePage } from './pages/ClsQueuePage';
@@ -449,6 +455,7 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/duoc/chot-so-lieu" element={<RequireWorkingSite><KhoChotPage /></RequireWorkingSite>} />
             <Route path="/duoc/adr" element={<RequireWorkingSite><AdrPage /></RequireWorkingSite>} />
             <Route path="/duoc/thong-ke/:kind" element={<RequireWorkingSite><DuocThongKePage /></RequireWorkingSite>} />
+            <Route path="/duoc/bao-cao/:kind" element={<RequireWorkingSite><BaoCaoDuocPage /></RequireWorkingSite>} />
             <Route path="/duoc/ban-le" element={<PharmacyRetailPage />} />
             <Route path="/giam-dinh/bao-cao" element={<BhytReportPage />} />
             {/* WinSoft frmGDBH_UploadALL_QD130 — Kết xuất dữ liệu gửi GĐ_BHXH */}
@@ -461,7 +468,13 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/he-thong/email" element={<RequireWorkingSite><EmailPage /></RequireWorkingSite>} />
             <Route path="/he-thong/doanh-thu-app" element={<RequireWorkingSite><AppDoanhThuPage /></RequireWorkingSite>} />
             <Route path="/tiep-don/nhat-ky-qr" element={<RequireWorkingSite><QrLogPage /></RequireWorkingSite>} />
+            <Route path="/tiep-don/thong-tuyen" element={<RequireWorkingSite><ThongTuyenPage /></RequireWorkingSite>} />
+            <Route path="/tiep-don/giu-the" element={<RequireWorkingSite><GiuThePage /></RequireWorkingSite>} />
+            <Route path="/vien-phi/dv-qua-ngay" element={<RequireWorkingSite><DvQuaNgayPage /></RequireWorkingSite>} />
+            <Route path="/vien-phi/goi" element={<RequireWorkingSite><VpGoiPage /></RequireWorkingSite>} />
             <Route path="/bao-cao/kb/:kind" element={<RequireWorkingSite><BaoCaoKbPage /></RequireWorkingSite>} />
+            <Route path="/dmc" element={<RequireWorkingSite><DmChungHubPage /></RequireWorkingSite>} />
+            <Route path="/dmc/:loai" element={<RequireWorkingSite><DmChungPage /></RequireWorkingSite>} />
             {/* WinSoft frmVP_DMDichVuBHYT · frmDuoc_DMThuoc_VTTH_BHYT · nhóm BHYT · tỷ lệ thẻ · đúng tuyến · quyền lợi · KCBBĐ */}
             <Route path="/danh-muc/bhyt" element={<DanhMucBhytPage />} />
             <Route path="/bao-cao" element={<BaoCaoPage />} />
@@ -475,6 +488,9 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/ksk/danh-muc" element={<RequireWorkingSite><KskDanhMucPage /></RequireWorkingSite>} />
             <Route path="/ksk/ket-qua" element={<RequireWorkingSite><KskKetQuaPage /></RequireWorkingSite>} />
             <Route path="/ksk/bao-cao/:kind" element={<RequireWorkingSite><KskBaoCaoPage /></RequireWorkingSite>} />
+            <Route path="/ksk/xet-nghiem" element={<RequireWorkingSite><KskXnPage /></RequireWorkingSite>} />
+            <Route path="/ksk/so-xn" element={<RequireWorkingSite><KskSoXnPage /></RequireWorkingSite>} />
+            <Route path="/ksk/tong-hop-cls" element={<RequireWorkingSite><KskTongHopClsPage /></RequireWorkingSite>} />
             <Route path="/vien-phi/phieu-thu" element={<RequireWorkingSite><VienPhiPhieuThuPage /></RequireWorkingSite>} />
             <Route path="/vien-phi/hoa-don" element={<RequireWorkingSite><VienPhiHoaDonPage /></RequireWorkingSite>} />
             <Route path="/vien-phi/quyen-so" element={<RequireWorkingSite><VienPhiQuyenSoPage /></RequireWorkingSite>} />

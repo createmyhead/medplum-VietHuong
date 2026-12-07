@@ -20,7 +20,8 @@ import { useActiveSite } from '../hooks/useActiveSite';
 import { BHYT_CARD_SYSTEM } from '../lib/bhyt';
 import { traTheBhyt } from '../lib/bhyt-lookup';
 import { mergePatients } from '../lib/hsba-merge';
-import { cancelEncounterReg, reopenEncounter, tomTatHssk } from '../lib/hsba-ops';
+import { HuyDkkbModal } from '../components/HuyDkkbModal';
+import { reopenEncounter, tomTatHssk } from '../lib/hsba-ops';
 import {
   legacyPatientReceives,
   legacyPatientsSearch,
@@ -38,6 +39,7 @@ export function HsbaSearchPage(): React.JSX.Element {
   const navigate = useNavigate();
   const { site } = useActiveSite();
   const [q, setQ] = useState('');
+  const [huyEnc, setHuyEnc] = useState<Encounter>();
   const [source, setSource] = useState<'winsoft' | 'his'>('winsoft');
   const [patients, setPatients] = useState<Patient[]>([]);
   const [legacyPatients, setLegacyPatients] = useState<LegacyPatientRow[]>([]);
@@ -517,20 +519,7 @@ export function HsbaSearchPage(): React.JSX.Element {
                           size="xs"
                           variant="default"
                           color="red"
-                          onClick={async () => {
-                            if (!site) return;
-                            const reason = window.prompt('Lý do hủy ĐKKB:');
-                            if (!reason) return;
-                            try {
-                              const u = await cancelEncounterReg(medplum, site, e, reason);
-                              showNotification({ color: 'teal', message: 'Đã hủy ĐKKB' });
-                              setEncounters((prev) =>
-                                prev.map((x) => (x.id === u.id ? u : x))
-                              );
-                            } catch (err) {
-                              showNotification({ color: 'red', message: (err as Error).message });
-                            }
-                          }}
+                          onClick={() => setHuyEnc(e)}
                         >
                           Hủy ĐK
                         </Button>
@@ -719,6 +708,17 @@ export function HsbaSearchPage(): React.JSX.Element {
             ))}
           </Table.Tbody>
         </Table>
+      )}
+      {huyEnc && site && (
+        <HuyDkkbModal
+          site={site}
+          encounter={huyEnc}
+          onClose={() => setHuyEnc(undefined)}
+          onDone={(u) => {
+            setHuyEnc(undefined);
+            setEncounters((prev) => prev.map((x) => (x.id === u.id ? u : x)));
+          }}
+        />
       )}
     </Stack>
   );

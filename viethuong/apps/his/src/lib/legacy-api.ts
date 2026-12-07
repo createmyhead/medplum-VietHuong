@@ -375,6 +375,10 @@ export type BhytCongResult = {
 export function bhytCong(cskcbCode: string, op: 'token' | 'gui-ho-so' | 'check-in', xml?: string, confirm = false): Promise<BhytCongResult> {
   return req('POST', `/legacy/bhyt/cong/${op}`, { cskcbCode, xml, confirm });
 }
+/** Tra cứu thông tuyến thẻ BHYT (KQNhanLichSuKCB) — gateway chỉ gọi cổng thật khi BHXH_CONG_ENABLED=1 và confirm. */
+export function bhytTraCuuThe<T>(cskcbCode: string, body: Record<string, unknown>, confirm = false): Promise<T> {
+  return req('POST', '/legacy/bhyt/cong/tra-cuu-the', { cskcbCode, ...body, confirm });
+}
 
 /** Dược: kho được chọn khi vào duyệt/cấp toa (nhóm 2) hoặc bán lẻ (nhóm 4) — như WinSoft frmChonKho. */
 export function duocKhoChon(cskcbCode: string, group: string): Promise<{ ok: boolean; error?: string; kho?: { code: string; name: string; DongY?: number }[]; byPermission?: boolean }> {

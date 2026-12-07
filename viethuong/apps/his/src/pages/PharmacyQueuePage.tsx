@@ -70,12 +70,16 @@ export function PharmacyQueuePage(): React.JSX.Element {
   }, [reload]);
 
   const visible = useMemo(() => {
+    const isMuaNgoai = (mr: (typeof rows)[number]): boolean =>
+      !!mr.category?.some((c) => c.coding?.some((x) => x.system === 'https://viethuong.vn/fhir/CodeSystem/toa-loai' && x.code === 'mua-ngoai'));
     let list =
       phase === 'cho'
         ? rows.filter((mr) => mr.status === 'active' && isWorklistReady(mr))
         : phase === 'cho-thu'
           ? rows.filter((mr) => mr.status === 'active' && !isWorklistReady(mr))
           : rows.filter((mr) => mr.status === 'completed');
+    // Toa mua ngoài không cấp phát tại nhà thuốc phòng khám
+    list = list.filter((mr) => !isMuaNgoai(mr));
     if (toaFilter && toaFilter !== 'all') {
       list = list.filter((mr) =>
         mr.category?.some(

@@ -6,12 +6,20 @@
  *  /bao-cao/kb/hen-tiem-chung  frmKB_TKeDanhSachHenTiemChung — danh sách hẹn tiêm mũi tiếp theo
  *  /bao-cao/kb/7925            frmKB_BC_TK_KCB_7925_TT_142013 — số lượt KCB tại đơn vị, so cùng kỳ năm trước
  *  /bao-cao/kb/so-pttt         rptPTTT_BCSoPTTT — sổ phẫu thuật thủ thuật; in giấy cam đoan rptKB_CamDoanPTTT (A4) / A5
+ *  Đợt 6b (lib/bc-medplum.ts): doanh-so-khoa (frmVP_DoanhSoKhoaPhong), doanh-thu-bs (frmVP_DoanhThuBSThucHien),
+ *  doanh-thu-dv (frmVP_DoanhThuTheoDV), xn-doanh-thu (frmXN_BC_ThongKeDoanhThu), toa-bs (frmThongKeToaBS),
+ *  duyet-toa-bs (frmThongKeDuyetToaBS)
+ *  Đợt 7: dhst (frmTheoDoiDauHieuSinhTon) — sinh hiệu sáng / chiều từng BN theo ngày
+ *  Đợt 8: bs-chi-dinh (frmVP_DoanhThuBSChiDinh, frmVP_DoanhThuBS_KhamBenh_ChiDinh), cp-phat-sinh (frmVP_BangKeTrongNgay),
+ *  tam-ung (frmVP_BangKeHDTamUng — core phiếu thu tạm ứng / hoàn), hoa-don-ngay (frmVP_BangKeHDNgay — core hóa đơn)
+ *  giay-to (DS giấy ra viện / hội chẩn / tử vong / thương tích… — lib/giay-to, in lại), so-nghi-bhxh (frmBC_KB_SoNghiHuongBHXH)
+ *  Đợt 8e (lib/bc-icd.ts): benh-theo-icd, chi-phi-icd, bm03, bm06, tg-lam-viec
  * Nút In mở frmReportEditGeneral (xem & sửa trước khi in, Excel, gửi mail).
  */
 import { Group, Text } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import type { MedplumClient } from '@medplum/core';
-import type { ChargeItem, Coverage, Encounter, Patient, Resource, Specimen } from '@medplum/fhirtypes';
+import type { ChargeItem, Coverage, Encounter, Observation, Patient, Specimen } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import { downloadCsv, toCsv } from '@viethuong/print-templates';
 import React, { useMemo, useState } from 'react';
@@ -23,8 +31,34 @@ import { chargeAmountVnd } from '../lib/bhyt-share';
 import { henMuiTiep } from '../lib/immunization';
 import { CHUYEN_TUYEN_ID_SYSTEM } from '../lib/lien-thong';
 import { PTTT_SYSTEM } from '../lib/pttt';
+import { tongHopDhst } from '../lib/vitals';
+import { aggregateBenhTheoIcd, aggregateBm03, aggregateBm06, aggregateChiPhiIcd, aggregateTgLamViec, loadEncDx } from '../lib/bc-icd';
+import { isBhytEncounter } from '../lib/bhyt-claim';
 import { CCCD_SYSTEM, DOI_TUONG_SYSTEM, type ActiveSite } from '../lib/site';
 import { PrintPreviewEditModal } from './HeThongPages';
+import { listInvoices, listReceipts } from '../lib/vien-phi';
+import { thongKeGoi } from '../lib/vp-goi';
+import { aggregateBm04, aggregateBm05, dsTntt } from '../lib/bc-skss';
+import { dmList } from '../lib/dm-chung';
+import { TNTT_SYSTEM } from '../lib/tntt';
+import type { Condition } from '@medplum/fhirtypes';
+import { GIAY_TO_BY, listGiayTo, type GiayTo } from '../lib/giay-to';
+import { NGHI_BHXH_SYSTEM } from '../lib/lien-thong';
+import { printGiayTo } from '../components/GiayToModal';
+import type { Composition } from '@medplum/fhirtypes';
+import {
+  aggregateBacSi,
+  aggregateBacSiChiDinh,
+  aggregateDichVu,
+  aggregateDuyetToa,
+  aggregateKhoaPhong,
+  aggregatePhatSinhNgay,
+  aggregateToaBs,
+  byIds,
+  fetchAll,
+  loadChargeLines,
+  loadToaLines,
+} from '../lib/bc-medplum';
 
 const BTN: React.CSSProperties = { height: 22, fontSize: 12, padding: '0 10px', cursor: 'pointer', background: 'linear-gradient(#fdfdfd,#e2e8f0)', border: '1px solid #a5acb5' };
 const INP: React.CSSProperties = { height: 22, fontSize: 12, border: '1px solid #a5acb5', padding: '0 4px' };
@@ -49,26 +83,6 @@ type Report = {
 };
 
 // ---------------- Tải dữ liệu ----------------
-async function fetchAll<T extends Resource>(medplum: MedplumClient, type: T['resourceType'], params: Record<string, string | string[]>, max = 5000): Promise<T[]> {
-  const out: T[] = [];
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) for (const x of Array.isArray(v) ? v : [v]) q.append(k, x);
-  if (!q.has('_count')) q.set('_count', '500');
-  for await (const page of medplum.searchResourcePages(type as never, q)) {
-    out.push(...(page as unknown as T[]));
-    if (out.length >= max) break;
-  }
-  return out;
-}
-async function byIds<T extends Resource>(medplum: MedplumClient, type: T['resourceType'], refs: (string | undefined)[]): Promise<Map<string, T>> {
-  const ids = [...new Set(refs.filter((r): r is string => !!r && r.startsWith(`${type}/`)).map((r) => r.split('/')[1]))];
-  const m = new Map<string, T>();
-  for (let i = 0; i < ids.length; i += 100) {
-    const list = await fetchAll<T>(medplum, type, { _id: ids.slice(i, i + 100).join(',') });
-    list.forEach((x) => m.set(`${type}/${x.id}`, x));
-  }
-  return m;
-}
 const range = (_param: string, c: Pick<Ctx, 'from' | 'to'>): string[] => [`ge${c.from}T00:00:00+07:00`, `le${c.to}T23:59:59+07:00`];
 const comp = (c: Ctx): string => `Organization/${c.site.organizationId}`;
 
@@ -90,7 +104,118 @@ const patientCols: WsColumn<Row>[] = [
 ];
 
 // ---------------- Định nghĩa báo cáo ----------------
+/** Sổ khám thai / đẻ / phá thai: cột = thông tin người bệnh + các trường của phiếu cùng loại (lib/giay-to). */
+function soSan(loai: string, title: string, printTitle: string): Report {
+  const def = GIAY_TO_BY.get(loai);
+  const fields = def?.fields || [];
+  return {
+    title,
+    printTitle,
+    columns: [
+      { field: 'stt', caption: 'STT', width: 40, align: 'right' },
+      { field: 'ngay', caption: fields[0]?.c || 'Ngày', width: 110 },
+      { field: 'ten', caption: 'Họ và tên', width: 170 },
+      { field: 'tuoi', caption: 'Tuổi', width: 45, align: 'right' },
+      { field: 'the', caption: 'Thẻ BHYT', width: 130 },
+      { field: 'dia_chi', caption: 'Địa chỉ', width: 200 },
+      ...fields.slice(1).map((f) => ({ field: `f_${f.k}`, caption: f.c, width: f.t === 'area' ? 200 : f.t === 'number' ? 70 : 110, align: f.t === 'number' ? ('right' as const) : undefined })),
+      { field: 'nguoi_lap', caption: def?.ky[0] || 'Người lập', width: 140 },
+    ],
+    load: async (c) => {
+      const list = (await listGiayTo(c.medplum, c.site, { loai, from: c.from, to: c.to })).sort((a, b) => String(a.data[fields[0]?.k] || a.date).localeCompare(String(b.data[fields[0]?.k] || b.date)));
+      const refs = [...new Set(list.map((g) => g.patient).filter((x): x is string => !!x))];
+      const [pats, covs] = await Promise.all([
+        byIds<Patient>(c.medplum, 'Patient', refs),
+        refs.length ? fetchAll<Coverage>(c.medplum, 'Coverage', { beneficiary: refs.slice(0, 100).join(',') }) : Promise.resolve([] as Coverage[]),
+      ]);
+      const the = new Map(covs.map((v) => [v.beneficiary?.reference || '', v.subscriberId || v.identifier?.find((i) => i.system === BHYT_CARD_SYSTEM)?.value || '']));
+      return list.map((g, i) => {
+        const p = pats.get(g.patient || '');
+        const at = g.data[fields[0]?.k] ? new Date(g.data[fields[0].k]) : new Date();
+        return {
+          _key: g.id || String(i),
+          _g: g,
+          stt: i + 1,
+          ngay: g.data[fields[0]?.k] ? dmyhm(new Date(g.data[fields[0].k]).toISOString()) : dmyhm(g.date),
+          ten: pName(p, g.patientName || ''),
+          tuoi: age(p, at),
+          the: the.get(g.patient || '') || '',
+          dia_chi: pAddr(p),
+          ...Object.fromEntries(fields.slice(1).map((f) => [`f_${f.k}`, f.t === 'date' && g.data[f.k] ? dmy(`${g.data[f.k]}T12:00:00`) : f.t === 'datetime' && g.data[f.k] ? dmyhm(new Date(g.data[f.k]).toISOString()) : g.data[f.k] || ''])),
+          nguoi_lap: g.author || '',
+        };
+      });
+    },
+    rowActions: (r, _reload, site) => <GiayToPrintButton g={r._g as GiayTo} site={site} />,
+  };
+}
+
+/** Encounter có biên bản tử vong (để đếm tử vong TNTT). */
+async function encTuVong(c: Ctx): Promise<Set<string>> {
+  const tv = await listGiayTo(c.medplum, c.site, { loai: 'tu-vong' });
+  return new Set(tv.map((g) => g.encounter).filter((x): x is string => !!x));
+}
+const loadTntt = (c: Ctx): Promise<Condition[]> =>
+  fetchAll<Condition>(c.medplum, 'Condition', { _compartment: comp(c), category: `${TNTT_SYSTEM}|tntt`, 'onset-date': range('onset-date', c) });
+
 const REPORTS: Record<string, Report> = {
+  'so-kham-thai': soSan('kham-thai', 'Sổ khám thai', 'SỔ KHÁM THAI'),
+  'so-de': soSan('de', 'Sổ đẻ', 'SỔ ĐẺ'),
+  'so-pha-thai': soSan('pha-thai', 'Sổ phá thai', 'SỔ PHÁ THAI'),
+  bm05: {
+    title: 'BM05 — Chăm sóc sức khỏe sinh sản',
+    printTitle: 'BÁO CÁO HOẠT ĐỘNG CHĂM SÓC SỨC KHỎE SINH SẢN (BM05)',
+    columns: [
+      { field: 'muc', caption: 'Mục', width: 60 },
+      { field: 'chi_tieu', caption: 'Chỉ tiêu', width: 340 },
+      { field: 'so_luong', caption: 'Số lượng', width: 90, align: 'right' },
+      { field: 'nguon', caption: 'Nguồn số liệu', width: 260 },
+    ],
+    load: async (c) => {
+      const [tpl, lines, gt] = await Promise.all([
+        dmList(c.site.cskcbCode || '', 'bm05-yttn').then((r) => r.rows.filter((x) => !x.an)).catch(() => []),
+        loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, true),
+        Promise.all(['kham-thai', 'de', 'pha-thai'].map((loai) => listGiayTo(c.medplum, c.site, { loai, from: c.from, to: c.to }))).then((x) => x.flat()),
+      ]);
+      return aggregateBm05(tpl, lines, gt);
+    },
+  },
+  bm04: {
+    title: 'BM04 — Tai nạn thương tích',
+    printTitle: 'BÁO CÁO TAI NẠN THƯƠNG TÍCH (BM04)',
+    sum: ['so_mac', 'tu_vong'],
+    columns: [
+      { field: 'ten', caption: 'Tên tai nạn thương tích', width: 260 },
+      { field: 'so_mac', caption: 'Số lượng mắc', width: 100, align: 'right' },
+      { field: 'tu_vong', caption: 'Số lượng tử vong', width: 110, align: 'right' },
+    ],
+    load: async (c) => {
+      const [conds, tv] = await Promise.all([loadTntt(c), encTuVong(c)]);
+      return aggregateBm04(conds, tv);
+    },
+  },
+  'ds-tntt': {
+    title: 'Danh sách tai nạn thương tích',
+    printTitle: 'DANH SÁCH NGƯỜI BỆNH TAI NẠN THƯƠNG TÍCH',
+    columns: [
+      { field: 'ngay', caption: 'Ngày', width: 110 },
+      ...patientCols,
+      { field: 'tuoi', caption: 'Tuổi', width: 45, align: 'right' },
+      { field: 'dia_chi', caption: 'Địa chỉ', width: 200 },
+      { field: 'loai', caption: 'Loại TNTT', width: 120 },
+      { field: 'mo_ta', caption: 'Mô tả', width: 220 },
+      { field: 'tu_vong', caption: 'Tử vong', width: 60 },
+    ],
+    load: async (c) => {
+      const [conds, tv] = await Promise.all([loadTntt(c), encTuVong(c)]);
+      const rows = dsTntt(conds, tv);
+      const pats = await byIds<Patient>(c.medplum, 'Patient', rows.map((r) => r.patient));
+      return rows.map((r) => {
+        const p = pats.get(r.patient);
+        return { ...r, ngay: dmyhm(r.ngay), ma_bn: pCode(p), ten: pName(p, r.patient), gioi: pGender(p), tuoi: age(p), dia_chi: pAddr(p) };
+      });
+    },
+  },
   'luot-kham-bn': {
     title: 'Báo cáo & Thống kê bệnh nhân khám chữa bệnh',
     printTitle: 'THỐNG KÊ LƯỢT KHÁM BỆNH',
@@ -360,9 +485,421 @@ const REPORTS: Record<string, Report> = {
       </Group>
     ),
   },
+  // ---------------- Đợt 6b: doanh thu / kê toa ----------------
+  'doanh-so-khoa': {
+    title: 'Thống kê doanh số khoa - phòng',
+    printTitle: 'THỐNG KÊ DOANH SỐ KHOA - PHÒNG',
+    optLabel: 'Gồm khoản chưa thu',
+    sum: ['so_luot', 'kham', 'xn', 'cdha', 'tt', 'thuoc', 'khac', 'tong'],
+    columns: [
+      { field: 'phong', caption: 'Khoa / phòng', width: 200 },
+      { field: 'so_luot', caption: 'Số lượt', width: 60, align: 'right' },
+      ...(['kham', 'xn', 'cdha', 'tt', 'thuoc', 'khac'] as const).map((f) => ({
+        field: f,
+        caption: { kham: 'Khám bệnh', xn: 'Xét nghiệm', cdha: 'CĐHA-TDCN', tt: 'Thủ thuật-PT', thuoc: 'Thuốc-VTYT', khac: 'Khác' }[f],
+        width: 95,
+        align: 'right' as const,
+        render: (r: Row) => money(r[f]),
+      })),
+      { field: 'tong', caption: 'Tổng cộng', width: 110, align: 'right', render: (r) => <b>{money(r.tong)}</b> },
+    ],
+    load: async (c) => aggregateKhoaPhong(await loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, c.opt)),
+  },
+  'doanh-thu-bs': {
+    title: 'Thống kê số ca bác sĩ thực hiện',
+    printTitle: 'THỐNG KÊ SỐ CA BÁC SĨ THỰC HIỆN',
+    optLabel: 'Gồm khoản chưa thu',
+    sum: ['so_ca', 'so_kham', 'so_cls', 'so_dv', 'tong'],
+    columns: [
+      { field: 'bac_si', caption: 'Bác sĩ', width: 200 },
+      { field: 'so_ca', caption: 'Số ca (lượt)', width: 80, align: 'right' },
+      { field: 'so_kham', caption: 'Số lần khám', width: 80, align: 'right' },
+      { field: 'so_cls', caption: 'Số DV CLS/TT', width: 90, align: 'right' },
+      { field: 'so_dv', caption: 'Tổng số DV', width: 80, align: 'right' },
+      { field: 'tong', caption: 'Doanh thu', width: 110, align: 'right', render: (r) => money(r.tong) },
+    ],
+    load: async (c) => aggregateBacSi(await loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, c.opt)),
+  },
+  'doanh-thu-dv': {
+    title: 'Báo cáo & thống kê doanh thu khám chữa bệnh theo dịch vụ',
+    printTitle: 'BÁO CÁO DOANH THU THEO DỊCH VỤ',
+    optLabel: 'Gồm khoản chưa thu',
+    sum: ['so_luong', 'tong'],
+    columns: [
+      { field: 'nhom', caption: 'Nhóm', width: 110 },
+      { field: 'ma_dv', caption: 'Mã DV', width: 90 },
+      { field: 'ten_dv', caption: 'Tên dịch vụ', width: 260 },
+      { field: 'so_luong', caption: 'Số lượng', width: 70, align: 'right' },
+      { field: 'so_bn', caption: 'Số BN', width: 60, align: 'right' },
+      { field: 'don_gia', caption: 'Đơn giá BQ', width: 90, align: 'right', render: (r) => money(r.don_gia) },
+      { field: 'tong', caption: 'Thành tiền', width: 110, align: 'right', render: (r) => money(r.tong) },
+    ],
+    load: async (c) => aggregateDichVu(await loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, c.opt)),
+  },
+  'xn-doanh-thu': {
+    title: 'Thống kê doanh thu xét nghiệm',
+    printTitle: 'THỐNG KÊ DOANH THU XÉT NGHIỆM',
+    optLabel: 'Gồm khoản chưa thu',
+    sum: ['so_luong', 'tong'],
+    columns: [
+      { field: 'ma_dv', caption: 'Mã XN', width: 90 },
+      { field: 'ten_dv', caption: 'Tên xét nghiệm', width: 280 },
+      { field: 'so_luong', caption: 'Số lượng', width: 70, align: 'right' },
+      { field: 'so_bn', caption: 'Số BN', width: 60, align: 'right' },
+      { field: 'don_gia', caption: 'Đơn giá BQ', width: 90, align: 'right', render: (r) => money(r.don_gia) },
+      { field: 'tong', caption: 'Thành tiền', width: 110, align: 'right', render: (r) => money(r.tong) },
+    ],
+    load: async (c) => aggregateDichVu(await loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, c.opt), 'xn'),
+  },
+  'toa-bs': {
+    title: 'Thống kê cấp toa bác sĩ',
+    printTitle: 'THỐNG KÊ CẤP TOA BÁC SĨ',
+    sum: ['so_toa', 'so_bn', 'so_khoan', 'so_huy'],
+    columns: [
+      { field: 'bac_si', caption: 'Bác sĩ', width: 200 },
+      { field: 'so_toa', caption: 'Số toa', width: 70, align: 'right' },
+      { field: 'so_bn', caption: 'Số BN', width: 70, align: 'right' },
+      { field: 'so_khoan', caption: 'Số khoản thuốc', width: 95, align: 'right' },
+      { field: 'binh_quan', caption: 'Khoản / toa', width: 80, align: 'right' },
+      { field: 'so_huy', caption: 'Khoản đã hủy', width: 85, align: 'right' },
+    ],
+    load: async (c) => aggregateToaBs(await loadToaLines(c.medplum, c.site.organizationId || '', c.from, c.to)),
+  },
+  'duyet-toa-bs': {
+    title: 'Thống kê duyệt toa bác sĩ',
+    printTitle: 'THỐNG KÊ DUYỆT TOA BÁC SĨ',
+    sum: ['tong', 'da_cap', 'cho_cap', 'huy'],
+    columns: [
+      { field: 'bac_si', caption: 'Bác sĩ', width: 200 },
+      { field: 'tong', caption: 'Tổng khoản kê', width: 90, align: 'right' },
+      { field: 'da_cap', caption: 'Đã duyệt cấp phát', width: 110, align: 'right' },
+      { field: 'cho_cap', caption: 'Chờ cấp phát', width: 90, align: 'right' },
+      { field: 'huy', caption: 'Hủy / ngưng', width: 80, align: 'right' },
+      { field: 'ty_le', caption: 'Tỷ lệ cấp (%)', width: 90, align: 'right' },
+    ],
+    load: async (c) => aggregateDuyetToa(await loadToaLines(c.medplum, c.site.organizationId || '', c.from, c.to)),
+  },
+  'bs-chi-dinh': {
+    title: 'Thống kê doanh số bác sĩ (khám + chỉ định)',
+    printTitle: 'THỐNG KÊ DOANH SỐ BÁC SĨ KHÁM BỆNH - CHỈ ĐỊNH',
+    optLabel: 'Gồm khoản chưa thu',
+    sum: ['so_ca', 'so_kham', 'tien_kham', 'so_cd', 'tien_cd', 'tong'],
+    columns: [
+      { field: 'bac_si', caption: 'Bác sĩ', width: 200 },
+      { field: 'so_ca', caption: 'Số ca', width: 70, align: 'right' },
+      { field: 'so_kham', caption: 'Số lần khám', width: 80, align: 'right' },
+      { field: 'tien_kham', caption: 'Tiền khám', width: 100, align: 'right', render: (r) => money(r.tien_kham) },
+      { field: 'so_cd', caption: 'Số DV chỉ định', width: 90, align: 'right' },
+      { field: 'tien_cd', caption: 'Tiền chỉ định', width: 110, align: 'right', render: (r) => money(r.tien_cd) },
+      { field: 'tong', caption: 'Doanh số', width: 110, align: 'right', render: (r) => money(r.tong) },
+    ],
+    load: async (c) => aggregateBacSiChiDinh(await loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, c.opt)),
+  },
+  'cp-phat-sinh': {
+    title: 'Bảng kê chi phí phát sinh hàng ngày',
+    printTitle: 'BẢNG KÊ CHI PHÍ PHÁT SINH HÀNG NGÀY',
+    optLabel: 'Gồm khoản chưa thu',
+    sum: ['kham', 'xn', 'cdha', 'tt', 'thuoc', 'khac', 'tong', 'da_thu', 'chua_thu'],
+    columns: [
+      { field: 'ngay', caption: 'Ngày', width: 80 },
+      { field: 'ma_bn', caption: 'Mã BN', width: 80 },
+      { field: 'ten', caption: 'Họ và tên', width: 170 },
+      { field: 'kham', caption: 'Khám', width: 80, align: 'right', render: (r) => money(r.kham) },
+      { field: 'xn', caption: 'Xét nghiệm', width: 80, align: 'right', render: (r) => money(r.xn) },
+      { field: 'cdha', caption: 'CĐHA - TDCN', width: 85, align: 'right', render: (r) => money(r.cdha) },
+      { field: 'tt', caption: 'Thủ thuật', width: 80, align: 'right', render: (r) => money(r.tt) },
+      { field: 'thuoc', caption: 'Thuốc - VTYT', width: 85, align: 'right', render: (r) => money(r.thuoc) },
+      { field: 'khac', caption: 'Khác', width: 70, align: 'right', render: (r) => money(r.khac) },
+      { field: 'tong', caption: 'Tổng', width: 95, align: 'right', render: (r) => money(r.tong) },
+      { field: 'da_thu', caption: 'Đã thu', width: 90, align: 'right', render: (r) => money(r.da_thu) },
+      { field: 'chua_thu', caption: 'Chưa thu', width: 90, align: 'right', render: (r) => money(r.chua_thu) },
+    ],
+    load: async (c) => {
+      const rows = aggregatePhatSinhNgay(await loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, c.opt));
+      const pats = await byIds<Patient>(c.medplum, 'Patient', rows.map((r) => String(r.patient)));
+      return rows.map((r) => {
+        const p = pats.get(String(r.patient));
+        return { ...r, ngay: dmy(`${r.ngay}T12:00:00`), ma_bn: pCode(p), ten: pName(p, String(r.patient)) };
+      });
+    },
+  },
+  'doanh-thu-goi': {
+    title: 'Doanh thu gói dịch vụ',
+    printTitle: 'THỐNG KÊ DOANH THU GÓI DỊCH VỤ',
+    sum: ['so_luot', 'doanh_thu'],
+    columns: [
+      { field: 'ma', caption: 'Mã gói', width: 100 },
+      { field: 'ten', caption: 'Tên gói', width: 260 },
+      { field: 'so_luot', caption: 'Số lượt chỉ định', width: 110, align: 'right' },
+      { field: 'doanh_thu', caption: 'Doanh thu (giá gói)', width: 130, align: 'right', render: (r) => money(r.doanh_thu) },
+    ],
+    load: async (c) => (await thongKeGoi(c.site.cskcbCode || '', c.from, c.to)).rows.map((r) => ({ _key: r.ma, ...r })),
+  },
+  'tam-ung': {
+    title: 'Báo cáo thu tạm ứng',
+    printTitle: 'BẢNG KÊ THU TẠM ỨNG',
+    optLabel: 'Gồm phiếu đã hủy',
+    sum: ['thu', 'hoan', 'da_dung'],
+    columns: [
+      { field: 'ngay', caption: 'Ngày', width: 120 },
+      { field: 'so_phieu', caption: 'Số phiếu', width: 140 },
+      { field: 'loai', caption: 'Loại', width: 80 },
+      { field: 'ten', caption: 'Bệnh nhân', width: 180 },
+      { field: 'thu', caption: 'Thu tạm ứng', width: 100, align: 'right', render: (r) => money(r.thu) },
+      { field: 'hoan', caption: 'Hoàn tạm ứng', width: 100, align: 'right', render: (r) => money(r.hoan) },
+      { field: 'da_dung', caption: 'Đã cấn trừ', width: 100, align: 'right', render: (r) => money(r.da_dung) },
+      { field: 'trang_thai', caption: 'Trạng thái', width: 80 },
+      { field: 'nguoi_thu', caption: 'Người thu', width: 140 },
+    ],
+    load: async (c) => {
+      const code = c.site.cskcbCode || '';
+      const [tu, hoan] = await Promise.all([listReceipts(code, { from: c.from, to: c.to, bookType: 'tam_ung' }), listReceipts(code, { from: c.from, to: c.to, bookType: 'hoan' })]);
+      return [...tu, ...hoan.filter((r) => (r.refund_kind || 'tam_ung') === 'tam_ung')]
+        .filter((r) => c.opt || r.status === 'posted')
+        .sort((a, b) => a.posted_at.localeCompare(b.posted_at))
+        .map((r) => {
+          const huy = r.status === 'cancelled';
+          const amt = huy ? 0 : Number(r.amount) || 0;
+          return {
+            _key: r.id,
+            ngay: dmyhm(r.posted_at),
+            so_phieu: `${r.receipt_symbol || ''}${r.doc_number}`,
+            loai: r.book_type === 'tam_ung' ? 'Tạm ứng' : 'Hoàn ứng',
+            ten: r.patient_display || '',
+            thu: r.book_type === 'tam_ung' ? amt : 0,
+            hoan: r.book_type === 'hoan' ? amt : 0,
+            da_dung: huy ? 0 : Number(r.advance_used) || 0,
+            trang_thai: huy ? 'Đã hủy' : 'Đã thu',
+            nguoi_thu: r.created_by || '',
+          };
+        });
+    },
+  },
+  'hoa-don-ngay': {
+    title: 'Bảng kê hóa đơn nộp sổ',
+    printTitle: 'BẢNG KÊ HÓA ĐƠN NỘP SỔ',
+    optLabel: 'Gồm hóa đơn đã hủy',
+    sum: ['tien', 'vat', 'tong'],
+    columns: [
+      { field: 'ngay', caption: 'Ngày HĐ', width: 85 },
+      { field: 'ky_hieu', caption: 'Mẫu / ký hiệu', width: 120 },
+      { field: 'so_hd', caption: 'Số HĐ', width: 80 },
+      { field: 'khach', caption: 'Khách hàng', width: 200 },
+      { field: 'mst', caption: 'MST', width: 100 },
+      { field: 'httt', caption: 'HTTT', width: 70 },
+      { field: 'tien', caption: 'Tiền hàng', width: 100, align: 'right', render: (r) => money(r.tien) },
+      { field: 'vat', caption: 'Thuế GTGT', width: 90, align: 'right', render: (r) => money(r.vat) },
+      { field: 'tong', caption: 'Tổng cộng', width: 100, align: 'right', render: (r) => money(r.tong) },
+      { field: 'trang_thai', caption: 'Trạng thái', width: 80 },
+    ],
+    load: async (c) =>
+      (await listInvoices(c.site.cskcbCode || '', { from: c.from, to: c.to }))
+        .filter((i) => c.opt || i.status === 'issued')
+        .sort((a, b) => `${a.invoice_date}${a.invoice_no}`.localeCompare(`${b.invoice_date}${b.invoice_no}`))
+        .map((i) => {
+          const huy = i.status === 'cancelled';
+          return {
+            _key: i.id,
+            ngay: dmy(i.invoice_date),
+            ky_hieu: `${i.invoice_form}/${i.invoice_symbol}`,
+            so_hd: i.invoice_no,
+            khach: i.company_name || i.customer_name || i.patient_display || '',
+            mst: i.tax_code || '',
+            httt: i.method,
+            tien: huy ? 0 : Number(i.amount) || 0,
+            vat: huy ? 0 : Number(i.vat_amount) || 0,
+            tong: huy ? 0 : Number(i.total) || 0,
+            trang_thai: huy ? 'Đã hủy' : 'Đã xuất',
+          };
+        }),
+  },
+  'giay-to': {
+    title: 'Danh sách giấy tờ - biên bản',
+    printTitle: 'DANH SÁCH GIẤY TỜ - BIÊN BẢN',
+    columns: [
+      { field: 'ngay', caption: 'Ngày lập', width: 110 },
+      { field: 'loai_ten', caption: 'Loại', width: 210 },
+      { field: 'ma_bn', caption: 'Mã BN', width: 80 },
+      { field: 'ten', caption: 'Họ và tên', width: 180 },
+      { field: 'tom_tat', caption: 'Nội dung', width: 300 },
+      { field: 'nguoi_lap', caption: 'Người lập', width: 140 },
+    ],
+    load: async (c) => {
+      const list = await listGiayTo(c.medplum, c.site, { from: c.from, to: c.to });
+      const pats = await byIds<Patient>(c.medplum, 'Patient', list.map((g) => g.patient));
+      return list.map((g) => {
+        const p = pats.get(g.patient || '');
+        const def = GIAY_TO_BY.get(g.loai);
+        const tom = def?.fields.filter((f) => f.t === 'area' && g.data[f.k]).map((f) => g.data[f.k])[0] || '';
+        return { _key: g.id || '', _g: g, ngay: dmyhm(g.date), loai_ten: def?.title || g.loai, ma_bn: pCode(p), ten: pName(p, g.patientName || ''), tom_tat: tom.slice(0, 150), nguoi_lap: g.author || '' };
+      });
+    },
+    rowActions: (r, _reload, site) => <GiayToPrintButton g={r._g as GiayTo} site={site} />,
+  },
+  'so-nghi-bhxh': {
+    title: 'Sổ cấp giấy chứng nhận nghỉ việc hưởng BHXH',
+    printTitle: 'SỔ CẤP GIẤY CHỨNG NHẬN NGHỈ VIỆC HƯỞNG BHXH',
+    columns: [
+      { field: 'stt', caption: 'STT', width: 45, align: 'right' },
+      { field: 'ngay', caption: 'Ngày cấp', width: 90 },
+      { field: 'so', caption: 'Số giấy / mã', width: 150 },
+      { field: 'ma_bn', caption: 'Mã BN', width: 80 },
+      { field: 'ten', caption: 'Họ và tên', width: 180 },
+      { field: 'nam_sinh', caption: 'N.Sinh', width: 55 },
+      { field: 'noi_dung', caption: 'Số ngày nghỉ / thời gian', width: 260 },
+      { field: 'bac_si', caption: 'Y bác sĩ', width: 150 },
+    ],
+    load: async (c) => {
+      const list = await fetchAll<Composition>(c.medplum, 'Composition', { _compartment: comp(c), type: `${NGHI_BHXH_SYSTEM}|nghi-huong`, date: range('date', c) });
+      const valid = list.filter((x) => x.status !== 'entered-in-error').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const pats = await byIds<Patient>(c.medplum, 'Patient', valid.map((x) => x.subject?.reference));
+      return valid.map((x, i) => {
+        const p = pats.get(x.subject?.reference || '');
+        const div = x.section?.[0]?.text?.div || '';
+        const tg = /Từ\s+(\S+)\s+đến\s+(\S+?)\./.exec(div.replace(/<[^>]+>/g, ''));
+        return {
+          _key: x.id || String(i),
+          stt: i + 1,
+          ngay: dmy(x.date),
+          so: x.identifier?.value || '',
+          ma_bn: pCode(p),
+          ten: pName(p, x.subject?.display),
+          nam_sinh: p?.birthDate?.slice(0, 4) || '',
+          noi_dung: `${(x.title || '').split('·')[0].replace('Nghỉ BHXH', '').trim()}${tg ? ` (${tg[1]} – ${tg[2]})` : ''}`,
+          bac_si: x.author?.[0]?.display || '',
+        };
+      });
+    },
+  },
+  'benh-theo-icd': {
+    title: 'Thống kê bệnh theo ca khám (ICD-10)',
+    printTitle: 'THỐNG KÊ BỆNH THEO CHẨN ĐOÁN ICD-10',
+    sum: ['so_luot', 'so_bn', 'nam', 'nu'],
+    columns: [
+      { field: 'icd', caption: 'Mã ICD', width: 80 },
+      { field: 'ten_benh', caption: 'Tên bệnh', width: 300 },
+      { field: 'so_luot', caption: 'Số lượt', width: 70, align: 'right' },
+      { field: 'so_bn', caption: 'Số BN', width: 70, align: 'right' },
+      { field: 'nam', caption: 'Nam', width: 60, align: 'right' },
+      { field: 'nu', caption: 'Nữ', width: 60, align: 'right' },
+    ],
+    load: async (c) => {
+      const { encs, dx } = await loadEncDx(c.medplum, c.site.organizationId || '', c.from, c.to);
+      const pats = await byIds<Patient>(c.medplum, 'Patient', encs.map((e) => e.subject?.reference));
+      return aggregateBenhTheoIcd(encs, dx, pats);
+    },
+  },
+  'chi-phi-icd': {
+    title: 'Thống kê chi phí KCB theo ICD',
+    printTitle: 'THỐNG KÊ CHI PHÍ KHÁM CHỮA BỆNH THEO ICD-10',
+    optLabel: 'Chỉ lượt khám BHYT',
+    sum: ['so_luot', 'kham', 'xn', 'cdha', 'tt', 'thuoc', 'khac', 'tong'],
+    columns: [
+      { field: 'icd', caption: 'Mã ICD', width: 75 },
+      { field: 'ten_benh', caption: 'Tên bệnh', width: 220 },
+      { field: 'so_luot', caption: 'Số lượt', width: 60, align: 'right' },
+      { field: 'kham', caption: 'Khám', width: 85, align: 'right', render: (r) => money(r.kham) },
+      { field: 'xn', caption: 'XN', width: 85, align: 'right', render: (r) => money(r.xn) },
+      { field: 'cdha', caption: 'CĐHA', width: 85, align: 'right', render: (r) => money(r.cdha) },
+      { field: 'tt', caption: 'TT - PT', width: 85, align: 'right', render: (r) => money(r.tt) },
+      { field: 'thuoc', caption: 'Thuốc', width: 85, align: 'right', render: (r) => money(r.thuoc) },
+      { field: 'khac', caption: 'Khác', width: 70, align: 'right', render: (r) => money(r.khac) },
+      { field: 'tong', caption: 'Tổng', width: 100, align: 'right', render: (r) => money(r.tong) },
+      { field: 'binh_quan', caption: 'BQ / lượt', width: 85, align: 'right', render: (r) => money(r.binh_quan) },
+    ],
+    load: async (c) => {
+      const [{ encs, dx }, lines] = await Promise.all([loadEncDx(c.medplum, c.site.organizationId || '', c.from, c.to), loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, true)]);
+      const bhyt = new Set(encs.filter(isBhytEncounter).map((e) => `Encounter/${e.id}`));
+      return aggregateChiPhiIcd(c.opt ? lines.filter((l) => bhyt.has(l.encounter)) : lines, dx);
+    },
+  },
+  bm03: {
+    title: 'BM03 — Hoạt động khám chữa bệnh và cận lâm sàng',
+    printTitle: 'BÁO CÁO HOẠT ĐỘNG KHÁM CHỮA BỆNH VÀ CẬN LÂM SÀNG (BM03)',
+    columns: [
+      { field: 'stt', caption: 'STT', width: 50 },
+      { field: 'chi_tieu', caption: 'Chỉ tiêu', width: 320 },
+      { field: 'so_luong', caption: 'Số lượng', width: 100, align: 'right' },
+    ],
+    load: async (c) => {
+      const [{ encs }, lines, srs] = await Promise.all([
+        loadEncDx(c.medplum, c.site.organizationId || '', c.from, c.to),
+        loadChargeLines(c.medplum, c.site.organizationId || '', c.from, c.to, true),
+        fetchAll<import('@medplum/fhirtypes').ServiceRequest>(c.medplum, 'ServiceRequest', { _compartment: comp(c), authored: range('authored', c) }),
+      ]);
+      const ct = new Set(srs.filter((s) => s.category?.some((x) => x.text === 'referral') || s.identifier?.some((i) => i.system === CHUYEN_TUYEN_ID_SYSTEM)).map((s) => s.encounter?.reference));
+      const pats = await byIds<Patient>(c.medplum, 'Patient', encs.map((e) => e.subject?.reference));
+      return aggregateBm03(encs, lines, pats, isBhytEncounter, (e) => ct.has(`Encounter/${e.id}`), new Date(`${c.to}T12:00:00`));
+    },
+  },
+  bm06: {
+    title: 'BM06 — Tình hình bệnh truyền nhiễm',
+    printTitle: 'BÁO CÁO TÌNH HÌNH BỆNH TRUYỀN NHIỄM (BM06)',
+    sum: ['so_mac', 'tre_duoi_15', 'tu_vong'],
+    columns: [
+      { field: 'icd', caption: 'Mã ICD', width: 70 },
+      { field: 'ten_benh', caption: 'Tên bệnh', width: 300 },
+      { field: 'so_mac', caption: 'Số mắc', width: 70, align: 'right' },
+      { field: 'tre_duoi_15', caption: 'Trẻ < 15 tuổi', width: 90, align: 'right' },
+      { field: 'tu_vong', caption: 'Tử vong', width: 70, align: 'right' },
+    ],
+    load: async (c) => {
+      const [{ encs, dx }, nhom] = await Promise.all([
+        loadEncDx(c.medplum, c.site.organizationId || '', c.from, c.to),
+        dmList(c.site.cskcbCode || '', 'icd-btn').then((r) => r.rows.filter((x) => !x.an).map((x) => ({ ma: x.ma, ten: x.ten, icd: String(x.icd || '') }))).catch(() => []),
+      ]);
+      const pats = await byIds<Patient>(c.medplum, 'Patient', encs.map((e) => e.subject?.reference));
+      return aggregateBm06(encs, dx, pats, new Date(`${c.to}T12:00:00`), nhom);
+    },
+  },
+  'tg-lam-viec': {
+    title: 'Thống kê thời gian làm việc bác sĩ',
+    printTitle: 'THỐNG KÊ THỜI GIAN LÀM VIỆC BÁC SĨ',
+    sum: ['so_ca', 'tong_phut', 'tong_gio'],
+    columns: [
+      { field: 'bac_si', caption: 'Bác sĩ', width: 200 },
+      { field: 'so_ngay', caption: 'Số ngày', width: 70, align: 'right' },
+      { field: 'so_ca', caption: 'Số ca', width: 70, align: 'right' },
+      { field: 'tong_phut', caption: 'Tổng phút', width: 80, align: 'right' },
+      { field: 'tong_gio', caption: 'Tổng giờ', width: 80, align: 'right' },
+      { field: 'tb_phut', caption: 'TB phút / ca', width: 90, align: 'right' },
+    ],
+    load: async (c) => aggregateTgLamViec((await loadEncDx(c.medplum, c.site.organizationId || '', c.from, c.to)).encs),
+  },
+  dhst: {
+    title: 'Theo dõi dấu hiệu sinh tồn',
+    printTitle: 'THEO DÕI DẤU HIỆU SINH TỒN',
+    columns: [
+      { field: 'ma_bn', caption: 'Mã BN', width: 80 },
+      { field: 'ten', caption: 'Họ và Tên', width: 180 },
+      { field: 'ngay', caption: 'Ngày', width: 85 },
+      { field: 'sang', caption: 'Sáng', width: 300 },
+      { field: 'chieu', caption: 'Chiều', width: 300 },
+    ],
+    load: async (c) => {
+      const obs = await fetchAll<Observation>(c.medplum, 'Observation', { _compartment: comp(c), category: 'vital-signs', date: range('date', c) });
+      const rows = tongHopDhst(obs);
+      const pats = await byIds<Patient>(c.medplum, 'Patient', rows.map((r) => r.patient));
+      return rows
+        .map((r) => {
+          const p = pats.get(r.patient);
+          return { _key: `${r.patient}|${r.ngay}`, ma_bn: pCode(p), ten: pName(p, r.patient), ngay: dmy(`${r.ngay}T12:00:00`), _ngay: r.ngay, sang: r.sang, chieu: r.chieu };
+        })
+        .sort((a, b) => a.ten.localeCompare(b.ten, 'vi') || a._ngay.localeCompare(b._ngay));
+    },
+  },
 };
 
 // ---------------- Gửi mẫu: nơi gửi + giá gửi mẫu (Specimen extension, Medplum) ----------------
+function GiayToPrintButton(props: { g: GiayTo; site: ActiveSite }): React.JSX.Element {
+  const medplum = useMedplum();
+  return (
+    <button type="button" style={{ ...BTN, height: 18, padding: '0 6px' }} onClick={() => void printGiayTo(medplum, props.site, props.g).catch((e: Error) => showNotification({ color: 'red', message: e.message }))}>
+      In
+    </button>
+  );
+}
+
 function GuiMauButton(props: { row: Row; onSaved: () => void }): React.JSX.Element {
   const medplum = useMedplum();
   const s = props.row._specimen as Specimen;

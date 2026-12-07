@@ -1,0 +1,13 @@
+{
+  "frmKB_GiayXinRaVien": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Giấy ra viện (lập, sửa, hủy, in A4; Composition) + DS /bao-cao/kb/giay-to",
+  "frmKB_BienBanHoiChan": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Biên bản hội chẩn (hình thức, chủ tọa, thư ký, thành viên, kết luận, hướng điều trị; in)",
+  "frmKB_BienBanTuVong": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Biên bản xác nhận tử vong (in)",
+  "frm_KB_GiayChungNhanThuongTichBD": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Giấy chứng nhận thương tích (in)",
+  "frmKB_PhieuPhanUngThuoc": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Phiếu thử phản ứng thuốc (kết quả âm / dương tính; in)",
+  "frmKB_PhieuChamSoc_AllowDate": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Phiếu chăm sóc (nhiều phiếu theo ngày giờ; in)",
+  "frmKB_PhieuChamSoc_AllowDate_YHCT_PHCN": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Phiếu chăm sóc (dùng chung cho YHCT / PHCN)",
+  "frmKB_PhieuLuongGia_PHCN": "Đã làm — HIS mới: /kham → Giấy tờ - biên bản → Phiếu lượng giá PHCN (in)",
+  "frmKB_PhieuDieuTri_AllowDate": "Đã làm — HIS mới: /kham → Phiếu điều trị (diễn biến + y lệnh theo giờ, cảnh báo trùng ngày giờ)",
+  "frmKB_PhieuDieuTri_AllowDate_YHCT_PHCN": "Đã làm — HIS mới: /kham → Phiếu điều trị (dùng chung cho YHCT / PHCN)",
+  "frmBC_KB_SoNghiHuongBHXH": "Đã làm — HIS mới: /bao-cao/kb/so-nghi-bhxh (sổ cấp giấy nghỉ việc hưởng BHXH từ giấy đã cấp trên HIS mới; in, Excel)"
+}

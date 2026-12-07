@@ -1,0 +1,8 @@
+{
+  "frmHis_KiemTraThongTuyenBHYT": "Đã làm — HIS mới: /tiep-don/thong-tuyen (tra cứu thông tuyến qua cổng BHXH KQNhanLichSuKCB, gateway op tra-cuu-the — mặc định chế độ thử, chỉ gọi thật khi BHXH_CONG_ENABLED=1 và tích xác nhận; đánh giá mã KQ, hạn thẻ, nơi ĐKBĐ; lịch sử KCB; nhật ký tra cứu core /td/thong-tuyen)",
+  "frmHis_TraTheBHYT_CMND": "Đã làm — HIS mới: /tiep-don/giu-the (nhận giữ thẻ BHYT / CCCD / giấy tờ khác theo lượt khám, gợi ý số thẻ từ Coverage / CCCD, trả thẻ nhiều dòng; core /td/giu-the, chặn nhận trùng, theo cơ sở)",
+  "frmKB_Huy_HoSoDKKB": "Đã làm — HIS mới: /hsba/tien-ich → Hủy ĐK (bảng kê dịch vụ / thuốc / phí; chặn khi đã thu tiền, đã có KQ, đã cấp phát hoặc đang giữ thẻ; hủy chỉ định, hủy toa nhả tồn treo, hủy phí chưa thu, Encounter cancelled + lý do)",
+  "frmPopupCancelServiceDetail": "Đã làm — HIS mới: hộp thoại Hủy hồ sơ ĐKKB (components/HuyDkkbModal: chi tiết bảng kê, thành tiền, lý do không hủy được từng dòng)",
+  "frmHis_DeleteDVKTKhongThucHien": "Đã làm — HIS mới: khai báo /dmc/dv-xoa-qua-ngay (nhập được từ WinSoft Service_Suggested_Delete) + /vien-phi/dv-qua-ngay (tìm chỉ định ngày trước còn mở, chưa thu → hủy ServiceRequest, hủy phí chưa thu)",
+  "frmTheoDoiDauHieuSinhTon": "Đã làm — HIS mới: /bao-cao/kb/dhst (sinh hiệu sáng / chiều từng BN theo ngày từ Observation vital-signs; in, Excel)"
+}

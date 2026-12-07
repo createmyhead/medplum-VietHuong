@@ -1,0 +1,23 @@
+{
+  "frmDuyetToaThuocBHYT": "Đã làm — HIS mới: /duoc (duyệt / cấp phát toa BHYT, chọn kho theo quyền, FEFO, nhả tồn treo)",
+  "frmDuyetToa_BHYT_DV_MultiKho": "Đã làm — HIS mới: /duoc (duyệt toa BHYT - dịch vụ, nhiều kho: chọn kho khi vào duyệt)",
+  "frmDuyetToa_BHYT_DV_DongY_MultiKho": "Đã làm — HIS mới: /duoc (duyệt toa Tây - Đông y cùng hàng đợi, nhiều kho)",
+  "frmDuoc_CapPhatToaDongY": "Đã làm — HIS mới: /duoc (cấp phát toa Đông y)",
+  "frmDuoc_CapPhatToa_TayY_DongY": "Đã làm — HIS mới: /duoc (cấp phát toa Tây y + Đông y)",
+  "frmDuoc_XuatBanLe_PhieuThu": "Đã làm — HIS mới: /duoc/ban-le (xuất kho FEFO + phiếu thu, liên thông Dược QG chế độ thử)",
+  "frmDuoc_XuatBanLe_KeToa_PhieuThu": "Đã làm — HIS mới: /duoc/ban-le (bán theo toa + phiếu thu)",
+  "frmKB_KeToaThuoc_TrucTiep": "Đã làm — HIS mới: /kham → kê toa",
+  "frmPL_KeToaThuoc": "Đã làm — HIS mới: /kham → kê toa",
+  "frmToaBacSiPK": "Đã làm — HIS mới: /bao-cao/kb/toa-bs (toa thuốc theo bác sĩ phòng khám)",
+  "frmPhanTichADR": "Đã làm — HIS mới: /duoc/adr (báo cáo ADR, tổng kết ADR)",
+  "frmCacPhanTichLienQuanABC": "Đã làm — HIS mới: /duoc/lam-sang/abc (ABC, VEN, ma trận ABC/VEN, so sánh kỳ)",
+  "frmKBSo_PhauThuat": "Đã làm — HIS mới: /bao-cao/kb/so-pttt (sổ phẫu thuật thủ thuật)",
+  "frmKBTKeSoLuongBenh": "Đã làm — HIS mới: /bao-cao/kb/luot-kham-bn (thống kê lượt khám từng BN, tái khám)",
+  "frmPacs_XQuang_Browser": "Đã làm — HIS mới: /cls/x-quang (xem / thực hiện DV CĐHA, TDCN)",
+  "frmConfirmPatientBV01_KhamBenh_130": "Đã làm — HIS mới: /giam-dinh (kiểm duyệt, lưu và in BV01 khoa khám bệnh, hồ sơ HIS mới)",
+  "frmConfirmPatientBV01_VP_130": "Đã làm — HIS mới: /giam-dinh (in BV01 kèm chi phí viện phí)",
+  "frmConfirmPatientBV01_KhamBenh_130_DaInBV01": "Đã làm — HIS mới: /giam-dinh lọc \"Đã lưu BV01\"",
+  "frmGDBH_DanhSach": "Đã làm — HIS mới: /giam-dinh/xuat-xml (danh sách hồ sơ gửi giám định, trạng thái gửi theo MA_LK)",
+  "frmGDBH_CapNhatHSGuiGD": "Đã làm — HIS mới: /giam-dinh/xuat-xml → Đánh dấu đã gửi GĐ",
+  "frmTiemChung_ThucHien": "Đã làm — HIS mới: /mo-rong → Tiêm chủng (ghi mũi tiêm Immunization, hẹn mũi tiếp)"
+}

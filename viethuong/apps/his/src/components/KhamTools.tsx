@@ -9,12 +9,14 @@
 import { Alert, Box, Button, Group, Modal, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import type { MedplumClient } from '@medplum/core';
-import type { ChargeItem, ClinicalImpression, Condition, Encounter, MedicationRequest, Patient, Practitioner, Reference } from '@medplum/fhirtypes';
+import type { AllergyIntolerance, ChargeItem, ClinicalImpression, Condition, Encounter, MedicationRequest, Patient, Practitioner, Reference } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { chargeAmountVnd } from '../lib/bhyt-share';
-import { icdSelectData } from '../lib/clinical';
+import { addAllergy, DI_UNG_LOAI, diUngLoaiOf, icdSelectData, inactivateAllergy, isAllergyActive, listAllAllergies, type DiUngLoai } from '../lib/clinical';
+import { dmList } from '../lib/dm-chung';
 import { duocDmWinsoft } from '../lib/legacy-api';
+import { LOAI_BENH, loadTienSu, saveBanThan, saveGiaDinh, xoaBanThan, xoaGiaDinh, type TsBanThan, type TsGiaDinh } from '../lib/tien-su';
 import type { ActiveSite } from '../lib/site';
 import { siteMeta } from '../lib/site-meta';
 import { WsGrid } from './winsoft-ui';
@@ -522,6 +524,241 @@ export function PhieuDieuTriModal(props: { opened: boolean; onClose: () => void;
           </Button>
         </Group>
       </Modal>
+    </Modal>
+  );
+}
+
+// ---------------- frmKB_DiUng: dị ứng thuốc, hoạt chất, thức ăn… của bệnh nhân ----------------
+const DU_BTN: React.CSSProperties = { height: 24, fontSize: 12, padding: '0 10px', cursor: 'pointer', background: 'linear-gradient(#fdfdfd,#e2e8f0)', border: '1px solid #a5acb5' };
+const DU_IN: React.CSSProperties = { height: 24, fontSize: 12, boxSizing: 'border-box', border: '1px solid #a5acb5', padding: '0 4px' };
+const MUC_DO: Record<string, string> = { high: 'Nặng', low: 'Nhẹ', 'unable-to-assess': 'Chưa đánh giá' };
+
+export function DiUngModal(props: {
+  opened: boolean;
+  onClose: () => void;
+  site?: ActiveSite;
+  patient?: Reference;
+  recorder?: Reference;
+  /** Báo lại danh sách dị ứng đang hiệu lực sau khi thêm / ngưng */
+  onChanged: (active: AllergyIntolerance[]) => void;
+}): React.JSX.Element {
+  const medplum = useMedplum();
+  const [rows, setRows] = useState<AllergyIntolerance[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  const [f, setF] = useState<{ loai: DiUngLoai; chat: string; mucDo: 'high' | 'low' | 'unable-to-assess'; phanUng: string; ghiChu: string }>({ loai: 'thuoc', chat: '', mucDo: 'high', phanUng: '', ghiChu: '' });
+  const [busy, setBusy] = useState(false);
+  const ref = props.patient?.reference;
+  const reload = async (): Promise<void> => {
+    if (!ref) return;
+    const all = await listAllAllergies(medplum, ref);
+    setRows(all);
+    props.onChanged(all.filter(isAllergyActive));
+  };
+  useEffect(() => {
+    if (props.opened) void reload().catch((e) => showNotification({ color: 'red', message: (e as Error).message }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.opened, ref]);
+  const add = async (): Promise<void> => {
+    if (!props.site || !props.patient || !f.chat.trim()) {
+      showNotification({ color: 'red', message: 'Nhập tên thuốc / hoạt chất / chất gây dị ứng' });
+      return;
+    }
+    const dup = rows.find((a) => isAllergyActive(a) && (a.code?.text || '').trim().toLowerCase() === f.chat.trim().toLowerCase());
+    if (dup) {
+      showNotification({ color: 'orange', message: `Đã có dị ứng «${dup.code?.text}» đang hiệu lực` });
+      return;
+    }
+    setBusy(true);
+    try {
+      await addAllergy(medplum, { site: props.site, patient: props.patient as Reference<Patient>, substance: f.chat.trim(), loai: f.loai, criticality: f.mucDo, reaction: f.phanUng, note: f.ghiChu.trim() || undefined, recorder: props.recorder });
+      setF({ ...f, chat: '', phanUng: '', ghiChu: '' });
+      await reload();
+      showNotification({ color: 'teal', message: 'Đã ghi dị ứng' });
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const ngung = async (a: AllergyIntolerance): Promise<void> => {
+    const reason = window.prompt(`Lý do ngưng ghi nhận dị ứng «${a.code?.text}»:`);
+    if (!reason) return;
+    try {
+      await inactivateAllergy(medplum, a, reason);
+      await reload();
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
+    }
+  };
+  const list = showAll ? rows : rows.filter(isAllergyActive);
+  return (
+    <Modal opened={props.opened} onClose={props.onClose} title="Dị ứng thuốc, hoạt chất, .... của bệnh nhân" size="xl">
+      <Group gap={6} mb={6} wrap="wrap" align="flex-end">
+        <label style={{ fontSize: 12 }}>
+          Loại{' '}
+          <select style={DU_IN} value={f.loai} onChange={(e) => setF({ ...f, loai: e.target.value as DiUngLoai })}>
+            {(Object.keys(DI_UNG_LOAI) as DiUngLoai[]).map((k) => (
+              <option key={k} value={k}>{DI_UNG_LOAI[k]}</option>
+            ))}
+          </select>
+        </label>
+        <input style={{ ...DU_IN, width: 200 }} placeholder={f.loai === 'hoat-chat' ? 'Tên hoạt chất (VD: Amoxicillin)' : f.loai === 'thuoc' ? 'Tên thuốc' : 'Chất gây dị ứng'} value={f.chat} onChange={(e) => setF({ ...f, chat: e.target.value })} />
+        <label style={{ fontSize: 12 }}>
+          Mức độ{' '}
+          <select style={DU_IN} value={f.mucDo} onChange={(e) => setF({ ...f, mucDo: e.target.value as 'high' | 'low' | 'unable-to-assess' })}>
+            {Object.entries(MUC_DO).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <input style={{ ...DU_IN, width: 170 }} placeholder="Biểu hiện (mẩn ngứa, phản vệ…)" value={f.phanUng} onChange={(e) => setF({ ...f, phanUng: e.target.value })} />
+        <input style={{ ...DU_IN, width: 140 }} placeholder="Ghi chú" value={f.ghiChu} onChange={(e) => setF({ ...f, ghiChu: e.target.value })} />
+        <button type="button" style={{ ...DU_BTN, fontWeight: 600 }} disabled={busy || !ref} onClick={() => void add()}>Thêm</button>
+        <label style={{ fontSize: 12 }}>
+          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> Hiện cả dị ứng đã ngưng
+        </label>
+      </Group>
+      <WsGrid
+        height={320}
+        rows={list as unknown as Record<string, unknown>[]}
+        rowKey={(r) => String(r.id)}
+        emptyText="Chưa ghi nhận dị ứng"
+        columns={[
+          { field: 'loai', caption: 'Loại', width: 70, render: (r) => DI_UNG_LOAI[diUngLoaiOf(r as unknown as AllergyIntolerance)] },
+          { field: 'chat', caption: 'Thuốc / hoạt chất / chất', width: 190, render: (r) => (r as unknown as AllergyIntolerance).code?.text || '' },
+          { field: 'muc', caption: 'Mức độ', width: 80, render: (r) => MUC_DO[String(r.criticality || 'unable-to-assess')] },
+          { field: 'phan_ung', caption: 'Biểu hiện', width: 150, render: (r) => (r as unknown as AllergyIntolerance).reaction?.[0]?.manifestation?.[0]?.text || '' },
+          { field: 'ngay', caption: 'Ngày ghi', width: 85, render: (r) => (r.recordedDate ? new Date(String(r.recordedDate)).toLocaleDateString('vi-VN') : '') },
+          { field: 'nguoi', caption: 'Người ghi', width: 110, render: (r) => (r as unknown as AllergyIntolerance).recorder?.display || '' },
+          { field: 'tt', caption: 'Trạng thái', width: 80, render: (r) => (isAllergyActive(r as unknown as AllergyIntolerance) ? 'Hiệu lực' : 'Đã ngưng') },
+          {
+            field: '_act',
+            caption: '',
+            width: 60,
+            render: (r) =>
+              isAllergyActive(r as unknown as AllergyIntolerance) ? (
+                <button type="button" style={{ ...DU_BTN, height: 18, padding: '0 6px' }} onClick={() => void ngung(r as unknown as AllergyIntolerance)}>Ngưng</button>
+              ) : null,
+          },
+        ]}
+      />
+      <Text size="xs" c="dimmed" mt={4}>Khi kê toa, thuốc trùng tên hoặc trùng hoạt chất với dị ứng đang hiệu lực sẽ bị cảnh báo.</Text>
+    </Modal>
+  );
+}
+
+// ---------------- frmKB_RelationPatient: tiền sử bệnh bản thân và gia đình ----------------
+export function TienSuModal(props: { opened: boolean; onClose: () => void; site?: ActiveSite; patient?: Reference }): React.JSX.Element {
+  const medplum = useMedplum();
+  const [tab, setTab] = useState<'bt' | 'gd'>('bt');
+  const [bt, setBt] = useState<TsBanThan[]>([]);
+  const [gd, setGd] = useState<TsGiaDinh[]>([]);
+  const [quanHe, setQuanHe] = useState<{ ma: string; ten: string }[]>([]);
+  const [fb, setFb] = useState<TsBanThan>({ tenBenh: '', namPhatHien: '', loai: '', ghiChu: '' });
+  const [fg, setFg] = useState<TsGiaDinh>({ quanHeMa: '', quanHeTen: '', noiDung: '', tuoi: null, ngheNghiep: '', tienSuBenh: '' });
+  const ref = props.patient?.reference;
+  const reload = async (): Promise<void> => {
+    if (!ref) return;
+    const r = await loadTienSu(medplum, ref);
+    setBt(r.banThan);
+    setGd(r.giaDinh);
+  };
+  useEffect(() => {
+    if (!props.opened) return;
+    void reload().catch((e) => showNotification({ color: 'red', message: (e as Error).message }));
+    if (props.site?.cskcbCode)
+      dmList(props.site.cskcbCode, 'quan-he-gd')
+        .then((r) => setQuanHe(r.rows.map((x) => ({ ma: x.ma, ten: x.ten }))))
+        .catch(() => setQuanHe([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.opened, ref]);
+  const QH = quanHe.length ? quanHe : [{ ma: 'CHA', ten: 'Cha' }, { ma: 'ME', ten: 'Mẹ' }, { ma: 'ACE', ten: 'Anh / chị / em ruột' }, { ma: 'CON', ten: 'Con' }, { ma: 'ONGBA', ten: 'Ông / bà' }];
+  const run = async (fn: () => Promise<void>, ok: string): Promise<void> => {
+    try {
+      await fn();
+      await reload();
+      showNotification({ color: 'teal', message: ok });
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
+    }
+  };
+  const pat = props.patient as Reference<Patient>;
+  return (
+    <Modal opened={props.opened} onClose={props.onClose} title="Tiền sử bệnh bản thân và gia đình" size="xl">
+      <Group gap={0} mb={6}>
+        {(['bt', 'gd'] as const).map((k) => (
+          <button key={k} type="button" onClick={() => setTab(k)} style={{ ...DU_BTN, background: tab === k ? '#dbe8f8' : DU_BTN.background, fontWeight: tab === k ? 700 : 400 }}>
+            {k === 'bt' ? `Tiền sử bản thân (${bt.length})` : `Tiền sử gia đình (${gd.length})`}
+          </button>
+        ))}
+      </Group>
+      {tab === 'bt' ? (
+        <>
+          <Group gap={6} mb={6} wrap="wrap">
+            <input style={{ ...DU_IN, width: 220 }} placeholder="Tên bệnh" value={fb.tenBenh} onChange={(e) => setFb({ ...fb, tenBenh: e.target.value })} />
+            <input style={{ ...DU_IN, width: 90 }} placeholder="Năm phát hiện" value={fb.namPhatHien} onChange={(e) => setFb({ ...fb, namPhatHien: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
+            <select style={DU_IN} value={fb.loai} onChange={(e) => setFb({ ...fb, loai: e.target.value })}>
+              <option value="">— Loại —</option>
+              {LOAI_BENH.map((l) => (
+                <option key={l} value={l}>{l}</option>
+              ))}
+            </select>
+            <input style={{ ...DU_IN, width: 160 }} placeholder="Ghi chú" value={fb.ghiChu} onChange={(e) => setFb({ ...fb, ghiChu: e.target.value })} />
+            <button type="button" style={{ ...DU_BTN, fontWeight: 600 }} disabled={!ref || !props.site} onClick={() => props.site && void run(async () => { await saveBanThan(medplum, fb, pat, props.site as ActiveSite); setFb({ tenBenh: '', namPhatHien: '', loai: '', ghiChu: '' }); }, fb.id ? 'Đã sửa tiền sử' : 'Đã thêm tiền sử')}>
+              {fb.id ? 'Lưu sửa' : 'Thêm'}
+            </button>
+            {fb.id ? <button type="button" style={DU_BTN} onClick={() => setFb({ tenBenh: '', namPhatHien: '', loai: '', ghiChu: '' })}>Bỏ sửa</button> : null}
+          </Group>
+          <WsGrid
+            height={300}
+            rows={bt as unknown as Record<string, unknown>[]}
+            rowKey={(r) => String(r.id)}
+            emptyText="Chưa có tiền sử bản thân"
+            onRowDoubleClick={(r) => setFb(r as unknown as TsBanThan)}
+            columns={[
+              { field: 'tenBenh', caption: 'Tên bệnh', width: 220 },
+              { field: 'namPhatHien', caption: 'Năm phát hiện', width: 90 },
+              { field: 'loai', caption: 'Loại', width: 150 },
+              { field: 'ghiChu', caption: 'Ghi chú', width: 180 },
+              { field: '_x', caption: 'Xóa', width: 50, render: (r) => <button type="button" style={{ ...DU_BTN, height: 18, padding: '0 6px' }} onClick={() => window.confirm(`Xóa tiền sử «${String(r.tenBenh)}»?`) && void run(() => xoaBanThan(medplum, String(r.id)), 'Đã xóa')}>Xóa</button> },
+            ]}
+          />
+        </>
+      ) : (
+        <>
+          <Group gap={6} mb={6} wrap="wrap">
+            <select style={DU_IN} value={fg.quanHeMa} onChange={(e) => setFg({ ...fg, quanHeMa: e.target.value, quanHeTen: QH.find((q) => q.ma === e.target.value)?.ten || '' })}>
+              <option value="">— Quan hệ GĐ —</option>
+              {QH.map((q) => (
+                <option key={q.ma} value={q.ma}>{q.ten}</option>
+              ))}
+            </select>
+            <input style={{ ...DU_IN, width: 150 }} placeholder="Nội dung (họ tên…)" value={fg.noiDung} onChange={(e) => setFg({ ...fg, noiDung: e.target.value })} />
+            <input style={{ ...DU_IN, width: 55 }} placeholder="Tuổi" value={fg.tuoi ?? ''} onChange={(e) => setFg({ ...fg, tuoi: e.target.value === '' ? null : Number(e.target.value.replace(/\D/g, '')) })} />
+            <input style={{ ...DU_IN, width: 120 }} placeholder="Nghề nghiệp" value={fg.ngheNghiep} onChange={(e) => setFg({ ...fg, ngheNghiep: e.target.value })} />
+            <input style={{ ...DU_IN, width: 190 }} placeholder="Tiền sử bệnh" value={fg.tienSuBenh} onChange={(e) => setFg({ ...fg, tienSuBenh: e.target.value })} />
+            <button type="button" style={{ ...DU_BTN, fontWeight: 600 }} disabled={!ref || !props.site} onClick={() => props.site && void run(async () => { await saveGiaDinh(medplum, fg, pat, props.site as ActiveSite); setFg({ quanHeMa: '', quanHeTen: '', noiDung: '', tuoi: null, ngheNghiep: '', tienSuBenh: '' }); }, fg.id ? 'Đã sửa' : 'Đã thêm tiền sử gia đình')}>
+              {fg.id ? 'Lưu sửa' : 'Thêm'}
+            </button>
+          </Group>
+          <WsGrid
+            height={300}
+            rows={gd as unknown as Record<string, unknown>[]}
+            rowKey={(r) => String(r.id)}
+            emptyText="Chưa có tiền sử gia đình"
+            onRowDoubleClick={(r) => setFg(r as unknown as TsGiaDinh)}
+            columns={[
+              { field: 'quanHeTen', caption: 'Quan hệ GĐ', width: 110 },
+              { field: 'noiDung', caption: 'Nội dung', width: 150 },
+              { field: 'tuoi', caption: 'Tuổi', width: 50, align: 'right' },
+              { field: 'ngheNghiep', caption: 'Nghề nghiệp', width: 120 },
+              { field: 'tienSuBenh', caption: 'Tiền sử bệnh', width: 200 },
+              { field: '_x', caption: 'Xóa', width: 50, render: (r) => <button type="button" style={{ ...DU_BTN, height: 18, padding: '0 6px' }} onClick={() => window.confirm('Xóa dòng tiền sử gia đình?') && void run(() => xoaGiaDinh(medplum, String(r.id)), 'Đã xóa')}>Xóa</button> },
+            ]}
+          />
+          <Text size="xs" c="dimmed" mt={4}>Danh mục quan hệ gia đình khai báo tại Khai báo dùng chung → «Thông tin gia đình» (frmMenuRelationPatient).</Text>
+        </>
+      )}
     </Modal>
   );
 }

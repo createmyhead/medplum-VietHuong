@@ -109,7 +109,9 @@ export async function createMedicationOrder(
     toaLoai?: 'tay-y' | 'dong-y' | 'mua-ngoai';
   }
 ): Promise<MedicationRequest> {
-  const waitPay = needsPaymentBeforePerform(opts.encounterResource);
+  // Toa mua ngoài (frmKB_KeToaThuoc_MuaNgoai): BN tự mua ở nhà thuốc ngoài — không thu tiền, không giữ kho, không vào hàng chờ cấp phát.
+  const muaNgoai = opts.toaLoai === 'mua-ngoai';
+  const waitPay = !muaNgoai && needsPaymentBeforePerform(opts.encounterResource);
   const qty = opts.quantity ?? 1;
   const cat = catalogItem(opts.medicationCode || opts.medication);
   const code = cat?.code || opts.medicationCode;
@@ -173,7 +175,7 @@ export async function createMedicationOrder(
     });
   }
 
-  if (mr.id && opts.site.cskcbCode && code && qty > 0) {
+  if (!muaNgoai && mr.id && opts.site.cskcbCode && code && qty > 0) {
     try {
       const { reserveStock } = await import('./core-api');
       await reserveStock({

@@ -1,3 +1,7 @@
+import { GiayToModal } from '../components/GiayToModal';
+import { ChiDinhGoiModal } from './VpGoiPage';
+import { AnhBenhNhanModal, LichSuXnModal, VanBanModal } from '../components/CaptureTools';
+type VanBanProps = React.ComponentProps<typeof VanBanModal>;
 import {
   Button,
   Divider,
@@ -60,6 +64,7 @@ import { loadVpLimits } from '../lib/vp-limits';
 import { createMedicationOrder, createServiceOrder } from '../lib/orders';
 import { encounterDoiTuong, hasWaitingPaymentTag } from '../lib/payment-gate';
 import { catalogItem, medCatalogSelectData, priceByCode, priceSelectData } from '../lib/price-catalog';
+import { activeCatalogItem } from '../lib/bhyt-catalog';
 import { checkMedicationAlerts } from '../lib/rx-alerts';
 import { siteMeta } from '../lib/site-meta';
 import {
@@ -86,7 +91,7 @@ import {
   revokeServiceOrder,
 } from '../lib/workflow';
 import { ClsImagesModal } from '../components/ClsImageTools';
-import { addDiagnoses, CongNoBnModal, IcdPickerModal, PhieuDieuTriModal, ToaCuModal } from '../components/KhamTools';
+import { addDiagnoses, CongNoBnModal, DiUngModal, IcdPickerModal, PhieuDieuTriModal, TienSuModal, ToaCuModal } from '../components/KhamTools';
 import { callReadResult } from '../lib/stt';
 
 export function ExamPage(): React.JSX.Element {
@@ -115,7 +120,7 @@ export function ExamPage(): React.JSX.Element {
   const [orders, setOrders] = useState<ServiceRequest[]>([]);
   const [meds, setMeds] = useState<MedicationRequest[]>([]);
   /** Hộp thoại WinSoft: ICD10/ICD10 KT, toa cũ, nợ DV-thuốc, ảnh CLS */
-  const [dlg, setDlg] = useState<'icd' | 'toa-cu' | 'cong-no' | 'anh-cls' | 'phieu-dt' | null>(null);
+  const [dlg, setDlg] = useState<'icd' | 'toa-cu' | 'cong-no' | 'anh-cls' | 'phieu-dt' | 'di-ung' | 'tien-su' | 'giay-to' | 'anh-bn' | 'van-ban' | 'ls-xn' | 'goi' | null>(null);
   const [orderCode, setOrderCode] = useState('XN-HUYET-HOC');
   const [orderName, setOrderName] = useState('Công thức máu');
   const [orderCat, setOrderCat] = useState<string | null>('xn');
@@ -124,6 +129,8 @@ export function ExamPage(): React.JSX.Element {
   const [medQty, setMedQty] = useState('10');
   const [loiDan, setLoiDan] = useState('');
   const [toaLoai, setToaLoai] = useState<string | null>('tay-y');
+  /** Toa mua ngoài: cho nhập tên thuốc không có trong danh mục kho */
+  const [muaNgoaiTen, setMuaNgoaiTen] = useState('');
   const [allergies, setAllergies] = useState<AllergyIntolerance[]>([]);
   const [allergyText, setAllergyText] = useState('');
   const [history, setHistory] = useState<VisitHistory>();
@@ -382,7 +389,7 @@ export function ExamPage(): React.JSX.Element {
   const addMed = async (): Promise<void> => {
     const patient = patientRef();
     const item = catalogItem(medCode || undefined);
-    const medLabel = item?.label || medCode || '';
+    const medLabel = item?.label || medCode || (toaLoai === 'mua-ngoai' ? muaNgoaiTen.trim() : '');
     if (!patient || !site || !medLabel || !encounter) return;
     try {
       const alerts = await checkMedicationAlerts(medplum, {
@@ -390,6 +397,8 @@ export function ExamPage(): React.JSX.Element {
         medicationName: medLabel,
         encounterId: encounter.id,
         organizationId: site.organizationId,
+        cskcbCode: site.cskcbCode,
+        activeIngredient: activeCatalogItem(medCode || undefined)?.hoatChat,
       });
       const high = alerts.filter((a) => a.severity === 'high');
       if (high.length) {
@@ -419,12 +428,13 @@ export function ExamPage(): React.JSX.Element {
         loiDan: loiDan.trim() || undefined,
         toaLoai: (toaLoai as 'tay-y' | 'dong-y' | 'mua-ngoai') || 'tay-y',
       });
-      const needPay = encounterDoiTuong(encounter) === '2' || !encounterDoiTuong(encounter);
+      const needPay = toaLoai !== 'mua-ngoai' && (encounterDoiTuong(encounter) === '2' || !encounterDoiTuong(encounter));
       showNotification({
         color: 'teal',
-        message: needPay ? 'Đã kê toa · chờ thu tiền trước khi cấp phát' : 'Đã thêm thuốc',
+        message: toaLoai === 'mua-ngoai' ? 'Đã kê thuốc mua ngoài (không thu tiền, không cấp phát tại PK)' : needPay ? 'Đã kê toa · chờ thu tiền trước khi cấp phát' : 'Đã thêm thuốc',
       });
       setLoiDan('');
+      setMuaNgoaiTen('');
       void reloadOrders();
     } catch (err) {
       showNotification({ color: 'red', message: (err as Error).message });
@@ -592,6 +602,24 @@ export function ExamPage(): React.JSX.Element {
       <Button variant="default" onClick={() => setDlg('phieu-dt')}>
         Phiếu điều trị
       </Button>
+      <Button variant="default" color={allergies.length ? 'red' : undefined} onClick={() => setDlg('di-ung')}>
+        Dị ứng{allergies.length ? ` (${allergies.length})` : ''}
+      </Button>
+      <Button variant="default" onClick={() => setDlg('tien-su')}>
+        Tiền sử BT - GĐ
+      </Button>
+      <Button variant="default" onClick={() => setDlg('giay-to')}>
+        Giấy tờ - biên bản
+      </Button>
+      <Button variant="default" onClick={() => setDlg('ls-xn')}>
+        Lịch sử KQ XN
+      </Button>
+      <Button variant="default" onClick={() => setDlg('van-ban')}>
+        Chụp văn bản
+      </Button>
+      <Button variant="default" onClick={() => setDlg('anh-bn')}>
+        Ảnh BN
+      </Button>
       <Button
         variant="default"
         onClick={() =>
@@ -650,6 +678,26 @@ export function ExamPage(): React.JSX.Element {
         site={site}
         encounter={encounter}
         nguoiNhap={profile?.resourceType === 'Practitioner' ? { reference: `Practitioner/${profile.id}`, display: profile.name?.[0]?.text || [profile.name?.[0]?.family, ...(profile.name?.[0]?.given || [])].filter(Boolean).join(' ') } : undefined}
+        onClose={() => setDlg(null)}
+      />
+      <DiUngModal
+        opened={dlg === 'di-ung'}
+        site={site}
+        patient={encounter.subject}
+        recorder={profile?.resourceType === 'Practitioner' ? { reference: `Practitioner/${profile.id}`, display: profile.name?.[0]?.text || [profile.name?.[0]?.family, ...(profile.name?.[0]?.given || [])].filter(Boolean).join(' ') } : undefined}
+        onChanged={setAllergies}
+        onClose={() => setDlg(null)}
+      />
+      <ChiDinhGoiModal opened={dlg === 'goi'} site={site} encounter={encounter} patient={patientRef() as VanBanProps['patient']} onDone={() => void reloadOrders()} onClose={() => setDlg(null)} />
+      <AnhBenhNhanModal opened={dlg === 'anh-bn'} patientId={encounter.subject?.reference?.split('/')[1]} onClose={() => setDlg(null)} />
+      <VanBanModal opened={dlg === 'van-ban'} site={site} patient={encounter.subject as VanBanProps['patient']} encounter={encounter} onClose={() => setDlg(null)} />
+      <LichSuXnModal opened={dlg === 'ls-xn'} site={site} patientRef={encounter.subject?.reference} title={`Lịch sử kết quả XN — ${encounter.subject?.display || ''}`} onClose={() => setDlg(null)} />
+      <TienSuModal opened={dlg === 'tien-su'} site={site} patient={encounter.subject} onClose={() => setDlg(null)} />
+      <GiayToModal
+        opened={dlg === 'giay-to'}
+        site={site}
+        encounter={encounter}
+        author={profile?.resourceType === 'Practitioner' ? { reference: `Practitioner/${profile.id}`, display: profile.name?.[0]?.text || [profile.name?.[0]?.family, ...(profile.name?.[0]?.given || [])].filter(Boolean).join(' ') } : undefined}
         onClose={() => setDlg(null)}
       />
     </>
@@ -1050,6 +1098,7 @@ export function ExamPage(): React.JSX.Element {
                 onChange={(e) => setOrderName(e.currentTarget.value)}
               />
               <Button onClick={() => void addOrder()}>Thêm</Button>
+              <Button variant="default" onClick={() => setDlg('goi')}>Theo gói</Button>
             </Group>
             <Table>
               <Table.Thead>
@@ -1165,10 +1214,19 @@ export function ExamPage(): React.JSX.Element {
               <Select
                 label="Thuốc (mã kho)"
                 searchable
+                clearable={toaLoai === 'mua-ngoai'}
                 data={medCatalogSelectData()}
                 value={medCode}
                 onChange={setMedCode}
               />
+              {toaLoai === 'mua-ngoai' && !medCode ? (
+                <TextInput
+                  label="Tên thuốc mua ngoài"
+                  placeholder="Thuốc không có trong kho PK"
+                  value={muaNgoaiTen}
+                  onChange={(e) => setMuaNgoaiTen(e.currentTarget.value)}
+                />
+              ) : null}
               <TextInput
                 label="Cách dùng"
                 value={medDose}

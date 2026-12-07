@@ -1,0 +1,16 @@
+{
+  "frmBaoCao_NXT_CT": "Đã làm — HIS mới: /duoc/bao-cao/nxt-chi-tiet (NXT theo kho / thuốc / lô, hạn dùng, giá trị cuối kỳ theo giá mua lô; core /bc/nxt-chi-tiet)",
+  "frmBaoCao_NXT_TH": "Đã làm — HIS mới: /duoc/bao-cao/nxt-tong-hop chọn \"Tất cả kho\" (NXT tổng hợp, giá BHYT hoặc giá mua)",
+  "frm_Baocao_DateEnd": "Đã làm — HIS mới: /duoc/bao-cao/han-dung (lô còn tồn hết hạn trong 30/90/180/365 ngày hoặc đã hết hạn; core /bc/han-dung)",
+  "frmDuoc_BangKeChiTietThuoc": "Đã làm — HIS mới: /duoc/bao-cao/xuat-toa-bn (từng dòng cấp phát theo toa, gom theo BN, bác sĩ kê; core /bc/xuat-thuoc?loai=toa)",
+  "frmDuoc_BangKeThuocXB": "Đã làm — HIS mới: /duoc/bao-cao/ban-le (số lượng, doanh thu bán lẻ theo thuốc; core /bc/xuat-thuoc?loai=ban-le)",
+  "frmTKeBanThuoc": "Đã làm — HIS mới: /duoc/bao-cao/ban-le (doanh thu thuốc bán lẻ)",
+  "frmDuoc_BCThuocKhangSinh": "Đã làm — HIS mới: /duoc/bao-cao/khang-sinh (ATC J01* / nhóm kháng sinh: SL, số toa, thành tiền; core /bc/xuat-thuoc?loai=khang-sinh)",
+  "frmTHBangKeNhapXuatThuoc": "Đã làm — HIS mới: /duoc/bao-cao/phieu-kho (dòng phiếu kho đã ghi sổ theo loại phiếu; core /bc/phieu-kho)",
+  "frmDuoc_ThongKeThuocXuatHaoPhiKhoaPhong": "Đã làm — HIS mới: /duoc/bao-cao/hao-phi-khoa (phiếu xuất hao phí đã ghi sổ, nhóm theo khoa phòng)",
+  "frmVP_DoanhThuBSChiDinh": "Đã làm — HIS mới: /bao-cao/kb/bs-chi-dinh (số ca, số DV và tiền chỉ định theo bác sĩ chỉ định; không tính thuốc)",
+  "frmVP_DoanhThuBS_KhamBenh_ChiDinh": "Đã làm — HIS mới: /bao-cao/kb/bs-chi-dinh (doanh số bác sĩ: tiền khám + tiền chỉ định)",
+  "frmVP_BangKeTrongNgay": "Đã làm — HIS mới: /bao-cao/kb/cp-phat-sinh (chi phí phát sinh theo ngày từng BN, theo nhóm, đã thu / chưa thu)",
+  "frmVP_BangKeHDTamUng": "Đã làm — HIS mới: /bao-cao/kb/tam-ung (phiếu thu tạm ứng, hoàn ứng, đã cấn trừ; core phiếu thu)",
+  "frmVP_BangKeHDNgay": "Đã làm — HIS mới: /bao-cao/kb/hoa-don-ngay (bảng kê hóa đơn theo ngày: tiền hàng, VAT, tổng; core hóa đơn)"
+}

@@ -1,0 +1,8 @@
+{
+  "frmThongKeTheoCa": "Đã làm — HIS mới: /bao-cao/kb/benh-theo-icd (số lượt, số BN, nam / nữ theo ICD-10 bệnh chính)",
+  "frmRpt_KetQuaDieuTri": "Đã làm — HIS mới: /bao-cao/kb/benh-theo-icd (BN điều trị theo chẩn đoán) + /bao-cao/kb/luot-kham-bn",
+  "frmBC_BHYT_TKChiPhiKCB_ICD": "Đã làm — HIS mới: /bao-cao/kb/chi-phi-icd (chi phí theo nhóm và bình quân lượt theo ICD bệnh chính; lọc chỉ BHYT)",
+  "frm_BM03_YTTN_HDKCB": "Đã làm — HIS mới: /bao-cao/kb/bm03 (lượt khám, BHYT, trẻ < 6 tuổi, ≥ 60 tuổi, chuyển tuyến, số XN / CĐHA / TT)",
+  "frm_BM06_YTTN_BTN": "Đã làm — HIS mới: /bao-cao/kb/bm06 (bệnh truyền nhiễm ICD A00–B99, J09–J11, U07: số mắc, trẻ < 15 tuổi)",
+  "frmKB_TK_ThoiGianLV_BS_KTV": "Đã làm — HIS mới: /bao-cao/kb/tg-lam-viec (số ngày, số ca, tổng / trung bình phút theo bác sĩ)"
+}

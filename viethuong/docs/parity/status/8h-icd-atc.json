@@ -1,0 +1,6 @@
+{
+  "frmHis_DM_CDICD10_YHHD": "Đã làm — HIS mới: /dmc/icd-yhhd (core /dmc, nhập từ WinSoft chỉ đọc: điều trị dài ngày, lập HSBA, không làm mã chính, chỉ nam / nữ…)",
+  "frmHis_DM_CDICD10_YHCT": "Đã làm — HIS mới: /dmc/icd-yhct (mã YHCT ↔ ICD10 YHHĐ, nhập từ WinSoft chỉ đọc)",
+  "frmBC_DMDC_BenhTruyenNhiem": "Đã làm — HIS mới: /dmc/icd-btn (bệnh truyền nhiễm ↔ danh sách / khoảng ICD10), BM06 gom theo khai báo này",
+  "frmDuoc_ATC_ICD10": "Đã làm — HIS mới: /dmc/atc-icd (hoạt chất ↔ ICD10, cấm kết nối); kê toa ở /kham cảnh báo chống chỉ định / chẩn đoán không phù hợp"
+}

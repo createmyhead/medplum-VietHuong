@@ -106,12 +106,84 @@ const OPS = {
   'check-in': { path: '/api/qd130/checkInKcbQd3176', loaiHoSo: '0', label: 'Check-in trạng thái KCB' },
 };
 
+/** Đường dẫn API tra cứu thông tuyến (lịch sử KCB) — đổi bằng BHXH_TRA_CUU_PATH nếu BHXH đổi phiên bản. */
+export const TRA_CUU_PATH = process.env.BHXH_TRA_CUU_PATH || '/api/egw/KQNhanLichSuKCB2024';
+
+/** Mã kết quả tra cứu thẻ (theo tài liệu cổng BHXH) → diễn giải. */
+export const MA_KET_QUA_THE = {
+  '000': 'Thông tin thẻ chính xác',
+  '001': 'Thẻ do BHXH Bộ Quốc phòng quản lý — kiểm tra thẻ và CCCD',
+  '002': 'Thẻ do BHXH Bộ Công an quản lý — kiểm tra thẻ và CCCD',
+  '003': 'Thẻ cũ hết giá trị sử dụng, đã được cấp thẻ mới',
+  '004': 'Thẻ cũ còn giá trị sử dụng, đã được cấp thẻ mới',
+  '010': 'Thẻ hết giá trị sử dụng',
+  '050': 'Không thấy thông tin thẻ BHYT',
+  '051': 'Mã thẻ không đúng',
+  '052': 'Mã tỉnh cấp thẻ không đúng',
+  '053': 'Mã quyền lợi thẻ không đúng',
+  '060': 'Thẻ sai họ tên',
+  '061': 'Thẻ sai họ tên (đúng ký tự đầu)',
+  '070': 'Thẻ sai ngày sinh',
+  '100': 'Lỗi khi lấy dữ liệu sổ thẻ',
+  '101': 'Lỗi máy chủ cổng BHXH',
+  '110': 'Thẻ đã thu hồi',
+  '120': 'Thẻ đã báo giảm',
+  '130': 'Trẻ em không xuất trình thẻ',
+  '205': 'Sai định dạng tham số',
+  '401': 'Lỗi xác thực tài khoản',
+};
+
 /**
- * op: 'token' (kiểm tra đăng nhập) | 'gui-ho-so' | 'check-in'.
- * body: { xml (chưa ký hoặc đã ký), confirm }
+ * Tra cứu thông tuyến thẻ BHYT (frmHis_KiemTraThongTuyenBHYT). body: { maThe, hoTen, ngaySinh (dd/MM/yyyy hoặc yyyy),
+ * hoTenCb, cccdCb (cán bộ tra cứu), confirm }. Mặc định chỉ xem trước (không gọi mạng) như gửi hồ sơ.
+ */
+async function traCuuThe(code, cred, body) {
+  const maThe = String(body.maThe || '').trim().toUpperCase();
+  const hoTen = String(body.hoTen || '').trim();
+  const ngaySinh = String(body.ngaySinh || '').trim();
+  if (!/^[A-Z]{2}\d{13}$|^\d{10}$/.test(maThe)) return { error: 'Mã thẻ BHYT phải 15 ký tự hoặc mã BHXH 10 số' };
+  if (!hoTen) return { error: 'Nhập họ tên theo thẻ' };
+  if (!/^\d{2}\/\d{2}\/\d{4}$|^\d{4}$/.test(ngaySinh)) return { error: 'Ngày sinh dạng dd/MM/yyyy hoặc năm sinh yyyy' };
+  const hoTenCb = String(body.hoTenCb || '').trim();
+  const cccdCb = String(body.cccdCb || '').trim();
+  if (!hoTenCb || !/^\d{12}$/.test(cccdCb)) return { error: 'Cần họ tên và CCCD (12 số) của cán bộ tra cứu' };
+  const payload = { maThe, hoTen, ngaySinh, hoTenCb, cccdCb };
+  const preview = { url: `${CONG_BASE}${TRA_CUU_PATH}`, query: ['token', 'id_token', 'username', 'password(MD5)'], body: payload };
+  if (!congEnabled() || body.confirm !== true || cred.error) {
+    return {
+      dryRun: true,
+      label: 'Tra cứu thông tuyến',
+      message: !congEnabled() ? 'Chế độ thử: chưa bật kết nối cổng (BHXH_CONG_ENABLED=1) — KHÔNG gọi mạng' : cred.error || 'Chưa xác nhận tra cứu — KHÔNG gọi mạng',
+      request: preview,
+    };
+  }
+  const key = await takeToken(cred);
+  const qs = new URLSearchParams({ token: key.access_token, id_token: key.id_token, username: cred.username, password: cred.passwordHash });
+  const res = await fetch(`${CONG_BASE}${TRA_CUU_PATH}?${qs}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(60000),
+  });
+  const text = await res.text();
+  let r;
+  try {
+    r = JSON.parse(text);
+  } catch {
+    throw new Error(`Cổng BHXH trả dữ liệu không đọc được: ${text.slice(0, 200)}`);
+  }
+  if (!res.ok) throw new Error(`Cổng BHXH HTTP ${res.status}: ${JSON.stringify(r).slice(0, 300)}`);
+  const ma = String(r.maKetQua ?? '');
+  return { ok: ma === '000' || ma === '004', label: 'Tra cứu thông tuyến', maKetQua: ma, thongDiep: MA_KET_QUA_THE[ma] || r.ghiChu || r.thongDiep || '', ketQua: r };
+}
+
+/**
+ * op: 'token' (kiểm tra đăng nhập) | 'gui-ho-so' | 'check-in' | 'tra-cuu-the'.
+ * body: { xml (chưa ký hoặc đã ký), confirm } — tra-cuu-the: xem traCuuThe.
  */
 export async function congCall(code, op, body = {}) {
   const cred = credentials(code);
+  if (op === 'tra-cuu-the') return traCuuThe(code, cred, body);
   if (op === 'token') {
     if (cred.error) return { error: cred.error };
     if (!congEnabled()) return { dryRun: true, message: 'Chưa bật kết nối cổng (BHXH_CONG_ENABLED=1) — không gọi mạng', request: { url: `${CONG_BASE}/api/token/take`, fields: ['username', 'password(MD5)'] } };

@@ -17,6 +17,7 @@ import { useMedplum, useMedplumProfile } from '@medplum/react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { LichSuXnModal } from '../components/CaptureTools';
 import {
   approveLabFinal,
   collectSpecimen,
@@ -42,6 +43,7 @@ export function LabWorkbenchPage(): React.JSX.Element {
   const navigate = useNavigate();
   const { site } = useActiveSite();
   const [sr, setSr] = useState<ServiceRequest>();
+  const [lsXn, setLsXn] = useState(false);
   const [specimen, setSpecimen] = useState<Specimen>();
   const [report, setReport] = useState<DiagnosticReport>();
   const [analytes, setAnalytes] = useState<LabAnalyteInput[]>(DEFAULT_ANALYTES);
@@ -168,6 +170,10 @@ export function LabWorkbenchPage(): React.JSX.Element {
           </Text>
         </div>
         <Group>
+          <Button variant="light" onClick={() => setLsXn(true)}>
+            Lịch sử KQ
+          </Button>
+          <LichSuXnModal opened={lsXn} site={site} patientRef={sr.subject?.reference} title={`Lịch sử kết quả XN — ${sr.subject?.display || ''}`} onClose={() => setLsXn(false)} />
           <Button variant="light" onClick={() => navigate('/cls/so/xn')}>
             Sổ XN
           </Button>

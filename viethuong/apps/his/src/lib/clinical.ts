@@ -70,8 +70,14 @@ export async function addAllergy(
     substance: string;
     criticality?: 'low' | 'high' | 'unable-to-assess';
     note?: string;
+    /** frmKB_DiUng: dị ứng thuốc / hoạt chất / thức ăn / khác */
+    loai?: DiUngLoai;
+    /** Biểu hiện phản ứng (mẩn ngứa, sốc phản vệ…) */
+    reaction?: string;
+    recorder?: Reference;
   }
 ): Promise<AllergyIntolerance> {
+  const loai = opts.loai || 'thuoc';
   return medplum.createResource<AllergyIntolerance>({
     resourceType: 'AllergyIntolerance',
     clinicalStatus: {
@@ -91,14 +97,42 @@ export async function addAllergy(
       ],
     },
     type: 'allergy',
-    category: ['medication'],
+    category: [loai === 'thuc-an' ? 'food' : loai === 'khac' ? 'environment' : 'medication'],
     criticality: opts.criticality || 'unable-to-assess',
-    code: { text: opts.substance },
+    code: { text: opts.substance, coding: [{ system: DI_UNG_LOAI_SYSTEM, code: loai, display: DI_UNG_LOAI[loai] }] },
     patient: opts.patient,
     recordedDate: new Date().toISOString(),
+    recorder: opts.recorder as AllergyIntolerance['recorder'],
+    reaction: opts.reaction?.trim() ? [{ manifestation: [{ text: opts.reaction.trim() }] }] : undefined,
     note: opts.note ? [{ text: opts.note }] : undefined,
     meta: siteMeta(opts.site),
   });
+}
+
+export const DI_UNG_LOAI_SYSTEM = 'https://viethuong.vn/fhir/CodeSystem/di-ung-loai';
+export type DiUngLoai = 'thuoc' | 'hoat-chat' | 'thuc-an' | 'khac';
+export const DI_UNG_LOAI: Record<DiUngLoai, string> = { thuoc: 'Thuốc', 'hoat-chat': 'Hoạt chất', 'thuc-an': 'Thức ăn', khac: 'Khác' };
+export const diUngLoaiOf = (a: AllergyIntolerance): DiUngLoai =>
+  (a.code?.coding?.find((c) => c.system === DI_UNG_LOAI_SYSTEM)?.code as DiUngLoai) || (a.category?.includes('food') ? 'thuc-an' : 'thuoc');
+export const isAllergyActive = (a: AllergyIntolerance): boolean => {
+  const c = a.clinicalStatus?.coding?.[0]?.code;
+  return !c || c === 'active';
+};
+
+/** Ngưng ghi nhận dị ứng (clinicalStatus = inactive, giữ lịch sử, ghi lý do). */
+export async function inactivateAllergy(medplum: MedplumClient, a: AllergyIntolerance, reason: string): Promise<AllergyIntolerance> {
+  if (!reason.trim()) throw new Error('Nhập lý do ngưng');
+  const fresh = await medplum.readResource('AllergyIntolerance', a.id as string);
+  return medplum.updateResource<AllergyIntolerance>({
+    ...fresh,
+    clinicalStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical', code: 'inactive' }] },
+    note: [...(fresh.note || []), { text: `Ngưng: ${reason.trim()}`, time: new Date().toISOString() }],
+  });
+}
+
+/** Tất cả dị ứng của BN (cả đã ngưng) — màn frmKB_DiUng. */
+export function listAllAllergies(medplum: MedplumClient, patientRef: string): Promise<AllergyIntolerance[]> {
+  return medplum.searchResources('AllergyIntolerance', { patient: patientRef, _count: 200, _sort: '-_lastUpdated' });
 }
 
 export type VisitHistory = {

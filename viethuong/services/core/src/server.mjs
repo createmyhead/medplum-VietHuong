@@ -9,6 +9,11 @@ import { handleDanhMuc } from './danh-muc.mjs';
 import { handleDuocLs } from './duoc-ls.mjs';
 import { handleBhytGd } from './bhyt-gd.mjs';
 import { handleHeThong } from './he-thong.mjs';
+import { handleDmChung } from './dm-chung.mjs';
+import { handleBaoCao } from './bao-cao.mjs';
+import { handleTiepDon } from './tiep-don.mjs';
+import { handleVpGoi } from './vp-goi.mjs';
+import { handleKskXn } from './ksk-xn.mjs';
 
 const port = Number(process.env.PORT || 4100);
 const databaseUrl = process.env.DATABASE_URL || 'postgres://viethuong:viethuong@localhost:5433/viethuong_core';
@@ -87,6 +92,11 @@ const server = http.createServer(async (req, res) => {
     if (await handleDuocLs({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
     if (await handleBhytGd({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
     if (await handleHeThong({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleDmChung({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleBaoCao({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleTiepDon({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleVpGoi({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleKskXn({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
 
     if (req.method === 'GET' && pathName === '/sites') {
       if (caller.isSystemWide) {
@@ -275,6 +285,14 @@ const server = http.createServer(async (req, res) => {
                (cskcb_code, warehouse_code, medication_code, lot_number, qty_in, qty_out, doc_type, doc_number, ref_fhir)
              VALUES ($1,$2,$3,$4,0,$5,'CAP_PHAT_TOA',$6,$7)`,
             [cskcbCode, warehouseCode, medicationCode, a.lotNumber, a.qty, docNumber, refFhir || null]
+          );
+        }
+        if (refFhir) {
+          // Toa đã cấp phát: phần giữ kho của toa này chuyển sang "consumed" (không tính là toa không cấp phát).
+          await client.query(
+            `UPDATE stock_reserve SET status='consumed', updated_at=now()
+              WHERE cskcb_code=$1 AND medication_code=$2 AND ref_fhir=$3 AND status IN ('held','released')`,
+            [cskcbCode, medicationCode, refFhir]
           );
         }
         await client.query('COMMIT');
@@ -907,8 +925,8 @@ const server = http.createServer(async (req, res) => {
         for (const row of rows) {
           if (remain <= 0 && body.qty) break;
           await client.query(
-            `UPDATE stock_reserve SET status='released', updated_at=now() WHERE id=$1`,
-            [row.id]
+            `UPDATE stock_reserve SET status='released', updated_at=now(), release_reason=$2, released_by=$3 WHERE id=$1`,
+            [row.id, body.reason ? String(body.reason).slice(0, 300) : null, caller?.profileRef || caller?.email || null]
           );
           remain -= Number(row.qty);
         }

@@ -370,6 +370,8 @@ export async function releaseReserve(input: {
   medicationCode: string;
   qty: number;
   refFhir?: string;
+  /** Lý do khi toa bị hủy không cấp phát (báo cáo toa duyệt không cấp phát) */
+  reason?: string;
 }): Promise<{ docNumber: string }> {
   return req('POST', '/stock/release-reserve', input);
 }

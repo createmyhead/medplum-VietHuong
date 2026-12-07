@@ -15,6 +15,7 @@ import { showNotification } from '@mantine/notifications';
 import type { ChargeItem, Encounter } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useState } from 'react';
+import { TinhTienModal } from '../components/TinhTienModal';
 import { openPrintHtml, renderPhieuThuHtml } from '@viethuong/print-templates';
 import { CancelReceiptModal } from '../components/CancelReasonModal';
 import { useActiveSite } from '../hooks/useActiveSite';
@@ -76,6 +77,7 @@ export function CashierPage(): React.JSX.Element {
     { encounterId: string; subject?: string; billableCount: number; totalVnd: number }[]
   >([]);
   const [payMethod, setPayMethod] = useState<string | null>('tien-mat');
+  const [tinhTien, setTinhTien] = useState(false);
   const [quyenSo, setQuyenSo] = useState<string | null>('PT');
   const showVietQr = isFeatureEnabled('vietqr_payos');
   const [programs, setPrograms] = useState<UuDaiProgram[]>([]);
@@ -566,9 +568,18 @@ export function CashierPage(): React.JSX.Element {
               >
                 Hoàn tiền (đã thu)
               </Button>
-              <Button color="teal" disabled={!unpaid.length} onClick={() => void markPaid()}>
+              <Button color="teal" disabled={!unpaid.length} onClick={() => ((payMethod || 'tien-mat') === 'tien-mat' ? setTinhTien(true) : void markPaid())}>
                 Thu tiền / ghi sổ PT
               </Button>
+              <TinhTienModal
+                opened={tinhTien}
+                thucThu={Math.max(0, applyUuDaiAmount(unpaidTotal, uuPercent) - (advBal?.balance || 0))}
+                onClose={() => setTinhTien(false)}
+                onAgree={() => {
+                  setTinhTien(false);
+                  void markPaid();
+                }}
+              />
               <Button
                 variant="light"
                 disabled={!encounter || !charges.some((c) => c.status === 'billed')}

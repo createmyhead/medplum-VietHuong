@@ -27,7 +27,7 @@ export const qrLogList = (c: string, from?: string, to?: string, so?: string): P
 
 // ---------------- Sao lưu ----------------
 export type BackupLog = { id: number; cskcb_code: string | null; file_name: string; tables: number; total_rows: number; bytes: number; created_by: string | null; created_at: string };
-export const saoLuu = (c: string): Promise<{ file_name: string; table_count: number; total_rows: number; bytes: number; backup: unknown }> =>
+export const saoLuu = (c: string): Promise<{ file_name: string; table_count: number; total_rows: number; bytes: number; saved_path?: string | null; backup: unknown }> =>
   coreReq('POST', '/ht/sao-luu', { cskcbCode: c });
 export const saoLuuLichSu = (c: string): Promise<{ rows: BackupLog[] }> => coreReq('GET', `/ht/sao-luu/lich-su?${qs({ cskcbCode: c })}`);
 

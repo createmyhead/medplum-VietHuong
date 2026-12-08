@@ -48,6 +48,10 @@ function Set-EnvValue($file, $key, $value) {
   Set-Content -Path $file -Value $lines -Encoding ASCII
 }
 
+# BACKUP_DIR trong viethuong\.env (vd. D:/vh-backup): file zip xuat / nhap nam o <BACKUP_DIR>\dbdumps (o dia khac)
+$bkDir = Get-EnvValue $envFile 'BACKUP_DIR'
+if ($bkDir) { $dumpDir = Join-Path $bkDir.Trim('"').Trim("'") 'dbdumps' }
+
 function Wait-Healthy($svc) {
   & docker compose up -d $svc | Out-Null
   $cid = (& docker compose ps -q $svc | Select-Object -First 1)

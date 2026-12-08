@@ -137,6 +137,19 @@ async function pickHostPort() {
   throw new Error(`Hết cổng trống trong ${PORT_FROM}-${PORT_TO}`);
 }
 
+/**
+ * Thư mục .bak trên máy (BACKUP_DIR → WINSOFT_BACKUP_HOST_DIR) gắn vào /var/opt/mssql/backup.
+ * Gọi Docker API từ trong container nên đường dẫn Windows (D:/x, D:\x) đổi sang /run/desktop/mnt/host/d/x.
+ * Chỉ áp dụng cho container tạo mới; container cũ giữ nguyên (xóa bản sao rồi tạo lại nếu cần).
+ */
+export function backupBind(dir = process.env.WINSOFT_BACKUP_HOST_DIR) {
+  const d = String(dir || '').trim();
+  if (!d) return [];
+  const m = /^([A-Za-z]):[\\/]?(.*)$/.exec(d);
+  const host = m ? `/run/desktop/mnt/host/${m[1].toLowerCase()}/${m[2].replace(/\\/g, '/')}` : d;
+  return [`${host.replace(/\/+$/, '') || '/'}:/var/opt/mssql/backup`];
+}
+
 /** Tạo (nếu chưa có) và khởi động container SQL của 1 server. */
 export async function ensureContainer(server, log) {
   await ensureImage(log);
@@ -154,7 +167,7 @@ export async function ensureContainer(server, log) {
       ExposedPorts: { '1433/tcp': {} },
       HostConfig: {
         PortBindings: { '1433/tcp': [{ HostPort: String(server.hostPort) }] },
-        Binds: [`${server.volume}:/var/opt/mssql`],
+        Binds: [`${server.volume}:/var/opt/mssql`, ...backupBind()],
         RestartPolicy: { Name: 'unless-stopped' },
       },
       NetworkingConfig: { EndpointsConfig: { [await composeNetwork()]: { Aliases: [server.container] } } },

@@ -9,6 +9,8 @@ services:
       - '5433:5432'
     volumes:
       - viethuong_core_pg:/var/lib/postgresql/data
+      # Thư mục sao lưu (BACKUP_DIR trong viethuong\.env, mặc định viethuong\.backups)
+      - ${BACKUP_DIR:-../.backups}:/backup
 
 volumes:
   viethuong_core_pg:

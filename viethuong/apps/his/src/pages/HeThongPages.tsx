@@ -83,7 +83,7 @@ export function SaoLuuPage(): React.JSX.Element {
     try {
       const r = await saoLuu(code);
       downloadText(r.file_name, JSON.stringify(r.backup), 'application/json');
-      showNotification({ color: 'teal', message: `Đã sao lưu ${r.table_count} bảng · ${r.total_rows.toLocaleString('vi-VN')} dòng · ${kb(r.bytes)}` });
+      showNotification({ color: 'teal', message: `Đã sao lưu ${r.table_count} bảng · ${r.total_rows.toLocaleString('vi-VN')} dòng · ${kb(r.bytes)}${r.saved_path ? ` · bản trên máy chủ: ${r.saved_path}` : ''}` });
       await load();
     } catch (e) {
       errMsg(e);

@@ -5,6 +5,8 @@
  *   - Gửi mail kèm file (frmEntryEmail) — hàng đợi email_outbox, gửi SMTP khi đã cấu hình SMTP_URL
  *   - Liên thông doanh thu ngày lên App (frmApp_LienThong_ThongKeDoanhThuNgay) — từ sổ thu cash_ledger
  */
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { ApiError, by, day, makeRouter, round2 } from './route-util.mjs';
 import { sendMail, smtpConfigured } from './smtp.mjs';
 
@@ -73,7 +75,17 @@ async function saoLuu(db, cskcb, b, caller) {
   const created = new Date();
   const fileName = `viethuong_core_${created.toISOString().slice(0, 19).replace(/[-:T]/g, '')}.json`;
   const out = { format: 'viethuong-core-backup', version: 1, created_at: created.toISOString(), tables };
-  const bytes = Buffer.byteLength(JSON.stringify(out));
+  const json = JSON.stringify(out);
+  const bytes = Buffer.byteLength(json);
+  // Thư mục sao lưu trên máy chủ (BACKUP_DIR → CORE_BACKUP_DIR, ví dụ ổ D:). Không khai báo: chỉ tải về trình duyệt như cũ.
+  let savedPath = null;
+  const dir = process.env.CORE_BACKUP_DIR;
+  if (dir) {
+    const sub = path.join(dir, 'his-core');
+    await fs.mkdir(sub, { recursive: true });
+    savedPath = path.join(sub, fileName);
+    await fs.writeFile(savedPath, json);
+  }
   await db.query(`INSERT INTO backup_log (cskcb_code, file_name, tables, total_rows, bytes, created_by) VALUES ($1, $2, $3, $4, $5, $6)`, [
     cskcb,
     fileName,
@@ -82,7 +94,7 @@ async function saoLuu(db, cskcb, b, caller) {
     bytes,
     by(caller),
   ]);
-  return { file_name: fileName, table_count: tabs.length, total_rows: total, bytes, backup: out };
+  return { file_name: fileName, table_count: tabs.length, total_rows: total, bytes, saved_path: savedPath, backup: out };
 }
 async function saoLuuLichSu(db, _cskcb, _q, caller) {
   admin(caller);

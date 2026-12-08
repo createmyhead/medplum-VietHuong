@@ -8,6 +8,14 @@
 # Cổng:  HIS 3010 · Kiosk STT 3011 · LCD 3012 · Medplum API 8103
 #        core 4100 · legacy-gateway 4110 · Postgres Medplum 5432 · Redis 6379 · Postgres core 5433
 #
+# Thư mục sao lưu / file .bak: khai báo BACKUP_DIR trong viethuong\.env (vd. BACKUP_DIR=D:/vh-backup) để để trên ổ khác.
+# Không khai báo → ./.backups (trong repo, đã gitignore). Thư mục này được gắn vào:
+#   SQL Server dev winsoft-<cơ sở>  /var/opt/mssql/backup   (restore-winsoft.cmd khôi phục .bak từ đây)
+#   postgres, viethuong-core-db      /backup                 (pg_dump / pg_restore)
+#   core                             /backup/his-core        (Hệ thống › Sao lưu dữ liệu ghi thêm 1 bản ở đây)
+# Dữ liệu DB (volume Docker) KHÔNG đổi chỗ: chuyển cả ổ đĩa Docker sang D: bằng Docker Desktop › Settings › Resources ›
+# Advanced › Disk image location (xem docs/luu-tru-o-dia-khac.md).
+#
 # Tên project = tên project Docker cũ ở thư mục gốc (medplum-VietHuong) để DÙNG LẠI
 # volume dữ liệu Medplum đang có (medplum-viethuong_medplum-postgres-data).
 name: medplum-viethuong
@@ -46,6 +54,7 @@ services:
       - ../postgres/postgres.conf:/usr/local/etc/postgres/postgres.conf:ro
       - ../postgres/:/docker-entrypoint-initdb.d/:ro
       - medplum-postgres-data:/var/lib/postgresql/data
+      - ${BACKUP_DIR:-./.backups}:/backup
     command: postgres -c config_file=/usr/local/etc/postgres/postgres.conf
     ports:
       - '5432:5432'
@@ -123,6 +132,7 @@ services:
       - '5433:5432'
     volumes:
       - viethuong_core_pg:/var/lib/postgresql/data
+      - ${BACKUP_DIR:-./.backups}:/backup
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U viethuong -d viethuong_core']
       interval: 5s
@@ -146,6 +156,10 @@ services:
       # Gửi mail (frmEntryEmail): smtp://user:pass@host:587 hoặc smtps://…:465 — để trống thì thư nằm hàng đợi
       SMTP_URL: ${SMTP_URL:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      # Sao lưu HIS ghi thêm bản JSON vào /backup/his-core khi có khai báo BACKUP_DIR
+      CORE_BACKUP_DIR: ${BACKUP_DIR:+/backup}
+    volumes:
+      - ${BACKUP_DIR:-./.backups}:/backup
     ports:
       - '4100:4100'
 
@@ -206,6 +220,8 @@ services:
       CORS_ORIGINS: http://localhost:3010,http://127.0.0.1:3010
       WINSOFT_DEV_REGISTRY_DIR: /data/winsoft-dev
       WINSOFT_DEV_IMAGE: ${WINSOFT_DEV_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+      # Thư mục .bak trên máy (BACKUP_DIR) — gắn vào container SQL mới tạo tại /var/opt/mssql/backup
+      WINSOFT_BACKUP_HOST_DIR: ${BACKUP_DIR:-}
       # Cho màn đăng nhập dùng "Kết nối CSDL & Sync" khi chưa đăng nhập (chỉ máy dev; cổng chỉ mở 127.0.0.1)
       SYNC_AGENT_LOCAL_OPEN: ${SYNC_AGENT_LOCAL_OPEN:-1}
     volumes:
@@ -264,6 +280,7 @@ services:
       - '14340:1433'
     volumes:
       - winsoft_75440:/var/opt/mssql
+      - ${BACKUP_DIR:-./.backups}:/var/opt/mssql/backup
 
   winsoft-75298:
     <<: *winsoft-dev
@@ -272,6 +289,7 @@ services:
       - '14398:1433'
     volumes:
       - winsoft_75298:/var/opt/mssql
+      - ${BACKUP_DIR:-./.backups}:/var/opt/mssql/backup
 
   winsoft-75461:
     <<: *winsoft-dev
@@ -280,6 +298,7 @@ services:
       - '14361:1433'
     volumes:
       - winsoft_75461:/var/opt/mssql
+      - ${BACKUP_DIR:-./.backups}:/var/opt/mssql/backup
 
   winsoft-75466:
     <<: *winsoft-dev
@@ -288,6 +307,7 @@ services:
       - '14366:1433'
     volumes:
       - winsoft_75466:/var/opt/mssql
+      - ${BACKUP_DIR:-./.backups}:/var/opt/mssql/backup
 
 volumes:
   # Trùng tên volume của docker-compose.yml ở thư mục gốc (cùng project name) → giữ dữ liệu cũ.

@@ -7,6 +7,10 @@ import { syncAgentHealth, syncServers, syncSetActive, type SyncServer } from '..
 
 const LEGACY_URL = serviceUrl(import.meta.env.VIETHUONG_LEGACY_URL || 'http://localhost:4110');
 
+const RESTORE = 'restore';
+/** Cổng máy của bản sao restore (docker-compose.yml winsoft-<mã CSKCB>) */
+const RESTORE_PORT: Record<string, number> = { '75440': 14340, '75298': 14398, '75461': 14361, '75466': 14366 };
+
 export type SourceInfo = {
   /** 'live' = server production (chỉ đọc) · id bản sao = container trên máy */
   value: string | null;
@@ -25,6 +29,8 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
   const [active, setActive] = useState<string | undefined>();
   const [agentOk, setAgentOk] = useState(false);
   const [liveEnv, setLiveEnv] = useState(false);
+  /** Gateway đang đọc bản sao restore từ .bak (restore-winsoft.cmd → container winsoft-<mã CSKCB>) */
+  const [restoreCopy, setRestoreCopy] = useState(false);
   const [busy, setBusy] = useState(false);
   /** Ô nhập kết nối production ngay trên màn đăng nhập */
   const [editLive, setEditLive] = useState(false);
@@ -49,8 +55,10 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
     try {
       const h = await fetch(`${LEGACY_URL}/health`).then((r) => r.json());
       setLiveEnv(!!h?.winsoftLive?.[cskcbCode]);
+      setRestoreCopy(h?.winsoftSource?.[cskcbCode] === 'dev-copy');
     } catch {
       setLiveEnv(false);
+      setRestoreCopy(false);
     }
     try {
       const a = await syncAgentHealth();
@@ -82,8 +90,11 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
       : 'Server production (chỉ đọc) — chưa có kết nối, bấm "Kết nối CSDL & Sync"';
   const liveReady = !!(siteConn?.host && siteConn.hasPassword) || liveEnv;
 
+  // Bản sao restore .bak chỉ hiện khi không có bản sao sync nào (gateway khi đó đọc winsoft-<mã CSKCB>)
+  const showRestore = restoreCopy && !servers.some((s) => s.lastSync?.at);
   const data = useMemo(
     () => [
+      ...(showRestore ? [{ value: RESTORE, label: `Bản sao restore (.bak) trên máy · winsoft-${cskcbCode} · localhost,${RESTORE_PORT[cskcbCode] || '?'}` }] : []),
       { value: 'live', label: liveLabel },
       ...servers.map((s) => ({
         value: s.id,
@@ -93,11 +104,13 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
         disabled: !s.lastSync?.at,
       })),
     ],
-    [servers, liveLabel]
+    [servers, liveLabel, showRestore, cskcbCode]
   );
 
   // Đang dùng: bản sao đã chọn; không chọn gì → (gateway) production nếu có, không thì bản sao mới nhất
-  const current = active && active !== 'live' && servers.some((s) => s.id === active) ? active : active === 'live' ? 'live' : liveReady ? 'live' : servers.find((s) => s.lastSync?.at)?.id || 'live';
+  const current = showRestore
+    ? RESTORE
+    : active && active !== 'live' && servers.some((s) => s.id === active) ? active : active === 'live' ? 'live' : liveReady ? 'live' : servers.find((s) => s.lastSync?.at)?.id || 'live';
 
   useEffect(() => {
     onChange({ value: current, needsLiveConn: current === 'live' && !liveEnv, ready: current === 'live' ? liveReady : true });
@@ -127,7 +140,7 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
 
   const pick = async (v: string | null): Promise<void> => {
     if (!v || v === current) return;
-    if (!agentOk) return;
+    if (!agentOk || v === RESTORE || current === RESTORE) return;
     setBusy(true);
     try {
       await syncSetActive(cskcbCode, v);
@@ -156,12 +169,16 @@ export function DataSourceSelect(props: { cskcbCode: string; refreshToken: numbe
         data={data}
         value={current}
         onChange={(v) => void pick(v)}
-        disabled={busy || !agentOk}
+        disabled={busy || !agentOk || showRestore}
         allowDeselect={false}
         comboboxProps={{ withinPortal: true }}
       />
       <Group gap={6} mt={4}>
-        {current === 'live' ? (
+        {current === RESTORE ? (
+          <Badge size="xs" color="teal" variant="light">
+            Container winsoft-{cskcbCode} · restore từ .bak
+          </Badge>
+        ) : current === 'live' ? (
           <Badge size="xs" color={liveReady ? 'blue' : 'orange'} variant="light">
             {liveReady ? 'Production · chỉ đọc' : 'Chưa có kết nối production'}
           </Badge>

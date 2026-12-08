@@ -737,13 +737,16 @@ const server = http.createServer(async (req, res) => {
       if (built.error) return reply(200, { ok: false, error: built.error });
       const code = built.meta.cskcbCode;
       const copy = Object.values(loadRegistry().servers || {}).find((x) => x.container === built.meta.host);
+      // Bản sao restore từ .bak (restore-winsoft.cmd): container winsoft-<mã CSKCB>, cổng máy theo docker-compose.yml
+      const restored = !copy && built.meta.host === `winsoft-${code}`;
+      const RESTORE_PORT = { 75440: 14340, 75298: 14398, 75461: 14361, 75466: 14366 };
       return reply(200, {
         ok: true,
         cskcbCode: code,
-        kind: copy ? 'copy' : 'live',
-        host: copy ? `localhost,${copy.hostPort}` : built.meta.host,
+        kind: copy || restored ? 'copy' : 'live',
+        host: copy ? `localhost,${copy.hostPort}` : restored ? `localhost,${RESTORE_PORT[code] || 1433}` : built.meta.host,
         database: built.meta.database,
-        label: copy?.label,
+        label: copy?.label || (restored ? `restore .bak · winsoft-${code}` : undefined),
         lastSync: copy?.lastSync ? { at: copy.lastSync.at, ok: copy.lastSync.ok } : undefined,
         chosen: (loadRegistry().active || {})[code] || null,
       });

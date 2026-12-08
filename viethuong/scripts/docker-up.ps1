@@ -11,6 +11,31 @@ $Vh = Split-Path $PSScriptRoot -Parent
 $Root = Split-Path $Vh -Parent
 Set-Location $Vh
 
+# Lenh native (docker, npm, git...): PowerShell 5.1 coi dong ghi ra stderr (vd. "Container ... Stopping") la loi
+# khi $ErrorActionPreference='Stop' + co chuyen huong stderr. Goi qua ham nay: tam dat 'Continue', gop stderr,
+# in ra man hinh, ket qua that xem $LASTEXITCODE.
+#   Invoke-Native docker compose up -d          in output
+#   Invoke-Native -Quiet docker compose down     bo output
+function Invoke-Native {
+  $quiet = $false
+  $list = @($args)
+  if ($list.Count -and $list[0] -eq '-Quiet') { $quiet = $true; $list = @($list | Select-Object -Skip 1) }
+  $exe = $list[0]
+  $rest = @($list | Select-Object -Skip 1)
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & $exe @rest 2>&1 | ForEach-Object {
+      if ($quiet) { return }
+      if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.Exception.Message } else { Write-Host $_ }
+    }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
+  }
+  $global:LASTEXITCODE = $code
+}
+
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
   Write-Host 'Chua cai Docker Desktop hoac Docker chua chay.' -ForegroundColor Red
   exit 1
@@ -28,7 +53,7 @@ foreach ($port in 3010, 3011, 3012, 4100, 4110, 8103) {
       }
     }
 }
-docker compose -f "$Vh\infra\docker-compose.core.yml" down 2>$null | Out-Null
+Invoke-Native -Quiet docker compose -f "$Vh\infra\docker-compose.core.yml" down
 
 Write-Host '2/4 Kiem tra file .env cho Docker...' -ForegroundColor Green
 $envFile = Join-Path $Vh '.env'
@@ -64,7 +89,7 @@ if (-not (Test-Path (Join-Path $Vh '.bootstrap\no-dev-profile'))) {
 }
 
 Write-Host '3/4 docker compose up...' -ForegroundColor Green
-if ($NoBuild) { docker compose up -d } else { docker compose up -d --build }
+if ($NoBuild) { Invoke-Native docker compose up -d } else { Invoke-Native docker compose up -d --build }
 if ($LASTEXITCODE -ne 0) { Write-Host 'docker compose loi - xem thong bao o tren.' -ForegroundColor Red; exit 1 }
 
 Write-Host '4/4 Cho Medplum API san sang (lan dau co the mat 1-3 phut do migrate DB)...' -ForegroundColor Green
@@ -82,10 +107,11 @@ if (-not $ok) {
 
 if ($Seed) {
   Write-Host 'Seed co so + tai khoan demo...' -ForegroundColor Green
-  docker compose --profile tools run --rm seed
+  Invoke-Native docker compose --profile tools run --rm seed
+  if ($LASTEXITCODE -ne 0) { Write-Host 'Seed loi - xem thong bao o tren.' -ForegroundColor Yellow }
 }
 
-docker compose ps
+Invoke-Native docker compose ps
 Write-Host ''
 Write-Host 'San sang:' -ForegroundColor Yellow
 Write-Host '  HIS          http://localhost:3010'

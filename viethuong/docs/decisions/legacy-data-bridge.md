@@ -115,6 +115,8 @@ MA_LK  : value = "{cskcb}:{MA_LK}"   (MA_LK có thể trùng giữa cơ sở; TO
 
 ## 7. Ghi ngược vào CSDL WinSoft: không làm
 
+> **Đã thay (2026-12-08):** người dùng chốt HIS mới **được ghi vào DB WinSoft qua stored procedure của WinSoft**. Trước mắt chỉ ghi bản sao trong Docker; server thật chỉ bật khi người dùng đồng ý riêng. Xem `db-winsoft-hsba.md`. Phần dưới giữ lại làm lịch sử; các rủi ro nêu ở đây được xử lý bằng cách chỉ gọi SP (không ghi thẳng bảng).
+
 **Đề xuất: hệ thống mới không ghi vào CSDL WinSoft.**
 - Ghi thẳng vào bảng sẽ bỏ qua logic trong SP/trigger và màn hình của WinSoft, dễ làm lệch dữ liệu (tiền, tồn kho, BHYT).
 - Có thể vi phạm điều khoản hỗ trợ/bản quyền với WinSoft.

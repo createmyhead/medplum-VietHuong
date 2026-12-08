@@ -370,6 +370,7 @@ export const WINSOFT_RIBBON: RibbonModule[] = [
       { label: 'Gửi mail', path: '/he-thong/email', winsoft: 'EntryEmail' },
       { label: 'Doanh thu ngày lên App', path: '/he-thong/doanh-thu-app', winsoft: 'App_LienThong_ThongKeDoanhThuNgay' },
       { label: 'Đổi mật khẩu', path: '/doi-mat-khau', winsoft: 'ChangePass' },
+      { label: 'Thiết lập kết nối DB', path: '/cau-hinh/ket-noi-db', winsoft: 'His_Config (DB WinSoft + DB HSBA ĐT)' },
       { label: 'DB WinSoft', path: '/cau-hinh/winsoft-db', winsoft: 'DQ_SQL' },
       { label: 'Danh mục chung', path: '/danh-muc', winsoft: 'DM_*' },
       { label: 'Khai báo dùng chung (HIS mới)', path: '/dmc', winsoft: 'VP_DM*, His_DS*, Pacs_*, Lab_*, YHCT_*, VLTL_*' },

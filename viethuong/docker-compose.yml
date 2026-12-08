@@ -191,8 +191,13 @@ services:
       # Liên thông KSK → Trục dữ liệu sức khỏe BYT: mặc định SANDBOX + chỉ chạy thử
       KSK_CONG_ENABLED: ${KSK_CONG_ENABLED:-0}
       KSK_CONG_BASE_URL: ${KSK_CONG_BASE_URL:-https://api-sandbox.emrhub.vn}
+      # Thiết lập kết nối DB HSBA điện tử + lịch đồng bộ WinSoft → HSBA ĐT (file JSON, secret mã hóa)
+      EMR_TARGET_DIR: /data/legacy-gateway
+      EMR_TARGET_KEY: ${EMR_TARGET_KEY:-}
+      EMR_SCHEDULER: ${EMR_SCHEDULER:-1}
     volumes:
       - winsoft_dev_registry:/data/winsoft-dev:ro
+      - legacy_gateway_data:/data/legacy-gateway
       # Khóa riêng + chứng thư số của cơ sở (PEM) — thư mục .secrets/ky-so, KHÔNG commit
       - ./.secrets/ky-so:/secrets/ky-so:ro
     ports:
@@ -321,3 +326,5 @@ volumes:
   winsoft_75466:
   # Sổ đăng ký bản sao dev (sync-agent ghi, legacy-gateway đọc)
   winsoft_dev_registry:
+  # Cấu hình riêng của legacy-gateway (DB HSBA ĐT, lịch đồng bộ)
+  legacy_gateway_data:

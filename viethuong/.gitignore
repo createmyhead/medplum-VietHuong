@@ -22,5 +22,6 @@ eMedical_MaNguon/
 # db-export.cmd: ban xuat DB (co du lieu benh nhan) - KHONG commit
 .dbdumps/
 .backups/
+.data/
 # Khóa / chứng thư ký số BHYT
 .secrets/

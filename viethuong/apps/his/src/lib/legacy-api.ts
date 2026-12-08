@@ -40,7 +40,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     method === 'POST' &&
     body &&
     typeof body === 'object' &&
-    !/^\/legacy\/(auth\/|emr\/|patient-merge\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
+    !/^\/legacy\/(auth\/|emr\/|emr-target|patient-merge\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
     (body as { cskcbCode?: string }).cskcbCode &&
     !(body as { host?: string }).host
   ) {
@@ -582,6 +582,8 @@ export type EmrSyncJob = {
   from: string;
   to: string;
   dryRun: boolean;
+  /** DB HSBA ĐT nhận dữ liệu (Thiết lập kết nối DB). */
+  target?: string;
   status: 'running' | 'done' | 'done-with-errors' | 'failed';
   startedAt: string;
   finishedAt?: string;
@@ -612,6 +614,65 @@ export type LegacySourceInfo = {
 /** CSDL WinSoft gateway đang dùng cho cơ sở (bản sao máy dev / server production). */
 export function legacySource(cskcbCode: string): Promise<LegacySourceInfo> {
   return req('POST', '/legacy/source', { cskcbCode });
+}
+
+/** Thiết lập kết nối › DB Hồ sơ bệnh án điện tử (kho FHIR) + lịch đồng bộ WinSoft → HSBA ĐT. */
+export type EmrTargetMode = 'local' | 'remote';
+export type EmrScheduleRun = {
+  at: string;
+  finishedAt?: string;
+  status: 'running' | 'done' | 'done-with-errors' | 'failed';
+  jobId?: string;
+  counts: Record<string, number>;
+  errors: string[];
+  from: string;
+  to: string;
+  trigger: 'schedule' | 'manual';
+  dryRun?: boolean;
+  target?: string;
+};
+export type EmrSchedule = {
+  enabled: boolean;
+  everyMinutes: number;
+  lookbackDays: number;
+  updatedAt?: string;
+  updatedBy?: string;
+  running?: boolean;
+  lastRun?: EmrScheduleRun;
+};
+export type EmrTargetConfig = {
+  ok: boolean;
+  error?: string;
+  canEditTarget: boolean;
+  target: { mode: EmrTargetMode; baseUrl: string; clientId: string; hasSecret: boolean; localBaseUrl: string; updatedAt?: string; updatedBy?: string };
+  schedule: Record<string, EmrSchedule>;
+};
+export type EmrTargetInput = { mode: EmrTargetMode; baseUrl?: string; clientId?: string; clientSecret?: string };
+
+export function emrTargetGet(): Promise<EmrTargetConfig> {
+  return req('GET', '/legacy/emr-target');
+}
+export function emrTargetSave(input: EmrTargetInput): Promise<{ ok: boolean; error?: string }> {
+  return req('POST', '/legacy/emr-target', input);
+}
+/** Kiểm tra DB HSBA ĐT: input = form chưa lưu; bỏ trống = cấu hình đã lưu. */
+export function emrTargetTest(input?: EmrTargetInput): Promise<{
+  ok: boolean;
+  error?: string;
+  label?: string;
+  ms?: number;
+  orgs?: Record<string, { id: string; name?: string } | null>;
+}> {
+  return req('POST', '/legacy/emr-target/test', input || {});
+}
+export function emrScheduleSave(
+  cskcbCode: string,
+  s: { enabled: boolean; everyMinutes: number; lookbackDays: number }
+): Promise<{ ok: boolean; error?: string }> {
+  return req('POST', '/legacy/emr-target/schedule', { cskcbCode, ...s });
+}
+export function emrScheduleRunNow(cskcbCode: string, dryRun: boolean): Promise<{ ok: boolean; error?: string; jobId?: string; from?: string; to?: string }> {
+  return req('POST', '/legacy/emr-target/run-now', { cskcbCode, dryRun });
 }
 
 /** Hồ sơ XML 130 WinSoft (SP p_130_xml1…15) của 1 MA_LK — bảng → dòng như QĐ 130. */

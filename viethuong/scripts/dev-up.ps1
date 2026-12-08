@@ -9,6 +9,31 @@ $Vh = Split-Path $PSScriptRoot -Parent
 $Root = Split-Path $Vh -Parent
 $Server = Join-Path $Root 'packages\server'
 
+# Lenh native (docker, npm, git...): PowerShell 5.1 coi dong ghi ra stderr (vd. "Container ... Stopping") la loi
+# khi $ErrorActionPreference='Stop' + co chuyen huong stderr. Goi qua ham nay: tam dat 'Continue', gop stderr,
+# in ra man hinh, ket qua that xem $LASTEXITCODE.
+#   Invoke-Native docker compose up -d          in output
+#   Invoke-Native -Quiet docker compose down     bo output
+function Invoke-Native {
+  $quiet = $false
+  $list = @($args)
+  if ($list.Count -and $list[0] -eq '-Quiet') { $quiet = $true; $list = @($list | Select-Object -Skip 1) }
+  $exe = $list[0]
+  $rest = @($list | Select-Object -Skip 1)
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & $exe @rest 2>&1 | ForEach-Object {
+      if ($quiet) { return }
+      if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.Exception.Message } else { Write-Host $_ }
+    }
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
+  }
+  $global:LASTEXITCODE = $code
+}
+
 # BACKUP_DIR (viethuong\.env): thư mục sao lưu / .bak trên ổ khác, vd. D:/vh-backup. Không khai báo → viethuong\.backups
 $EnvFile = Join-Path $Vh '.env'
 $BackupDir = ''
@@ -33,7 +58,8 @@ function Start-DevWindow([string]$Title, [string]$WorkDir, [string]$Command) {
 Write-Host '1/4 Docker Medplum (Postgres :5432 + Redis :6379)...' -ForegroundColor Green
 Push-Location $Root
 try {
-  docker compose up -d
+  Invoke-Native docker compose up -d
+  if ($LASTEXITCODE -ne 0) { Write-Host 'Docker Medplum loi - xem thong bao o tren (Docker Desktop da chay chua?).' -ForegroundColor Red; exit 1 }
 } finally {
   Pop-Location
 }
@@ -42,12 +68,14 @@ Write-Host '2/4 Docker viethuong-core DB (:5433)...' -ForegroundColor Green
 Push-Location $Vh
 try {
   if (Test-Path $EnvFile) {
-    docker compose --env-file $EnvFile -f infra/docker-compose.core.yml up -d
+    Invoke-Native docker compose --env-file $EnvFile -f infra/docker-compose.core.yml up -d
   } else {
-    docker compose -f infra/docker-compose.core.yml up -d
+    Invoke-Native docker compose -f infra/docker-compose.core.yml up -d
   }
+  if ($LASTEXITCODE -ne 0) { Write-Host 'Docker core DB loi - xem thong bao o tren (cong 5433 bi chiem? chay: docker ps).' -ForegroundColor Red; exit 1 }
   Write-Host '   migrate core...' -ForegroundColor DarkGray
-  npm run db:migrate:core
+  Invoke-Native npm run db:migrate:core
+  if ($LASTEXITCODE -ne 0) { Write-Host 'migrate core loi - xem thong bao o tren (da cai Node.js va chay npm install chua?).' -ForegroundColor Red; exit 1 }
 } finally {
   Pop-Location
 }

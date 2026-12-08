@@ -162,6 +162,12 @@ export const NAV_ITEMS: NavItem[] = [
     module: 'cau-hinh',
   },
   {
+    label: 'Thiết lập kết nối DB',
+    path: '/cau-hinh/ket-noi-db',
+    roles: ['quan-tri-coso', 'quan-tri-he-thong'],
+    module: 'winsoft-db',
+  },
+  {
     label: 'DB WinSoft',
     path: '/cau-hinh/winsoft-db',
     roles: ['quan-tri-coso', 'quan-tri-he-thong'],

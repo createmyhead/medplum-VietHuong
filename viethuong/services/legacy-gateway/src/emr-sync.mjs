@@ -576,15 +576,17 @@ export function emrJob(id) {
 }
 
 /**
- * Chạy đồng bộ (nền). medplum: client quản trị (adminMedplum). dryRun: chỉ đọc + đếm, không ghi Medplum.
+ * Chạy đồng bộ (nền). medplum: client ghi vào DB HSBA ĐT (emr-target.mjs → emrMedplum). dryRun: chỉ đọc + đếm, không ghi.
+ * onDone(job): gọi khi kết thúc (lịch đồng bộ ghi lại trạng thái lần chạy).
  */
-export function startEmrSync({ cskcb, pool, medplum, from, to, dryRun, by }) {
+export function startEmrSync({ cskcb, pool, medplum, from, to, dryRun, by, target, onDone }) {
   const job = {
     id: `${Date.now().toString(36)}${(++seq).toString(36)}`,
     cskcb,
     from,
     to,
     dryRun: !!dryRun,
+    target: target || 'Medplum của hệ thống',
     by,
     status: 'running',
     startedAt: new Date().toISOString(),
@@ -604,7 +606,7 @@ export function startEmrSync({ cskcb, pool, medplum, from, to, dryRun, by }) {
       const org = await medplum.searchOne('Organization', { identifier: `https://viethuong.vn/fhir/sid/ma-cskcb|${cskcb}` });
       if (!org?.id) throw new Error(`Chưa có Organization cơ sở ${cskcb} (npm run seed:orgs)`);
       const orgRef = { reference: `Organization/${org.id}`, display: org.name };
-      log(`Đọc WinSoft cơ sở ${cskcb}: ${from} → ${to}`);
+      log(`Đọc WinSoft cơ sở ${cskcb}: ${from} → ${to} · ghi vào DB HSBA ĐT: ${job.target}`);
       const data = await readWinsoft(pool, { from, to });
       for (const w of data.warnings || []) {
         job.errors.push(`Không đọc được ${w}`);
@@ -662,6 +664,11 @@ export function startEmrSync({ cskcb, pool, medplum, from, to, dryRun, by }) {
     } finally {
       job.finishedAt = new Date().toISOString();
       await pool.close().catch(() => {});
+      try {
+        onDone?.(job);
+      } catch (err) {
+        console.warn(`[emr-sync] onDone: ${err.message}`);
+      }
     }
   })();
   return job;

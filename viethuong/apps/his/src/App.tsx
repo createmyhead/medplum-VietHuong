@@ -84,6 +84,7 @@ import { LcdDisplayPage } from './pages/LcdDisplayPage';
 import { CatalogHubPage } from './pages/CatalogHubPage';
 import { LocationCatalogPage } from './pages/LocationCatalogPage';
 import { SiteConfigPage } from './pages/SiteConfigPage';
+import { KetNoiDbPage } from './pages/KetNoiDbPage';
 import { SiteInfoPage } from './pages/SiteInfoPage';
 import { LegacyDbPage } from './pages/LegacyDbPage';
 import { ParityRemainPage } from './pages/ParityRemainPage';
@@ -544,6 +545,8 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/cau-hinh/thong-tin-pk" element={<SiteInfoPage />} />
             <Route path="/cau-hinh/he-thong" element={<SiteConfigPage />} />
             <Route path="/cau-hinh/winsoft-db" element={<LegacyDbPage />} />
+            {/* Thiết lập kết nối: DB WinSoft + DB HSBA điện tử + lịch đồng bộ */}
+            <Route path="/cau-hinh/ket-noi-db" element={<KetNoiDbPage />} />
             <Route path="/danh-muc" element={<CatalogHubPage />} />
             <Route path="/danh-muc/khoa-phong" element={<LocationCatalogPage />} />
             <Route path="/parity" element={<ParityRemainPage />} />

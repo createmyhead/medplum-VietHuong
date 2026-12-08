@@ -16,6 +16,20 @@ import {
   adminMedplum,
 } from './winsoft-auth.mjs';
 import { emrJob, startEmrSync } from './emr-sync.mjs';
+import {
+  SITES,
+  dueSites,
+  emrMedplum,
+  loadEmrConfig,
+  publicEmrConfig,
+  recordRun,
+  saveSchedule,
+  saveTarget,
+  scheduleFor,
+  syncWindow,
+  testEmrTarget,
+  validateTarget,
+} from './emr-target.mjs';
 import { findDuplicates, mergePatients } from './patient-link.mjs';
 import { xml130Range } from './doi-soat.mjs';
 import { winsoftMenuPages } from './winsoft-menu.mjs';
@@ -27,6 +41,20 @@ import { signWithUser, userSignerStatus, verifySignature } from './emr-sign.mjs'
 import { hsbaCatalogs, hsbaOp, hsbaSearch } from './winsoft-hsba.mjs';
 import { bhytReport } from './winsoft-bhyt-report.mjs';
 import { loadRegistry } from './winsoft-dev-registry.mjs';
+import { declaredCopyHosts, runWrite, writeConfig } from './winsoft-write.mjs';
+import { tiepDon } from './winsoft-tiep-don.mjs';
+
+/**
+ * Host đang nối là bản sao WinSoft trong Docker: bản sao chọn trên giao diện, container winsoft-<mã CSKCB>,
+ * hoặc bản sao ở máy khác khai báo rõ trong WINSOFT_COPY_HOSTS (host:port). Trước khi ghi còn kiểm tra Linux/Developer.
+ */
+function isCopyHost(code, host, port) {
+  const h = String(host || '').trim();
+  if (!h) return false;
+  if (Object.values(loadRegistry().servers || {}).some((s) => s.container === h)) return true;
+  if (h === `winsoft-${code}`) return true;
+  return declaredCopyHosts().includes(`${h.toLowerCase()}:${Number(port) || 1433}`);
+}
 import { congCall, signForSite, signerStatus } from './cong-bhxh.mjs';
 import { bhytItems, bhytRefCatalogs, bhytServices } from './winsoft-catalog.mjs';
 import {
@@ -611,14 +639,89 @@ const server = http.createServer(async (req, res) => {
       if (!from || !to || from > to) return reply(400, { ok: false, error: 'Chọn từ ngày – đến ngày hợp lệ' });
       if ((Date.parse(to) - Date.parse(from)) / 86400000 > 366) return reply(400, { ok: false, error: 'Tối đa 1 năm mỗi lần đồng bộ' });
       try {
+        // Đích = DB HSBA ĐT đã thiết lập (Thiết lập kết nối › DB HSBA điện tử); mặc định Medplum của hệ thống
+        const { medplum, label } = await emrMedplum(adminMedplum);
         const pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 300000 }).connect();
-        const { medplum } = await adminMedplum();
-        const job = startEmrSync({ cskcb: built.meta.cskcbCode, pool, medplum, from, to, dryRun: !!body.dryRun, by: caller.email });
-        console.log(`[emr-sync] start ${job.id} site=${built.meta.cskcbCode} ${from}→${to} dry=${!!body.dryRun} by=${caller.email || '?'} src=${built.meta.host}`);
+        const job = startEmrSync({ cskcb: built.meta.cskcbCode, pool, medplum, from, to, dryRun: !!body.dryRun, by: caller.email, target: label });
+        console.log(`[emr-sync] start ${job.id} site=${built.meta.cskcbCode} ${from}→${to} dry=${!!body.dryRun} by=${caller.email || '?'} src=${built.meta.host} dst=${label}`);
         return reply(200, { ok: true, jobId: job.id });
       } catch (err) {
         return reply(502, { ok: false, error: err.message || String(err) });
       }
+    }
+
+    /**
+     * GHI vào DB WinSoft bằng SP WinSoft (docs/decisions/db-winsoft-hsba.md §5) — chỉ bản sao trong Docker,
+     * server thật chỉ khi bật WINSOFT_WRITE_LIVE theo cơ sở. mode 'rollback' = chạy thử rồi hoàn tác.
+     */
+    if (req.method === 'POST' && pathName.startsWith('/legacy/winsoft-write/')) {
+      const op = pathName.slice('/legacy/winsoft-write/'.length);
+      if (op !== 'tiep-don') return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
+      const body = await readJson(req);
+      // Không nhận kết nối từ form: chỉ ghi vào nguồn cấu hình phía server (bản sao / server đã bật)
+      const code = String(body.cskcbCode || '').trim();
+      const built = buildConfig({ cskcbCode: code }, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const isCopy = isCopyHost(code, built.meta.host, built.meta.port);
+      const mode = body.mode === 'rollback' ? 'rollback' : 'commit';
+      const r = await runWrite({
+        code,
+        isCopy,
+        by: caller.email || '?',
+        op,
+        mode,
+        connect: () => new sql.ConnectionPool(writeConfig(built.config)).connect(),
+        fn: (ctx) => tiepDon(ctx, body, { employeeCode: (caller.winsoftEmployee || {})[code] || (AUTH_OPTIONAL ? body.employeeCode : undefined) }),
+      });
+      console.log(`[winsoft-write] ${op} site=${code} src=${isCopy ? 'copy' : 'live'} mode=${mode} ok=${r.ok} by=${caller.email || '?'}${r.ok ? '' : ` err=${r.error}`}`);
+      return reply(r.ok ? 200 : r.status || 400, r);
+    }
+
+    /** Thiết lập kết nối › DB HSBA điện tử + lịch đồng bộ WinSoft → HSBA ĐT (theo cơ sở người gọi). */
+    if (pathName.startsWith('/legacy/emr-target')) {
+      const mySites = caller.siteWide || caller.admin ? SITES : SITES.filter((c) => (caller.sites || []).includes(c));
+      if (req.method === 'GET' && pathName === '/legacy/emr-target') {
+        const pub = publicEmrConfig(loadEmrConfig(), mySites);
+        for (const c of mySites) pub.schedule[c].running = runningSites.has(c);
+        return reply(200, { ok: true, canEditTarget: !!caller.admin, ...pub });
+      }
+      if (req.method !== 'POST') return reply(405, { ok: false, error: 'method' });
+      const body = await readJson(req);
+      if (pathName === '/legacy/emr-target' || pathName === '/legacy/emr-target/test') {
+        if (!caller.admin) return reply(403, { ok: false, error: 'Chỉ quản trị dự án được đổi / kiểm tra DB HSBA điện tử' });
+        if (pathName === '/legacy/emr-target') {
+          const r = saveTarget(body, caller.email);
+          if (r.error) return reply(400, { ok: false, error: r.error });
+          console.log(`[emr-target] đổi DB HSBA ĐT mode=${body.mode === 'remote' ? 'remote' : 'local'} by=${caller.email || '?'}`);
+          return reply(200, { ok: true });
+        }
+        // Kiểm tra: form chưa lưu (có nhập) hoặc cấu hình đã lưu
+        try {
+          const saved = loadEmrConfig();
+          let cfg = saved;
+          if (body.mode) {
+            const v = validateTarget(body, saved.target);
+            if (v.error) return reply(400, { ok: false, error: v.error });
+            cfg = { ...saved, target: v.target };
+          }
+          return reply(200, await testEmrTarget(adminMedplum, mySites, cfg));
+        } catch (err) {
+          return reply(200, { ok: false, error: err.message || String(err) });
+        }
+      }
+      const code = String(body.cskcbCode || '').trim();
+      if (!mySites.includes(code)) return reply(403, { ok: false, error: `Không có quyền với cơ sở ${code || '?'}` });
+      if (pathName === '/legacy/emr-target/schedule') {
+        const r = saveSchedule(code, body, caller.email);
+        if (r.error) return reply(400, { ok: false, error: r.error });
+        console.log(`[emr-target] lịch đồng bộ ${code} enabled=${!!body.enabled} every=${body.everyMinutes}m back=${body.lookbackDays}d by=${caller.email || '?'}`);
+        return reply(200, { ok: true });
+      }
+      if (pathName === '/legacy/emr-target/run-now') {
+        const r = await runScheduledSync(code, 'manual', caller.email, body);
+        return reply(r.ok ? 200 : 400, r);
+      }
+      return reply(404, { ok: false, error: 'not found' });
     }
     if (req.method === 'GET' && pathName.startsWith('/legacy/emr-sync/jobs/')) {
       const j = emrJob(pathName.split('/').pop());
@@ -1089,6 +1192,74 @@ const server = http.createServer(async (req, res) => {
     return reply(500, { error: err.message || String(err) });
   }
 });
+
+/**
+ * Đồng bộ WinSoft → DB HSBA ĐT cho 1 cơ sở theo lịch (hoặc "Chạy ngay").
+ * Nguồn WinSoft = cấu hình phía server (bản sao dev / .env) — kết nối chỉ lưu trên trình duyệt không dùng được ở đây.
+ */
+const runningSites = new Set();
+async function runScheduledSync(code, trigger, by, opts = {}) {
+  if (runningSites.has(code)) return { ok: false, error: `Cơ sở ${code} đang đồng bộ — chờ lần này xong` };
+  const cfg = loadEmrConfig();
+  const { from, to } = syncWindow(scheduleFor(cfg, code).lookbackDays);
+  const at = new Date().toISOString();
+  const fail = (error) => {
+    recordRun(code, { at, finishedAt: at, status: 'failed', errors: [error], counts: {}, from, to, trigger });
+    return { ok: false, error };
+  };
+  const built = sqlConfigForCskcb(code);
+  if (built.error) return fail(built.error);
+  runningSites.add(code);
+  try {
+    const { medplum, label } = await emrMedplum(adminMedplum, cfg);
+    const pool = await new sql.ConnectionPool({ ...built.config, requestTimeout: 300000 }).connect();
+    const job = startEmrSync({
+      cskcb: code,
+      pool,
+      medplum,
+      from,
+      to,
+      dryRun: !!opts.dryRun,
+      by: by || 'lich-dong-bo',
+      target: label,
+      onDone: (j) => {
+        runningSites.delete(code);
+        recordRun(code, {
+          at,
+          finishedAt: j.finishedAt,
+          status: j.status,
+          jobId: j.id,
+          counts: j.counts,
+          errors: j.errors.slice(0, 20),
+          from,
+          to,
+          trigger,
+          dryRun: j.dryRun,
+          target: label,
+        });
+      },
+    });
+    recordRun(code, { at, status: 'running', jobId: job.id, counts: {}, errors: [], from, to, trigger, dryRun: job.dryRun, target: label });
+    console.log(`[emr-sync] ${trigger} ${job.id} site=${code} ${from}→${to} src=${built.meta.host} dst=${label}`);
+    return { ok: true, jobId: job.id, from, to };
+  } catch (err) {
+    runningSites.delete(code);
+    return fail(err.message || String(err));
+  }
+}
+
+// Lịch đồng bộ: mỗi phút xem cơ sở nào tới hạn (tắt hẳn: EMR_SCHEDULER=0)
+if (process.env.EMR_SCHEDULER !== '0') {
+  setInterval(() => {
+    let due = [];
+    try {
+      due = dueSites(loadEmrConfig(), Date.now(), runningSites);
+    } catch (err) {
+      console.warn(`[emr-sync] lịch: ${err.message}`);
+    }
+    for (const code of due) void runScheduledSync(code, 'schedule');
+  }, 60000).unref();
+}
 
 server.listen(port, () => {
   void ensureWinsoftStaffPolicyOnStartup();

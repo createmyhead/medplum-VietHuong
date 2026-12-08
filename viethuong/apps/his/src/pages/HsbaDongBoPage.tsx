@@ -1,6 +1,7 @@
 import { Alert, Box, Progress, Table, Text } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { DbSourceBadge } from '../components/DbSourceBadge';
 import { WsGroup } from '../components/winsoft-ui';
 import { useActiveSite } from '../hooks/useActiveSite';
@@ -93,7 +94,8 @@ export function HsbaDongBoPage(): React.JSX.Element {
         </div>
         <Text size="xs" c="dimmed" mt={6}>
           Đọc CSDL WinSoft của cơ sở theo nguồn đang chọn (nhãn bên phải) — chỉ đọc. Chép: người bệnh, thẻ BHYT, lượt khám, chẩn đoán ICD-10
-          (kèm triệu chứng, điều trị, lời dặn), sinh hiệu, chỉ định, kết quả xét nghiệm / CĐHA, toa thuốc.
+          (kèm triệu chứng, điều trị, lời dặn), sinh hiệu, chỉ định, kết quả xét nghiệm / CĐHA, toa thuốc — vào DB HSBA điện tử chọn ở{' '}
+          <Link to="/cau-hinh/ket-noi-db">Thiết lập kết nối DB</Link> (có lịch đồng bộ tự động).
         </Text>
       </WsGroup>
       {err ? <Alert color="red">{err}</Alert> : null}
@@ -106,7 +108,7 @@ export function HsbaDongBoPage(): React.JSX.Element {
         >
           <Progress value={job.status === 'running' ? pct : 100} color={job.status === 'failed' ? 'red' : job.errors.length ? 'orange' : 'teal'} animated={running} />
           <Text size="xs" mt={4}>
-            {job.done}/{job.total} lượt khám
+            {job.done}/{job.total} lượt khám{job.target ? ` · ghi vào: ${job.target}` : ''}
           </Text>
           <Table withTableBorder withColumnBorders fz="xs" mt={6} maw={420}>
             <Table.Thead>

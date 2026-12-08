@@ -1,0 +1,4885 @@
+{
+ "generatedAt": "2026-12-08T00:34:49.127Z",
+ "total": 353,
+ "pass": 351,
+ "layouts": {
+  "rptADR_InfoPatient": {
+   "forms": [
+    "frmPhanTichADR"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 14529,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptADR_NghiNgoThuoc": {
+   "forms": [
+    "frmPhanTichADR"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 21903,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptADR_PhanUngCoHaiCuaThuoc": {
+   "forms": [
+    "frmPatientDetail"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 179,
+   "unknownControls": 0,
+   "bytes": 114912,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptARD_SLBC": {
+   "forms": [
+    "frmPhanTichADR"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 9,
+   "unknownControls": 0,
+   "bytes": 7516,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_KB_SoNghiHuongBHXH": {
+   "forms": [
+    "frmBC_KB_SoNghiHuongBHXH"
+   ],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 17260,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_KB_SoNghiHuongBHXH_CauTrucFile": {
+   "forms": [
+    "frmBC_KB_SoNghiHuongBHXH"
+   ],
+   "paper": "A4 ngang",
+   "fields": 29,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 27346,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_KCB_7925_TT142013": {
+   "forms": [
+    "frmKB_BC_TK_KCB_7925_TT_142013"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 5169,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_KCB_TT142013_New2020": {
+   "forms": [
+    "frmKB_BC_TK_KCB_TT_142013_New2020"
+   ],
+   "paper": "A4",
+   "fields": 3,
+   "labels": 4,
+   "unknownControls": 0,
+   "bytes": 4226,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_ThongKeChiPhi_KCB_ICD": {
+   "forms": [
+    "frmBC_BHYT_TKChiPhiKCB_ICD"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 11,
+   "unknownControls": 0,
+   "bytes": 9559,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_ThongKeChiPhi_KCB_ICD_BV_Hang03": {
+   "forms": [
+    "frmBC_BHYT_TKChiPhiKCB_ICD"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 11,
+   "unknownControls": 0,
+   "bytes": 9696,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_ThongKeDoanhThhu_DVKT": {
+   "forms": [
+    "frmXN_BC_ThongKeDoanhThu"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 8,
+   "unknownControls": 0,
+   "bytes": 9404,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptBC_ThongKeDoanhThhu_DVKT_CT": {
+   "forms": [
+    "frmXN_BC_ThongKeDoanhThu"
+   ],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 13215,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_DienTim_TDCNA4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 9241,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_DienTim_TDCNA4Rotate": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 9753,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_NoisoiA4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 10285,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_SieuamA4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11780,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_SieuamA4Rotate": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 12,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 20785,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_XQuangA4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 10644,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_BV01_XQuangA5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 11,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 11860,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_CTScanner": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_CTScanner"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 9248,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_DienTim_TDCNA4": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_DienTim_TDCN"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 7906,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptCLS_DienTim_TDCNA4Rotate": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_DienTim_TDCN"
+   ],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 8638,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_DienTim_TDCNA5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 10,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 11449,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptCLS_MRI": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_MRI"
+   ],
+   "paper": "A4",
+   "fields": 14,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 10680,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptCLS_MRI_InNhan": {
+   "forms": [
+    "frmPacs_CTScanner",
+    "frmPacs_MRI"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 6,
+   "unknownControls": 0,
+   "bytes": 6968,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_MatDoXuongA4": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_DoMatDoXuong"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 11719,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_MatDoXuongA5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 11,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 12108,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_MatDoXuongRotate": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_DoMatDoXuong"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 11739,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_NoisoiA4": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_NoiSoiGeneral"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 9224,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_NoisoiA4Rotate": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_NoiSoiGeneral"
+   ],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 16182,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_NoisoiA5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 10,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 14393,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_NoisoiCoTuCung_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 11157,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuAm_HinhA4": {
+   "forms": [
+    "frmPacs_SieuAmGeneral"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 17718,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuAm_Hinh_GiayNhiet": {
+   "forms": [
+    "frmPacs_SieuAmGeneral"
+   ],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 0,
+   "unknownControls": 0,
+   "bytes": 1125,
+   "missing": [],
+   "empty": true,
+   "hidden": 0,
+   "pass": false
+  },
+  "rptCLS_SieuamA4": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_SieuAmGeneral"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 11574,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuamA4Rotate": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_SieuAmGeneral"
+   ],
+   "paper": "A4 ngang",
+   "fields": 12,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 17532,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuamA4Rotate_3D": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 15621,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuamA4Rotate_3D_HinhAnh": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 0,
+   "labels": 2,
+   "unknownControls": 0,
+   "bytes": 2199,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuamA4_3D": {
+   "forms": [
+    "frmPacs_SieuAmGeneral"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11688,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuamA4_3D_HinhAnh": {
+   "forms": [
+    "frmPacs_SieuAmGeneral"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 9955,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SieuamA5": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 18718,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_SoCDHA": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 34,
+   "unknownControls": 0,
+   "bytes": 21872,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_TT29_SoCDHA": {
+   "forms": [
+    "frmKBSoCDHA"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 18150,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_TruyenDichA4": {
+   "forms": [
+    "frmKB_ThucHienTruyenDich"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 11,
+   "unknownControls": 0,
+   "bytes": 7446,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptCLS_TruyenDichA5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 9054,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptCLS_TruyenDichRotate": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 9436,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptCLS_XQuang": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_XQuang",
+    "frmPacs_XQuang_Browser"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 9836,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_XQuangA5": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmPacs_XQuang"
+   ],
+   "paper": "A5",
+   "fields": 11,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 9941,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptCLS_XQuangRotate": {
+   "forms": [
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPacs_XQuang"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 9842,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptChidinhBV01": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130"
+   ],
+   "paper": "A5",
+   "fields": 18,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 17781,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptChidinhBV01_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 24,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 21271,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptChiphidieutriCC": {
+   "forms": [
+    "frmKB_PhongLuu"
+   ],
+   "paper": "A4",
+   "fields": 18,
+   "labels": 55,
+   "unknownControls": 0,
+   "bytes": 29067,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDMChanDoan": {
+   "forms": [
+    "frmHis_CDTheoPK"
+   ],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 0,
+   "unknownControls": 0,
+   "bytes": 434,
+   "missing": [],
+   "empty": true,
+   "hidden": 0,
+   "pass": false
+  },
+  "rptDMDichVuGia": {
+   "forms": [
+    "frmVP_DMGia"
+   ],
+   "paper": "A4",
+   "fields": 14,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 14257,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDMKhoaPhong": {
+   "forms": [
+    "frmHis_DMKhoaphong"
+   ],
+   "paper": "A4",
+   "fields": 1,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 5673,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDMNgheNghiep": {
+   "forms": [
+    "frmHis_NgheNghiep"
+   ],
+   "paper": "A4",
+   "fields": 1,
+   "labels": 4,
+   "unknownControls": 0,
+   "bytes": 3748,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDanhSachTiepNhan": {
+   "forms": [
+    "frmCSKHListSendSMS",
+    "frmCSKH_DSBenhNhanTiepNhan"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 13566,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BCLaiSuatNhaThuoc": {
+   "forms": [
+    "frmTKeBanThuoc"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 13688,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BCLaiSuatNhaThuocTH": {
+   "forms": [
+    "frmTKeBanThuoc"
+   ],
+   "paper": "A5",
+   "fields": 5,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 9793,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BCSuDungThuocKhangSinh": {
+   "forms": [
+    "frmDuoc_BCThuocKhangSinh"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 10822,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BC_TKChiTietThuocTheoBN": {
+   "forms": [
+    "frmDuoc_BangKeChiTietThuoc"
+   ],
+   "paper": "A3 ngang",
+   "fields": 12,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 19305,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BC_TKThuocBNKhongNhan_CT": {
+   "forms": [
+    "frmDuoc_ThongKeToaDuyetKhongCapPhat"
+   ],
+   "paper": "A4 ngang",
+   "fields": 10,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 15154,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BC_TKThuocBNKhongNhan_TH": {
+   "forms": [
+    "frmDuoc_ThongKeToaDuyetKhongCapPhat"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 11671,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BC_TKTongHopThuocTheoBN": {
+   "forms": [
+    "frmDuoc_BangKeChiTietThuoc"
+   ],
+   "paper": "A4 ngang",
+   "fields": 6,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 11626,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BangKeNhapThuoc": {
+   "forms": [
+    "frmTHBangKeNhapXuatThuoc"
+   ],
+   "paper": "A3 ngang",
+   "fields": 17,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 20789,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BangKeThuocXuatHaoPhiKP": {
+   "forms": [
+    "frmDuoc_ThongKeThuocXuatHaoPhiKhoaPhong"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 14387,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BangKeXBThuoc": {
+   "forms": [
+    "frmDuoc_BangKeThuocXB"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 10836,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BangKeXBThuoc_TH": {
+   "forms": [
+    "frmDuoc_BangKeThuocXB"
+   ],
+   "paper": "A4 ngang",
+   "fields": 12,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 16533,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_BangKeXuatThuoc": {
+   "forms": [
+    "frmTHBangKeNhapXuatThuoc"
+   ],
+   "paper": "A4 ngang",
+   "fields": 10,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 14900,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_DMThuoc": {
+   "forms": [
+    "frmDuoc_DMThuoc_VTTH"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 14264,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_DMThuoc_Barcode90x15mm": {
+   "forms": [
+    "frmDuoc_DMThuoc_VTTH"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 6,
+   "unknownControls": 0,
+   "bytes": 12591,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_DieuChinhSoLuongKho": {
+   "forms": [
+    "frmDuoc_DieuChinhSoLuongKho"
+   ],
+   "paper": "A4 ngang",
+   "fields": 10,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 12270,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_DuTruKhoCapTheoNgay": {
+   "forms": [
+    "frmDuoc_DuTruKhoCap"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 13690,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_DuTruKhoCapTheoNgayDuyet": {
+   "forms": [
+    "frmDuoc_DuTruKhoCapDuyet"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 18784,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_HoanTra_DuyetPhieuHT": {
+   "forms": [
+    "frmDuoc_HoanTra_DuyetPhieuHT"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 18793,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_HoanTra_LapPhieuHT": {
+   "forms": [
+    "frmDuoc_HoanTra_LapPhieuHT"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 13685,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_NhapXuatTonCT": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 27,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 33658,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_NhapXuatTonCT_HoaDon": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 21,
+   "labels": 32,
+   "unknownControls": 0,
+   "bytes": 27375,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_NhapXuatTonCT_XuatCacKho": {
+   "forms": [
+    "frmBaoCao_NXT_CT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 41,
+   "labels": 64,
+   "unknownControls": 0,
+   "bytes": 56538,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_NhapXuatTonCT_XuatCacKho_SGBM": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 39,
+   "labels": 63,
+   "unknownControls": 0,
+   "bytes": 55862,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_NhapXuatTonTH_DuyetBV01": {
+   "forms": [
+    "frmBaoCao_NXT_TH_DuyetBV01"
+   ],
+   "paper": "A4 ngang",
+   "fields": 20,
+   "labels": 36,
+   "unknownControls": 0,
+   "bytes": 28786,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_NhapXuatTonTH_DuyetBV01_MauBH": {
+   "forms": [
+    "frmBaoCao_NXT_TH_DuyetBV01"
+   ],
+   "paper": "A4 ngang",
+   "fields": 18,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 23173,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_ThongKeSoNhapKho": {
+   "forms": [
+    "frmDuoc_ThongKeSoNhapHang"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 16120,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_ThongKeSoNhapKho_MauKeToan": {
+   "forms": [
+    "frmDuoc_ThongKeSoNhapHang"
+   ],
+   "paper": "A4 ngang",
+   "fields": 23,
+   "labels": 46,
+   "unknownControls": 0,
+   "bytes": 40635,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptDuoc_XuatNoBoi_PhieuXuat": {
+   "forms": [
+    "frmDuoc_XuatSuDungNoiBo"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 31,
+   "unknownControls": 0,
+   "bytes": 17600,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptHSBA_Toathuoc": {
+   "forms": [
+    "frmHis_HSBA_HoSo"
+   ],
+   "paper": "A5",
+   "fields": 27,
+   "labels": 31,
+   "unknownControls": 0,
+   "bytes": 21157,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptHSBA_Toathuoc_MuaNgoai": {
+   "forms": [
+    "frmHis_HSBA_HoSo"
+   ],
+   "paper": "A5",
+   "fields": 20,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 17136,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptHinhThucSST": {
+   "forms": [
+    "frmPhanTichSST"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 7,
+   "unknownControls": 0,
+   "bytes": 6993,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptHoSoKhamBenh": {
+   "forms": [
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4",
+   "fields": 31,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 22676,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKB_BanCamKet": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 6,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 23154,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_BangKeChiphidieutri": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4",
+   "fields": 55,
+   "labels": 98,
+   "unknownControls": 0,
+   "bytes": 62186,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_BarCode": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 8,
+   "unknownControls": 0,
+   "bytes": 9096,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_BarCode_BHYT": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 8,
+   "unknownControls": 0,
+   "bytes": 11497,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A4": {
+   "forms": [
+    "frmKB_ChiDinhDichVu",
+    "frmKB_ChiDinhDichVu_KSK_CDThem",
+    "frmKB_ChiDinhDichVu_UuDai"
+   ],
+   "paper": "A4",
+   "fields": 14,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 13788,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A4_Hen": {
+   "forms": [
+    "frmKB_ChiDinhDichVu_Hen"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 13252,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A4_NonePrice": {
+   "forms": [
+    "frmKB_ChiDinhDichVu",
+    "frmKB_ChiDinhDichVu_KSK_CDThem"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 14257,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A4_Truoc": {
+   "forms": [
+    "frmKB_ChiDinhDichVu_Truoc"
+   ],
+   "paper": "A4",
+   "fields": 16,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 20692,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5": {
+   "forms": [
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_ChiDinhDichVu",
+    "frmKB_ChiDinhDichVu_KSK_CDThem",
+    "frmKB_ChiDinhDichVu_UuDai",
+    "frmKB_ChiTietDieuTriBN"
+   ],
+   "paper": "A5",
+   "fields": 19,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 16550,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_BHYT": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 17,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 16765,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_GoiKham": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 19,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 17223,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_Hen": {
+   "forms": [
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmKB_ChiDinhDichVu_Hen"
+   ],
+   "paper": "A5",
+   "fields": 12,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 13420,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_NonePrice": {
+   "forms": [
+    "frmKB_ChiDinhDichVu",
+    "frmKB_ChiDinhDichVu_KSK_CDThem"
+   ],
+   "paper": "A5",
+   "fields": 11,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 11338,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_TiepNhan": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 22,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 20249,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_TiepNhan_GoiKham": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 20,
+   "labels": 32,
+   "unknownControls": 0,
+   "bytes": 19711,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_Truoc": {
+   "forms": [
+    "frmKB_ChiDinhDichVu_Truoc"
+   ],
+   "paper": "A5",
+   "fields": 16,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 24494,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_A5_Truoc_Group": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmKB_ChiDinhDichVu_Truoc"
+   ],
+   "paper": "A5",
+   "fields": 17,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 23881,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_Blank_A5": {
+   "forms": [
+    "frmHoSoNgoaiTru_PhieuKham"
+   ],
+   "paper": "A5",
+   "fields": 10,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 19463,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_GiayXacNhanThucHienA4Rotate": {
+   "forms": [
+    "frmVLTL_ThucHien",
+    "frmVLTL_ThucHien_Old",
+    "frmYHCT_ThucHien"
+   ],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 12134,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_GiayXacNhanThucHienA4Rotate_QD3730": {
+   "forms": [
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_PhieuKham"
+   ],
+   "paper": "A4 ngang",
+   "fields": 12,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 14800,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_GiayXacNhanThucHienA4_QD3730": {
+   "forms": [
+    "frmVLTL_ThucHien",
+    "frmVLTL_ThucHien_Old",
+    "frmYHCT_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11572,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_GiayXacNhanThucHienA4_QD3730_MauPP_ThucHien": {
+   "forms": [
+    "frmHoSoNgoaiTru_YHCT",
+    "frmVLTL_ThucHien"
+   ],
+   "paper": "A4 ngang",
+   "fields": 19,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 21693,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_NhomDoiTuong_A5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 17,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 15231,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_NhomIn_A5": {
+   "forms": [
+    "frmKB_ChiDinhDichVu",
+    "frmKB_ChiDinhDichVu_KSK_CDThem",
+    "frmKSK_DuyetHS_KSK_NhanVien"
+   ],
+   "paper": "A5",
+   "fields": 19,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 16557,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ChiDinhCLS_XacNhanPhuThu": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 16,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 16613,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_DanhSachSMS": {
+   "forms": [
+    "frmCSKHListSendSMS"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 11368,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_GiayCV_A4": {
+   "forms": [
+    "frmHis_ChuyenVien",
+    "frmHis_HSBA_HoSo",
+    "frmKB_InGiayChuyenTuyen"
+   ],
+   "paper": "A4",
+   "fields": 37,
+   "labels": 45,
+   "unknownControls": 0,
+   "bytes": 47715,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_GiayCV_A4_OLD": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 27,
+   "labels": 49,
+   "unknownControls": 0,
+   "bytes": 39156,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_GiayChungNhanThuongTichBD": {
+   "forms": [
+    "frm_KB_GiayChungNhanThuongTichBD"
+   ],
+   "paper": "A4",
+   "fields": 26,
+   "labels": 40,
+   "unknownControls": 0,
+   "bytes": 34610,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoKhamBenh_CD_PHCN": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_PhieuKham"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 11269,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_HoSoKhamBenh_VaoVien_TT32": {
+   "forms": [
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4",
+   "fields": 58,
+   "labels": 67,
+   "unknownControls": 0,
+   "bytes": 46378,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_KB_TT32": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 87,
+   "labels": 93,
+   "unknownControls": 0,
+   "bytes": 63706,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_MAT_TT32": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 138,
+   "labels": 146,
+   "unknownControls": 0,
+   "bytes": 175511,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_PHCN_TT32": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 91,
+   "labels": 100,
+   "unknownControls": 0,
+   "bytes": 67303,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_RHM_TT32": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 86,
+   "labels": 108,
+   "unknownControls": 0,
+   "bytes": 71224,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_TMH_TT32": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_TMH",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 91,
+   "labels": 99,
+   "unknownControls": 0,
+   "bytes": 114267,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_YHCTTr01": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 80,
+   "labels": 103,
+   "unknownControls": 0,
+   "bytes": 131486,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_YHCTTr02": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 21,
+   "labels": 34,
+   "unknownControls": 0,
+   "bytes": 36046,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_YHCTTr03": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 17,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 25459,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoNgoaiTru_YHCTTr04": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_InDanhSachHoSoNgoaiTru"
+   ],
+   "paper": "A4",
+   "fields": 16,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 32835,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoTomTatKhamBenh": {
+   "forms": [
+    "frmKB_TomTatHSSKCaNhan"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 42,
+   "unknownControls": 0,
+   "bytes": 24101,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoTomTat_HSBA": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmKB_GhiTomTat_HSBA"
+   ],
+   "paper": "A4",
+   "fields": 19,
+   "labels": 50,
+   "unknownControls": 0,
+   "bytes": 21851,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_HoSoTomTat_KSK_CaNhan": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 42,
+   "unknownControls": 0,
+   "bytes": 24104,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_InGiayNghiHuongBHXH_Lien01": {
+   "forms": [
+    "frm_KB_InGiayNghiHuongBHXH",
+    "frm_KB_InGiayNghiHuongBHXH_ChiTiet"
+   ],
+   "paper": "A5",
+   "fields": 20,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 24626,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_InGiayNghiHuongBHXH_Lien02": {
+   "forms": [
+    "frm_KB_InGiayNghiHuongBHXH",
+    "frm_KB_InGiayNghiHuongBHXH_ChiTiet"
+   ],
+   "paper": "A5",
+   "fields": 20,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 24626,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuChamSoc": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmKB_InDanhSachHoSoNgoaiTru",
+    "frmKB_PhieuChamSoc_AllowDate",
+    "frmKB_PhieuChamSoc_AllowDate_YHCT_PHCN"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 12678,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_PhieuChamSoc_YHCT": {
+   "forms": [
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 12683,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_PhieuCongKhaiThuoc": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 7,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 19904,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuCongKhai_DVKT": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 21,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 30708,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuCongKhai_DVKT_Thuoc": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 20,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 29212,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuCongKhai_PTTT": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB"
+   ],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 20357,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuDieuTri": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmKB_InDanhSachHoSoNgoaiTru",
+    "frmKB_PhieuDieuTri_AllowDate"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 13166,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKB_PhieuDieuTri_YHCT": {
+   "forms": [
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_PhieuDieuTri_AllowDate_YHCT_PHCN"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 13171,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKB_PhieuHenKhamBenh": {
+   "forms": [
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_RHM"
+   ],
+   "paper": "A5 ngang",
+   "fields": 10,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 8359,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuLuongGia": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmKB_PhieuLuongGia_PHCN"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 16819,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuPhanUngThuoc": {
+   "forms": [
+    "frmKB_PhieuPhanUngThuoc"
+   ],
+   "paper": "A4",
+   "fields": 19,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 17992,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_PhieuTheoDoiTruyenDich": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_PhieuTheoDoiTruyenDich"
+   ],
+   "paper": "A4",
+   "fields": 17,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 16022,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_STTCard": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 3,
+   "unknownControls": 0,
+   "bytes": 6296,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_STTCard_KL": {
+   "forms": [
+    "frmHis_CapSTTKL_Kham",
+    "frm_KB_CapSTT_KL"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 5689,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_STT_KB": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 6275,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_STT_KB_A5": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A5 ngang",
+   "fields": 14,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 22095,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_SoKhamBenh": {
+   "forms": [],
+   "paper": "A4 ngang",
+   "fields": 20,
+   "labels": 48,
+   "unknownControls": 0,
+   "bytes": 29148,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_TKDS_TNTT": {
+   "forms": [
+    "frmKB_TK_DanhsachTNTT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 20,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 22054,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_TT29_SoKhamBenh": {
+   "forms": [
+    "frmKBSoKhamBenh"
+   ],
+   "paper": "A3 ngang",
+   "fields": 15,
+   "labels": 36,
+   "unknownControls": 0,
+   "bytes": 21985,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_TheoDoiChucNangSong": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHis_TheoDoiSinhTon",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 32,
+   "unknownControls": 0,
+   "bytes": 153656,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ToKhaiYTe_Covid19": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 44,
+   "unknownControls": 0,
+   "bytes": 44059,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_Toathuoc": {
+   "forms": [
+    "frmDuyetToa_BHYT_DV_MultiKho",
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_ChiTietDieuTriBN",
+    "frmKB_KeToaThuoc",
+    "frmPL_KeToaThuoc"
+   ],
+   "paper": "A5",
+   "fields": 31,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 23561,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_ToathuocBlank": {
+   "forms": [
+    "frmKB_ToaGhiThongTinNghiBHXH",
+    "frmPL_KeToaThuoc"
+   ],
+   "paper": "A5",
+   "fields": 23,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 17479,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_Toathuoc_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 29,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 21581,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_Toathuoc_DichVu": {
+   "forms": [
+    "frmDuoc_XuatBanLe_KeToa",
+    "frmDuoc_XuatBanLe_KeToa_PhieuThu",
+    "frmDuoc_XuatBanLe_PhieuThu",
+    "frmDuyetToa_BHYT_DV_MultiKho",
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_KB",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_DieuChinh_TMH",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_ChiTietDieuTriBN",
+    "frmKB_KeToaThuoc",
+    "frmPL_KeToaThuoc"
+   ],
+   "paper": "A5",
+   "fields": 31,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 23568,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_Toathuoc_DichVu_A4_DSBacSi": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 20,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 15161,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_Toathuoc_DongY": {
+   "forms": [
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_YHCT",
+    "frmKB_ChiTietDieuTriBN",
+    "frmKB_KeToaThuoc_DongY"
+   ],
+   "paper": "A5",
+   "fields": 28,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 19995,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKB_Toathuoc_DungTaiCho": {
+   "forms": [
+    "frmKB_KeToaThuoc_TrucTiep"
+   ],
+   "paper": "A5",
+   "fields": 18,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 14464,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKB_Toathuoc_KhoaMat": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 27,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 20215,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKB_Toathuoc_MuaNgoai": {
+   "forms": [
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_DieuChinh_MAT",
+    "frmHoSoNgoaiTru_DieuChinh_RHM",
+    "frmHoSoNgoaiTru_KB",
+    "frmHoSoNgoaiTru_MAT",
+    "frmHoSoNgoaiTru_RHM",
+    "frmHoSoNgoaiTru_TMH",
+    "frmKB_ChiTietDieuTriBN",
+    "frmKB_KeToaThuoc",
+    "frmKB_KeToaThuoc_MuaNgoai",
+    "frmPL_KeToaThuoc"
+   ],
+   "paper": "A5",
+   "fields": 15,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 12297,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_BC_DanhSachNhanKSK_CDThemCLS": {
+   "forms": [
+    "frmKSK_BC_DSNVChiDinhCLSThem"
+   ],
+   "paper": "A4",
+   "fields": 3,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 5819,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_BC_DanhSachNhanKSK_TQ": {
+   "forms": [
+    "frmKSK_BC_DanhSachKSKTQ"
+   ],
+   "paper": "A4 ngang",
+   "fields": 28,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 26672,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_BC_TheoDoiCongNoKH": {
+   "forms": [
+    "frmKSK_BC_TheoDoiCongNoKH"
+   ],
+   "paper": "A3 ngang",
+   "fields": 13,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 19525,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_ChiDinhCLS_A5": {
+   "forms": [
+    "frmKSK_DuyetChiTietGoiDVNhanVien"
+   ],
+   "paper": "A5",
+   "fields": 12,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 11572,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_HoSoKham_01": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_KSK_CTy",
+    "frmKSK_InHoSoTraKetQua"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 44,
+   "unknownControls": 0,
+   "bytes": 20040,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_HoSoKham_02": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_KSK_CTy",
+    "frmKSK_InHoSoTraKetQua"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 79,
+   "unknownControls": 0,
+   "bytes": 87732,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKSK_HoSoKham_03": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 3,
+   "labels": 11,
+   "unknownControls": 0,
+   "bytes": 9101,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptKSK_XN_KQ_General": {
+   "forms": [
+    "frmKSK_DuyetHS_KSK_NhanVien",
+    "frmKSK_Lab_KetQuaNew_Result",
+    "frmKSK_Lab_LayMau"
+   ],
+   "paper": "A4",
+   "fields": 21,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 14274,
+   "missing": [],
+   "hidden": 5,
+   "pass": true
+  },
+  "rptKSK_XN_KQ_General_A5": {
+   "forms": [
+    "frmKSK_Lab_KetQuaNew_Result"
+   ],
+   "paper": "A5",
+   "fields": 16,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 11825,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKSK_XN_KQ_General_Group_ServiceCategory": {
+   "forms": [
+    "frmKSK_Lab_KetQuaNew_Result"
+   ],
+   "paper": "A4",
+   "fields": 16,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 11770,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKSK_XN_KQ_General_Group_ServiceCategory_A5": {
+   "forms": [
+    "frmKSK_Lab_KetQuaNew_Result"
+   ],
+   "paper": "A5",
+   "fields": 16,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 11782,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptKSK_XN_KQ_Template": {
+   "forms": [
+    "frmKSK_DuyetHS_KSK_NhanVien",
+    "frmKSK_Lab_TemplateResult"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 8798,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptKetQuaDieuTri": {
+   "forms": [
+    "frmRpt_KetQuaDieuTri"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11497,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptMauBV01": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 36,
+   "labels": 71,
+   "unknownControls": 0,
+   "bytes": 42832,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptMauBV01Confirm": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 34,
+   "labels": 73,
+   "unknownControls": 0,
+   "bytes": 43402,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptMauBV01Confirm_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 40,
+   "labels": 73,
+   "unknownControls": 0,
+   "bytes": 43740,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptMauBV01Confirm_A4_New": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130"
+   ],
+   "paper": "A4",
+   "fields": 57,
+   "labels": 99,
+   "unknownControls": 0,
+   "bytes": 61632,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptMauBV01Confirm_A4_New_QD697_BYT": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130"
+   ],
+   "paper": "A4",
+   "fields": 62,
+   "labels": 97,
+   "unknownControls": 0,
+   "bytes": 62857,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptMauBV01Confirm_A5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 40,
+   "labels": 73,
+   "unknownControls": 0,
+   "bytes": 43656,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptMauBV01Confirm_A5_New": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 60,
+   "labels": 99,
+   "unknownControls": 0,
+   "bytes": 65679,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptMauBV01Confirm_A5_New_QD697_BYT": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130"
+   ],
+   "paper": "A5",
+   "fields": 62,
+   "labels": 97,
+   "unknownControls": 0,
+   "bytes": 62811,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptMauBV01Confirm_ThuPhi": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 58,
+   "labels": 96,
+   "unknownControls": 0,
+   "bytes": 61936,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptNhapKho": {
+   "forms": [
+    "frmDuoc_NhapKho"
+   ],
+   "paper": "A4",
+   "fields": 20,
+   "labels": 35,
+   "unknownControls": 0,
+   "bytes": 21664,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptPT_TuongTrinhA4": {
+   "forms": [
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmPTTT_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 14368,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptPhanLoaiSST": {
+   "forms": [
+    "frmPhanTichSST"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 9,
+   "unknownControls": 0,
+   "bytes": 8348,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptPhanTichATC": {
+   "forms": [
+    "frmCacPhanTichLienQuanABC"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 12052,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptPhauThuThuatVTTH": {
+   "forms": [
+    "frmHIS_KeToaThuocTuTruc_VTTH_CLS",
+    "frmHis_HSBA_HoSo"
+   ],
+   "paper": "A5",
+   "fields": 24,
+   "labels": 34,
+   "unknownControls": 0,
+   "bytes": 20949,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptPhauThuThuatVTTH_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 25,
+   "labels": 43,
+   "unknownControls": 0,
+   "bytes": 23980,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptPhieuThuGiayA4": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 17,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 16687,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptSSTKhoaPhong": {
+   "forms": [
+    "frmPhanTichSST"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 7,
+   "unknownControls": 0,
+   "bytes": 7088,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTC_PhieuSangLocTruocTiem": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 65,
+   "unknownControls": 0,
+   "bytes": 81299,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTC_PhieuSangLocTruocTiem_Duoi_01Thang": {
+   "forms": [
+    "frmHis_TiepDonBHYT_New_130_02Cap"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 60,
+   "unknownControls": 0,
+   "bytes": 68702,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTD_VTTH": {
+   "forms": [
+    "frmHIS_KeToaThuocTuTruc_VTTH_CLS"
+   ],
+   "paper": "A5",
+   "fields": 16,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 16656,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_InvoiceA5": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 3,
+   "unknownControls": 0,
+   "bytes": 6542,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_NhaThuocHDGiayNhiet": {
+   "forms": [
+    "frmDuoc_XuatBanLe_KeToa",
+    "frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu",
+    "frmDuoc_XuatBanLe_KeToa_PhieuThu",
+    "frmDuoc_XuatBanLe_PhieuThu"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 15725,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_NhaThuocHD_HoanTra_A5": {
+   "forms": [
+    "frmDuoc_XuatBanLe_HoanTraThuoc"
+   ],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 12441,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_NhaThuocHD_HoanTra_GiayNhiet": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 15757,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_NhaThuocToaThuocGiayNhiet": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 19755,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ThuocTuTruc": {
+   "forms": [
+    "frmHIS_KeToaThuocTuTruc_PK",
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo",
+    "frmKB_ChiTietDieuTriBN"
+   ],
+   "paper": "A5",
+   "fields": 19,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 15540,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ThuocTuTrucThuPhi": {
+   "forms": [
+    "frmHIS_KeToaThuocTuTruc_PK",
+    "frmHis_CapNhatThongTinBN",
+    "frmHis_HSBA_HoSo"
+   ],
+   "paper": "A5",
+   "fields": 15,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 12620,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuocBanLeA4": {
+   "forms": [
+    "frmDuoc_XuatBanLe_KeToa",
+    "frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu",
+    "frmDuoc_XuatBanLe_KeToa_PhieuThu",
+    "frmDuoc_XuatBanLe_PhieuThu"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 11204,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuocBanLeHoaDonA4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 6,
+   "unknownControls": 0,
+   "bytes": 6822,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuocHDBanLeA5": {
+   "forms": [
+    "frmDuoc_XuatBanLe_KeToa",
+    "frmDuoc_XuatBanLe_KeToa_DongY_PhieuThu",
+    "frmDuoc_XuatBanLe_KeToa_PhieuThu",
+    "frmDuoc_XuatBanLe_PhieuThu"
+   ],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 12746,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuocHDBanLeA5_HuyPhieu": {
+   "forms": [
+    "frmDuoc_XuatBanLe_KeToa",
+    "frmDuoc_XuatBanLe_KeToa_PhieuThu",
+    "frmDuoc_XuatBanLe_PhieuThu"
+   ],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 12839,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuocMuaNgoai": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 27,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 23962,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuoc_CapPhat": {
+   "forms": [
+    "frmDuoc_CapPhatToa",
+    "frmDuoc_CapPhatToaDongY",
+    "frmDuoc_CapPhatToa_TayY_DongY",
+    "frmDuyetToaThuocBHYT",
+    "frmDuyetToaThuocDongY",
+    "frmDuyetToa_BHYT_DV_DongY_MultiKho",
+    "frmDuyetToa_BHYT_DV_MultiKho"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 18285,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuoc_CapPhatA5": {
+   "forms": [
+    "frmDuoc_CapPhatToa",
+    "frmDuoc_CapPhatToaDongY",
+    "frmDuoc_CapPhatToa_TayY_DongY",
+    "frmDuyetToaThuocBHYT",
+    "frmDuyetToaThuocDongY",
+    "frmDuyetToa_BHYT_DV_DongY_MultiKho",
+    "frmDuyetToa_BHYT_DV_MultiKho"
+   ],
+   "paper": "A5",
+   "fields": 13,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 15607,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuoc_CapPhat_HDSD": {
+   "forms": [
+    "frmDuoc_XuatBanLe_KeToa",
+    "frmDuoc_XuatBanLe_KeToa_PhieuThu",
+    "frmDuoc_XuatBanLe_PhieuThu"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 7238,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuoc_CapPhat_PhieuXuat": {
+   "forms": [
+    "frmDuoc_CapPhatToa",
+    "frmDuoc_CapPhatToa_TayY_DongY"
+   ],
+   "paper": "A5 ngang",
+   "fields": 11,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 14464,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToaThuoc_CapPhat_PhieuXuat_BH_DV": {
+   "forms": [
+    "frmDuoc_CapPhatToa_TayY_DongY"
+   ],
+   "paper": "A5 ngang",
+   "fields": 11,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 14467,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_ToathuocBV01": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHis_HSBA_HoSo"
+   ],
+   "paper": "A5",
+   "fields": 28,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 24356,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTH_XuatKho_HPKP": {
+   "forms": [
+    "frmDuoc_XuatHaoPhiKhoaPhong"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 25,
+   "unknownControls": 0,
+   "bytes": 15299,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptThongKeAABC": {
+   "forms": [
+    "frmCacPhanTichLienQuanABC"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 14940,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptThongKeMaTran": {
+   "forms": [
+    "frmCacPhanTichLienQuanABC"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 14937,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptThongKeNBAC": {
+   "forms": [
+    "frmCacPhanTichLienQuanABC"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 14922,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptThongKeVEN": {
+   "forms": [
+    "frmCacPhanTichLienQuanABC"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 12036,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTiemChung": {
+   "forms": [
+    "frmTiemChung_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 16,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 14392,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTiemChungDuyetCap": {
+   "forms": [
+    "frmDuyetCapTiemChung"
+   ],
+   "paper": "A4",
+   "fields": 14,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 16142,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTiemChungVTTH": {
+   "forms": [
+    "frmTiemChung_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 18,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 17733,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptTiemChung_PhieuChiDinh": {
+   "forms": [
+    "frmTiemChung_ThucHien"
+   ],
+   "paper": "A5",
+   "fields": 10,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 12092,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptToaThuocBanLeA5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 8,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 11201,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptToaThuocBanLeHoaDon": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 6,
+   "unknownControls": 0,
+   "bytes": 8219,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptToaThuocBanLeHoaDonA5": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 6,
+   "unknownControls": 0,
+   "bytes": 6819,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptToaThuocMuaNgoaiCC": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 18,
+   "labels": 31,
+   "unknownControls": 0,
+   "bytes": 17076,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptToaThuocMuaNgoai_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 21,
+   "labels": 35,
+   "unknownControls": 0,
+   "bytes": 22541,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptToathuocBV01_A4": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 34,
+   "labels": 43,
+   "unknownControls": 0,
+   "bytes": 29374,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_GiayXacNhanThucHienA5": {
+   "forms": [
+    "frmVLTL_PTTT"
+   ],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 10574,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTDienPhanA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 14328,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTDienXungA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 13397,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTKeoCotSongA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 16647,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTSieuAmDieuTriA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 14343,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTTuTruongA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 13402,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTXoaBopBangMayA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 13412,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_KTXoaBopBangTayA4": {
+   "forms": [
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 23,
+   "unknownControls": 0,
+   "bytes": 13407,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_PTTT_TuongTrinhA4": {
+   "forms": [
+    "frmVLTL_PTTT"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 34,
+   "unknownControls": 0,
+   "bytes": 15725,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_PTTT_TuongTrinhA4_DVKT": {
+   "forms": [
+    "frmVLTL_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 14581,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVLTL_TheoDoiThoiGianThucHienA4Rotate": {
+   "forms": [
+    "frmVLTL_ThucHien",
+    "frmVLTL_ThucHien_Old"
+   ],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 11864,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_BangKeDoanhSo_THNgay": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 12300,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_DanhMucGoi": {
+   "forms": [
+    "frmKSK_DMGoiKSK",
+    "frmVP_DMGoi"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 7,
+   "unknownControls": 0,
+   "bytes": 8426,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_InvoiceA5": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 3,
+   "unknownControls": 0,
+   "bytes": 5706,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PTTamUngA5": {
+   "forms": [
+    "frmVP_PhieuThuTienTamUng"
+   ],
+   "paper": "A5 ngang",
+   "fields": 8,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 10354,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptVP_PhieuHoanTraGiayA5": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A5",
+   "fields": 16,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 16007,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayA4Total": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 18246,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayA4Total_NhomDV": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 13014,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayA5": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A5",
+   "fields": 16,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 16264,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayA5Total": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A5",
+   "fields": 12,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 15838,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayA5Total_NhomDV": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 12479,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayNhiet": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 14066,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayNhietGroup": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 13,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 10715,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayNhiet_PThu": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 11011,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_PhieuThuGiayNhiet_STTKham": {
+   "forms": [
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 16034,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_TK_BacSiChiDinh": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 8434,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_TK_BacSiChiDinhTH": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 7501,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_TK_BacSiThucHien": {
+   "forms": [
+    "frmVP_DoanhThuBSThucHien"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 8428,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_TK_BacSiThucHienTH": {
+   "forms": [
+    "frmVP_DoanhThuBSThucHien"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 7502,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_TU_BangKeHD": {
+   "forms": [
+    "frmVP_PhieuThuTienTamUng"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 22,
+   "unknownControls": 0,
+   "bytes": 13982,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeDoanhSoBacSiChiDinhTHNhom": {
+   "forms": [
+    "frmVP_DoanhThuBSChiDinh",
+    "frmVP_DoanhThuBS_KhamBenh_ChiDinh"
+   ],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11916,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeDoanhSoBacSi_ChiTietBN": {
+   "forms": [
+    "frmVP_DoanhThuBS_KhamBenh_ChiDinh"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 10158,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeDoanhSoBacSi_ChiTietDVKT": {
+   "forms": [
+    "frmVP_DoanhThuBS_KhamBenh_ChiDinh"
+   ],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11962,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeDoanhSoKhoaPhongTHNhom": {
+   "forms": [
+    "frmVP_DoanhSoKhoaPhong"
+   ],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11900,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeDoanhThu_TheoUser": {
+   "forms": [
+    "frmVP_ThongKeDoanhThuTheoUser"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 12275,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeDoanhThu_TheoUser_ChiTiet": {
+   "forms": [
+    "frmVP_ThongKeDoanhThuTheoUser"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 8500,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeGoiKham_CT": {
+   "forms": [
+    "frmVP_DoanhThu_GoiKham"
+   ],
+   "paper": "A4 ngang",
+   "fields": 8,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 11900,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptVP_ThongKeGoiKham_TH": {
+   "forms": [
+    "frmVP_DoanhThu_GoiKham"
+   ],
+   "paper": "A4",
+   "fields": 3,
+   "labels": 11,
+   "unknownControls": 0,
+   "bytes": 6712,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXN_BV01_General": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 20,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 15122,
+   "missing": [],
+   "hidden": 6,
+   "pass": true
+  },
+  "rptXN_BV01_KQTemplate": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 8344,
+   "missing": [],
+   "hidden": 1,
+   "pass": true
+  },
+  "rptXN_General": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmLab_LayMau_KetQua_New"
+   ],
+   "paper": "A4",
+   "fields": 22,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 14064,
+   "missing": [],
+   "hidden": 6,
+   "pass": true
+  },
+  "rptXN_General_A5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 18,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 13743,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptXN_General_Chart_HH": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 21,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 14612,
+   "missing": [],
+   "hidden": 5,
+   "pass": true
+  },
+  "rptXN_General_Group_ServiceCategory": {
+   "forms": [
+    "frmLab_LayMau_KetQua_New"
+   ],
+   "paper": "A4",
+   "fields": 22,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 14036,
+   "missing": [],
+   "hidden": 6,
+   "pass": true
+  },
+  "rptXN_General_Group_ServiceCategory_A5": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 18,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 13624,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptXN_General_KQTienSu": {
+   "forms": [
+    "frmLab_LayMau_KetQua_New"
+   ],
+   "paper": "A4",
+   "fields": 22,
+   "labels": 33,
+   "unknownControls": 0,
+   "bytes": 35513,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptXN_HenTraKQ": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 9866,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXN_HenTraKQA5": {
+   "forms": [
+    "frmLab_HenTraKetQua"
+   ],
+   "paper": "A5",
+   "fields": 4,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 7589,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXN_InNhan": {
+   "forms": [
+    "frmLab_LayMau_KetQua_New"
+   ],
+   "paper": "A4",
+   "fields": 5,
+   "labels": 5,
+   "unknownControls": 0,
+   "bytes": 8133,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXN_KQTemplate_Codid19": {
+   "forms": [
+    "frmLab_PopLabResult"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 18,
+   "unknownControls": 0,
+   "bytes": 9615,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXN_SoXetNghiem": {
+   "forms": [
+    "frmKBSoXetNghiem"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 18129,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXN_VTTH": {
+   "forms": [
+    "frmHIS_KeToaThuocTuTruc_VTTH_CLS"
+   ],
+   "paper": "A5",
+   "fields": 10,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 10610,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXuatKho": {
+   "forms": [
+    "frmDuoc_HoanTraKhoChan",
+    "frmDuoc_XuatChuyenKho"
+   ],
+   "paper": "A4",
+   "fields": 16,
+   "labels": 31,
+   "unknownControls": 0,
+   "bytes": 18124,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptXuatKhoTraNCC": {
+   "forms": [
+    "frmDuoc_HoanTraNCC"
+   ],
+   "paper": "A4",
+   "fields": 14,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 17022,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptYHCT_GiayXacNhanThucHienA5": {
+   "forms": [
+    "frmYHCT_PTTT"
+   ],
+   "paper": "A5",
+   "fields": 9,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 10574,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptYHCT_PTTT_TuongTrinhA4": {
+   "forms": [
+    "frmYHCT_PTTT"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 12980,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptYHCT_PTTT_TuongTrinhA4_DVKT": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmYHCT_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 14592,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptYHCT_PhieuXacNhanThucHien_Mau_PHCN": {
+   "forms": [
+    "frmVLTL_ThucHien",
+    "frmYHCT_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 46,
+   "unknownControls": 0,
+   "bytes": 75002,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptYHCT_PhieuXacNhanThucHien_Mau_YHCT": {
+   "forms": [
+    "frmHis_HSBA_HoSo",
+    "frmVLTL_ThucHien",
+    "frmYHCT_ThucHien"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 47,
+   "unknownControls": 0,
+   "bytes": 74970,
+   "missing": [],
+   "hidden": 2,
+   "pass": true
+  },
+  "rptYHCT_TheoDoiThoiGianThucHienA4Rotate": {
+   "forms": [
+    "frmYHCT_ThucHien"
+   ],
+   "paper": "A4 ngang",
+   "fields": 11,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 11868,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM03_YTTN_HDKCB": {
+   "forms": [
+    "frm_BM03_YTTN_HDKCB"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 28,
+   "unknownControls": 0,
+   "bytes": 22982,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM04_YTTN_TNTT": {
+   "forms": [
+    "frm_BM04_YTTN_TNTT"
+   ],
+   "paper": "A4",
+   "fields": 3,
+   "labels": 17,
+   "unknownControls": 0,
+   "bytes": 9548,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM05_YTTN_SKSS": {
+   "forms": [
+    "frm_BM05_YTTN_SKSS"
+   ],
+   "paper": "A4",
+   "fields": 80,
+   "labels": 120,
+   "unknownControls": 0,
+   "bytes": 150508,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM19": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 16516,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM19_FileXML": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 10728,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM20": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 32,
+   "unknownControls": 0,
+   "bytes": 19431,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM20_3360": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A3 ngang",
+   "fields": 20,
+   "labels": 37,
+   "unknownControls": 0,
+   "bytes": 26945,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM20_CongGD": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 16,
+   "labels": 47,
+   "unknownControls": 0,
+   "bytes": 30206,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM20_FileXML": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 12,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 12048,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM20_NoneGroup_KCBBD": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 15,
+   "labels": 47,
+   "unknownControls": 0,
+   "bytes": 28445,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM21": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 21,
+   "unknownControls": 0,
+   "bytes": 13662,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM21_3360": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 19779,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM21_CV285_2019": {
+   "forms": [
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 10,
+   "labels": 34,
+   "unknownControls": 0,
+   "bytes": 24101,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM21_CV285_NoneGroup_KCBBD": {
+   "forms": [
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 34,
+   "unknownControls": 0,
+   "bytes": 21836,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM21_FileXML": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 8,
+   "unknownControls": 0,
+   "bytes": 7479,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM21_FileXML_CV285_2019": {
+   "forms": [
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 7,
+   "unknownControls": 0,
+   "bytes": 7502,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM6_YTTN_DBTN": {
+   "forms": [
+    "frm_BM06_YTTN_BTN"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 10102,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM79aHD_CT": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 37,
+   "labels": 59,
+   "unknownControls": 0,
+   "bytes": 55671,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM79aHD_CT_RutGon": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 17,
+   "labels": 58,
+   "unknownControls": 0,
+   "bytes": 37488,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM79aHD_TH": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 18,
+   "labels": 42,
+   "unknownControls": 0,
+   "bytes": 34292,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM79aHD_TH_TT102_2018": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 21,
+   "labels": 80,
+   "unknownControls": 0,
+   "bytes": 53151,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM79aHD_TH_TT102_2018_CT": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 28,
+   "labels": 77,
+   "unknownControls": 0,
+   "bytes": 66800,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM79a_FileXML": {
+   "forms": [
+    "frmBC_BHYT_19_20_21_79_80_TE",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4 ngang",
+   "fields": 40,
+   "labels": 44,
+   "unknownControls": 0,
+   "bytes": 37179,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BM80a": {
+   "forms": [
+    "frmHis_BC_Popupdate",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 31,
+   "labels": 53,
+   "unknownControls": 0,
+   "bytes": 48123,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_BMTE": {
+   "forms": [
+    "frmHis_BC_Popupdate",
+    "frmHis_BC_Popupdate_QTBHYT"
+   ],
+   "paper": "A4",
+   "fields": 11,
+   "labels": 32,
+   "unknownControls": 0,
+   "bytes": 18691,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_KB_BangKeToaThuocBacSi": {
+   "forms": [
+    "frmThongKeDuyetToaBS",
+    "frmThongKeToaBS"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 10216,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_KB_BangKeToaThuocBacSiCT": {
+   "forms": [
+    "frmThongKeDuyetToaBS",
+    "frmThongKeToaBS"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 12698,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_KB_PhaThai": {
+   "forms": [
+    "frmKBSoPhaThai"
+   ],
+   "paper": "A4",
+   "fields": 19,
+   "labels": 29,
+   "unknownControls": 0,
+   "bytes": 21919,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_KB_SoDe": {
+   "forms": [
+    "frmKBSode"
+   ],
+   "paper": "A4",
+   "fields": 32,
+   "labels": 48,
+   "unknownControls": 0,
+   "bytes": 37482,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_KB_SoKhamThai": {
+   "forms": [
+    "frmKBSoKhamThai"
+   ],
+   "paper": "A4",
+   "fields": 30,
+   "labels": 37,
+   "unknownControls": 0,
+   "bytes": 32253,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_NhapXuatTonTH": {
+   "forms": [
+    "frmBaoCao_NXT_TH"
+   ],
+   "paper": "A4 ngang",
+   "fields": 20,
+   "labels": 36,
+   "unknownControls": 0,
+   "bytes": 27588,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_THTC": {
+   "forms": [
+    "frm_BM04_YTTN",
+    "frm_THTC"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 27,
+   "unknownControls": 0,
+   "bytes": 19502,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BBKiemKeHoaChat": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 18947,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BBKiemKeThuoc": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 39,
+   "unknownControls": 0,
+   "bytes": 19319,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BBKiemKeVTYTTH": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 18947,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BBThanhLy": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 41,
+   "unknownControls": 0,
+   "bytes": 17968,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BBXacNhanMHV": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 35,
+   "unknownControls": 0,
+   "bytes": 16851,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BCLaiSuat": {
+   "forms": [
+    "frmDuoc_BaoCaoLaiSuat",
+    "frmTKeBanThuoc"
+   ],
+   "paper": "A4",
+   "fields": 9,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 14272,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BCSuDungHoaChat": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 15765,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BCSuDungThuoc": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 15758,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_BCSuDungVTYTTH": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 15767,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_DuTruThuoc": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 9459,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_PhieuLinhHoaChat": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 18270,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_PhieuLinhThuoc": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 18278,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_PhieuLinhVTYTTH": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 38,
+   "unknownControls": 0,
+   "bytes": 18317,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_PhieuTraTHCVTYT": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 0,
+   "labels": 20,
+   "unknownControls": 0,
+   "bytes": 10005,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_Thuoc_TheKho": {
+   "forms": [
+    "frmTheKho"
+   ],
+   "paper": "A4",
+   "fields": 14,
+   "labels": 30,
+   "unknownControls": 0,
+   "bytes": 18021,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_TiemVaccin": {
+   "forms": [
+    "frm_TiemVaccin"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 19,
+   "unknownControls": 0,
+   "bytes": 15131,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_BacSiChiDinh": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 13927,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_BangKeHD": {
+   "forms": [
+    "frmVP_BangKeHDNgay"
+   ],
+   "paper": "A4",
+   "fields": 15,
+   "labels": 24,
+   "unknownControls": 0,
+   "bytes": 20966,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_DiscountForIntro": {
+   "forms": [
+    "frmConfirmDiscountIntro",
+    "frmConfirmDiscount_NguoiGuiMau"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 14,
+   "unknownControls": 0,
+   "bytes": 8715,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_Invoice": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 2,
+   "unknownControls": 0,
+   "bytes": 8132,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_InvoiceGeneral": {
+   "forms": [
+    "frmNoInvoice",
+    "frmVP_PhieuThuTien",
+    "frmVP_PhieuThuTien_KT"
+   ],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 6,
+   "unknownControls": 0,
+   "bytes": 7962,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_TKeDoanhThuCT": {
+   "forms": [
+    "frmBaoCao_ThongKeDoanhThu"
+   ],
+   "paper": "A4",
+   "fields": 8,
+   "labels": 26,
+   "unknownControls": 0,
+   "bytes": 16471,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_TKeDoanhThuTH": {
+   "forms": [
+    "frmBaoCao_ThongKeDoanhThu"
+   ],
+   "paper": "A3 ngang",
+   "fields": 17,
+   "labels": 31,
+   "unknownControls": 0,
+   "bytes": 27685,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_ThongKeDoanhThuNgay": {
+   "forms": [
+    "frmVP_ThongKeDoanhThuNgay"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 13514,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_VP_ThongKeDoanhThuNgayDetail": {
+   "forms": [
+    "frmVP_ThongKeDoanhThuNgay"
+   ],
+   "paper": "A4",
+   "fields": 6,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 10286,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rpt_XN_KQTemplate": {
+   "forms": [
+    "frmConfirmPatientBV01_KhamBenh_130",
+    "frmConfirmPatientBV01_KhamBenh_130_DaInBV01",
+    "frmConfirmPatientBV01_VP_130",
+    "frmConfirmReportBV01_GDBH_130",
+    "frmHSBA_Synchronize",
+    "frmHis_HSBA_HoSo",
+    "frmHoSoNgoaiTru_PhieuKham",
+    "frmKB_ChiTietDieuTriBN",
+    "frmLab_PopLabResult"
+   ],
+   "paper": "A4",
+   "fields": 12,
+   "labels": 13,
+   "unknownControls": 0,
+   "bytes": 8461,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "rptxn_bc_danhsach_bn_guimau": {
+   "forms": [
+    "frmRpt_DSGuiMauXN"
+   ],
+   "paper": "A4",
+   "fields": 7,
+   "labels": 12,
+   "unknownControls": 0,
+   "bytes": 9377,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "view_ChartCDHA_01": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 3,
+   "labels": 15,
+   "unknownControls": 0,
+   "bytes": 11911,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "view_DauSinhTon": {
+   "forms": [],
+   "paper": "A4",
+   "fields": 4,
+   "labels": 16,
+   "unknownControls": 0,
+   "bytes": 9219,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "view_KB_ListPatientReceiveDetail": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 5,
+   "labels": 9,
+   "unknownControls": 0,
+   "bytes": 7299,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  },
+  "view_KB_ListPatientReceiveDetailGroup": {
+   "forms": [],
+   "paper": "A5",
+   "fields": 4,
+   "labels": 8,
+   "unknownControls": 0,
+   "bytes": 6041,
+   "missing": [],
+   "hidden": 0,
+   "pass": true
+  }
+ }
+}

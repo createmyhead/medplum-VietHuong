@@ -45,6 +45,10 @@ export function XnLayMauPage(): React.JSX.Element {
   const [nhXet, setNhXet] = useState('');
   const [inChuKy, setInChuKy] = useState(false);
   const [kqGio, setKqGio] = useState(true);
+  // frmChonLoaiXN — chọn loại XN lấy mẫu tại phòng (nhớ theo máy / cơ sở); phòng do RequireWorkStation chọn
+  const loaiKey = `xn-loai-lay-mau:${site?.cskcbCode || ''}`;
+  const [loaiXn, setLoaiXn] = useState<string>(() => localStorage.getItem(`xn-loai-lay-mau:${site?.cskcbCode || ''}`) || '');
+  const loaiOf = (sr: ServiceRequest): string => sr.category?.[0]?.text || sr.category?.[0]?.coding?.[0]?.display || 'Khác';
 
   const day = useMemo(() => new Date().toLocaleDateString('vi-VN'), []);
 
@@ -135,12 +139,14 @@ export function XnLayMauPage(): React.JSX.Element {
       if (phase === 'cho-lay-mau' && r.hasSpecimen) return false;
       if (phase === 'dang-chay' && (!r.hasSpecimen || r.report?.status === 'final')) return false;
       if (phase === 'ket-qua' && r.report?.status !== 'final') return false;
+      if (loaiXn && loaiOf(r.sr) !== loaiXn) return false;
       if (!term) return true;
       const name = (r.sr.subject?.display || '').toLowerCase();
       const id = (r.sr.id || '').toLowerCase();
       return name.includes(term) || id.includes(term);
     });
-  }, [rows, phase, q]);
+  }, [rows, phase, q, loaiXn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dsLoai = useMemo(() => [...new Set(rows.map((r) => loaiOf(r.sr)))].sort((a, b) => a.localeCompare(b, 'vi')), [rows]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selected = filtered.find((r) => r.sr.id === selectedId) || filtered[0];
 
@@ -160,6 +166,22 @@ export function XnLayMauPage(): React.JSX.Element {
               <Radio value="ket-qua" label="Kết quả" size="xs" />
             </Group>
           </Radio.Group>
+          <Group gap={4} wrap="nowrap">
+            <Text size="xs">Xét nghiệm:</Text>
+            <select
+              style={{ height: 24, fontSize: 12, flex: 1 }}
+              value={loaiXn}
+              onChange={(e) => {
+                setLoaiXn(e.target.value);
+                localStorage.setItem(loaiKey, e.target.value);
+              }}
+            >
+              <option value="">Tất cả loại XN</option>
+              {[...new Set([...dsLoai, ...(loaiXn ? [loaiXn] : [])])].map((l) => (
+                <option key={l} value={l}>{l}</option>
+              ))}
+            </select>
+          </Group>
           <TextInput
             size="xs"
             placeholder="Mã, họ tên, id mẫu"

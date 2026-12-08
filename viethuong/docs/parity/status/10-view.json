@@ -1,0 +1,6 @@
+{
+  "view_ChartCDHA_01": "Đã làm — HIS mới: /bao-cao/kb/doanh-thu-dv (số ca / số lượng theo từng dịch vụ, nhóm CĐHA, từ ngày - đến ngày, tổng số ca, In / Excel) + bố cục WinSoft tự chuyển tại /bao-cao/mau-in-winsoft (kiểm tra tự động đạt)",
+  "view_DauSinhTon": "Đã làm — HIS mới: /bao-cao/kb/dhst (họ tên, sinh hiệu sáng / chiều theo ngày, từ ngày - đến ngày, người lập bảng; In / Excel) + /kham/sinh-ton; bố cục WinSoft tại /bao-cao/mau-in-winsoft (kiểm tra tự động đạt)",
+  "view_KB_ListPatientReceiveDetail": "Đã làm — HIS mới: /bao-cao/kb/thong-ke-bn (danh sách bệnh nhân đến khám: họ tên, dịch vụ khám, tự đến - tái khám, người giới thiệu; In / Excel) + bố cục WinSoft tại /bao-cao/mau-in-winsoft (kiểm tra tự động đạt)",
+  "view_KB_ListPatientReceiveDetailGroup": "Đã làm — HIS mới: /bao-cao/kb/thong-ke-bn-tong-hop (gộp theo phòng khám / ngày) + /bao-cao/kb/thong-ke-bn; bố cục WinSoft tại /bao-cao/mau-in-winsoft (kiểm tra tự động đạt)"
+}

@@ -234,6 +234,25 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
     }
   };
 
+  /** rptCLS_SieuAm_Hinh_GiayNhiet — in ảnh siêu âm khổ giấy nhiệt (≈ 92 × 165 mm, mỗi ảnh một khung), tên BN + ngày. */
+  const printThermal = async (): Promise<void> => {
+    if (!sr) return;
+    const chosen = media.filter((m) => printIds.has(m.id as string));
+    if (!chosen.length) return void showNotification({ color: 'yellow', message: 'Chọn ảnh cần in' });
+    try {
+      const imgs = await Promise.all(chosen.map((m) => mediaDataUrl(medplum, m)));
+      const esc = (x: unknown): string => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+      const pName = patient?.name?.[0]?.text || sr.subject?.display || '';
+      openPrintHtml(
+        `<html><head><meta charset="utf-8"><title>Ảnh siêu âm — giấy nhiệt</title><style>@page{size:92mm 165mm;margin:4mm 6mm}body{margin:0;font:9pt Arial}.f{page-break-inside:avoid;margin-bottom:3mm}.f img{width:72mm;display:block;margin:0 auto;filter:grayscale(1)}.c{text-align:center;font-size:8pt}</style></head><body>` +
+          imgs.map((u, i) => `<div class="f"><img src="${u}"/><div class="c">${esc(pName)} · ${new Date().toLocaleDateString('vi-VN')} · ${i + 1}/${imgs.length}</div></div>`).join('') +
+          `</body></html>`
+      );
+    } catch (err) {
+      showNotification({ color: 'red', message: (err as Error).message });
+    }
+  };
+
   if (!site?.organizationId) return <Text>Cần đăng nhập theo cơ sở.</Text>;
   if (!sr) return <Text>Đang tải chỉ định CĐHA…</Text>;
 
@@ -352,6 +371,9 @@ export function ImagingWorkbenchPage(): React.JSX.Element {
         </Button>
         <Button variant="default" disabled={!media.length} onClick={() => void printResult()}>
           In kết quả ({printIds.size} ảnh)
+        </Button>
+        <Button variant="default" disabled={!media.length} onClick={() => void printThermal()}>
+          In giấy nhiệt
         </Button>
         <Button variant="default" onClick={() => navigate('/cls/connect')}>
           Connect máy

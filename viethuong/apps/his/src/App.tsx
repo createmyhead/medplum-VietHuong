@@ -36,6 +36,7 @@ import { ChiTietHenPage, DsDangKyKhamPage, GuiHoSoEmailPage, LichLamViecPage, Sm
 import { Bv01NhatKyPage, ThuocDuyetBv01Page } from './pages/BhytBv01Pages';
 import { CapNhatPhieuNhapPage, DsToaBanLePage, KeToaBanLePage, LoHanDungPage, SaiSotThuocPage } from './pages/Duoc9iPages';
 import { ChuyenDoiDoiTuongPage, GiftCodePage, KskThongKeDvPage } from './pages/Pages9j';
+import { ChiTietDieuTriPage, GiayChuyenTuyenPage, GiayNghiBhxhPage, TheoDoiSinhTonPage } from './pages/Pages9k';
 import { KskSoXnPage, KskTongHopClsPage, KskXnPage } from './pages/KskXnPages';
 import { VienPhiGhiChuDvktPage, VienPhiHoaDonPage, VienPhiPhieuThuPage, VienPhiQuyenSoPage, VienPhiSoThuPage } from './pages/VienPhiPages';
 import { DbSourceBadge } from './components/DbSourceBadge';
@@ -494,6 +495,10 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/tu-truc" element={<RequireWorkingSite><TuTrucPage /></RequireWorkingSite>} />
             <Route path="/cls/doc-kq/:mod" element={<RequireWorkingSite><ClsModalityPage /></RequireWorkingSite>} />
             <Route path="/kham/stt-ket-luan" element={<RequireWorkingSite><SttKetLuanPage /></RequireWorkingSite>} />
+            <Route path="/kham/sinh-ton" element={<RequireWorkingSite><TheoDoiSinhTonPage /></RequireWorkingSite>} />
+            <Route path="/giay-to/chuyen-tuyen" element={<RequireWorkingSite><GiayChuyenTuyenPage /></RequireWorkingSite>} />
+            <Route path="/giay-to/nghi-bhxh" element={<RequireWorkingSite><GiayNghiBhxhPage /></RequireWorkingSite>} />
+            <Route path="/tien-ich/chi-tiet-dieu-tri" element={<RequireWorkingSite><ChiTietDieuTriPage /></RequireWorkingSite>} />
             <Route path="/bao-cao/kb/:kind" element={<RequireWorkingSite><BaoCaoKbPage /></RequireWorkingSite>} />
             <Route path="/dmc" element={<RequireWorkingSite><DmChungHubPage /></RequireWorkingSite>} />
             <Route path="/dmc/:loai" element={<RequireWorkingSite><DmChungPage /></RequireWorkingSite>} />

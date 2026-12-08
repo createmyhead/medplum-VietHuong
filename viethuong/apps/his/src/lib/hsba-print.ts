@@ -8,6 +8,7 @@ export type Row = Record<string, unknown>;
 
 export type HsbaPrintCtx = {
   cskcbName: string;
+  maCskcb?: string;
   soYTe?: string;
   patient: Row;
   /** Bệnh án ngoại trú theo chuyên khoa (MedicalRecordOutput_*) */
@@ -533,6 +534,7 @@ export type HsbaPrintKind =
   | { t: 'congkhai'; k: 'dvkt' | 'thuoc' | 'ca-hai' | 'pttt' }
   | { t: 'theodoi'; k: 'cham-soc' | 'sinh-ton' | 'chuc-nang-song' | 'truyen-dich' }
   | { t: 'bv01' }
+  | { t: 'thongtuyen' }
   | { t: 'phaply'; k: 'chuyen-tuyen' | 'ra-vien' | 'hoi-chan' | 'tu-vong' | 'di-ung' | 'phcn-kham' | 'luong-gia' | 'cam-doan' };
 
 export const HSBA_PRINT_MAP: Record<string, HsbaPrintKind | undefined> = {
@@ -558,7 +560,35 @@ export const HSBA_PRINT_MAP: Record<string, HsbaPrintKind | undefined> = {
   'In - Phiếu Khám và CĐ PHCN': { t: 'phaply', k: 'phcn-kham' },
   'In - Phiếu lượng giá hoạt động chức năng': { t: 'phaply', k: 'luong-gia' },
   'In - Giấy cam đoan': { t: 'phaply', k: 'cam-doan' },
+  'HS Thông Tuyến': { t: 'thongtuyen' },
 };
+
+/**
+ * HS Thông Tuyến — hồ sơ KCB BHYT của người bệnh đăng ký KCB ban đầu nơi khác (thông tuyến huyện / tỉnh theo Luật BHYT sửa đổi 2024):
+ * hành chính + thẻ, xác định tuyến (mã ĐKBĐ so với cơ sở), chẩn đoán, DVKT / thuốc đã dùng, ký xác nhận.
+ * WinSoft không có mẫu .repx đi kèm nên dựng theo nội dung hồ sơ thanh toán thông tuyến (QĐ 130 bảng 1).
+ */
+export function hoSoThongTuyenHtml(c: HsbaPrintCtx): string {
+  const p = c.patient;
+  const bhyt = Number(p.MA_DOITUONG) === 1 || !!s(p.SOTHE_BHYT);
+  const dk = s(p.MADK_KCBBD);
+  const tuyen = !bhyt ? 'Không có thẻ BHYT — không áp dụng thông tuyến' : dk && c.maCskcb && dk === c.maCskcb ? 'Đúng tuyến (đăng ký KCB ban đầu tại cơ sở)' : dk && c.maCskcb && dk.slice(0, 2) === c.maCskcb.slice(0, 2) ? 'Thông tuyến nội tỉnh (ĐKBĐ cơ sở khác cùng tỉnh)' : 'Thông tuyến ngoại tỉnh / chưa xác định mã ĐKBĐ';
+  return page(
+    'Hồ sơ thông tuyến',
+    `${header(c, 'Hồ sơ KCB BHYT thông tuyến')}<h1>HỒ SƠ KHÁM BỆNH, CHỮA BỆNH BHYT THÔNG TUYẾN</h1>
+<div class="sec">I. Hành chính</div>${hanhChinh(c)}
+<div class="sec">II. Thông tin thẻ và tuyến</div>
+<div>Số thẻ BHYT: <b>${esc(p.SOTHE_BHYT) || '…'}</b> &nbsp; Giá trị: ${esc(dmy(p.NGAY_BD))} – ${esc(dmy(p.NGAY_KT))}</div>
+<div>Nơi đăng ký KCB ban đầu: <b>${esc(dk) || '…'}</b> ${esc(p.TEN_KCBBD)}</div>
+<div>Cơ sở KCB: <b>${esc(c.cskcbName)}</b>${c.maCskcb ? ` (mã ${esc(c.maCskcb)})` : ''}</div>
+<div>Xác định tuyến: <b>${esc(tuyen)}</b></div>
+<div>Thời gian KCB: từ ${esc(c.vaoVien?.gio)} ${esc(dmy(c.vaoVien?.ngay))} đến ${esc(c.raVien?.gio)} ${esc(dmy(c.raVien?.ngay || c.vaoVien?.ngay))}</div>
+<div class="sec">III. Chẩn đoán</div><div>${nl(c.chanDoan) || '…'}</div>
+<div class="sec">IV. Dịch vụ kỹ thuật đã thực hiện</div>${(c.orders || []).length ? ordersTable(c.orders || []) : '<div>Không có</div>'}
+<div class="sec">V. Thuốc, vật tư y tế đã sử dụng</div>${(c.toa || []).length ? toaTable(c.toa || []) : '<div>Không có</div>'}
+${sign('Người bệnh / người nhà', 'Bác sĩ điều trị', c.bacSi)}`
+  );
+}
 
 export function renderHsbaPrint(kind: HsbaPrintKind, c: HsbaPrintCtx): string | undefined {
   switch (kind.t) {
@@ -574,6 +604,8 @@ export function renderHsbaPrint(kind: HsbaPrintKind, c: HsbaPrintCtx): string | 
       return congKhaiHtml(c, kind.k);
     case 'theodoi':
       return phieuTheoDoiHtml(c, kind.k);
+    case 'thongtuyen':
+      return hoSoThongTuyenHtml(c);
     case 'phaply':
       return {
         'chuyen-tuyen': chuyenTuyenHtml,

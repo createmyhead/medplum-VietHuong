@@ -612,6 +612,15 @@ export function ExamPage(): React.JSX.Element {
       <Button variant="default" onClick={() => setDlg('giay-to')}>
         Giấy tờ - biên bản
       </Button>
+      <Button variant="default" onClick={() => navigate(`/giay-to/nghi-bhxh?encounter=${encounterId}`)}>
+        Nghỉ BHXH
+      </Button>
+      <Button variant="default" onClick={() => navigate(`/giay-to/chuyen-tuyen?encounter=${encounterId}`)}>
+        Chuyển tuyến
+      </Button>
+      <Button variant="default" onClick={() => navigate(`/kham/sinh-ton?encounter=${encounterId}`)}>
+        Sinh tồn
+      </Button>
       <Button variant="default" onClick={() => setDlg('ls-xn')}>
         Lịch sử KQ XN
       </Button>

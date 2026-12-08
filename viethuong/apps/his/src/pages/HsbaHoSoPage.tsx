@@ -404,7 +404,7 @@ export function HsbaHoSoPage(): React.JSX.Element {
           },
         };
       }
-      const html = renderHsbaPrint(kind, { ...printCache.current.ctx, cskcbName: site?.organizationRef.display || '', patient });
+      const html = renderHsbaPrint(kind, { ...printCache.current.ctx, cskcbName: site?.organizationRef.display || '', maCskcb: site?.cskcbCode, patient });
       if (html) openPrintHtml(html);
     } catch (e) {
       showNotification({ color: 'red', title: label, message: (e as Error).message });

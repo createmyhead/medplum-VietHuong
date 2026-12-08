@@ -94,3 +94,85 @@ các hàm giao diện kiểm bằng bundle esbuild. Còn lại: các form "Đang
 - **Xác nhận chi** — Ghi vào bảng core `ck_xac_nhan`, chốt % và số tiền tại thời điểm xác nhận. Dòng đã chốt không tính lại và không ghi đè. Muốn bỏ chốt phải nhập lý do; dòng bị bỏ được lưu vào `ck_xac_nhan_huy`. Màn hình cảnh báo dòng đã chốt mà không còn trong dữ liệu thu (hủy thu / hoàn).
 - **Khuyến mãi (frm_KB_KhuyenMai)** — Thu ngân ghi mã / tên chương trình ưu đãi và tiền giảm vào phiếu thu core (`cash_ledger.promotion_code`, `promotion_name`, `discount_amount`). Báo cáo `/bao-cao/kb/khuyen-mai` đọc từ đó.
 - **Chưa làm** — frmVP_MapChiTietDVKT_KhuyenMai (giá khuyến mãi riêng từng DVKT). Hiện ưu đãi áp % trên tổng phiếu.
+
+## Đợt 9b → 10 — hoàn tất 821 chức năng WinSoft
+
+Nguyên tắc chung cho cả đợt:
+- Chỉ ghi vào CSDL core HIS mới hoặc Medplum. WinSoft chỉ đọc (SELECT), dữ liệu giới hạn theo cơ sở.
+- Gọi ra ngoài (cổng BHXH, giám định, Đơn thuốc / Dược QG, SMS, SMTP) chạy thử, trừ khi bật `BHXH_CONG_ENABLED=1` và gửi `confirm=true`.
+
+### Đợt 9b — tủ trực
+- **Kho tủ trực** — Là kho core có mã riêng, mặc định `tutruc`. Cơ số tủ lưu ở `tt_co_so` (SQL 021).
+- **Bù tủ** — Dùng phiếu chuyển kho sẵn có, không tạo loại phiếu mới.
+- **Xuất cho người bệnh** — Xuất theo FEFO, sinh tiền chờ thu. Hủy phiếu phải có lý do và trả hàng về đúng lô.
+
+### Đợt 9c — CĐHA, chuyển phòng, STT kết luận
+- **Đọc kết quả CT / đo mật độ xương** — Dùng chung luồng `/cls/doc-kq/:loai`.
+- **Chuyển phòng** — Chỉ chuyển được chỉ định chưa có kết quả hoặc lượt khám đang mở.
+- **STT kết luận** — Dãy số riêng trong ngày của từng cơ sở.
+
+### Đợt 9d — bệnh án ngoại trú
+- **Lưu trữ** — Bệnh án KB / Mắt / RHM / TMH / YHCT lưu dạng `Composition` theo cơ sở.
+- **In lại** — Danh sách tại `/bao-cao/kb/ho-so-ngoai-tru`.
+
+### Đợt 9e — YHCT / VLTL
+- **Buổi thực hiện** — Ghi BS, KTV, máy, giờ bắt đầu / kết thúc và thông số kéo giãn có kiểm tra hợp lệ. Hủy buổi phải có lý do.
+- **PTTT** — PTTT YHCT / VLTL đưa vào Sổ PTTT.
+
+### Đợt 9f — liên thông Đơn thuốc QG / Dược QG
+- **Trạng thái gửi** — Đọc bản ghi mới nhất của `sync_queue` theo kênh + mã chứng từ. SQL 022 chỉ thêm chỉ mục.
+- **Gửi** — Danh sách gửi chọn hoặc gửi tất cả. Mặc định chạy thử.
+
+### Đợt 9g — CSKH, lịch làm việc
+- **SMS / email** — Soạn theo mẫu có biến. Chạy thử tới khi có brandname / SMTP. Lưu vết tin đã gửi.
+- **Lịch làm việc** — Bảng `llv_lich` theo ngày × ca, chặn trùng ca (SQL 023).
+- **Gợi ý khi hẹn** — Chi tiết hẹn gợi ý nhân viên có lịch. Bác sĩ không có lịch thì chỉ cảnh báo, không chặn.
+
+### Đợt 9h — BHYT / BV01
+- **Nhật ký chỉnh sửa** — Mọi chỉnh sửa trên màn kiểm duyệt BV01 ghi vào `bv01_nhat_ky` (SQL 024), kèm trạng thái hồ sơ lúc sửa. Các loại: sửa chi phí, thêm DVKT, tách thuốc, ngày vào / ra, chốt thuốc duyệt.
+- **Hồ sơ đã lưu / gửi** — Sửa bắt buộc nhập lý do. Danh sách tại `/giam-dinh/nhat-ky/da-gui`.
+- **Mẫu TE** — Lấy lượt khám BHYT có thẻ mã TE.
+
+### Đợt 9i — dược
+- **Sửa lô / hạn** — Đổi trên mọi kho, gộp vào lô trùng nếu có, ghi nhật ký (SQL 025).
+- **Sửa phiếu nhập** — Chỉ phiếu NCC đã ghi sổ, bắt buộc lý do, chặn khi kỳ kho đã chốt. Giá vốn lô được tính lại.
+- **Toa bán lẻ** — Xuất FEFO, bỏ qua lô hết hạn; số phiếu `BLyy000000`. Hủy chặn khi đã thu tiền hoặc kỳ đã chốt, trả hàng về đúng lô.
+- **Sai sót thuốc** — Mã `SSTyy0000`. Tổng kết theo nhóm A / B(C, D) / C(E–H) / D(I).
+
+### Đợt 9j — ưu đãi, KSK
+- **GiftCode** — Bảng `uu_dai_gift` (SQL 026), không trùng mã BN / CMND trong cùng đợt. Cấp phát một lần; đã phát thì không sửa, không xóa.
+- **Chỉ định ưu đãi** — Ghi chú giá gốc lên chỉ định.
+- **Hẹn CLS** — Chỉ định ở trạng thái `on-hold` cho tới khi người bệnh đến.
+- **Chuyển đổi đối tượng** — Chỉ đổi dòng chưa thu và khi hồ sơ BHYT chưa chốt. Ghi nhật ký BV01.
+- **Thống kê DV KSK** — Gom `ksk_member_service` theo dịch vụ.
+
+### Đợt 9k — giấy tờ, sinh tồn, chi tiết điều trị
+- **Giấy chuyển tuyến / nghỉ hưởng BHXH** — Lưu ở core `giay_cn` (SQL 027, `/gcn/*`).
+  - **Số giấy** — Cấp theo cơ sở / năm (`nnnn/yyyy/GCT`, `nnnnnn/yyyy/NBH`). Mỗi lượt khám chỉ có một giấy hiệu lực mỗi loại. Hủy phải có lý do; giấy đã hủy không in được. Mỗi lần in tăng `lan_in`.
+  - **Chuyển tuyến** — Nơi đến là mã BV 5 số. Lý do là "đủ điều kiện" hoặc "theo yêu cầu". Ngày chuyển không được sau hôm nay.
+  - **Nghỉ BHXH** — Số ngày nghỉ tính ở máy chủ, ngoại trú tối đa 30 ngày mỗi lần. Ngày bắt đầu nghỉ nằm trong khoảng 30 ngày trước đến 7 ngày sau hôm nay. Chặn trùng khoảng nghỉ của cùng người bệnh (409). Trẻ dưới 7 tuổi phải ghi tên cha hoặc mẹ. Sổ BHXH gồm 10 số.
+  - **Gửi cổng** — Chạy thử qua `issueChuyenTuyen` / `issueNghiBhxh`, kết quả ghi vào `gui_cong`.
+  - **Báo cáo** — Sổ nghỉ BHXH và thống kê chuyển tuyến gộp giấy core với bản ghi Medplum cũ, bỏ trùng theo lượt khám.
+- **Theo dõi sinh tồn** — Đọc / ghi `Observation` vital-signs, dùng chung với màn Khám. Thêm vòng ngực (LOINC 8280-0). Chỉ số ngoài ngưỡng chỉ cảnh báo, không chặn.
+- **Chi tiết điều trị** — Sửa BS chỉ định / ngày y lệnh / BS thực hiện / ngày thực hiện trên `ServiceRequest`.
+  - Kiểm tra thứ tự: ngày vào ≤ ngày y lệnh ≤ ngày thực hiện ≤ hiện tại.
+  - Chặn khi hồ sơ BHYT đã lưu / gửi. Mỗi lần sửa ghi nhật ký BV01.
+- **HS Thông Tuyến** — WinSoft không có mẫu, nên HIS dựng mẫu riêng. Tuyến xác định theo mã ĐKBĐ so với mã cơ sở: trùng → đúng tuyến; cùng 2 số tỉnh → thông tuyến nội tỉnh; còn lại → ngoại tỉnh.
+- **Chọn loại XN lấy mẫu** — Phòng lấy theo phòng làm việc đã chọn. Loại XN chọn trên `/xn` và nhớ theo máy / cơ sở.
+
+### Đợt 10 — 353 mẫu in WinSoft (rpt_*, view_*)
+- **Nguồn bố cục** — Trích tự động từ mã WinSoft (`winsoft-print-layouts.json`). Không vẽ lại tay từng mẫu.
+- **Kiểm tra tự động** (`docs/parity/_verify-mau-in.ts`, kết quả ở `mau-in-kiem-tra.json`):
+  - Dựng từng mẫu với dữ liệu giả.
+  - Mọi trường văn bản đang hiển thị phải xuất hiện, bỏ qua trường ẩn như WinSoft và trường ảnh. Không lỗi, không rỗng.
+  - Kết quả: 351/353 đạt.
+- **Hai mẫu rỗng sau khi trích:**
+  - `rptDMChanDoan` rỗng ngay trong WinSoft → Không cần.
+  - `rptCLS_SieuAm_Hinh_GiayNhiet`: WinSoft dựng ảnh lúc chạy → HIS thêm nút "In giấy nhiệt" trên `/cls/cdha/:id`, khổ ≈ 92 × 165 mm.
+- **Trạng thái** — `_sync-csv-mau-in.mjs` ghi trạng thái từng mẫu kèm đường dẫn HIS của form WinSoft gọi mẫu đó. In theo mẫu WinSoft dùng số liệu WinSoft chỉ đọc.
+- **Chưa làm được** — Kiểm tra tự động không thay cho việc đối chiếu bản in giấy: phải so với bản in thật khi chạy với CSDL WinSoft của cơ sở.
+
+### Kiểm thử đợt 9k / 10
+- **HTTP trên PostgreSQL thật** — `services/core/test/giay-cn.test.mjs`: 13/13.
+- **Hàm thuần** (số ngày nghỉ, kiểm tra giấy, bảng / biểu đồ sinh tồn, mẫu in chuyển tuyến / nghỉ BHXH / thông tuyến, sửa ngày dịch vụ) — kiểm thử đơn vị đạt.
+- **Typecheck** — `apps/his` đạt.

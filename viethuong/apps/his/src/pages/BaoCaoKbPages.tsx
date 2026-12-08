@@ -50,6 +50,8 @@ import { GIAY_TO_BY, listGiayTo, type GiayTo } from '../lib/giay-to';
 import { NGHI_BHXH_SYSTEM } from '../lib/lien-thong';
 import { printGiayTo } from '../components/GiayToModal';
 import type { Composition } from '@medplum/fhirtypes';
+import { gcnDs } from '../lib/giay-9k';
+import { GIOI_THIEU_EXT } from '../lib/chiet-khau';
 import {
   aggregateBacSi,
   aggregateBacSiChiDinh,
@@ -162,6 +164,60 @@ async function encTuVong(c: Ctx): Promise<Set<string>> {
 const loadTntt = (c: Ctx): Promise<Condition[]> =>
   fetchAll<Condition>(c.medplum, 'Condition', { _compartment: comp(c), category: `${TNTT_SYSTEM}|tntt`, 'onset-date': range('onset-date', c) });
 
+/** frmBaoCao_ThongKeBenhNhan — mỗi lượt khám một dòng: BN, phòng, người giới thiệu, tiền khám / giảm, tự đến hay tái khám. */
+async function thongKeBenhNhan(c: Ctx): Promise<Row[]> {
+  const enc = (await fetchAll<Encounter>(c.medplum, 'Encounter', { _compartment: comp(c), date: range('date', c) })).filter((e) => !['entered-in-error'].includes(e.status));
+  const refs = [...new Set(enc.map((e) => e.subject?.reference).filter((x): x is string => !!x))];
+  const [pats, charges, truoc] = await Promise.all([
+    byIds<Patient>(c.medplum, 'Patient', refs),
+    fetchAll<ChargeItem>(c.medplum, 'ChargeItem', { _compartment: comp(c), occurrence: range('occurrence', c) }, 20000),
+    // lượt khám trước kỳ (365 ngày) để nhận biết tái khám
+    refs.length ? fetchAll<Encounter>(c.medplum, 'Encounter', { _compartment: comp(c), subject: refs.slice(0, 200).join(','), date: `lt${c.from}T00:00:00+07:00`, _elements: 'subject' }, 5000).catch(() => [] as Encounter[]) : Promise.resolve([] as Encounter[]),
+  ]);
+  const coTruoc = new Set(truoc.map((e) => e.subject?.reference));
+  const kham = new Map<string, ChargeItem>();
+  for (const ch of charges) {
+    const ref = ch.context?.reference || '';
+    const ten = (ch.code?.text || ch.code?.coding?.[0]?.display || '').toLowerCase();
+    if (ref && !kham.has(ref) && ch.status !== 'entered-in-error' && /khám/.test(ten)) kham.set(ref, ch);
+  }
+  const daGap = new Set<string>();
+  return enc
+    .sort((a, b) => (a.period?.start || '').localeCompare(b.period?.start || ''))
+    .map((e) => {
+      const ref = e.subject?.reference || '';
+      const p = pats.get(ref);
+      const ch = kham.get(`Encounter/${e.id}`);
+      const gia = ch ? chargeAmountVnd(ch) : 0;
+      const goc = ch?.priceOverride?.value != null && ch.quantity?.value ? ch.priceOverride.value * ch.quantity.value : gia;
+      const loai = e.basedOn?.length ? 'Hẹn tái khám' : coTruoc.has(ref) || daGap.has(ref) ? 'Tái khám' : 'Tự đến';
+      daGap.add(ref);
+      const ngay = e.period?.start ? new Date(new Date(e.period.start).getTime() + 7 * 3600000).toISOString().slice(0, 10) : '';
+      return {
+        _key: e.id as string,
+        _ngay: ngay,
+        ma_bn: pCode(p),
+        ten: pName(p, e.subject?.display),
+        gioi: pGender(p),
+        ngay_sinh: p?.birthDate ? p.birthDate.split('-').reverse().join('/') : '',
+        tuoi: age(p, e.period?.start ? new Date(e.period.start) : new Date()),
+        ngay_kham: dmyhm(e.period?.start),
+        phong: e.location?.[0]?.location?.display || '',
+        nguoi_gt: e.extension?.find((x) => x.url === GIOI_THIEU_EXT)?.valueCoding?.display || '',
+        dich_vu: ch?.code?.text || ch?.code?.coding?.[0]?.display || e.serviceType?.text || '',
+        don_gia: goc,
+        giam: Math.max(0, goc - gia),
+        tinh_trang: e.status === 'cancelled' ? 'Hủy' : e.status === 'finished' ? 'Đã khám' : e.status === 'in-progress' ? 'Đang khám' : 'Chờ khám',
+        ly_do: e.reasonCode?.map((r) => r.text || r.coding?.[0]?.display).filter(Boolean).join('; ') || '',
+        loai_den: loai,
+        dien_thoai: pPhone(p),
+        dia_chi: pAddr(p),
+        doi_tuong: isBhytEncounter(e) ? 'BHYT' : encObj(e) || 'Dịch vụ',
+      };
+    })
+    .filter((r) => !c.opt || r.loai_den !== 'Tự đến');
+}
+
 const REPORTS: Record<string, Report> = {
   'so-kham-thai': soSan('kham-thai', 'Sổ khám thai', 'SỔ KHÁM THAI'),
   'so-de': soSan('de', 'Sổ đẻ', 'SỔ ĐẺ'),
@@ -249,6 +305,56 @@ const REPORTS: Record<string, Report> = {
         .sort((a, b) => b.so_luot - a.so_luot || a.ten.localeCompare(b.ten, 'vi'));
     },
   },
+  'thong-ke-bn': {
+    title: 'Báo cáo & Thống kê bệnh nhân khám chữa bệnh — chi tiết bệnh nhân',
+    printTitle: 'THỐNG KÊ BỆNH NHÂN KHÁM BỆNH',
+    optLabel: 'Chỉ bệnh nhân tái khám',
+    columns: [
+      ...patientCols,
+      { field: 'ngay_sinh', caption: 'Ngày sinh', width: 80 },
+      { field: 'tuoi', caption: 'Tuổi', width: 40, align: 'right' },
+      { field: 'ngay_kham', caption: 'Ngày khám', width: 110 },
+      { field: 'phong', caption: 'P.Khám', width: 120 },
+      { field: 'nguoi_gt', caption: 'Người GT', width: 110 },
+      { field: 'dich_vu', caption: 'Dịch vụ', width: 150 },
+      { field: 'don_gia', caption: 'Đơn giá', width: 80, align: 'right' },
+      { field: 'giam', caption: 'Giảm giá', width: 70, align: 'right' },
+      { field: 'tinh_trang', caption: 'Tình trạng', width: 80 },
+      { field: 'ly_do', caption: 'Lý do', width: 150 },
+      { field: 'loai_den', caption: 'Tự đến - tái khám', width: 90 },
+      { field: 'dien_thoai', caption: 'Số ĐT', width: 95 },
+      { field: 'dia_chi', caption: 'Địa chỉ', width: 200 },
+      { field: 'doi_tuong', caption: 'Đối tượng', width: 70 },
+    ],
+    sum: ['don_gia', 'giam'],
+    load: (c) => thongKeBenhNhan(c),
+  },
+  'thong-ke-bn-tong-hop': {
+    title: 'Báo cáo & Thống kê bệnh nhân khám chữa bệnh — tổng hợp',
+    printTitle: 'TỔNG HỢP SỐ BỆNH THEO PHÒNG KHÁM',
+    optLabel: 'Tổng hợp theo phòng khám (không tách ngày)',
+    columns: [
+      { field: 'phong', caption: 'Phòng khám', width: 200 },
+      { field: 'ngay', caption: 'Ngày', width: 90 },
+      { field: 'so_benh', caption: 'Số bệnh', width: 70, align: 'right' },
+      { field: 'tai_kham', caption: 'Tái khám', width: 70, align: 'right' },
+      { field: 'bhyt', caption: 'BHYT', width: 60, align: 'right' },
+    ],
+    sum: ['so_benh', 'tai_kham', 'bhyt'],
+    load: async (c) => {
+      const rows = await thongKeBenhNhan({ ...c, opt: false });
+      const g = new Map<string, Row>();
+      for (const r of rows) {
+        const k = c.opt ? String(r.phong) : `${r.phong}|${r._ngay}`;
+        const x = g.get(k) || { _key: k, phong: r.phong || '(chưa gán phòng)', ngay: c.opt ? '' : dmy(`${r._ngay}T12:00:00`), _ngay: r._ngay, so_benh: 0, tai_kham: 0, bhyt: 0 };
+        x.so_benh = Number(x.so_benh) + 1;
+        if (r.loai_den !== 'Tự đến') x.tai_kham = Number(x.tai_kham) + 1;
+        if (r.doi_tuong === 'BHYT') x.bhyt = Number(x.bhyt) + 1;
+        g.set(k, x);
+      }
+      return [...g.values()].sort((a, b) => String(a.phong).localeCompare(String(b.phong), 'vi') || String(a._ngay).localeCompare(String(b._ngay)));
+    },
+  },
   'chuyen-tuyen': {
     title: 'Thống kê chuyển tuyến',
     printTitle: 'DANH SÁCH BỆNH NHÂN CHUYỂN TUYẾN',
@@ -278,7 +384,34 @@ const REPORTS: Record<string, Report> = {
         srs.length ? fetchAll<Coverage>(c.medplum, 'Coverage', { beneficiary: [...new Set(srs.map((s) => s.subject.reference).filter(Boolean))].slice(0, 100).join(',') }) : Promise.resolve([] as Coverage[]),
       ]);
       const card = new Map(covs.map((v) => [v.beneficiary?.reference, v.subscriberId || v.identifier?.[0]?.value || '']));
-      return srs.map((s) => {
+      // Giấy chuyển tuyến lập tại /giay-to/chuyen-tuyen (core); lượt đã có giấy core thì bỏ dòng ServiceRequest trùng
+      const core = c.site.cskcbCode ? (await gcnDs(c.site.cskcbCode, 'chuyen-tuyen', c.from, c.to).catch(() => ({ rows: [] }))).rows : [];
+      const coreEnc = new Set(core.map((g) => g.encounter_ref));
+      const [cPats, cEncs] = await Promise.all([byIds<Patient>(c.medplum, 'Patient', core.map((g) => g.patient_ref || undefined)), byIds<Encounter>(c.medplum, 'Encounter', core.map((g) => g.encounter_ref))]);
+      const coreRows: Row[] = core.map((g) => {
+        const p = cPats.get(g.patient_ref || '');
+        const e = cEncs.get(g.encounter_ref);
+        return {
+          _key: `gcn-${g.id}`,
+          noi_den: `${g.data.noiDen || ''} ${g.data.tenNoiDen || ''}`.trim(),
+          ma_bn: pCode(p),
+          ten: pName(p, g.ho_ten),
+          gioi: pGender(p),
+          ngay_sinh: p?.birthDate ? p.birthDate.split('-').reverse().join('/') : '',
+          dia_chi: pAddr(p),
+          ma_the: String(g.data.theBhyt || card.get(g.patient_ref || '') || ''),
+          doi_tuong: encObj(e),
+          ngay_vao: dmyhm(e?.period?.start),
+          chan_doan: `${g.data.icd ? `${g.data.icd} - ` : ''}${g.data.chanDoan || ''}`,
+          ly_do: g.data.lyDo === 'theo-yeu-cau' ? 'Theo yêu cầu người bệnh' : 'Đủ điều kiện chuyển tuyến',
+          ngay_cv: dmyhm(g.data.ngayGio ? new Date(`${g.data.ngayGio}:00+07:00`).toISOString() : undefined),
+          so_cv: g.so,
+          bac_si: String(g.data.bacSi || e?.participant?.[0]?.individual?.display || ''),
+          phong: e?.location?.[0]?.location?.display || '',
+          tinh_trang: g.gui_cong ? 'Đã gửi cổng' : 'Đã cấp giấy',
+        };
+      });
+      return [...coreRows, ...srs.filter((s) => !coreEnc.has(s.encounter?.reference || '')).map((s) => {
         const p = pats.get(s.subject.reference || '');
         const e = encs.get(s.encounter?.reference || '');
         return {
@@ -300,7 +433,7 @@ const REPORTS: Record<string, Report> = {
           phong: e?.location?.[0]?.location?.display || '',
           tinh_trang: s.status === 'completed' ? 'Đã chuyển' : s.status === 'revoked' ? 'Hủy' : 'Đã cấp giấy',
         };
-      });
+      })];
     },
   },
   'gui-mau-xn': {
@@ -1038,9 +1171,15 @@ const REPORTS: Record<string, Report> = {
     ],
     load: async (c) => {
       const list = await fetchAll<Composition>(c.medplum, 'Composition', { _compartment: comp(c), type: `${NGHI_BHXH_SYSTEM}|nghi-huong`, date: range('date', c) });
-      const valid = list.filter((x) => x.status !== 'entered-in-error').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      const pats = await byIds<Patient>(c.medplum, 'Patient', valid.map((x) => x.subject?.reference));
-      return valid.map((x, i) => {
+      const core = c.site.cskcbCode ? (await gcnDs(c.site.cskcbCode, 'nghi-bhxh', c.from, c.to).catch(() => ({ rows: [] }))).rows : [];
+      const coreEnc = new Set(core.map((g) => g.encounter_ref));
+      const valid = list.filter((x) => x.status !== 'entered-in-error' && !coreEnc.has(x.encounter?.reference || '')).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const pats = await byIds<Patient>(c.medplum, 'Patient', [...valid.map((x) => x.subject?.reference), ...core.map((g) => g.patient_ref || undefined)]);
+      const coreRows = [...core].reverse().map((g) => {
+        const p = pats.get(g.patient_ref || '');
+        return { _key: `gcn-${g.id}`, ngay: dmy(`${g.ngay}T12:00:00`), so: g.so, ma_bn: pCode(p), ten: pName(p, g.ho_ten), nam_sinh: p?.birthDate?.slice(0, 4) || String(g.data.ngaySinh || '').slice(0, 4), noi_dung: `${g.so_ngay} ngày (${dmy(`${g.tu_ngay}T12:00:00`)} – ${dmy(`${g.den_ngay}T12:00:00`)})`, bac_si: String(g.data.bacSi || '') };
+      });
+      return [...coreRows, ...valid.map((x, i) => {
         const p = pats.get(x.subject?.reference || '');
         const div = x.section?.[0]?.text?.div || '';
         const tg = /Từ\s+(\S+)\s+đến\s+(\S+?)\./.exec(div.replace(/<[^>]+>/g, ''));
@@ -1055,7 +1194,7 @@ const REPORTS: Record<string, Report> = {
           noi_dung: `${(x.title || '').split('·')[0].replace('Nghỉ BHXH', '').trim()}${tg ? ` (${tg[1]} – ${tg[2]})` : ''}`,
           bac_si: x.author?.[0]?.display || '',
         };
-      });
+      })].map((r, i) => ({ ...r, stt: i + 1 }));
     },
   },
   'benh-theo-icd': {

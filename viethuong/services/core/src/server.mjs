@@ -21,6 +21,7 @@ import { handleLichLamViec } from './lich-lam-viec.mjs';
 import { handleBv01 } from './bv01.mjs';
 import { handleBanLeToa, handleDuocKhoBs, handleSst } from './duoc-9i.mjs';
 import { handleGift, handleKskBc } from './gift-ksk.mjs';
+import { handleGiayCn } from './giay-cn.mjs';
 
 const port = Number(process.env.PORT || 4100);
 const databaseUrl = process.env.DATABASE_URL || 'postgres://viethuong:viethuong@localhost:5433/viethuong_core';
@@ -114,6 +115,7 @@ const server = http.createServer(async (req, res) => {
     if (await handleSst({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
     if (await handleGift({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
     if (await handleKskBc({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
+    if (await handleGiayCn({ req, url, pathName, pool, reply, readJson, cskcbOrForbid, caller })) return;
 
     if (req.method === 'GET' && pathName === '/sites') {
       if (caller.isSystemWide) {

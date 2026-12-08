@@ -29,6 +29,8 @@ x-winsoft-dev: &winsoft-dev
     ACCEPT_EULA: 'Y'
     MSSQL_PID: Developer
     MSSQL_SA_PASSWORD: ${WINSOFT_DEV_SA_PASSWORD:-ChuaDat_ChaySyncWinsoft1}
+    # Giờ VN như server WinSoft thật — SP dùng GETDATE() để sinh ReferenceCode/MA_LK, STT trong ngày
+    TZ: Asia/Ho_Chi_Minh
   healthcheck:
     test: ['CMD-SHELL', '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b -o /dev/null']
     interval: 10s

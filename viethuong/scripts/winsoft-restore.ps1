@@ -2,7 +2,7 @@
 #
 #   .\restore-winsoft.cmd -Site 75461                       chon file .bak moi nhat trong BACKUP_DIR
 #   .\restore-winsoft.cmd -Site 75461 -File D:\vh-backup\PhuTuc_20261207.bak
-#   .\restore-winsoft.cmd -Site 75461 -File ... -Db eMedical_PhuTuc -Yes
+#   .\restore-winsoft.cmd -Site 75461 -File ... -Database eMedical_PhuTuc -Yes
 #   .\restore-winsoft.cmd -Site 75461 -NoSwitch              khong chuyen legacy-gateway sang ban sao dev
 #
 # File .bak phai nam trong BACKUP_DIR (viethuong\.env, vd. BACKUP_DIR=D:/vh-backup; mac dinh viethuong\.backups).
@@ -13,7 +13,7 @@
 param(
   [Parameter(Mandatory = $true)][string]$Site,
   [string]$File,
-  [string]$Db,
+  [string]$Database,
   [switch]$Yes,
   [switch]$NoSwitch
 )
@@ -113,9 +113,9 @@ $path = $inCt -replace "'", "''"
 $hdr = @(Invoke-Sql "SET NOCOUNT ON; RESTORE HEADERONLY FROM DISK = N'$path'")
 if ($LASTEXITCODE -ne 0) { Fail "Khong doc duoc file .bak:`n$($hdr -join "`n")" }
 $srcDb = (($hdr | Where-Object { $_ -match '\|' } | Select-Object -First 1) -split '\|')[9]
-if (-not $Db) { $Db = $srcDb }
-if (-not $Db) { Fail 'Khong xac dinh duoc ten CSDL - dung -Db <ten>.' }
-if ($Db -notmatch '^[A-Za-z0-9_]+$') { Fail "Ten CSDL khong hop le: $Db" }
+if (-not $Database) { $Database = $srcDb }
+if (-not $Database) { Fail 'Khong xac dinh duoc ten CSDL - dung -Database <ten>.' }
+if ($Database -notmatch '^[A-Za-z0-9_]+$') { Fail "Ten CSDL khong hop le: $Database" }
 
 $files = @(Invoke-Sql "SET NOCOUNT ON; RESTORE FILELISTONLY FROM DISK = N'$path'" | Where-Object { $_ -match '\|' })
 if (-not $files.Count) { Fail 'Khong doc duoc danh sach file trong .bak.' }
@@ -130,17 +130,17 @@ foreach ($line in $files) {
   $moves += "MOVE N'$($logical -replace "'", "''")' TO N'/var/opt/mssql/data/${Db}_$($logical -replace '[^A-Za-z0-9_]', '_').$ext'"
 }
 
-Write-Host "CSDL trong file: $srcDb  ->  khoi phuc thanh [$Db] tren $svc (ghi de neu da co)." -ForegroundColor Yellow
+Write-Host "CSDL trong file: $srcDb  ->  khoi phuc thanh [$Database] tren $svc (ghi de neu da co)." -ForegroundColor Yellow
 Write-Host 'Du lieu benh nhan THAT - chi dung tren may dev noi bo.' -ForegroundColor Yellow
 if (-not $Yes) {
   $a = Read-Host 'Tiep tuc? (y/N)'
   if ($a -notmatch '^[yY]') { Fail 'Da huy.' }
 }
-$sqlRestore = "RESTORE DATABASE [$Db] FROM DISK = N'$path' WITH $($moves -join ', '), REPLACE, RECOVERY, STATS = 10"
+$sqlRestore = "RESTORE DATABASE [$Database] FROM DISK = N'$path' WITH $($moves -join ', '), REPLACE, RECOVERY, STATS = 10"
 Write-Host 'Dang khoi phuc...' -ForegroundColor Green
 Invoke-Sql $sqlRestore | ForEach-Object { Write-Host $_ }
 if ($LASTEXITCODE -ne 0) { Fail 'RESTORE that bai - xem thong bao o tren.' }
-Write-Host "Da khoi phuc [$Db] vao $svc. SSMS: localhost,$($HostPort[$Site])  user sa  (mat khau: WINSOFT_DEV_SA_PASSWORD trong viethuong\.env)" -ForegroundColor Green
+Write-Host "Da khoi phuc [$Database] vao $svc. SSMS: localhost,$($HostPort[$Site])  user sa  (mat khau: WINSOFT_DEV_SA_PASSWORD trong viethuong\.env)" -ForegroundColor Green
 
 # ---------------------------------------------------------------- ghi co so co ban sao dev
 $map = Get-EnvMap $envFile

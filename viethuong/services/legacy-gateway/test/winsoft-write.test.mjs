@@ -78,13 +78,51 @@ await t('Chỉ cho ghi bản sao; server thật cần WINSOFT_WRITE_LIVE theo c�
   assert.deepEqual(w.writeAllowed('75461', false, { WINSOFT_WRITE_LIVE: '75298, 75461' }), { ok: true, source: 'live' });
 });
 
-await t('callSp: chặn SP ngoài danh sách và tham số lạ; không truyền = NULL, chuỗi rỗng giữ nguyên', async () => {
+await t('callSp: chặn SP ngoài danh sách và tham số lạ; không truyền = giá trị như model WinSoft', async () => {
   const ctx = fakeCtx();
   await assert.rejects(w.callSp(ctx, 'pro_Del_PatientReceive', {}), /không nằm trong danh sách/);
   await assert.rejects(w.callSp(ctx, 'p_PatientReceive_Upd_CCCD', { PatientReceiveID: 1, Hack: 'x' }), /không có tham số @Hack/);
-  await w.callSp(ctx, 'p_PatientReceive_Upd_CCCD', { patientreceiveid: 5, CMND: '' });
+  await w.callSp(ctx, 'p_PatientReceive_Upd_CCCD', { patientreceiveid: 5, CMND: null });
   const last = ctx.log.at(-1);
-  assert.deepEqual(last.inputs, { PatientReceiveID: 5, CMND: '', CMND_NgayCap: null, CMND_NoiCap: null });
+  assert.deepEqual(last.inputs, { PatientReceiveID: 5, CMND: null, CMND_NgayCap: '', CMND_NoiCap: '' });
+  assert.equal(w.winsoftZero({ type: 'int' }), 0);
+  assert.equal(w.winsoftZero({ type: 'bit' }), false);
+  assert.equal(w.winsoftZero({ type: 'image' }), null);
+});
+
+await t('Tham số có mặc định trong đầu SP: không truyền thì để SP dùng mặc định', async () => {
+  // Trích đầu SP thật pro_Ins_PatientReceive (bản sao 75298)
+  const def = `CREATE procedure [dbo].[pro_Ins_PatientReceive]
+(
+	@PatientReceiveID numeric(18,0),
+	@EThnicID int=-1,
+	@CareerCode varchar(10),
+	@vresult varchar(25) output,
+	--@IDAppointment247 varchar(50)='',
+	@CreateDate datetime,
+	@ChaMeNCS_Loai smallint =- 1,
+	@Amount decimal(18, 2) = 0,
+	@CMND nvarchar(25)=''
+)
+as
+begin
+	declare @x int = 1
+end`;
+  assert.deepEqual([...w.parseSpDefaults(def)].sort(), ['amount', 'chamencs_loai', 'cmnd', 'ethnicid']);
+  const ctx = {
+    calls: [],
+    log: [],
+    spParams: async () => [
+      { name: '@PatientReceiveID', type: 'numeric', isOutput: false },
+      { name: '@EThnicID', type: 'int', isOutput: false },
+      { name: '@CareerCode', type: 'varchar', isOutput: false },
+      { name: '@CMND', type: 'nvarchar', isOutput: false },
+    ],
+    spDefaults: async () => w.parseSpDefaults(def),
+    exec: async (n, inputs) => ((ctx.log = inputs.map((i) => [i.name, i.value])), { output: {} }),
+  };
+  await w.callSp(ctx, 'pro_Ins_PatientReceive', { PatientReceiveID: 0 });
+  assert.deepEqual(ctx.log, [['PatientReceiveID', 0], ['CareerCode', '']]);
 });
 
 await t('Kiểu tham số mssql theo sys.types', () => {
@@ -191,6 +229,8 @@ await t('runWrite: server thật chưa bật → 403, không mở kết nối', 
 await t('Bản sao: server không phải SQL Server Linux bản Developer (Docker) → dừng, không gọi SP nào', async () => {
   assert.equal(w.copyServerProblem(DOCKER), null);
   assert.match(w.copyServerProblem(PROD), /không giống bản sao/);
+  assert.equal(w.copyServerProblem({ ...DOCKER, identityCols: 412 }), null);
+  assert.match(w.copyServerProblem({ ...DOCKER, identityCols: 0 }), /không có cột IDENTITY/);
   const state = [];
   let ctxRef;
   const r = await w.runWrite({

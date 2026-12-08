@@ -27,9 +27,18 @@ export const RECEIVE_FIELDS = [
   'Address', 'IntroName', 'IDTypeReceive', 'PatientReceiveClinic', 'ShiftWork', 'TNTTID', 'CreateDate', 'ObjectPriorityID',
   'CompanyInfo_MST', 'Promotions_Code', 'HoTen_NCS', 'Mobile_ChaMeNCS_DD', 'ChaMeNCS_Loai', 'ChaMeNCS_NS', 'KSK_CTy',
   'CMND_NgayCap', 'CMND_NoiCap', 'HoKhau_TT', 'BH_TuNhan', 'EmployeeCode_YC', 'KSK_CaNhan', 'IntroCode_GuiMau',
+  // Có trên SP thật (đối chiếu bản sao 75298, 08/12/2026), mã nguồn dịch ngược chưa có
+  'KSK_CTy_Paid', 'CMND',
 ];
 /** Trường form đi kèm lượt tiếp nhận nhưng ghi bằng SP riêng. */
-const RECEIVE_EXTRA = ['MA_LOAI_KCB', 'MA_DOITUONG_KCB', 'CMND'];
+const RECEIVE_EXTRA = ['MA_LOAI_KCB', 'MA_DOITUONG_KCB'];
+
+/**
+ * Giờ Việt Nam dạng Date để mssql (useUTC) ghi đúng "giờ tường" VN vào cột datetime — như WinSoft ghi giờ máy chủ VN.
+ */
+export function vnWallClock(d = new Date()) {
+  return new Date(d.getTime() + 7 * 3600000);
+}
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 const DMY = /^\d{2}\/\d{2}\/\d{4}$/;
@@ -77,8 +86,10 @@ export async function tiepDon(ctx, input, { employeeCode, now = new Date() }) {
     const ex = await ctx.query('SELECT TOP 1 PatientCode FROM Patients WHERE PatientCode = @c', { c: [sql.VarChar(15), p.PatientCode] });
     if (!ex.length) throw new Error(`Không thấy BN ${p.PatientCode} trong DB WinSoft`);
   }
-  // Như WinSoft: tuổi = năm làm việc − năm sinh; ngày sinh trên thẻ mặc định = ngày sinh
-  p.PatientAge = now.getFullYear() - Number(p.PatientBirthyear);
+  // Như WinSoft: tuổi = năm làm việc − năm sinh; ngày sinh trên thẻ mặc định = ngày sinh; nghề nghiệp chưa chọn = "-1"
+  const wall = vnWallClock(now);
+  p.PatientAge = wall.getUTCFullYear() - Number(p.PatientBirthyear);
+  if (p.CareerCode === undefined) p.CareerCode = '-1';
   if (p.PatientBirthday_TheBHYT === undefined && p.PatientBirthday) p.PatientBirthday_TheBHYT = p.PatientBirthday;
 
   // 2. Hành chính BN
@@ -102,23 +113,25 @@ export async function tiepDon(ctx, input, { employeeCode, now = new Date() }) {
     Mobile_ChaMeNCS_DD: p.Mobile_ChaMeNCS_DD,
     ChaMeNCS_Loai: p.ChaMeNCS_Loai,
     ChaMeNCS_NS: p.NSCha,
+    CMND: p.CMND,
     CMND_NgayCap: p.CMND_NgayCap,
     CMND_NoiCap: p.CMND_NoiCap,
     HoKhau_TT: p.HoKhau_TT,
     ...pick(r, RECEIVE_FIELDS),
     PatientCode: p.PatientCode,
     EmployeeCode: employeeCode,
+    // SP tự sinh ReferenceCode = 'DKKB' + giờ máy chủ khi thêm mới
     ReferenceCode: '',
-    CreateDate: now,
+    CreateDate: wall,
   };
   const ins = await callSp(ctx, 'pro_Ins_PatientReceive', recv);
   const referenceCode = String(ins.output?.vresult || '').trim();
   if (!referenceCode) throw new Error('pro_Ins_PatientReceive không trả mã tiếp nhận');
 
-  // 4. PatientReceiveID (như GetPatientReceive — có tham số, không ghép chuỗi)
+  // 4. PatientReceiveID (như GetPatientReceive — có tham số, không ghép chuỗi; ReferenceCode chứa tới mili giây)
   const ids = await ctx.query(
-    'SELECT TOP 1 PatientReceiveID FROM PatientReceive WHERE PatientCode = @c AND ReferenceCode = @r AND CONVERT(date, CreateDate) = CONVERT(date, @d) ORDER BY PatientReceiveID DESC',
-    { c: [sql.VarChar(15), p.PatientCode], r: [sql.VarChar(25), referenceCode], d: [sql.DateTime, now] }
+    'SELECT TOP 1 PatientReceiveID FROM PatientReceive WHERE PatientCode = @c AND ReferenceCode = @r ORDER BY PatientReceiveID DESC',
+    { c: [sql.VarChar(15), p.PatientCode], r: [sql.VarChar(25), referenceCode] }
   );
   const patientReceiveId = ids[0]?.PatientReceiveID;
   if (!patientReceiveId) throw new Error('Không đọc lại được lượt tiếp nhận vừa ghi');

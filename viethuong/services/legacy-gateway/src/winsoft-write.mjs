@@ -54,8 +54,14 @@ export function writeAllowed(code, isCopy, env = process.env) {
 export function copyServerProblem(info) {
   const edition = String(info?.edition || '');
   const version = String(info?.version || '');
-  if (/Linux/i.test(version) && /Developer/i.test(edition)) return null;
-  return `Server không giống bản sao WinSoft trong Docker (cần SQL Server Linux bản Developer; đang là: ${edition || '?'}) — dừng, không ghi.`;
+  if (!(/Linux/i.test(version) && /Developer/i.test(edition))) {
+    return `Server không giống bản sao WinSoft trong Docker (cần SQL Server Linux bản Developer; đang là: ${edition || '?'}) — dừng, không ghi.`;
+  }
+  // Bản sao chép dữ liệu (không restore từ .bak) mất IDENTITY/DEFAULT — SP WinSoft sẽ lỗi hoặc ghi sai.
+  if (info?.identityCols !== undefined && Number(info.identityCols) === 0) {
+    return 'Bản sao này không có cột IDENTITY nào (chép dữ liệu, không phải restore từ file .bak) — SP WinSoft cần đủ cấu trúc. Hãy restore từ .bak rồi trỏ kết nối sang bản đó.';
+  }
+  return null;
 }
 
 /**
@@ -125,8 +131,33 @@ export function sqlType(t) {
 }
 
 /**
- * Gọi 1 SP trong danh sách. values: { TenThamSo: giá trị } (không có @). Tham số không truyền → NULL
- * (như WinSoft gán DBNull). Khóa không phải tham số của SP → lỗi.
+ * Tham số có giá trị mặc định khai trong đầu SP (`@X int = -1`). sys.parameters không cho biết điều này
+ * với SP viết bằng T-SQL (has_default_value luôn 0) → đọc từ OBJECT_DEFINITION.
+ */
+export function parseSpDefaults(def) {
+  const text = String(def || '').replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const m = /\b(?:proc|procedure)\s+[^\s(]+\s*\(?([\s\S]*?)\)?\s*\bas\b/i.exec(text);
+  const out = new Set();
+  if (!m) return out;
+  for (const part of m[1].split(/,(?![^()]*\))/)) {
+    const p = /@(\w+)[^=]*=/.exec(part);
+    if (p) out.add(p[1].toLowerCase());
+  }
+  return out;
+}
+
+/** Giá trị như model WinSoft (eClinicModel *Inf) khi trường không gán: chuỗi "" · số 0 · bit false · ảnh/ngày NULL. */
+export function winsoftZero(t) {
+  const n = String(t.type || '').toLowerCase();
+  if (/char|text/.test(n)) return '';
+  if (n === 'bit') return false;
+  if (/int|decimal|numeric|money|float|real/.test(n)) return 0;
+  return null;
+}
+
+/**
+ * Gọi 1 SP trong danh sách. values: { TenThamSo: giá trị } (không có @). Khóa không phải tham số của SP → lỗi.
+ * Tham số không truyền: SP có khai mặc định → để SP dùng mặc định; không có → giá trị như model WinSoft (winsoftZero).
  */
 export async function callSp(ctx, name, values = {}) {
   if (!ALL_SPS.has(name)) throw new Error(`SP ${name} không nằm trong danh sách được ghi`);
@@ -137,14 +168,15 @@ export async function callSp(ctx, name, values = {}) {
     if (!byName.has(k.toLowerCase())) throw new Error(`SP ${name} không có tham số @${k}`);
   }
   const lower = Object.fromEntries(Object.entries(values).map(([k, v]) => [k.toLowerCase(), v]));
+  const defaults = ctx.spDefaults ? await ctx.spDefaults(name) : new Set();
   const inputs = [];
   const outputs = [];
   for (const p of params) {
     const key = p.name.replace(/^@/, '');
     const v = lower[key.toLowerCase()];
     if (p.isOutput) outputs.push({ name: key, type: p });
-    // Như WinSoft: trường không gán = NULL; chuỗi rỗng giữ nguyên "" (SP có thể so sánh = '')
-    else inputs.push({ name: key, type: p, value: v === undefined ? null : v });
+    else if (v !== undefined) inputs.push({ name: key, type: p, value: v });
+    else if (!defaults.has(key.toLowerCase())) inputs.push({ name: key, type: p, value: winsoftZero(p) });
   }
   ctx.calls?.push(name);
   return ctx.exec(name, inputs, outputs);
@@ -163,6 +195,14 @@ export function txContext(tx) {
         WHERE p.object_id = OBJECT_ID(@n) ORDER BY p.parameter_id`);
       cache.set(name, r.recordset);
       return r.recordset;
+    },
+    async spDefaults(name) {
+      const k = `def:${name}`;
+      if (cache.has(k)) return cache.get(k);
+      const r = await new sql.Request(tx).input('n', sql.NVarChar(256), name).query('SELECT OBJECT_DEFINITION(OBJECT_ID(@n)) AS d');
+      const s = parseSpDefaults(r.recordset[0]?.d);
+      cache.set(k, s);
+      return s;
     },
     async exec(name, inputs, outputs) {
       const req = new sql.Request(tx);
@@ -206,7 +246,7 @@ export async function runWrite({ code, isCopy, by, op, mode = 'commit', connect,
     // server WinSoft thật của cơ sở là SQL Server 2016 trên Windows.
     if (allow.source === 'copy') {
       const info = (await ctx.query(
-        "SELECT CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) AS edition, @@VERSION AS version",
+        "SELECT CAST(SERVERPROPERTY('Edition') AS nvarchar(128)) AS edition, @@VERSION AS version, (SELECT COUNT(*) FROM sys.identity_columns ic JOIN sys.tables t ON t.object_id = ic.object_id) AS identityCols",
         {}
       ))[0];
       const why = copyServerProblem(info);

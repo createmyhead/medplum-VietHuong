@@ -61,6 +61,8 @@ export const WRITE_SPS = {
   'nhap-kho': ['pro_Ins_Warehousing', 'pro_Ins_WarehousingDetail'],
   'nhap-kho-cap-nhat': ['pro_Ins_InventoryGumshoe'],
   'huy-nhap-kho': ['pro_Del_WarehousingDetail'],
+  'cls-kq': ['p_RadiologyEntry_CheckExists_TimeFinish', 'pro_Ins_ServiceRadiologyEntry', 'p_RadiologyEntry_Upd_PostingDate_BD'],
+  'huy-cls-kq': ['pro_Del_ServiceRadiologyEntry'],
 };
 const ALL_SPS = new Set(Object.values(WRITE_SPS).flat());
 

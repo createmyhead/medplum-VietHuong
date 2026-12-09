@@ -1211,3 +1211,101 @@ export const wsNkCapNhat = (cskcbCode: string, code: string): Promise<{ ok: bool
   req('POST', '/legacy/winsoft-write/nhap-kho-cap-nhat', { cskcbCode, mode: 'commit', code });
 export const wsNkHuy = (cskcbCode: string, code: string): Promise<{ ok: boolean; message?: string }> =>
   req('POST', '/legacy/winsoft-write/huy-nhap-kho', { cskcbCode, mode: 'commit', code });
+
+/* ---------- CLS — trả kết quả CĐHA / TDCN trên DB WinSoft (frmPacs_*) ---------- */
+export type WsClsDm = {
+  menuId: number;
+  menuName: string;
+  rooms: { code: string; name: string }[];
+  machines: { id: number; name: string }[];
+  doctors: { code: string; name: string }[];
+  ktv: { code: string; name: string }[];
+  templates: { code: string; name: string; serviceCode: string; apply: string }[];
+  me: { code: string; name: string; department: string; admin: boolean } | null;
+  params: { bsKhac: boolean };
+};
+export type WsClsRow = {
+  suggestedId: string;
+  patientReceiveId: string;
+  patientCode: string;
+  patientName: string;
+  gender: string;
+  birthYear: number;
+  address: string;
+  objectCode: number;
+  objectName: string;
+  serviceCode: string;
+  serviceName: string;
+  departmentOrder: string;
+  orderedAt: string;
+  stt: number;
+  paid: number;
+  diagnosis: string;
+  doctorName: string;
+  conclusion: string;
+  doneAt: string;
+};
+export type WsClsResult = {
+  rowId: string;
+  contents: string;
+  conclusion: string;
+  proposal: string;
+  postingDate: string;
+  startDate: string;
+  doctor: string;
+  doctorName: string;
+  doctorOrder: string;
+  ktv1: string;
+  ktv2: string;
+  diagnosis: string;
+  machineId: number;
+  images: number;
+};
+export type WsClsPhieu = {
+  suggestedId: string;
+  patientCode: string;
+  patientName: string;
+  birthYear: number;
+  gender: string;
+  address: string;
+  objectCode: number;
+  objectName: string;
+  serviceCode: string;
+  serviceName: string;
+  orderedAt: string;
+  doctorOrder: string;
+  diagnosis: string;
+  symptoms: string;
+  status: number;
+  result: WsClsResult | null;
+  history: { suggestedId: string; date: string; service: string; conclusion: string; doctor: string }[];
+};
+export type WsClsSaveInput = {
+  suggestedId: string;
+  menuId: number;
+  contents: string;
+  conclusion: string;
+  proposal: string;
+  doctor: string;
+  doctorOrder?: string;
+  ktv1?: string;
+  ktv2?: string;
+  machineId?: number;
+  diagnosis?: string;
+  startDate?: string;
+  postingDate?: string;
+  confirm?: boolean;
+};
+export const wsClsDm = async (cskcbCode: string, menuId: number): Promise<WsClsDm | null> => (await duocReq<{ dm: WsClsDm | null }>(cskcbCode, 'cls-dm', { menuId })).dm;
+export const wsClsQueue = async (cskcbCode: string, p: { menuId: number; departmentCode: string; from: string; to: string; status: 0 | 1; all?: boolean }): Promise<WsClsRow[]> =>
+  (await duocReq<{ rows: WsClsRow[] }>(cskcbCode, 'cls-queue', p)).rows || [];
+export const wsClsGet = async (cskcbCode: string, suggestedId: string): Promise<WsClsPhieu | null> => (await duocReq<{ phieu: WsClsPhieu | null }>(cskcbCode, 'cls-get', { suggestedId })).phieu;
+export const wsClsTemplate = async (cskcbCode: string, code: string): Promise<{ code: string; name: string; contents: string; conclusion: string; proposal: string } | null> =>
+  (await duocReq<{ template: { code: string; name: string; contents: string; conclusion: string; proposal: string } | null }>(cskcbCode, 'cls-template', { code })).template;
+export const wsClsSave = (
+  cskcbCode: string,
+  input: WsClsSaveInput
+): Promise<{ ok: boolean; saved: boolean; needConfirm?: boolean; warnings?: string[]; rowId?: string; postingDate?: string; startDate?: string; updated?: boolean }> =>
+  req('POST', '/legacy/winsoft-write/cls-kq', { cskcbCode, mode: 'commit', ...input });
+export const wsClsHuy = (cskcbCode: string, suggestedId: string): Promise<{ ok: boolean; message?: string }> =>
+  req('POST', '/legacy/winsoft-write/huy-cls-kq', { cskcbCode, mode: 'commit', suggestedId });

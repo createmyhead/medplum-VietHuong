@@ -1,6 +1,7 @@
 import { WinsoftDuyetToaPanel } from './components/WinsoftDuyetToaPanel';
 import { ChuyenKhoSwitch } from './components/WinsoftChuyenKhoPanel';
 import { NhapKhoSwitch } from './components/WinsoftNhapKhoPanel';
+import { ClsSwitch } from './components/WinsoftClsPanel';
 import { AppShell, Button, Group, Select, Text } from '@mantine/core';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
@@ -417,16 +418,16 @@ function AppShellLayout(): React.JSX.Element {
             }
           />
           <Route path="/cls" element={<WorkStationPage><ClsQueuePage /></WorkStationPage>} />
-          <Route path="/cls/sieu-am" element={<WorkStationPage><ClsHub kind="Siêu âm" /></WorkStationPage>} />
-          <Route path="/cls/noi-soi" element={<WorkStationPage><ClsHub kind="Nội soi" /></WorkStationPage>} />
-          <Route path="/cls/x-quang" element={<WorkStationPage><ClsHub kind="X-Quang" /></WorkStationPage>} />
+          <Route path="/cls/sieu-am" element={<WorkStationPage><ClsSwitch kind="Siêu âm" fallback={<ClsHub kind="Siêu âm" />} /></WorkStationPage>} />
+          <Route path="/cls/noi-soi" element={<WorkStationPage><ClsSwitch kind="Nội soi" fallback={<ClsHub kind="Nội soi" />} /></WorkStationPage>} />
+          <Route path="/cls/x-quang" element={<WorkStationPage><ClsSwitch kind="X-Quang" fallback={<ClsHub kind="X-Quang" />} /></WorkStationPage>} />
           <Route
             path="/cls/dien-tim"
-            element={<WorkStationPage><ClsHub kind="Điện Tim - TDCN" /></WorkStationPage>}
+            element={<WorkStationPage><ClsSwitch kind="Điện Tim - TDCN" fallback={<ClsHub kind="Điện Tim - TDCN" />} /></WorkStationPage>}
           />
           <Route
             path="/cls/mat-do-xuong"
-            element={<WorkStationPage><ClsHub kind="Đo mật độ xương" /></WorkStationPage>}
+            element={<WorkStationPage><ClsSwitch kind="Đo mật độ xương" fallback={<ClsHub kind="Đo mật độ xương" />} /></WorkStationPage>}
           />
           <Route
             path="/cls/danh-muc"

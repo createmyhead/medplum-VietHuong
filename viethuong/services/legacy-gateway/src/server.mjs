@@ -45,6 +45,7 @@ import { declaredCopyHosts, runWrite, writeConfig } from './winsoft-write.mjs';
 import { tiepDon } from './winsoft-tiep-don.mjs';
 import { tiepDonInit, tiepDonRooms, tiepDonServices } from './winsoft-tiep-don-dm.mjs';
 import { toaItems, toaList, toaLuu } from './winsoft-toa.mjs';
+import { clsDm, clsGet, clsHuy, clsLuu, clsQueue, clsTemplate } from './winsoft-cls.mjs';
 import { nhapKhoCapNhat, nhapKhoHuy, nhapKhoLuu, nkDm, nkGet, nkItems, nkList } from './winsoft-nhap-kho.mjs';
 import { chuyenKho, ckDetail, ckKho, ckList, ckLots, huyChuyenKho } from './winsoft-chuyen-kho.mjs';
 import { duocDetail, duocQueue, duyetToa, huyDuyetToa } from './winsoft-duoc.mjs';
@@ -739,6 +740,12 @@ const server = http.createServer(async (req, res) => {
           if (body.kind === 'nk-items') return { rows: await nkItems(q, String(body.repositoryCode || ''), String(body.q || '')) };
           if (body.kind === 'nk-list') return { rows: await nkList(q, employeeCode, ymd(body.from), ymd(body.to || body.from)) };
           if (body.kind === 'nk-get') return { phieu: await nkGet(q, String(body.code || '')) };
+          // CLS — CĐHA / TDCN
+          if (body.kind === 'cls-dm') return { dm: await clsDm(q, Number(body.menuId), employeeCode) };
+          if (body.kind === 'cls-queue')
+            return { rows: await clsQueue(pool, q, { menuId: Number(body.menuId), departmentCode: String(body.departmentCode || ''), from: ymd(body.from), to: ymd(body.to || body.from), status: body.status ? 1 : 0, employeeCode, all: !!body.all }) };
+          if (body.kind === 'cls-get') return { phieu: await clsGet(q, String(body.suggestedId || '')) };
+          if (body.kind === 'cls-template') return { template: await clsTemplate(q, String(body.code || '')) };
           return { error: 'kind?' };
         });
         return reply(200, { ok: true, ms: Date.now() - started, ...out });
@@ -789,7 +796,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathName.startsWith('/legacy/winsoft-write/')) {
       const op = pathName.slice('/legacy/winsoft-write/'.length);
-      if (!['tiep-don', 'kham', 'chi-dinh', 'toa', 'thu-tien', 'huy-thu', 'duyet-toa', 'huy-duyet-toa', 'chuyen-kho', 'huy-chuyen-kho', 'nhap-kho', 'nhap-kho-cap-nhat', 'huy-nhap-kho'].includes(op)) return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
+      if (!['tiep-don', 'kham', 'chi-dinh', 'toa', 'thu-tien', 'huy-thu', 'duyet-toa', 'huy-duyet-toa', 'chuyen-kho', 'huy-chuyen-kho', 'nhap-kho', 'nhap-kho-cap-nhat', 'huy-nhap-kho', 'cls-kq', 'huy-cls-kq'].includes(op)) return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
       const body = await readJson(req);
       // Không nhận kết nối từ form: chỉ ghi vào nguồn cấu hình phía server (bản sao / server đã bật)
       const code = String(body.cskcbCode || '').trim();
@@ -818,6 +825,8 @@ const server = http.createServer(async (req, res) => {
           if (op === 'nhap-kho') return nhapKhoLuu(ctx, body, { employeeCode });
           if (op === 'nhap-kho-cap-nhat') return nhapKhoCapNhat(ctx, body, { employeeCode });
           if (op === 'huy-nhap-kho') return nhapKhoHuy(ctx, body, { employeeCode });
+          if (op === 'cls-kq') return clsLuu(ctx, body, { employeeCode });
+          if (op === 'huy-cls-kq') return clsHuy(ctx, body, { employeeCode });
           return tiepDon(ctx, body, { kcbbdCode: code, employeeCode });
         },
       });

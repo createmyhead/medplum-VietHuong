@@ -127,7 +127,7 @@ foreach ($line in $files) {
   $type = $c[2].Trim()
   $ext = $(if ($type -eq 'L') { 'ldf' } elseif ($n -eq 0) { 'mdf' } else { 'ndf' })
   if ($type -ne 'L') { $n++ }
-  $moves += "MOVE N'$($logical -replace "'", "''")' TO N'/var/opt/mssql/data/${Db}_$($logical -replace '[^A-Za-z0-9_]', '_').$ext'"
+  $moves += "MOVE N'$($logical -replace "'", "''")' TO N'/var/opt/mssql/data/${Database}_$($logical -replace '[^A-Za-z0-9_]', '_').$ext'"
 }
 
 Write-Host "CSDL trong file: $srcDb  ->  khoi phuc thanh [$Database] tren $svc (ghi de neu da co)." -ForegroundColor Yellow

@@ -2,6 +2,7 @@ import { WinsoftDuyetToaPanel } from './components/WinsoftDuyetToaPanel';
 import { ChuyenKhoSwitch } from './components/WinsoftChuyenKhoPanel';
 import { NhapKhoSwitch } from './components/WinsoftNhapKhoPanel';
 import { ClsSwitch } from './components/WinsoftClsPanel';
+import { XnSwitch } from './components/WinsoftXnPanel';
 import { AppShell, Button, Group, Select, Text } from '@mantine/core';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
@@ -318,7 +319,7 @@ function AppShellLayout(): React.JSX.Element {
               </RequireWorkingSite>
             }
           />
-          <Route path="/xn" element={<WorkStationPage><XnLayMauPage /></WorkStationPage>} />
+          <Route path="/xn" element={<WorkStationPage><XnSwitch fallback={<XnLayMauPage />} /></WorkStationPage>} />
           <Route
             path="/xn/danh-sach"
             element={

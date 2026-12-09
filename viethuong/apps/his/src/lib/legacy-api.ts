@@ -1309,3 +1309,88 @@ export const wsClsSave = (
   req('POST', '/legacy/winsoft-write/cls-kq', { cskcbCode, mode: 'commit', ...input });
 export const wsClsHuy = (cskcbCode: string, suggestedId: string): Promise<{ ok: boolean; message?: string }> =>
   req('POST', '/legacy/winsoft-write/huy-cls-kq', { cskcbCode, mode: 'commit', suggestedId });
+
+/* ---------- CLS | Xét nghiệm (frmLab_LayMau_KetQua_New) ---------- */
+export type WsXnDm = {
+  machines: { id: number; code: string; name: string }[];
+  doctors: { code: string; name: string }[];
+  ktv: { code: string; name: string }[];
+  rooms: { code: string; name: string }[];
+  me: { code: string; name: string; department: string; admin: boolean } | null;
+  params: { autoMay: boolean; autoNhom: string[]; suaCuaNguoiKhac: boolean; sttTuDong: boolean; paid: number };
+};
+export type WsXnRow = {
+  patientReceiveId: string;
+  patientCode: string;
+  patientName: string;
+  birthYear: number;
+  gender: string;
+  objectCode: number;
+  objectName: string;
+  orderDate: string;
+  postingDate: string;
+  resultDate: string;
+  stt: string;
+  diagnosis: string;
+  doctorOrder: string;
+  printed: boolean;
+  status: number;
+};
+export type WsXnChiSo = {
+  key: string;
+  rowId: string;
+  suggestedId: string;
+  serviceCode: string;
+  serviceName: string;
+  name: string;
+  value: string;
+  unit: string;
+  rangeMale: string;
+  rangeFemale: string;
+  minMale: number;
+  maxMale: number;
+  minFemale: number;
+  maxFemale: number;
+  normal: number;
+  machineParam: string;
+  approved: boolean;
+  order: number;
+};
+export type WsXnNhom = {
+  code: string;
+  name: string;
+  entryId: string;
+  status: number;
+  stt: string;
+  machineId: number;
+  sampleAt: string;
+  resultAt: string;
+  employeeCode: string;
+  doctorResult: string;
+  doctorOrder: string;
+  conclusion: string;
+  autoMay: boolean;
+  rows: WsXnChiSo[];
+};
+export type WsXnPhieu = {
+  patient: { patientReceiveId: string; patientCode: string; name: string; birthYear: number; gender: number; address: string; objectCode: number; objectName: string };
+  status: number;
+  stt: string;
+  categories: WsXnNhom[];
+};
+export const wsXnDm = async (cskcbCode: string): Promise<WsXnDm | null> => (await duocReq<{ dm: WsXnDm | null }>(cskcbCode, 'xn-dm')).dm;
+export const wsXnQueue = async (cskcbCode: string, p: { from: string; to: string; status: 0 | 1 | 2 }): Promise<WsXnRow[]> => (await duocReq<{ rows: WsXnRow[] }>(cskcbCode, 'xn-queue', p)).rows || [];
+export const wsXnGet = async (cskcbCode: string, p: { patientReceiveId: string; status: number; stt?: string; diagnosis?: string; from?: string; to?: string }): Promise<WsXnPhieu | null> =>
+  (await duocReq<{ phieu: WsXnPhieu | null }>(cskcbCode, 'xn-get', p)).phieu;
+export const wsXnMay = async (cskcbCode: string, p: { date: string; stt: string; machineId: number }): Promise<{ ok: boolean; error?: string; values?: { testCode: string; value: string }[] }> =>
+  (await duocReq<{ may: { ok: boolean; error?: string; values?: { testCode: string; value: string }[] } }>(cskcbCode, 'xn-may', p)).may;
+export const wsXnLayMau = (
+  cskcbCode: string,
+  input: { patientReceiveId: string; stt: string; sampleAt: string; orderDate?: string; doctorOrder?: string; diagnosis?: string; categories: { code: string; machineId?: number; keys?: string[] }[] }
+): Promise<{ ok: boolean; stt: string; entries: { code: string; entryId: string; rows: number }[] }> => req('POST', '/legacy/winsoft-write/xn-lay-mau', { cskcbCode, mode: 'commit', ...input });
+export const wsXnTraKq = (
+  cskcbCode: string,
+  input: { entryId: string; resultAt: string; doctorResult?: string; conclusion?: string; diagnosis?: string; machineId?: number; values: Record<string, string>; unapproved?: string[] }
+): Promise<{ ok: boolean; entryId: string; resultAt: string; rows: number; abnormal: number }> => req('POST', '/legacy/winsoft-write/xn-tra-kq', { cskcbCode, mode: 'commit', ...input });
+export const wsXnHuy = (cskcbCode: string, entryId: string): Promise<{ ok: boolean; cancelled: 'ket-qua' | 'mau' }> =>
+  req('POST', '/legacy/winsoft-write/xn-huy', { cskcbCode, mode: 'commit', entryId });

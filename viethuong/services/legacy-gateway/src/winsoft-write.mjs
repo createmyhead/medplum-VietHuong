@@ -63,6 +63,17 @@ export const WRITE_SPS = {
   'huy-nhap-kho': ['pro_Del_WarehousingDetail'],
   'cls-kq': ['p_RadiologyEntry_CheckExists_TimeFinish', 'pro_Ins_ServiceRadiologyEntry', 'p_RadiologyEntry_Upd_PostingDate_BD'],
   'huy-cls-kq': ['pro_Del_ServiceRadiologyEntry'],
+  // Xét nghiệm — frmLab_LayMau_KetQua_New (lấy mẫu → trả KQ; hủy KQ / hủy mẫu)
+  'xn-lay-mau': ['pro_Ins_ServiceLaboratoryEntry', 'pro_Ins_ServiceLaboratoryDetail', 'pro_Upd_SuggestedServiceReceipt', 'proIU_ServiceLab_STTMau'],
+  'xn-tra-kq': ['pro_Ins_ServiceLaboratoryEntry', 'p_his_UpdSuggested_Date_EmployeeDoctor_TH', 'pro_Ins_ServiceLaboratoryDetail', 'pro_Upd_SuggestedServiceReceipt'],
+  'xn-huy': [
+    'pro_Ins_ServiceLaboratoryDetail',
+    'pro_Ins_ServiceLaboratoryEntry',
+    'p_his_UpdSuggested_Date_EmployeeDoctor_TH',
+    'pro_Upd_SuggestedServiceReceipt',
+    'pLab_Del_ServiceLaboratory_Print',
+    'p_ServiceLaboratoryEntry_Detail_Del_By_LaEnTryID',
+  ],
 };
 const ALL_SPS = new Set(Object.values(WRITE_SPS).flat());
 

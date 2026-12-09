@@ -66,3 +66,45 @@ test('SP chuyển kho / hủy nằm trong danh sách ghi', () => {
   assert.ok(WRITE_SPS['chuyen-kho'].includes('pro_Ins_ExportWarehousingDetail'));
   assert.deepEqual(WRITE_SPS['huy-chuyen-kho'], ['pro_Del_ExportWarehousing']);
 });
+
+import { khungLai, newWarehousingCode, tinhDong, validateNk } from '../src/winsoft-nhap-kho.mjs';
+
+test('Nhập kho: khung lãi TT54', () => {
+  assert.deepEqual([1000, 1001, 5000, 5001, 100000, 100001, 1000000, 1000001].map((p) => khungLai(p)), [15, 10, 10, 7, 7, 5, 5, 2]);
+  assert.equal(khungLai(500, false), 0);
+});
+
+test('Nhập kho: dòng nhập đơn giá chưa VAT', () => {
+  const m = tinhDong({ quantity: 6000, unitPriceNoVat: 2350, tax: 0 });
+  assert.equal(m.unitPrice, 2350);
+  assert.equal(m.amount, 14100000);
+  assert.equal(m.totalTax, 14100000);
+  assert.equal(m.perSalesPrice, 10);
+  assert.equal(m.salesPrice, 2585);
+});
+
+test('Nhập kho: dòng nhập thành tiền → đơn giá Round(A/SL, 3)', () => {
+  const m = tinhDong({ quantity: 1800, amount: 7800000, tax: 0 });
+  assert.equal(m.unitPriceNoVat, 4333.333);
+  assert.equal(m.amount, 7800000);
+  assert.equal(m.totalTax, 7800000);
+});
+
+test('Nhập kho: chiết khấu trước thuế và VAT', () => {
+  const m = tinhDong({ quantity: 10, unitPriceNoVat: 1000, tax: 5, chietKhau: 10 });
+  assert.equal(m.unitPrice, 1050);
+  assert.equal(m.amount, 10000);
+  assert.equal(m.ttChietKhau, 1000);
+  assert.equal(m.scot, 450);
+  assert.equal(m.totalTax, 9450);
+});
+
+test('Nhập kho: kiểm tra đầu phiếu, dòng, mã phiếu PN', () => {
+  const ok = { importDate: '2026-12-09', invoice: 'HD1', repositoryCode: 'KHO026', supplies: 1, vendorCode: 'NCC01', reason: 1, lines: [{ itemCode: 'TH1', quantity: 1, unitPriceNoVat: 10, dateEnd: '2028-01-01' }] };
+  assert.equal(validateNk(ok).length, 0);
+  assert.ok(validateNk({ ...ok, invoice: '' }).length);
+  assert.ok(validateNk({ ...ok, lines: [{ ...ok.lines[0], dateEnd: '' }] }).length);
+  assert.ok(validateNk({ ...ok, lines: [{ ...ok.lines[0], quantity: 0 }] }).length);
+  assert.ok(validateNk({ ...ok, lines: [{ ...ok.lines[0], dateBegin: '2026-01-01' }] }).length);
+  assert.match(newWarehousingCode(new Date(Date.UTC(2026, 11, 9, 8, 0, 0, 5)), () => 0), /^PN2612090800000051000$/);
+});

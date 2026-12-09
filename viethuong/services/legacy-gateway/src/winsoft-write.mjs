@@ -58,6 +58,9 @@ export const WRITE_SPS = {
   'huy-duyet-toa': ['pro_Del_MedicinesForPatients'],
   'chuyen-kho': ['proView_CheckQuantityRealTime', 'pro_Ins_ExportWarehousing', 'pro_Ins_ExportWarehousingDetail', 'pro_Ins_InventoryGeneral'],
   'huy-chuyen-kho': ['pro_Del_ExportWarehousing'],
+  'nhap-kho': ['pro_Ins_Warehousing', 'pro_Ins_WarehousingDetail'],
+  'nhap-kho-cap-nhat': ['pro_Ins_InventoryGumshoe'],
+  'huy-nhap-kho': ['pro_Del_WarehousingDetail'],
 };
 const ALL_SPS = new Set(Object.values(WRITE_SPS).flat());
 

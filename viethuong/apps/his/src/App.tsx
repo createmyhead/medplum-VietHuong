@@ -1,5 +1,6 @@
 import { WinsoftDuyetToaPanel } from './components/WinsoftDuyetToaPanel';
 import { ChuyenKhoSwitch } from './components/WinsoftChuyenKhoPanel';
+import { NhapKhoSwitch } from './components/WinsoftNhapKhoPanel';
 import { AppShell, Button, Group, Select, Text } from '@mantine/core';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
@@ -452,7 +453,7 @@ function AppShellLayout(): React.JSX.Element {
             <Route path="/duoc/kho" element={<PharmacyStockPage />} />
             <Route path="/duoc/duyet-toa" element={<RequireWorkingSite><WinsoftDuyetToaPanel key="0" /></RequireWorkingSite>} />
             <Route path="/duoc/duyet-toa/da-duyet" element={<RequireWorkingSite><WinsoftDuyetToaPanel key="1" initialStatus={1} /></RequireWorkingSite>} />
-            <Route path="/duoc/nhap-kho" element={<RequireWorkingSite><DuocPhieuPage key="NHAP_NCC" type="NHAP_NCC" /></RequireWorkingSite>} />
+            <Route path="/duoc/nhap-kho" element={<RequireWorkingSite><NhapKhoSwitch fallback={<DuocPhieuPage key="NHAP_NCC" type="NHAP_NCC" />} /></RequireWorkingSite>} />
             <Route path="/duoc/chuyen-kho" element={<RequireWorkingSite><ChuyenKhoSwitch fallback={<DuocPhieuPage key="CHUYEN_KHO" type="CHUYEN_KHO" />} /></RequireWorkingSite>} />
             <Route path="/duoc/hoan-tra-kho" element={<RequireWorkingSite><DuocPhieuPage key="HOAN_TRA_KHO" type="HOAN_TRA_KHO" /></RequireWorkingSite>} />
             <Route path="/duoc/hoan-tra-ncc" element={<RequireWorkingSite><DuocPhieuPage key="HOAN_TRA_NCC" type="HOAN_TRA_NCC" /></RequireWorkingSite>} />

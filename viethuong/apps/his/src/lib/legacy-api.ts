@@ -1148,3 +1148,66 @@ export function wsCkSave(
 export function wsCkHuy(cskcbCode: string, code: string): Promise<{ ok: boolean; message?: string }> {
   return req('POST', '/legacy/winsoft-write/huy-chuyen-kho', { cskcbCode, mode: 'commit', code });
 }
+
+/* ---------- Dược — nhập kho trên DB WinSoft (frmDuoc_NhapKho) ---------- */
+export type WsNkDm = { tatCa?: boolean; kho: { code: string; name: string }[]; vendors: { code: string; name: string }[]; supplies: { id: number; name: string }[]; reasons: { id: number; name: string }[] };
+export type WsNkItem = { itemCode: string; name: string; active: string; unit: string; unitPrice: number; salesPrice: number; bhytPrice: number; sodkgp: string; category: string };
+export type WsNkLine = {
+  rowId?: string;
+  itemCode: string;
+  name?: string;
+  unit?: string;
+  quantity: number;
+  unitPriceNoVat?: number;
+  amount?: number;
+  tax?: number;
+  chietKhau?: number;
+  shipment: string;
+  dateEnd: string;
+  dateBegin?: string;
+  sodkgp?: string;
+  unitPrice?: number;
+  salesPrice?: number;
+  perSalesPrice?: number;
+  ttChietKhau?: number;
+  scot?: number;
+  totalTax?: number;
+};
+export type WsNkPhieu = {
+  code: string;
+  importDate: string;
+  seri: string;
+  invoice: string;
+  invoiceDate: string;
+  reportNumber: string;
+  vendorCode: string;
+  shipper: string;
+  supplies: number;
+  repositoryCode: string;
+  reason: number;
+  note: string;
+  status: number;
+  inventoryStaff: string;
+  formNo: string;
+  numberOrder: string;
+  hdDauVao: boolean;
+  lines: WsNkLine[];
+};
+export type WsNkListRow = { code: string; date: string; number: string; seri: string; invoice: string; vendor: string; repository: string; status: number; amount: number; vat: number; total: number; employeeName: string; lines: number };
+export const wsNkDm = (cskcbCode: string): Promise<WsNkDm> => duocReq(cskcbCode, 'nk-dm');
+export const wsNkItems = async (cskcbCode: string, repositoryCode: string, q: string): Promise<WsNkItem[]> =>
+  (await duocReq<{ rows: WsNkItem[] }>(cskcbCode, 'nk-items', { repositoryCode, q })).rows || [];
+export const wsNkList = async (cskcbCode: string, from: string, to: string): Promise<WsNkListRow[]> =>
+  (await duocReq<{ rows: WsNkListRow[] }>(cskcbCode, 'nk-list', { from, to })).rows || [];
+export const wsNkGet = async (cskcbCode: string, code: string): Promise<WsNkPhieu | null> => (await duocReq<{ phieu: WsNkPhieu | null }>(cskcbCode, 'nk-get', { code })).phieu;
+export function wsNkSave(
+  cskcbCode: string,
+  input: Omit<WsNkPhieu, 'code' | 'status' | 'numberOrder' | 'lines'> & { code?: string; lines: WsNkLine[] },
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; code: string; number: string; lines: number; total: number }> {
+  return req('POST', '/legacy/winsoft-write/nhap-kho', { cskcbCode, mode, ...input });
+}
+export const wsNkCapNhat = (cskcbCode: string, code: string): Promise<{ ok: boolean; lots: number; message?: string }> =>
+  req('POST', '/legacy/winsoft-write/nhap-kho-cap-nhat', { cskcbCode, mode: 'commit', code });
+export const wsNkHuy = (cskcbCode: string, code: string): Promise<{ ok: boolean; message?: string }> =>
+  req('POST', '/legacy/winsoft-write/huy-nhap-kho', { cskcbCode, mode: 'commit', code });

@@ -24,7 +24,40 @@ export const WRITE_SPS = {
     'pro_InsPatientWaiting',
     'p_PatientReceive_Upd_CCCD',
     'p_PatientReceive_Upd_HinhThuc_KCB_QD130',
+    'pro_Ins_BHYT',
+    // Chỉ định công khám; SP tự gọi pro_InsPatientWaiting (đưa vào hàng đợi phòng khám)
+    'pro_Ins_SuggestedServiceReceipt',
   ],
+  // Lưu phiếu khám — frmHoSoNgoaiTru_PhieuKham.SaveMedical (không có p_MedicalRecord_upd_isHenTK: SP đó cập nhật cả bảng)
+  kham: [
+    'pro_Ins_MedicalRecord',
+    'pro_UpdPatients',
+    'p_MedicalRecord_Upd_Ngay_YL_TH_KQ',
+    'p_PatientReceive_Upd_MA_LOAI_KCB',
+    'p_MedicalRecord_Upd_ICD10KT_RV_Full',
+    'pro_Ins_SurviveSign',
+    'pro_Ins_PatientAppointment',
+    'proIU_MedicalRecordOutput_KB',
+    'p_MedicalRecord_Upd_TimeOut_HSBA',
+  ],
+  // Chỉ định DV/CLS — frmKB_ChiDinhDichVu.butSave_Click
+  'chi-dinh': ['pro_Ins_SuggestedServiceReceipt'],
+  // Kê toa — frmHoSoNgoaiTru_PhieuKham.SaveMedicalPrescriptionDetail
+  toa: ['p_MedicalDetail_SubQuantity', 'proIU_MedicalPrescriptionGeneral', 'pro_Ins_MedicalPrescriptionDetail'],
+  // Viện phí — frmVP_PhieuThuTien (thu tiền / hoàn trả)
+  'thu-tien': ['pro_Ins_BanksAccount', 'pro_Ins_BanksAccountDetail', 'pro_Ins_BanksAccountDetail_Item'],
+  'huy-thu': ['pro_Del_BanksAccount'],
+  // Dược — duyệt toa (2 SP đầu chỉ đọc, gọi trong cùng giao dịch như form; proView_CheckQuantityRealTime tự sửa AmountExport lô lệch)
+  'duyet-toa': [
+    'proCheck_Exists_MedicinesForPatients_For_RowIDGeneral',
+    'p_MedicinesForPatients_Wait_Browse_Detail_View',
+    'proView_CheckQuantityRealTime',
+    'pro_Ins_MedicinesForPatients',
+    'pro_Ins_MedicinesForPatientsDetail',
+  ],
+  'huy-duyet-toa': ['pro_Del_MedicinesForPatients'],
+  'chuyen-kho': ['proView_CheckQuantityRealTime', 'pro_Ins_ExportWarehousing', 'pro_Ins_ExportWarehousingDetail', 'pro_Ins_InventoryGeneral'],
+  'huy-chuyen-kho': ['pro_Del_ExportWarehousing'],
 };
 const ALL_SPS = new Set(Object.values(WRITE_SPS).flat());
 
@@ -175,7 +208,12 @@ export async function callSp(ctx, name, values = {}) {
     const key = p.name.replace(/^@/, '');
     const v = lower[key.toLowerCase()];
     if (p.isOutput) outputs.push({ name: key, type: p });
-    else if (v !== undefined) inputs.push({ name: key, type: p, value: v });
+    else if (v !== undefined) {
+      // decimal/numeric > 15 chữ số (vd RowID_General 19 số): mssql đi qua JS number → làm tròn. Gửi chuỗi số dạng varchar,
+      // SQL Server tự đổi sang numeric chính xác.
+      const big = /^(decimal|numeric)$/i.test(String(p.type)) && typeof v === 'string' && /^-?\d{16,38}$/.test(v);
+      inputs.push({ name: key, type: big ? { ...p, type: 'varchar', maxLength: 40 } : p, value: v });
+    }
     else if (!defaults.has(key.toLowerCase())) inputs.push({ name: key, type: p, value: winsoftZero(p) });
   }
   ctx.calls?.push(name);
@@ -213,6 +251,13 @@ export function txContext(tx) {
     },
     async query(text, params = {}) {
       const req = new sql.Request(tx);
+      for (const [k, [type, v]] of Object.entries(params)) req.input(k, type, v);
+      return (await req.query(text)).recordset;
+    },
+    /** Như query nhưng mỗi dòng là mảng theo thứ tự cột (SP WinSoft đọc theo chỉ số cột, có cột trùng tên). */
+    async queryRows(text, params = {}) {
+      const req = new sql.Request(tx);
+      req.arrayRowMode = true;
       for (const [k, [type, v]] of Object.entries(params)) req.input(k, type, v);
       return (await req.query(text)).recordset;
     },

@@ -7,6 +7,8 @@ export type WinsoftMenuState = {
   loading: boolean;
   /** null = không phải tài khoản WinSoft (hoặc chưa đọc được) → dùng phân quyền HIS */
   allowed: Set<string> | null;
+  /** Tên nút ribbon được phép (MenuSecurity.MenuCode); null = không lọc từng nút */
+  codes: Set<string> | null;
   /** Tài khoản WinSoft chưa được phân quyền menu nào (e.Medical: "Chưa được phân quyền!") */
   empty: boolean;
   error?: string;
@@ -32,17 +34,17 @@ export function useWinsoftMenu(): WinsoftMenuState {
   }, []);
   useEffect(() => {
     if (!code || cache.has(code)) return;
-    cache.set(code, { loading: true, allowed: null, empty: false });
+    cache.set(code, { loading: true, allowed: null, codes: null, empty: false });
     winsoftMenuQuyen(site0)
       .then((r) => {
-        if (!r.winsoft) cache.set(code, { loading: false, allowed: null, empty: false });
-        else if (!r.ok) cache.set(code, { loading: false, allowed: null, empty: false, error: r.error });
-        else cache.set(code, { loading: false, allowed: new Set(r.ribbon || []), empty: !r.menuCount });
+        if (!r.winsoft) cache.set(code, { loading: false, allowed: null, codes: null, empty: false });
+        else if (!r.ok) cache.set(code, { loading: false, allowed: null, codes: null, empty: false, error: r.error });
+        else cache.set(code, { loading: false, allowed: new Set(r.ribbon || []), codes: r.codes ? new Set(r.codes) : null, empty: !r.menuCount });
       })
-      .catch((e: Error) => cache.set(code, { loading: false, allowed: null, empty: false, error: e.message }))
+      .catch((e: Error) => cache.set(code, { loading: false, allowed: null, codes: null, empty: false, error: e.message }))
       .finally(() => listeners.forEach((l) => l()));
   }, [code]);
-  return (code && cache.get(code)) || { loading: !!code, allowed: null, empty: false };
+  return (code && cache.get(code)) || { loading: !!code, allowed: null, codes: null, empty: false };
 }
 
 export function resetWinsoftMenuCache(): void {

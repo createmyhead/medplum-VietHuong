@@ -43,6 +43,12 @@ import { bhytReport } from './winsoft-bhyt-report.mjs';
 import { loadRegistry } from './winsoft-dev-registry.mjs';
 import { declaredCopyHosts, runWrite, writeConfig } from './winsoft-write.mjs';
 import { tiepDon } from './winsoft-tiep-don.mjs';
+import { tiepDonInit, tiepDonRooms, tiepDonServices } from './winsoft-tiep-don-dm.mjs';
+import { toaItems, toaList, toaLuu } from './winsoft-toa.mjs';
+import { chuyenKho, ckDetail, ckKho, ckList, ckLots, huyChuyenKho } from './winsoft-chuyen-kho.mjs';
+import { duocDetail, duocQueue, duyetToa, huyDuyetToa } from './winsoft-duoc.mjs';
+import { huyThu, poolQ, thuTien, vpNoteBooks, vpPreview, vpQueue, vpReceipts } from './winsoft-vien-phi.mjs';
+import { chiDinhList, chiDinhLuu, chiDinhServices, khamDm, khamLuu, khamQueue, khamRooms, khamVisit, icdSearch } from './winsoft-kham.mjs';
 
 /**
  * Host đang nối là bản sao WinSoft trong Docker: bản sao chọn trên giao diện, container winsoft-<mã CSKCB>,
@@ -654,9 +660,130 @@ const server = http.createServer(async (req, res) => {
      * GHI vào DB WinSoft bằng SP WinSoft (docs/decisions/db-winsoft-hsba.md §5) — chỉ bản sao trong Docker,
      * server thật chỉ khi bật WINSOFT_WRITE_LIVE theo cơ sở. mode 'rollback' = chạy thử rồi hoàn tác.
      */
+    /** Danh mục màn Tiếp đón theo DB WinSoft (đối tượng, loại BN, công khám theo đối tượng, phòng + BS trực) — chỉ đọc. */
+    if (req.method === 'POST' && pathName === '/legacy/winsoft-dm/tiep-don') {
+      const body = await readJson(req);
+      const built = buildConfig({ cskcbCode: body.cskcbCode }, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const started = Date.now();
+      try {
+        const out = await withPool(built.config, async (pool) => {
+          if (body.kind === 'services') return { services: await tiepDonServices(pool, Number(body.objectCode) || 0) };
+          if (body.kind === 'rooms') {
+            const ngay = /^\d{4}-\d{2}-\d{2}$/.test(String(body.ngay || '')) ? body.ngay : new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+            return { rooms: await tiepDonRooms(pool, Array.isArray(body.departments) ? body.departments : [], ngay) };
+          }
+          return tiepDonInit(pool);
+        });
+        return reply(200, { ok: true, ms: Date.now() - started, ...out });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+
+    /** Viện phí theo DB WinSoft (frmVP_PhieuThuTien) — DS chờ thu, quyển sổ, xem trước phiếu (tính như form), phiếu đã thu. Chỉ đọc. */
+    if (req.method === 'POST' && pathName === '/legacy/winsoft-dm/vien-phi') {
+      const body = await readJson(req);
+      const built = buildConfig({ cskcbCode: body.cskcbCode }, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const started = Date.now();
+      const ymd = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
+      const ids = (v) => (Array.isArray(v) ? v.slice(0, 300).map(Number) : undefined);
+      try {
+        const out = await withPool(built.config, async (pool) => {
+          if (body.kind === 'queue') return { rows: await vpQueue(pool, { from: ymd(body.from), to: ymd(body.to || body.from) }) };
+          if (body.kind === 'notebooks') return { rows: await vpNoteBooks(pool) };
+          if (body.kind === 'receipts') return { rows: await vpReceipts(pool, Number(body.patientReceiveId)) };
+          if (body.kind === 'preview') return vpPreview(poolQ(pool), { patientReceiveId: Number(body.patientReceiveId), services: ids(body.services), items: ids(body.items) });
+          return { error: 'kind?' };
+        });
+        return reply(200, { ok: true, ms: Date.now() - started, ...out });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+
+    /** Dược — duyệt toa BHYT - DV theo DB WinSoft (DS chờ/đã duyệt, chi tiết toa). Chỉ đọc; kho theo quyền NV WinSoft. */
+    if (req.method === 'POST' && pathName === '/legacy/winsoft-dm/duoc') {
+      const body = await readJson(req);
+      const built = buildConfig({ cskcbCode: body.cskcbCode }, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const employeeCode = (caller.winsoftEmployee || {})[String(body.cskcbCode || '').trim()] || (AUTH_OPTIONAL ? body.employeeCode : undefined);
+      if (!employeeCode) return reply(403, { ok: false, error: 'Tài khoản chưa gắn mã nhân viên WinSoft của cơ sở này' });
+      const started = Date.now();
+      const ymd = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
+      const repos = Array.isArray(body.repositories) ? body.repositories.slice(0, 20).map(String) : undefined;
+      try {
+        const out = await withPool(built.config, async (pool) => {
+          const q = poolQ(pool).query;
+          if (body.kind === 'queue') return duocQueue(pool, q, { employeeCode, from: ymd(body.from), to: ymd(body.to || body.from), status: body.status ? 1 : 0, repositories: repos });
+          if (body.kind === 'detail')
+            return {
+              rows: await duocDetail(pool, q, {
+                employeeCode,
+                medicalRecordCode: String(body.medicalRecordCode || ''),
+                rowIdGeneral: String(body.rowIdGeneral || ''),
+                status: body.status ? 1 : 0,
+                rowIdMedicines: Number(body.rowIdMedicines) || 0,
+                repositories: repos,
+              }),
+            };
+          // Xuất chuyển kho
+          if (body.kind === 'ck-kho') return ckKho(q, employeeCode, !!body.luanChuyen);
+          if (body.kind === 'ck-lots') return { rows: await ckLots(q, String(body.repositoryCode || ''), String(body.q || '')) };
+          if (body.kind === 'ck-list') return { rows: await ckList(q, employeeCode, ymd(body.from), ymd(body.to || body.from)) };
+          if (body.kind === 'ck-detail') return { rows: await ckDetail(q, String(body.code || '')) };
+          return { error: 'kind?' };
+        });
+        return reply(200, { ok: true, ms: Date.now() - started, ...out });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+
+    /** Màn Khám bệnh theo DB WinSoft — hàng đợi phòng (pro_PatientWaiting), xử trí, ICD-10, hồ sơ khám của công khám. Chỉ đọc. */
+    if (req.method === 'POST' && pathName === '/legacy/winsoft-dm/kham') {
+      const body = await readJson(req);
+      const built = buildConfig({ cskcbCode: body.cskcbCode }, caller);
+      if (built.error) return reply(built.status || 400, { ok: false, error: built.error });
+      const started = Date.now();
+      const ymd = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
+      try {
+        const out = await withPool(built.config, async (pool) => {
+          if (body.kind === 'queue') {
+            return {
+              rows: await khamQueue(pool, {
+                departmentCode: String(body.departmentCode || ''),
+                from: ymd(body.from),
+                to: ymd(body.to || body.from),
+                status: [0, 1, 2].includes(Number(body.status)) ? Number(body.status) : 0,
+              }),
+            };
+          }
+          if (body.kind === 'rooms') {
+            const emp = (caller.winsoftEmployee || {})[String(body.cskcbCode || '')] || (AUTH_OPTIONAL ? body.employeeCode : undefined);
+            return { rooms: await khamRooms(pool, emp), employeeCode: emp || null };
+          }
+          if (body.kind === 'services') return { rows: await chiDinhServices(pool, Number(body.objectCode) || 0, String(body.q || '').slice(0, 60)) };
+          if (body.kind === 'orders') return { rows: await chiDinhList(pool, { patientReceiveId: Number(body.patientReceiveId), medicalRecordCode: String(body.medicalRecordCode || '') }) };
+          if (body.kind === 'items') {
+            const emp = (caller.winsoftEmployee || {})[String(body.cskcbCode || '')] || (AUTH_OPTIONAL ? body.employeeCode : undefined);
+            return { rows: await toaItems(pool, { departmentCode: String(body.departmentCode || ''), employeeCode: emp, q: String(body.q || '').slice(0, 60) }) };
+          }
+          if (body.kind === 'toa') return toaList(pool, String(body.medicalRecordCode || ''));
+          if (body.kind === 'icd') return { rows: await icdSearch(pool, String(body.q || '').slice(0, 60)) };
+          if (body.kind === 'visit') return khamVisit(pool, { patientReceiveId: Number(body.patientReceiveId), receiptId: Number(body.receiptId) });
+          return khamDm(pool);
+        });
+        return reply(200, { ok: true, ms: Date.now() - started, ...out });
+      } catch (err) {
+        return reply(502, { ok: false, error: err.message || String(err) });
+      }
+    }
+
     if (req.method === 'POST' && pathName.startsWith('/legacy/winsoft-write/')) {
       const op = pathName.slice('/legacy/winsoft-write/'.length);
-      if (op !== 'tiep-don') return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
+      if (!['tiep-don', 'kham', 'chi-dinh', 'toa', 'thu-tien', 'huy-thu', 'duyet-toa', 'huy-duyet-toa', 'chuyen-kho', 'huy-chuyen-kho'].includes(op)) return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
       const body = await readJson(req);
       // Không nhận kết nối từ form: chỉ ghi vào nguồn cấu hình phía server (bản sao / server đã bật)
       const code = String(body.cskcbCode || '').trim();
@@ -671,7 +798,19 @@ const server = http.createServer(async (req, res) => {
         op,
         mode,
         connect: () => new sql.ConnectionPool(writeConfig(built.config)).connect(),
-        fn: (ctx) => tiepDon(ctx, body, { employeeCode: (caller.winsoftEmployee || {})[code] || (AUTH_OPTIONAL ? body.employeeCode : undefined) }),
+        fn: (ctx) => {
+          const employeeCode = (caller.winsoftEmployee || {})[code] || (AUTH_OPTIONAL ? body.employeeCode : undefined);
+          if (op === 'kham') return khamLuu(ctx, body, { employeeCode });
+          if (op === 'chi-dinh') return chiDinhLuu(ctx, body, { employeeCode });
+          if (op === 'toa') return toaLuu(ctx, body, { employeeCode });
+          if (op === 'thu-tien') return thuTien(ctx, body, { employeeCode });
+          if (op === 'huy-thu') return huyThu(ctx, body, { employeeCode });
+          if (op === 'duyet-toa') return duyetToa(ctx, body, { employeeCode });
+          if (op === 'huy-duyet-toa') return huyDuyetToa(ctx, body, { employeeCode });
+          if (op === 'chuyen-kho') return chuyenKho(ctx, body, { employeeCode });
+          if (op === 'huy-chuyen-kho') return huyChuyenKho(ctx, body, { employeeCode });
+          return tiepDon(ctx, body, { kcbbdCode: code, employeeCode });
+        },
       });
       console.log(`[winsoft-write] ${op} site=${code} src=${isCopy ? 'copy' : 'live'} mode=${mode} ok=${r.ok} by=${caller.email || '?'}${r.ok ? '' : ` err=${r.error}`}`);
       return reply(r.ok ? 200 : r.status || 400, r);

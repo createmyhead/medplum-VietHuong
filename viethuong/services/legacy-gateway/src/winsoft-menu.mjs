@@ -18,7 +18,7 @@ const RIB_TO_HIS = {
   rib_XetNghiem: 'xet-nghiem',
   rib_TiemChung: 'tiem-chung',
   rib_VLTL_YHCT: 'yhct-vltl',
-  rib_KhamSucKhoe: 'kham-suc-khoe',
+  rib_KhamSucKhoe: 'ksk',
   rib_DuocNhaThuoc: 'duoc',
   rib_BaoCao: 'bao-cao',
   rib_BHYT: 'bhyt',
@@ -43,6 +43,8 @@ export async function winsoftMenuPages(pool, employeeCode) {
     menuCount: codes.length,
     pages: [...pages],
     ribbon: [...pages].map((p) => RIB_TO_HIS[p]).filter(Boolean),
+    /** Tên nút được phép (MenuSecurity.MenuCode) — HIS ẩn từng nút như CheckMenuHIS */
+    codes: codes.filter((c) => MAP.items[c]),
     unmapped: unknown.slice(0, 50),
   };
 }

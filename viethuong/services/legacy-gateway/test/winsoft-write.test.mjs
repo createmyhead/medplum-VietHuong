@@ -33,6 +33,14 @@ const SP_PARAMS = {
   pro_Ins_PatientReceive: P(td.RECEIVE_FIELDS, ['vresult']),
   p_PatientReceive_Upd_CCCD: P(['PatientReceiveID', 'CMND', 'CMND_NgayCap', 'CMND_NoiCap']),
   p_PatientReceive_Upd_HinhThuc_KCB_QD130: P(['PatientReceiveID', 'PatientCode', 'MA_LOAI_KCB', 'MA_DOITUONG_KCB']),
+  // Tham số SP thật (bản sao 75298)
+  pro_Ins_BHYT: P(['RowID', 'Serial', 'Serial01', 'PatientCode', 'KCBBDCode', 'StartDate', 'EndDate', 'Hide', 'EmployeeCode', 'PatientReceiveID', 'TraiTuyen',
+    'Serial02', 'Serial03', 'Serial04', 'Serial05', 'Serial06', 'ReferralPaper', 'KCBBDCodeFull', 'Capcuu', 'Rate', 'Rate_SYT', 'Benefit_Code', 'Benefit_RowID',
+    'DungTuyen_RowID', 'MAKV', 'NgayMienCungCT', 'Ngay_BD_Du5Nam']),
+  pro_Ins_SuggestedServiceReceipt: P(['ReceiptID', 'DepartmentCode', 'ServiceCode', 'ServicePrice', 'DisparityPrice', 'PatientCode', 'Status', 'Paid',
+    'ServicePackageCode', 'EmployeeCode', 'Note', 'RefID', 'ObjectCode', 'PatientType', 'WorkDate', 'ReferenceCode', 'DepartmentCodeOrder', 'EmployeeCodeDoctor',
+    'ShiftWork', 'StatusDepartment', 'Quantity', 'Content', 'Check_', 'Promotions_Serial', 'Add_BV01', 'KSK_CTy_isDuyet', 'KSK_CTy_isChiDinhThem',
+    'KSK_CTy_TypePaidCode', 'KSK_CTy_Status', 'STT_CD'], ['ReceiptID_Out']),
 };
 
 const DOCKER = { edition: 'Developer Edition (64-bit)', version: 'Microsoft SQL Server 2022 (RTM) ... on Linux (Ubuntu 22.04.4 LTS)' };
@@ -52,6 +60,7 @@ function fakeCtx({ existing = [], failOn, server = DOCKER } = {}) {
       if (name === failOn) throw new Error(`lỗi giả ở ${name}`);
       if (name === 'pro_GetPatientCode') return { output: { vresult: 'BN000123' } };
       if (name === 'pro_Ins_PatientReceive') return { output: { vresult: 'TN2612080001' } };
+      if (name === 'pro_Ins_SuggestedServiceReceipt') return { output: { ReceiptID_Out: 555 } };
       return { output: {} };
     },
     async query(text, params) {
@@ -132,6 +141,98 @@ await t('Kiểu tham số mssql theo sys.types', () => {
   assert.throws(() => w.sqlType({ type: 'geography' }), /chưa hỗ trợ/);
 });
 
+await t('Tiếp đón BHYT + công khám: thẻ tách như WinSoft, chỉ định TIEPDON vào phòng (SP tự đưa vào hàng đợi)', async () => {
+  const ctx = fakeCtx();
+  const input = {
+    ...INPUT,
+    receive: { ...INPUT.receive, ObjectCode: 1 },
+    bhyt: { Serial: 'hs4797900000001', KCBBDCodeFull: '75298', StartDate: '2026-01-01', EndDate: '2026-12-31', Rate: 80 },
+    services: [{ ServiceCode: 'DV002007', DepartmentCode: 'KP0001' }],
+  };
+  assert.deepEqual(td.validateTiepDon(input, NOW), []);
+  const r = await td.tiepDon(ctx, input, { employeeCode: 'NV01', now: NOW });
+  assert.deepEqual(ctx.log.map((x) => x.name || 'SELECT').slice(-2), ['pro_Ins_BHYT', 'pro_Ins_SuggestedServiceReceipt']);
+  assert.equal(r.bhyt, true);
+  assert.deepEqual(r.orders, [555]);
+  const b = ctx.log.at(-2).inputs;
+  assert.equal(b.Serial, 'HS4797900000001');
+  assert.equal(b.Serial01, 'HS');
+  assert.equal(b.Serial02, '4');
+  assert.equal(b.KCBBDCode, '298');
+  assert.equal(b.KCBBDCodeFull, '75-298');
+  assert.equal(b.PatientReceiveID, 98765);
+  assert.equal(b.EmployeeCode, 'NV01');
+  assert.equal(b.Benefit_RowID, '');
+  const o = ctx.log.at(-1).inputs;
+  assert.equal(o.Note, 'TIEPDON');
+  assert.equal(o.DepartmentCode, 'KP0001');
+  assert.equal(o.RefID, 98765);
+  assert.equal(o.ReferenceCode, 'TN2612080001');
+  assert.equal(o.ObjectCode, 1);
+  assert.equal(o.ShiftWork, 'AM');
+  assert.equal(o.DepartmentCodeOrder, 'KP0000');
+  assert.equal(o.KSK_CTy_TypePaidCode, 0);
+  // 09:30 giờ VN → WorkDate ghi đúng giờ tường VN
+  assert.equal(o.WorkDate.toISOString().slice(0, 16), '2026-12-08T09:30');
+});
+
+await t('Mặc định như form WinSoft: dân tộc/quốc tịch 1, ưu tiên 1, trường tùy chọn trống = NULL, MA_DOITUONG_KCB suy theo thẻ', async () => {
+  const ctx = fakeCtx();
+  const input = { ...INPUT, receive: { DepartmentCode: 'PK01', ObjectCode: 2, PatientType: 1, CompanyInfo: '  ', IntroName: '' } };
+  await td.tiepDon(ctx, input, { employeeCode: 'NV01', now: NOW, kcbbdCode: '75298' });
+  const pat = ctx.log.find((x) => x.name === 'pro_Ins_Patients').inputs;
+  assert.equal(pat.EThnicID, 1);
+  assert.equal(pat.NationalityID, 1);
+  const rec = ctx.log.find((x) => x.name === 'pro_Ins_PatientReceive').inputs;
+  assert.equal(rec.ObjectPriorityID, 1);
+  assert.equal(rec.EThnicID, 1);
+  for (const k of ['CompanyInfo', 'IntroName', 'CompanyInfo_MST', 'IntroCode_GuiMau', 'EmployeeCode_YC']) assert.equal(rec[k], null, k);
+  const qd = ctx.log.find((x) => x.name === 'p_PatientReceive_Upd_HinhThuc_KCB_QD130').inputs;
+  assert.equal(qd.MA_LOAI_KCB, '01');
+  assert.equal(qd.MA_DOITUONG_KCB, '');
+  // Có thẻ: ĐKBĐ tại cơ sở → 1.1; nơi khác → 1.11; cấp cứu → 2
+  assert.equal(td.doiTuongKcb({ KCBBDCodeFull: '75-298' }, '75298'), '1.1');
+  assert.equal(td.doiTuongKcb({ KCBBDCodeFull: '79-001' }, '75298'), '1.11');
+  assert.equal(td.doiTuongKcb({ KCBBDCodeFull: '79-001' }, '75298', true), '2');
+  assert.equal(td.doiTuongKcb(undefined, '75298'), '');
+  // Ưu tiên gửi lên được giữ; 0 / chữ bị chặn
+  const ctx2 = fakeCtx();
+  await td.tiepDon(ctx2, { ...INPUT, receive: { ...INPUT.receive, ObjectPriorityID: 7 } }, { employeeCode: 'NV01', now: NOW });
+  assert.equal(ctx2.log.find((x) => x.name === 'pro_Ins_PatientReceive').inputs.ObjectPriorityID, 7);
+  assert.ok(td.validateTiepDon({ ...INPUT, receive: { ...INPUT.receive, ObjectPriorityID: 0 } }, NOW).some((e) => /Ưu tiên/.test(e)));
+});
+
+await t('BN cũ: giữ hành chính đang có trên WinSoft, form chỉ ghi đè trường gửi lên', async () => {
+  const ctx = fakeCtx();
+  const q0 = ctx.query;
+  ctx.query = async (text, params) => {
+    if (/FROM Patients/.test(text)) {
+      ctx.log.push({ query: text });
+      return [{ PatientCode: 'BN9', PatientName: 'CU', PatientBirthday: '05/06/1970', PatientBirthyear: 1970, EThnicID: 3, ProvincialCode: '75', CareerCode: null }];
+    }
+    return q0(text, params);
+  };
+  const input = { patient: { PatientCode: 'BN9', PatientName: 'Moi Ten', PatientGender: 0, PatientMobile: '0909' }, receive: INPUT.receive };
+  assert.deepEqual(td.validateTiepDon(input, NOW), []);
+  const r = await td.tiepDon(ctx, input, { employeeCode: 'NV01', now: NOW });
+  assert.equal(r.newPatient, false);
+  const pat = ctx.log.find((x) => x.name === 'pro_Ins_Patients').inputs;
+  assert.equal(pat.PatientName, 'Moi Ten');
+  assert.equal(pat.PatientBirthday, '05/06/1970');
+  assert.equal(pat.EThnicID, 3);
+  assert.equal(pat.ProvincialCode, '75');
+  assert.equal(pat.CareerCode, null);
+  assert.equal(pat.PatientAge, 56);
+  assert.equal(ctx.log.find((x) => x.name === 'pro_Ins_PatientReceive').inputs.EThnicID, 3);
+});
+
+await t('Kiểm tra thẻ BHYT và công khám', () => {
+  const bad = td.validateTiepDon({ ...INPUT, bhyt: { Serial: '123', KCBBDCodeFull: 'x', StartDate: '01/01/2026', EndDate: '2026-12-31', Rate: 120, Foo: 1 }, services: [{ ServiceCode: "x'--", DepartmentCode: '' }] }, NOW);
+  for (const re of [/bhyt.Foo/, /2 chữ \+ 13 số/, /TT-XXX/, /YYYY-MM-DD/, /0–100/, /Mã công khám/, /Mã phòng khám/]) assert.ok(bad.some((e) => re.test(e)), String(re));
+  assert.ok(td.validateTiepDon({ ...INPUT, services: [] }, NOW).some((e) => /công khám/.test(e)));
+  assert.equal(td.shiftOf(td.vnWallClock(new Date('2026-12-08T13:05:00+07:00'))), 'PM');
+});
+
 await t('Kiểm tra dữ liệu tiếp đón', () => {
   assert.deepEqual(td.validateTiepDon(INPUT, NOW), []);
   const errs = td.validateTiepDon({ patient: { PatientName: '', PatientGender: 3, PatientBirthyear: 2100, Foo: 1 }, receive: { EmployeeCode: 'X' } }, NOW);
@@ -150,7 +251,7 @@ await t('Tiếp đón BN mới: đúng thứ tự SP như WinSoft, mã BN + mã 
     ctx.log.map((x) => x.name || 'SELECT'),
     ['pro_GetPatientCode', 'pro_Ins_Patients', 'pro_Ins_PatientReceive', 'SELECT', 'p_PatientReceive_Upd_CCCD', 'p_PatientReceive_Upd_HinhThuc_KCB_QD130']
   );
-  assert.deepEqual({ ...r, logRef: undefined }, { patientCode: 'BN000123', newPatient: true, referenceCode: 'TN2612080001', patientReceiveId: 98765, logRef: undefined });
+  assert.deepEqual({ ...r, logRef: undefined }, { patientCode: 'BN000123', newPatient: true, referenceCode: 'TN2612080001', patientReceiveId: 98765, bhyt: false, orders: [], logRef: undefined });
   const pat = ctx.log[1].inputs;
   assert.equal(pat.PatientCode, 'BN000123');
   assert.equal(pat.PatientAge, 46);

@@ -50,10 +50,20 @@ import {
 } from '../lib/ksk';
 import {
   legacyDeptStatsToday,
+  legacyPatientsSearch,
   legacyQueueToday,
+  wsTiepDonDm,
+  wsTiepDonRooms,
+  wsTiepDonSave,
+  wsTiepDonServices,
   type LegacyDeptStatRow,
+  type LegacyPatientRow,
   type LegacyQueueRow,
+  type WsRoom,
+  type WsService,
+  type WsTiepDonDm,
 } from '../lib/legacy-api';
+import { useWinsoftMenu } from '../hooks/useWinsoftMenu';
 import { getLegacyConnForRequest } from '../lib/legacy-session';
 import { clinicRoomsOnly, locationSelectLabel } from '../lib/locations';
 import { listSiteDoctors } from '../lib/practitioners';
@@ -141,6 +151,95 @@ export function ReceptionPage(): React.JSX.Element {
   useEffect(() => {
     if (cardCheck?.goiYDoiTuongKcb) setMaDoiTuongKcb((v) => v || cardCheck.goiYDoiTuongKcb || null);
   }, [cardCheck?.goiYDoiTuongKcb]);
+
+  // ---- Tài khoản WinSoft: tiếp đón ghi thẳng DB WinSoft qua SP WinSoft (danh mục cũng lấy từ DB WinSoft)
+  const wsMenu = useWinsoftMenu();
+  const wsMode = !!wsMenu.allowed;
+  const [wsDm, setWsDm] = useState<WsTiepDonDm>();
+  const [wsDmErr, setWsDmErr] = useState<string>();
+  const [wsObject, setWsObject] = useState<string | null>(null);
+  const [wsPatientType, setWsPatientType] = useState<string | null>('1');
+  const [wsServices, setWsServices] = useState<WsService[]>([]);
+  const [wsService, setWsService] = useState<string | null>(null);
+  const [wsRooms, setWsRooms] = useState<WsRoom[]>([]);
+  const [wsRoom, setWsRoom] = useState<string | null>(null);
+  /** Object_Priority của WinSoft — mặc định 1 (thường) */
+  const [wsPriority, setWsPriority] = useState<string | null>('1');
+  /** Mã BN WinSoft khi chọn BN cũ (trống = BN mới, WinSoft sinh mã) */
+  const [wsPatientCode, setWsPatientCode] = useState<string>();
+  /** Ngày sinh điền sẵn khi chọn BN cũ (chỉ có năm) — không đổi thì không ghi đè ngày sinh trên WinSoft */
+  const wsPickedBirth = useRef<string>('');
+  const [wsFind, setWsFind] = useState('');
+  const [wsFound, setWsFound] = useState<LegacyPatientRow[]>([]);
+  const [wsFinding, setWsFinding] = useState(false);
+  useEffect(() => {
+    if (!wsMode || !site?.cskcbCode) return;
+    wsTiepDonDm(site.cskcbCode)
+      .then((d) => {
+        setWsDm(d);
+        setWsDmErr(undefined);
+        setWsObject((v) => v || String(d.objects.find((o) => !o.card)?.code ?? d.objects[0]?.code ?? ''));
+        if (d.doiTuongKcb.length) setDoiTuongKcbList(d.doiTuongKcb.map((x) => ({ code: x.code, display: x.name.replace(/^[\d.]+\s*-\s*/, '') })));
+      })
+      .catch((e: Error) => setWsDmErr(e.message));
+  }, [wsMode, site?.cskcbCode]);
+  // Đối tượng → công khám (như WinSoft lkDoituong_EditValueChanged: đối tượng có thẻ thì bật khối BHYT)
+  useEffect(() => {
+    if (!wsMode || !site?.cskcbCode || !wsObject) return;
+    const o = wsDm?.objects.find((x) => String(x.code) === wsObject);
+    setDoiTuong(o?.card ? '1' : '2');
+    setWsService(null);
+    setWsRooms([]);
+    setWsRoom(null);
+    wsTiepDonServices(site.cskcbCode, Number(wsObject))
+      .then(setWsServices)
+      .catch((e: Error) => showNotification({ color: 'red', title: 'Công khám', message: e.message }));
+  }, [wsMode, site?.cskcbCode, wsObject, wsDm]);
+  // Công khám → phòng khám được phép (LoadDepartmentFilter), 1 phòng thì chọn luôn
+  useEffect(() => {
+    if (!wsMode || !site?.cskcbCode) return;
+    const sv = wsServices.find((x) => x.code === wsService);
+    setWsRoom(null);
+    if (!sv) {
+      setWsRooms([]);
+      return;
+    }
+    wsTiepDonRooms(site.cskcbCode, sv.departments)
+      .then((rows) => {
+        setWsRooms(rows);
+        if (rows.length === 1) setWsRoom(rows[0].code);
+      })
+      .catch((e: Error) => showNotification({ color: 'red', title: 'Phòng khám', message: e.message }));
+  }, [wsMode, site?.cskcbCode, wsService, wsServices]);
+
+  const wsFindPatient = async (): Promise<void> => {
+    if (!site?.cskcbCode || wsFind.trim().length < 2) return;
+    setWsFinding(true);
+    try {
+      const r = await legacyPatientsSearch({ cskcbCode: site.cskcbCode, q: wsFind.trim() });
+      setWsFound(r.rows || []);
+      if (!r.rows?.length) showNotification({ color: 'orange', message: 'Không thấy BN trên DB WinSoft' });
+    } catch (e) {
+      showNotification({ color: 'red', message: (e as Error).message });
+    } finally {
+      setWsFinding(false);
+    }
+  };
+  const wsPick = (r: LegacyPatientRow): void => {
+    setWsPatientCode(String(r.patientCode || '').trim() || undefined);
+    wsPickedBirth.current = r.birthYear ? `${r.birthYear}-01-01` : '';
+    setPatient((p) => ({
+      ...p,
+      selectedId: undefined,
+      fullName: String(r.patientName || '').trim(),
+      cccd: String(r.cmnd || '').trim(),
+      phone: String(r.mobile || '').trim(),
+      address: String(r.address || '').trim(),
+      gender: Number(r.gender) === 1 ? 'male' : Number(r.gender) === 0 ? 'female' : 'unknown',
+      birthDate: wsPickedBirth.current,
+    }));
+    setWsFound([]);
+  };
 
   const [todayCount, setTodayCount] = useState<number | null>(null);
   const [history, setHistory] = useState<Encounter[]>([]);
@@ -509,12 +608,99 @@ export function ReceptionPage(): React.JSX.Element {
     history,
   ]);
 
+  /** Tài khoản WinSoft: Lưu = SP WinSoft (pro_GetPatientCode → … → pro_Ins_SuggestedServiceReceipt + hàng đợi). */
+  const saveWinsoft = async (): Promise<void> => {
+    if (!site?.cskcbCode) return;
+    const name = patient.fullName.trim();
+    const errs: string[] = [];
+    if (!name) errs.push('Nhập họ tên');
+    if (patient.gender !== 'male' && patient.gender !== 'female') errs.push('Chọn giới tính');
+    if (!/^\d{4}/.test(patient.birthDate || '')) errs.push('Nhập ngày/năm sinh');
+    if (!wsObject) errs.push('Chọn đối tượng');
+    if (!wsService || !wsRoom) errs.push('Chọn công khám và phòng khám');
+    const card = wsDm?.objects.find((o) => String(o.code) === wsObject)?.card;
+    if (card) {
+      const err = cardCheck?.issues.find((i) => i.level === 'error');
+      if (!cardCheck || err) errs.push(err?.message || 'Nhập số thẻ BHYT');
+      if (!theTu || !theDen) errs.push('Nhập hạn thẻ BHYT');
+      if (!maDoiTuongKcb) errs.push('Chọn mã đối tượng đến KCB');
+    }
+    if (errs.length) {
+      showNotification({ color: 'red', title: 'Tiếp đón', message: errs.join(' · ') });
+      return;
+    }
+    const [y, m, d] = (patient.birthDate || '').split('-');
+    // BN cũ không sửa ngày sinh → giữ ngày sinh đang có trên WinSoft
+    const birthUnchanged = !!wsPatientCode && patient.birthDate === wsPickedBirth.current;
+    const tuyen = isTraiTuyen(maDoiTuongKcb || undefined, doiTuongKcbList);
+    setSaving(true);
+    try {
+      const r = await wsTiepDonSave(site.cskcbCode, {
+        patient: {
+          ...(wsPatientCode ? { PatientCode: wsPatientCode } : {}),
+          PatientName: name,
+          PatientGender: patient.gender === 'male' ? 1 : 0,
+          ...(birthUnchanged ? {} : { PatientBirthyear: Number(y), ...(m && d ? { PatientBirthday: `${d}/${m}/${y}` } : {}) }),
+          PatientAddress: patient.address?.trim() || '',
+          PatientMobile: patient.phone.trim(),
+          CMND: patient.cccd.trim(),
+          IDTypeReceive: 1,
+        },
+        receive: {
+          DepartmentCode: wsRoom as string,
+          ObjectCode: Number(wsObject),
+          PatientType: Number(wsPatientType || 1),
+          Reason: vitalsForm.chiefComplaint.trim(),
+          MA_LOAI_KCB: '01',
+          ObjectPriorityID: Number(wsPriority || 1),
+          // Không chọn → gateway suy như WinSoft ('' không thẻ, '1.1' thẻ ĐKBĐ tại cơ sở, '1.11' nơi khác)
+          ...(card && maDoiTuongKcb ? { MA_DOITUONG_KCB: maDoiTuongKcb } : {}),
+        },
+        ...(card && cardCheck
+          ? {
+              bhyt: {
+                Serial: cardCheck.maThe,
+                KCBBDCodeFull: cardCheck.maDkbd || site.cskcbCode,
+                StartDate: theTu,
+                EndDate: theDen,
+                TraiTuyen: tuyen ? 1 : 0,
+                Rate: (tuyen ? cardCheck.rateFalse : cardCheck.rateTrue) ?? 0,
+              },
+            }
+          : {}),
+        services: [{ ServiceCode: wsService as string, DepartmentCode: wsRoom as string }],
+        capCuu: (wsDm?.priorities || []).some((x) => String(x.code) === wsPriority && x.short === 'CC'),
+      });
+      const room = wsRooms.find((x) => x.code === wsRoom);
+      setLastMsg(`WinSoft · Mã BN ${r.patientCode}${r.newPatient ? ' (mới)' : ''} · ${r.referenceCode} · ${room?.label || wsRoom}${r.source === 'copy' ? ' · bản sao' : ''}`);
+      showNotification({ color: 'teal', title: `Đã tiếp đón · ${r.patientCode}`, message: `→ ${room?.name || wsRoom}` });
+      try {
+        openPrintHtml(renderSttHtml({ cskcbName: site.organizationRef.display || 'Việt Hương', stt: r.patientCode, patientName: name, room: room?.name || String(wsRoom), kind: 'KCB' }));
+      } catch {
+        /* popup blocked */
+      }
+      setPatient(emptyPatient());
+      setVitalsForm(emptyVitalsForm());
+      setWsPatientCode(undefined);
+      setWsPriority('1');
+      setMaThe('');
+      setMaDoiTuongKcb(null);
+      setWsService(null);
+      void reloadLegacyPanel();
+    } catch (e) {
+      showNotification({ color: 'red', title: 'Không lưu được vào DB WinSoft', message: (e as Error).message });
+    } finally {
+      setSaving(false);
+    }
+  };
+  const doSaveKcb = (): void => void (wsMode ? saveWinsoft() : saveKcb());
+
   // Phím tắt WinSoft: F5 lưu · F2 focus QR/tìm
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'F5') {
         e.preventDefault();
-        if (tab === 'kcb') void saveKcb();
+        if (tab === 'kcb') doSaveKcb();
       }
       if (e.key === 'F2') {
         e.preventDefault();
@@ -523,7 +709,8 @@ export function ReceptionPage(): React.JSX.Element {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tab, saveKcb]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, saveKcb, wsMode, saveWinsoft]);
 
   const saveKsk = async (): Promise<void> => {
     if (!site || !patient.fullName.trim() || !hinhThuc || !bieuMau) {
@@ -579,6 +766,19 @@ export function ReceptionPage(): React.JSX.Element {
     }
   };
 
+  // Hook phải đứng trước mọi lệnh return sớm (lỗi "Rendered more hooks" khi cơ sở nạp xong)
+  const deptTotals = useMemo(() => {
+    let chua = 0;
+    let da = 0;
+    let tong = 0;
+    for (const r of deptStats) {
+      chua += Number(r.chua) || 0;
+      da += Number(r.da) || 0;
+      tong += Number(r.tong) || 0;
+    }
+    return { chua, da, tong };
+  }, [deptStats]);
+
   if (siteLoading) {
     return <Text>Đang tải cơ sở…</Text>;
   }
@@ -627,18 +827,6 @@ export function ReceptionPage(): React.JSX.Element {
     setLyDoVaoVien('kham');
     setLastMsg(undefined);
   };
-
-  const deptTotals = useMemo(() => {
-    let chua = 0;
-    let da = 0;
-    let tong = 0;
-    for (const r of deptStats) {
-      chua += Number(r.chua) || 0;
-      da += Number(r.da) || 0;
-      tong += Number(r.tong) || 0;
-    }
-    return { chua, da, tong };
-  }, [deptStats]);
 
   return (
     <Stack gap="sm">
@@ -715,6 +903,53 @@ export function ReceptionPage(): React.JSX.Element {
                 Chụp văn bản
               </Button>
             </Group>
+            {wsMode && (
+              <Stack gap={4}>
+                <Group gap={4} align="flex-end" wrap="nowrap">
+                  <TextInput
+                    size="xs"
+                    style={{ flex: 1 }}
+                    label="Tìm BN trên DB WinSoft"
+                    placeholder="Mã BN / tên / CCCD / SĐT"
+                    value={wsFind}
+                    onChange={(e) => setWsFind(e.currentTarget.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void wsFindPatient();
+                    }}
+                  />
+                  <Button size="xs" loading={wsFinding} onClick={() => void wsFindPatient()}>
+                    Tìm
+                  </Button>
+                </Group>
+                {wsPatientCode ? (
+                  <Group gap={4}>
+                    <Badge size="sm" color="teal">BN cũ · {wsPatientCode}</Badge>
+                    <Button size="compact-xs" variant="subtle" onClick={() => setWsPatientCode(undefined)}>
+                      Bỏ chọn (BN mới)
+                    </Button>
+                  </Group>
+                ) : (
+                  <Text size="xs" c="dimmed">
+                    BN mới — WinSoft tự sinh mã khi lưu
+                  </Text>
+                )}
+                {wsFound.length > 0 && (
+                  <ScrollArea h={140}>
+                    <Table striped highlightOnHover fz="xs">
+                      <Table.Tbody>
+                        {wsFound.map((r) => (
+                          <Table.Tr key={r.patientCode} style={{ cursor: 'pointer' }} onClick={() => wsPick(r)}>
+                            <Table.Td>{r.patientCode}</Table.Td>
+                            <Table.Td>{r.patientName}</Table.Td>
+                            <Table.Td>{r.birthYear}</Table.Td>
+                          </Table.Tr>
+                        ))}
+                      </Table.Tbody>
+                    </Table>
+                  </ScrollArea>
+                )}
+              </Stack>
+            )}
             <PatientIntakeFields value={patient} onChange={setPatient} />
             {history.length > 0 && (
               <Stack gap={4}>
@@ -751,7 +986,56 @@ export function ReceptionPage(): React.JSX.Element {
 
             <Tabs.Panel value="kcb" pt="xs">
               <Stack gap="xs">
-                <Group grow align="flex-start">
+                {wsMode && (
+                  <Badge size="sm" variant="light" color={wsDmErr ? 'red' : 'teal'}>
+                    {wsDmErr ? `Danh mục WinSoft: ${wsDmErr}` : 'Lưu thẳng vào DB WinSoft (SP WinSoft)'}
+                  </Badge>
+                )}
+                {wsMode ? (
+                  <Group grow align="flex-start">
+                    <Select
+                      size="xs"
+                      label="Đối tượng"
+                      required
+                      data={(wsDm?.objects || []).map((o) => ({ value: String(o.code), label: o.name }))}
+                      value={wsObject}
+                      onChange={setWsObject}
+                      allowDeselect={false}
+                    />
+                    <Select
+                      size="xs"
+                      label="Loại BN"
+                      data={(wsDm?.patientTypes || []).map((o) => ({ value: String(o.code), label: o.name }))}
+                      value={wsPatientType}
+                      onChange={setWsPatientType}
+                      allowDeselect={false}
+                    />
+                  </Group>
+                ) : null}
+                {wsMode ? (
+                  <Group grow align="flex-start">
+                    <Select
+                      size="xs"
+                      label="Công khám"
+                      required
+                      searchable
+                      data={wsServices.map((x) => ({ value: x.code, label: `${x.name} · ${x.price.toLocaleString('vi-VN')}đ` }))}
+                      value={wsService}
+                      onChange={setWsService}
+                      nothingFoundMessage="Đối tượng này chưa có công khám"
+                    />
+                    <Select
+                      size="xs"
+                      label="Phòng khám"
+                      required
+                      data={wsRooms.map((x) => ({ value: x.code, label: x.doctor ? `${x.label} · BS ${x.doctor}` : x.label }))}
+                      value={wsRoom}
+                      onChange={setWsRoom}
+                      nothingFoundMessage="Chọn công khám trước"
+                    />
+                  </Group>
+                ) : null}
+                <Group grow align="flex-start" display={wsMode ? 'none' : undefined}>
                   <Select
                     size="xs"
                     label="Đối tượng"
@@ -863,18 +1147,30 @@ export function ReceptionPage(): React.JSX.Element {
                     )}
                   </Alert>
                 ) : null}
+                {!wsMode && (
+                  <Group grow>
+                    {roomSelect}
+                    {doctorSelect}
+                  </Group>
+                )}
                 <Group grow>
-                  {roomSelect}
-                  {doctorSelect}
-                </Group>
-                <Group grow>
-                  <Select
-                    size="xs"
-                    label="Ưu tiên"
-                    data={[...UU_TIEN_OPTIONS]}
-                    value={uuTien}
-                    onChange={setUuTien}
-                  />
+                  {wsMode && wsDm?.priorities?.length ? (
+                    <Select
+                      size="xs"
+                      label="Ưu tiên"
+                      data={wsDm.priorities.map((x) => ({ value: String(x.code), label: x.name }))}
+                      value={wsPriority}
+                      onChange={(v) => setWsPriority(v || '1')}
+                    />
+                  ) : (
+                    <Select
+                      size="xs"
+                      label="Ưu tiên"
+                      data={[...UU_TIEN_OPTIONS]}
+                      value={uuTien}
+                      onChange={setUuTien}
+                    />
+                  )}
                   <Select
                     size="xs"
                     label="Lý do vv"
@@ -898,13 +1194,13 @@ export function ReceptionPage(): React.JSX.Element {
                   <Button size="xs" variant="default" onClick={resetForm}>
                     Mới
                   </Button>
-                  <Button size="xs" loading={saving} onClick={() => void saveKcb()}>
+                  <Button size="xs" loading={saving} onClick={doSaveKcb}>
                     Lưu + STT (F5)
                   </Button>
                   <Button size="xs" variant="light" onClick={resetForm}>
                     Bỏ qua
                   </Button>
-                  <Button size="xs" variant="light" loading={saving} onClick={() => void saveKcb()}>
+                  <Button size="xs" variant="light" loading={saving} onClick={doSaveKcb}>
                     T.Nhận
                   </Button>
                   <Button size="xs" variant="outline" onClick={() => navigate('/hang-doi')}>

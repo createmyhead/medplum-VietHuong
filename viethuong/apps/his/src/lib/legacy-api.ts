@@ -40,7 +40,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     method === 'POST' &&
     body &&
     typeof body === 'object' &&
-    !/^\/legacy\/(auth\/|emr\/|emr-target|patient-merge\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
+    !/^\/legacy\/(auth\/|emr\/|emr-target|winsoft-write\/|winsoft-dm\/|patient-merge\/|bhyt\/ky-so|bhyt\/cong\/)/.test(path) &&
     (body as { cskcbCode?: string }).cskcbCode &&
     !(body as { host?: string }).host
   ) {
@@ -387,7 +387,7 @@ export function duocKhoChon(cskcbCode: string, group: string): Promise<{ ok: boo
 /** Quyền menu WinSoft (MenuSecurity) của nhân viên đang đăng nhập → id tab ribbon HIS được thấy. */
 export function winsoftMenuQuyen(
   cskcbCode: string
-): Promise<{ ok: boolean; winsoft: boolean; error?: string; employeeCode?: string; menuCount?: number; ribbon?: string[]; unmapped?: string[] }> {
+): Promise<{ ok: boolean; winsoft: boolean; error?: string; employeeCode?: string; menuCount?: number; ribbon?: string[]; codes?: string[]; unmapped?: string[] }> {
   return req('POST', '/legacy/menu-quyen', { cskcbCode });
 }
 /** Đối soát: số WinSoft đã xuất XML 130 (XML1/2/3, chỉ các trường tiền) theo khoảng ngày (≤ 31 ngày). */
@@ -801,4 +801,350 @@ export async function legacyCatalog(
   cskcbCode: string | undefined
 ): Promise<{ ok: boolean; rows?: Record<string, unknown>[]; error?: string } & Record<string, unknown>> {
   return req('POST', `/legacy/catalog/${name}`, { cskcbCode });
+}
+
+// ---------- Tiếp đón ghi thẳng DB WinSoft (SP WinSoft) — docs/decisions/db-winsoft-hsba.md ----------
+export type WsObject = { code: number; name: string; card: boolean };
+export type WsService = { priceRowId: number; code: string; name: string; price: number; disparity: number; departments: string[]; maKpByt: string };
+export type WsRoom = { code: string; name: string; label: string; maKhoaByt: string; doctor: string };
+export type WsTiepDonDm = { objects: WsObject[]; patientTypes: { code: number; name: string }[]; doiTuongKcb: { code: string; name: string }[];
+  /** Object_Priority — mặc định RowID 1 (thường) như form WinSoft */
+  priorities?: { code: number; name: string; short: string }[];
+};
+
+export async function wsTiepDonDm(cskcbCode: string): Promise<WsTiepDonDm> {
+  return req('POST', '/legacy/winsoft-dm/tiep-don', { cskcbCode });
+}
+export async function wsTiepDonServices(cskcbCode: string, objectCode: number): Promise<WsService[]> {
+  return (await req<{ services: WsService[] }>('POST', '/legacy/winsoft-dm/tiep-don', { cskcbCode, kind: 'services', objectCode })).services;
+}
+export async function wsTiepDonRooms(cskcbCode: string, departments: string[]): Promise<WsRoom[]> {
+  return (await req<{ rooms: WsRoom[] }>('POST', '/legacy/winsoft-dm/tiep-don', { cskcbCode, kind: 'rooms', departments })).rooms;
+}
+
+/** Khóa = đúng tên tham số SP WinSoft (pro_Ins_Patients / pro_Ins_PatientReceive / pro_Ins_BHYT). */
+export type WsTiepDonInput = {
+  patient: Record<string, string | number | undefined>;
+  receive: Record<string, string | number | undefined>;
+  bhyt?: Record<string, string | number | undefined>;
+  /** Cấp cứu → MA_DOITUONG_KCB '2' khi có thẻ ngoại tuyến (gateway tự suy nếu không gửi mã) */
+  capCuu?: boolean;
+  services: { ServiceCode: string; DepartmentCode: string }[];
+};
+export type WsTiepDonResult = {
+  ok: boolean;
+  mode: 'commit' | 'rollback';
+  source: 'copy' | 'live';
+  patientCode: string;
+  newPatient: boolean;
+  referenceCode: string;
+  patientReceiveId: number;
+  bhyt: boolean;
+  orders: (number | null)[];
+  error?: string;
+};
+export async function wsTiepDonSave(cskcbCode: string, input: WsTiepDonInput, mode: 'commit' | 'rollback' = 'commit'): Promise<WsTiepDonResult> {
+  return req('POST', '/legacy/winsoft-write/tiep-don', { cskcbCode, mode, ...input });
+}
+
+/* ---------- Khám bệnh trên DB WinSoft (frmHoSoNgoaiTru_PhieuKham) ---------- */
+export type WsKhamQueueRow = {
+  patientReceiveId: number;
+  receiptId: number;
+  patientCode: string;
+  patientName: string;
+  birthYear?: number;
+  gender?: string;
+  address?: string;
+  objectCode: number;
+  objectName?: string;
+  card: boolean;
+  stt?: number;
+  sttCode?: string;
+  serviceCode: string;
+  serviceName?: string;
+  paid: boolean;
+  status: number;
+  medicalRecordCode: string;
+  referenceCode: string;
+  maLoaiKcb: string;
+  kbhyt: string;
+  createDate?: string;
+};
+export type WsIcd = { rowId: number; code: string; name: string };
+export type WsVitals = Partial<Record<'Pulse' | 'Temperature' | 'BloodPressure' | 'BloodPressure1' | 'Weight' | 'Hight' | 'Breath' | 'SPO2', string>>;
+export type WsKhamVisit = {
+  medicalRecord: null | {
+    MedicalRecordCode: string;
+    Symptoms?: string;
+    DiagnosisCustom?: string;
+    ICD10_Custom?: string;
+    ICD10Name_Custom?: string;
+    TackleCode?: number;
+    Advices?: string;
+    Treatments?: string;
+    Status?: number;
+    ReasonIn?: string;
+  };
+  vitals: (WsVitals & { RowID?: number }) | null;
+  enclosed: { code: string; name: string }[];
+  medicalHistory: string;
+  reason: string;
+  maLoaiKcb: string;
+};
+export type WsKhamInput = {
+  patientReceiveId: number;
+  receiptId: number;
+  patientCode: string;
+  departmentCode: string;
+  serviceCode: string;
+  referenceCode?: string;
+  medicalRecordCode?: string;
+  status?: number;
+  symptoms?: string;
+  medicalHistory?: string;
+  reasonIn?: string;
+  diagnosisCustom?: string;
+  icd10?: string;
+  icd10Name?: string;
+  enclosed?: { code: string; name?: string }[];
+  tackleCode: number;
+  tackleName?: string;
+  treatments?: string;
+  advices?: string;
+  appointmentDate?: string;
+  soNgayCap?: number;
+  maLoaiKcb?: string;
+  vitals?: WsVitals;
+};
+
+export async function wsKhamDm(cskcbCode: string): Promise<{ tackles: { code: number; name: string }[] }> {
+  return req('POST', '/legacy/winsoft-dm/kham', { cskcbCode });
+}
+export async function wsKhamQueue(
+  cskcbCode: string,
+  departmentCode: string,
+  opts: { from?: string; to?: string; status?: 0 | 1 | 2 } = {}
+): Promise<{ rows: WsKhamQueueRow[]; ms?: number }> {
+  return req('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'queue', departmentCode, ...opts });
+}
+export async function wsIcdSearch(cskcbCode: string, q: string): Promise<WsIcd[]> {
+  return (await req<{ rows: WsIcd[] }>('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'icd', q })).rows;
+}
+export async function wsKhamVisit(cskcbCode: string, patientReceiveId: number, receiptId: number): Promise<WsKhamVisit> {
+  return req('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'visit', patientReceiveId, receiptId });
+}
+export async function wsKhamSave(
+  cskcbCode: string,
+  input: WsKhamInput,
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; medicalRecordCode: string; newRecord: boolean; ms?: number }> {
+  return req('POST', '/legacy/winsoft-write/kham', { cskcbCode, mode, ...input });
+}
+export async function wsKhamRooms(cskcbCode: string): Promise<{ rooms: { code: string; name: string; kbhyt: string }[]; employeeCode: string | null }> {
+  return req('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'rooms' });
+}
+export type WsCdService = { priceRowId: number; code: string; name: string; price: number; disparity: number; group: string; unit: string };
+export type WsCdOrder = { receiptId: number; code: string; name: string; department: string; price: number; disparity: number; quantity: number; status: number; paid: boolean; content: string };
+export async function wsCdServices(cskcbCode: string, objectCode: number, q: string): Promise<WsCdService[]> {
+  return (await req<{ rows: WsCdService[] }>('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'services', objectCode, q })).rows;
+}
+export async function wsCdOrders(cskcbCode: string, patientReceiveId: number, medicalRecordCode: string): Promise<WsCdOrder[]> {
+  return (await req<{ rows: WsCdOrder[] }>('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'orders', patientReceiveId, medicalRecordCode })).rows;
+}
+export async function wsCdSave(
+  cskcbCode: string,
+  input: { patientReceiveId: number; patientCode: string; medicalRecordCode: string; departmentCodeOrder: string; services: { serviceCode: string; quantity?: number; content?: string }[] },
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; orders: { serviceCode: string; receiptId: number | null; departmentCode: string }[]; ms?: number }> {
+  return req('POST', '/legacy/winsoft-write/chi-dinh', { cskcbCode, mode, ...input });
+}
+export type WsToaItem = { itemCode: string; name: string; active: string; unit: string; repositoryCode: string; repositoryName: string; stock: number; bhytPrice: number; salesPrice: number; listBhyt: boolean; usageCode: string };
+export type WsToaLine = {
+  rowId?: number;
+  itemCode: string;
+  name?: string;
+  repositoryCode: string;
+  quantity: number;
+  dateOfIssues: number;
+  morning?: string;
+  noon?: string;
+  afternoon?: string;
+  evening?: string;
+  instruction: string;
+  unitPrice?: number;
+  amount?: number;
+  status?: number;
+};
+export async function wsToaItems(cskcbCode: string, departmentCode: string, q: string): Promise<WsToaItem[]> {
+  return (await req<{ rows: WsToaItem[] }>('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'items', departmentCode, q })).rows;
+}
+export async function wsToaGet(cskcbCode: string, medicalRecordCode: string): Promise<{ rowIdGeneral: string | null; items: WsToaLine[] }> {
+  return req('POST', '/legacy/winsoft-dm/kham', { cskcbCode, kind: 'toa', medicalRecordCode });
+}
+export async function wsToaSave(
+  cskcbCode: string,
+  input: { patientReceiveId: number; medicalRecordCode: string; departmentCode: string; soNgayCap?: number; items: WsToaLine[] },
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; rowIdGeneral: string; lines: number; ms?: number }> {
+  return req('POST', '/legacy/winsoft-write/toa', { cskcbCode, mode, ...input });
+}
+
+// ── Viện phí WinSoft (frmVP_PhieuThuTien) ──
+export type WsVpQueueRow = { patientReceiveId: number; patientCode: string; patientName: string; gender: string; birthYear: string; objectName: string; createDate: string };
+export type WsVpService = {
+  receiptId: number; serviceCode: string; serviceName: string; serviceGroupName: string; quantity: number; servicePrice: number; disparityPrice: number;
+  objectCode: number; amount: number; bhytPay: number; sytPay: number; patientPay: number; check?: boolean;
+};
+export type WsVpDrug = {
+  rowIdDetail: number; itemCode: string; itemName: string; unitName: string; quantity: number; unitPrice: number; disparityPrice: number;
+  objectCode: number; amount: number; bhytPay: number; sytPay: number; patientPay: number; check?: boolean;
+};
+export type WsVpTotals = {
+  totalAmount: number; totalBHYT: number; thuPhi: number; bhytPay: number; sytPay: number; bhytPatientPay: number;
+  surcharge: number; exemptions: number; promotions: number; advance: number; totalReal: number;
+};
+export type WsVpPreview = {
+  patientReceiveId: number; patientCode: string; objectCode: number; tileBHYT: number; duoiMuc: boolean; unsupported: string;
+  services: WsVpService[]; drugs: WsVpDrug[]; totals: WsVpTotals;
+};
+export type WsVpReceipt = {
+  banksAccountCode: string; postingDate: string; totalAmount: number; totalReal: number; bhytPay: number; patientPay: number;
+  cancel: boolean; cashier: string; invoice: number; noteBookId: number; reasonCancel: string;
+};
+const vpDm = <T,>(cskcbCode: string, body: Record<string, unknown>): Promise<T> => req<T>('POST', '/legacy/winsoft-dm/vien-phi', { cskcbCode, ...body });
+export const wsVpQueue = async (c: string, from: string, to: string): Promise<WsVpQueueRow[]> => (await vpDm<{ rows: WsVpQueueRow[] }>(c, { kind: 'queue', from, to })).rows;
+export const wsVpNoteBooks = async (c: string): Promise<{ rowId: number; symbol: string; name: string; next: number; full: boolean }[]> =>
+  (await vpDm<{ rows: { rowId: number; symbol: string; name: string; next: number; full: boolean }[] }>(c, { kind: 'notebooks' })).rows;
+export const wsVpReceipts = async (c: string, patientReceiveId: number): Promise<WsVpReceipt[]> => (await vpDm<{ rows: WsVpReceipt[] }>(c, { kind: 'receipts', patientReceiveId })).rows;
+export const wsVpPreview = (c: string, patientReceiveId: number, services?: number[], items?: number[]): Promise<WsVpPreview> =>
+  vpDm<WsVpPreview>(c, { kind: 'preview', patientReceiveId, services, items });
+export function wsVpThu(
+  cskcbCode: string,
+  input: { patientReceiveId: number; noteBookId: number; expectedTotalReal: number; services?: number[]; items?: number[]; description?: string },
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; banksAccountCode: string; invoice: number; totals: WsVpTotals; ms?: number }> {
+  return req('POST', '/legacy/winsoft-write/thu-tien', { cskcbCode, mode, ...input });
+}
+export function wsVpHuy(cskcbCode: string, banksAccountCode: string, reason: string): Promise<{ ok: boolean; cancelled: boolean }> {
+  return req('POST', '/legacy/winsoft-write/huy-thu', { cskcbCode, mode: 'commit', banksAccountCode, reason });
+}
+
+/* ---------- Dược — duyệt toa BHYT - DV trên DB WinSoft (frmDuyetToa_BHYT_DV_MultiKho) ---------- */
+export type WsDuocRow = {
+  medicalRecordCode: string;
+  patientReceiveId: number;
+  patientCode: string;
+  patientName: string;
+  birthYear: number;
+  gender: string;
+  departmentName: string;
+  objectCode: number;
+  objectName: string;
+  rowIdMedicines: number;
+  rowIdGeneral: string;
+  postingDate: string;
+  approvedBy: string;
+  khongLayToa: boolean;
+  paid: boolean;
+  loai: string;
+};
+export type WsDuocLine = {
+  rowId: number;
+  itemCode: string;
+  name: string;
+  active: string;
+  unit: string;
+  repositoryCode: string;
+  repositoryName: string;
+  dateOfIssues: number;
+  morning: string;
+  noon: string;
+  afternoon: string;
+  evening: string;
+  instruction: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+  objectCode: number;
+  shipment: string;
+};
+export function wsDuocQueue(
+  cskcbCode: string,
+  from: string,
+  to: string,
+  status: 0 | 1,
+  repositories?: string[]
+): Promise<{ rows: WsDuocRow[]; kho: { code: string; name: string }[]; khacNgay?: boolean; ms?: number }> {
+  return req('POST', '/legacy/winsoft-dm/duoc', { cskcbCode, kind: 'queue', from, to, status, repositories });
+}
+export async function wsDuocDetail(cskcbCode: string, row: WsDuocRow, status: 0 | 1, repositories?: string[]): Promise<WsDuocLine[]> {
+  const r = await req<{ rows: WsDuocLine[] }>('POST', '/legacy/winsoft-dm/duoc', {
+    cskcbCode,
+    kind: 'detail',
+    medicalRecordCode: row.medicalRecordCode,
+    rowIdGeneral: row.rowIdGeneral,
+    status,
+    rowIdMedicines: row.rowIdMedicines,
+    repositories,
+  });
+  return r.rows || [];
+}
+export function wsDuocDuyet(
+  cskcbCode: string,
+  input: { medicalRecordCode: string; patientReceiveId: number; rowIdGeneral: string; repositories?: string[]; khongLayToa?: boolean },
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; rowIdMedicines: number; total: number; lines: { itemCode: string; quantity: number; amount: number }[] }> {
+  return req('POST', '/legacy/winsoft-write/duyet-toa', { cskcbCode, mode, ...input });
+}
+export function wsDuocHuy(cskcbCode: string, medicalRecordCode: string, rowIdMedicines: number): Promise<{ ok: boolean; message?: string }> {
+  return req('POST', '/legacy/winsoft-write/huy-duyet-toa', { cskcbCode, mode: 'commit', medicalRecordCode, rowIdMedicines });
+}
+
+/* ---------- Dược — xuất chuyển kho trên DB WinSoft (frmDuoc_XuatChuyenKho) ---------- */
+export type WsCkKho = { code: string; name: string; group: number };
+export type WsCkLot = {
+  rowId: string;
+  itemCode: string;
+  name: string;
+  active: string;
+  unit: string;
+  dateEnd: string;
+  shipment: string;
+  unitPrice: number;
+  salesPrice: number;
+  bhytPrice: number;
+  exist: number;
+  category: string;
+};
+export type WsCkPhieu = {
+  code: string;
+  date: string;
+  number: string;
+  from: string;
+  to: string;
+  note: string;
+  receiver: string;
+  employeeCode: string;
+  employeeName: string;
+  lines: number;
+};
+export type WsCkLine = { itemCode: string; name: string; active: string; unit: string; dateEnd: string; shipment: string; unitPrice: number; quantity: number; amount: number };
+const duocReq = <T,>(cskcbCode: string, kind: string, extra: Record<string, unknown> = {}): Promise<T> =>
+  req<T>('POST', '/legacy/winsoft-dm/duoc', { cskcbCode, kind, ...extra });
+export const wsCkKho = (cskcbCode: string, luanChuyen: boolean): Promise<{ xuat: WsCkKho[]; nhan: WsCkKho[] }> => duocReq(cskcbCode, 'ck-kho', { luanChuyen });
+export const wsCkLots = async (cskcbCode: string, repositoryCode: string, q = ''): Promise<WsCkLot[]> =>
+  (await duocReq<{ rows: WsCkLot[] }>(cskcbCode, 'ck-lots', { repositoryCode, q })).rows || [];
+export const wsCkList = async (cskcbCode: string, from: string, to: string): Promise<WsCkPhieu[]> =>
+  (await duocReq<{ rows: WsCkPhieu[] }>(cskcbCode, 'ck-list', { from, to })).rows || [];
+export const wsCkDetail = async (cskcbCode: string, code: string): Promise<WsCkLine[]> => (await duocReq<{ rows: WsCkLine[] }>(cskcbCode, 'ck-detail', { code })).rows || [];
+export function wsCkSave(
+  cskcbCode: string,
+  input: { fromRepository: string; toRepository: string; luanChuyen?: boolean; note?: string; receiver?: string; lines: { rowId: string; quantity: number }[] },
+  mode: 'commit' | 'rollback' = 'commit'
+): Promise<{ ok: boolean; code: string; number: string; lines: number }> {
+  return req('POST', '/legacy/winsoft-write/chuyen-kho', { cskcbCode, mode, ...input });
+}
+export function wsCkHuy(cskcbCode: string, code: string): Promise<{ ok: boolean; message?: string }> {
+  return req('POST', '/legacy/winsoft-write/huy-chuyen-kho', { cskcbCode, mode: 'commit', code });
 }

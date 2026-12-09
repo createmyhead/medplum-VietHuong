@@ -76,7 +76,8 @@ export async function searchPatients(pool, q) {
         p.CMND AS cmnd,
         p.PatientAddress AS address
       FROM Patients p
-      WHERE p.PatientName LIKE @q
+      -- Không dấu vẫn tìm được ("nguyen van", "dang" → Đặng); quét như LIKE '%..%' cũ (~40–70 ms / 161k BN)
+      WHERE p.PatientName COLLATE Latin1_General_CI_AI LIKE @q
          OR p.PatientCode = @exact
          OR p.CMND = @exact
          OR p.PatientMobile LIKE @q

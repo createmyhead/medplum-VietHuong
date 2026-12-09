@@ -1,3 +1,5 @@
+import { WinsoftVienPhiPanel } from '../components/WinsoftVienPhiPanel';
+import { useWinsoftMenu } from '../hooks/useWinsoftMenu';
 import {
   Alert,
   Badge,
@@ -41,7 +43,13 @@ import {
   sumChargesVnd,
 } from '../lib/workflow';
 
+/** Thu ngân: tài khoản có menu WinSoft → màn phiếu thu WinSoft (frmVP_PhieuThuTien); còn lại → thu ngân HIS. */
 export function CashierPage(): React.JSX.Element {
+  const ws = useWinsoftMenu();
+  return ws.allowed ? <WinsoftVienPhiPanel /> : <HisCashierPage />;
+}
+
+function HisCashierPage(): React.JSX.Element {
   const medplum = useMedplum();
   const { site } = useActiveSite();
   const [encounterId, setEncounterId] = useState('');

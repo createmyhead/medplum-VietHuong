@@ -1,7 +1,8 @@
-import { Button, Group, ScrollArea, Text, UnstyledButton } from '@mantine/core';
+import { Button, Group, Menu, ScrollArea, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import React, { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useWinsoftMenu } from '../hooks/useWinsoftMenu';
+import { WINSOFT_RIBBON_GROUPS, type RibbonItem } from '../lib/winsoft-ribbon-groups';
 import {
   ribbonModuleFromPath,
   WINSOFT_RIBBON,
@@ -69,36 +70,7 @@ export function WinSoftRibbon(): React.JSX.Element {
           ) : null}
         </Group>
       </ScrollArea>
-      {active?.children && active.children.length > 0 && (
-        <Group
-          gap={4}
-          wrap="wrap"
-          px="xs"
-          py={4}
-          style={{
-            borderTop: '1px solid #c5d8ea',
-            background: 'linear-gradient(180deg, #f0f6fc 0%, #e4eef8 100%)',
-            minHeight: 36,
-          }}
-        >
-          {active.children.map((c) => {
-            const on =
-              location.pathname === c.path ||
-              (c.path !== active.path && location.pathname.startsWith(c.path + '/'));
-            return (
-              <Button
-                key={c.path + c.label}
-                size="compact-xs"
-                variant={on ? 'filled' : 'subtle'}
-                color="blue"
-                onClick={() => navigate(c.path)}
-              >
-                {c.label}
-              </Button>
-            );
-          })}
-        </Group>
-      )}
+      {active && <RibbonGroups moduleId={active.id} codes={menu.codes} />}
     </div>
   );
 }
@@ -106,4 +78,92 @@ export function WinSoftRibbon(): React.JSX.Element {
 export function ribbonNeedsWorkStation(pathname: string): RibbonModule | null {
   const m = ribbonModuleFromPath(pathname);
   return m?.needsWorkStation ? m : null;
+}
+
+/** Nút được thấy như CheckMenuHIS: tài khoản WinSoft → chỉ nút có trong MenuSecurity (menu con: khi còn ≥ 1 mục con được phép). */
+function visibleItems(items: RibbonItem[], codes: Set<string> | null): RibbonItem[] {
+  const out: RibbonItem[] = [];
+  for (const it of items) {
+    if (it.items) {
+      const sub = visibleItems(it.items, codes);
+      if (sub.length) out.push({ ...it, items: sub });
+    } else if (!codes || !it.code || codes.has(it.code)) out.push(it);
+  }
+  return out;
+}
+
+function MenuItems({ items, go }: { items: RibbonItem[]; go: (p: string) => void }): React.JSX.Element {
+  return (
+    <>
+      {items.map((it, i) => (
+        <React.Fragment key={(it.code || it.label) + i}>
+          {it.sep && i > 0 && <Menu.Divider />}
+          {it.items ? (
+            <>
+              <Menu.Label>{it.label}</Menu.Label>
+              <MenuItems items={it.items} go={go} />
+            </>
+          ) : (
+            <Menu.Item disabled={!it.path} onClick={() => it.path && go(it.path)} title={it.path ? undefined : 'Chưa có trên HIS'}>
+              {it.label}
+            </Menu.Item>
+          )}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Hàng nhóm của tab đang mở — RibbonPageGroup như e.Medical (nút + menu con, tên nhóm ở chân). */
+function RibbonGroups({ moduleId, codes }: { moduleId: string; codes: Set<string> | null }): React.JSX.Element | null {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const groups = (WINSOFT_RIBBON_GROUPS[moduleId] || [])
+    .map((g) => ({ ...g, items: g.his ? g.items : visibleItems(g.items, codes) }))
+    .filter((g) => g.items.length);
+  if (!groups.length) return null;
+  const here = location.pathname + location.search;
+  const isOn = (p?: string): boolean => !!p && (here === p || location.pathname === p.split('?')[0]);
+  return (
+    <ScrollArea type="hover" offsetScrollbars scrollbarSize={6} style={{ borderTop: '1px solid #c5d8ea', background: 'linear-gradient(180deg, #f0f6fc 0%, #e4eef8 100%)' }}>
+      <Group gap={0} wrap="nowrap" align="stretch" px={4}>
+        {groups.map((g) => (
+          <div key={g.label} style={{ display: 'flex', flexDirection: 'column', borderRight: '1px solid #c5d8ea', padding: '4px 6px 2px' }}>
+            <Group gap={2} wrap="nowrap" style={{ flex: 1 }}>
+              {g.items.map((it, i) => (
+                <React.Fragment key={(it.code || it.label) + i}>
+                  {it.sep && i > 0 && <div style={{ width: 1, alignSelf: 'stretch', background: '#d3e2f0', margin: '0 2px' }} />}
+                  {it.items ? (
+                    <Menu position="bottom-start" withinPortal shadow="md">
+                      <Menu.Target>
+                        <Button size="compact-xs" variant={it.items.some((x) => isOn(x.path)) ? 'light' : 'subtle'} rightSection="▾">
+                          {it.label}
+                        </Button>
+                      </Menu.Target>
+                      <Menu.Dropdown mah={480} style={{ overflowY: 'auto' }}>
+                        <MenuItems items={it.items} go={(p) => navigate(p)} />
+                      </Menu.Dropdown>
+                    </Menu>
+                  ) : it.path ? (
+                    <Button size="compact-xs" variant={isOn(it.path) ? 'filled' : 'subtle'} onClick={() => navigate(it.path as string)}>
+                      {it.label}
+                    </Button>
+                  ) : (
+                    <Tooltip label="Chưa có trên HIS">
+                      <Button size="compact-xs" variant="subtle" color="gray" disabled>
+                        {it.label}
+                      </Button>
+                    </Tooltip>
+                  )}
+                </React.Fragment>
+              ))}
+            </Group>
+            <Text size="10px" c="dimmed" ta="center" mt={2} style={{ whiteSpace: 'nowrap' }}>
+              {g.label}
+            </Text>
+          </div>
+        ))}
+      </Group>
+    </ScrollArea>
+  );
 }

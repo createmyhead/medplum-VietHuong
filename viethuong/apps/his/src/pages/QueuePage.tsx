@@ -13,6 +13,8 @@ import { showNotification } from '@mantine/notifications';
 import { useMedplum } from '@medplum/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useActiveSite } from '../hooks/useActiveSite';
+import { useWinsoftMenu } from '../hooks/useWinsoftMenu';
+import { WinsoftKhamPanel } from '../components/WinsoftKhamPanel';
 import {
   legacyQueueToday,
   type LegacyQueueRow,
@@ -36,7 +38,13 @@ function genderLabel(g?: number): string {
  * Hàng đợi — ưu tiên WinSoft SQL (L1 PatientReceive hôm nay).
  * FHIR Task chỉ dùng khi nguồn HIS (seed demo).
  */
+/** Đăng nhập WinSoft (có quyền menu) → màn khám theo DB WinSoft như frmHoSoNgoaiTru_PhieuKham; còn lại hàng đợi HIS. */
 export function QueuePage(): React.JSX.Element {
+  const ws = useWinsoftMenu();
+  return ws.allowed ? <WinsoftKhamPanel /> : <HisQueuePage />;
+}
+
+function HisQueuePage(): React.JSX.Element {
   const medplum = useMedplum();
   const { site } = useActiveSite();
   const [source, setSource] = useState<'winsoft' | 'his'>('winsoft');

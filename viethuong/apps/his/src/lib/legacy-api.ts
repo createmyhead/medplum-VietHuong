@@ -1394,3 +1394,140 @@ export const wsXnTraKq = (
 ): Promise<{ ok: boolean; entryId: string; resultAt: string; rows: number; abnormal: number }> => req('POST', '/legacy/winsoft-write/xn-tra-kq', { cskcbCode, mode: 'commit', ...input });
 export const wsXnHuy = (cskcbCode: string, entryId: string): Promise<{ ok: boolean; cancelled: 'ket-qua' | 'mau' }> =>
   req('POST', '/legacy/winsoft-write/xn-huy', { cskcbCode, mode: 'commit', entryId });
+
+// ── BHYT — Kiểm, duyệt mẫu BV01 trên DB WinSoft (frmConfirmReportBV01_GDBH_130; ghi qua SP WinSoft) ──
+export type WsBv01Phase = 'cho' | 'duyet' | 'gui';
+export type WsBv01Row = {
+  patientReceiveId: string;
+  patientCode: string;
+  patientName: string;
+  gender: string;
+  birthYear: number;
+  objectName: string;
+  date: string;
+  referenceCode: string;
+  reportId: string;
+  sendFile: number;
+  maLk: string;
+  phongKham: string;
+  khoa: string;
+  checkIn: boolean;
+};
+export type WsBv01Hdr = {
+  patientReceiveId: string;
+  patientCode: string;
+  patientName: string;
+  gender: string;
+  birthYear: number;
+  maLk: string;
+  checkIn: boolean;
+  shiftWork: string;
+  dateInto: string;
+  dateOut: string;
+  ngayKb: string;
+  departmentCode: string;
+  doctor: string;
+  symptoms: string;
+  diagnosis: string;
+  icd10: string;
+  icd10Name: string;
+  kem: { icd: string; name: string }[];
+  treatments: string;
+  advices: string;
+  tackleCode: number;
+  ttrv: number;
+  kqdt: number;
+  appointmentDate: string;
+  appointmentNote: string;
+  pulse: string;
+  temperature: string;
+  bloodPressure: string;
+  bloodPressure1: string;
+  weight: string;
+  height: string;
+  breath: string;
+  serial: string;
+  kcbbd: string;
+  kcbbdName: string;
+  cardFrom: string;
+  cardTo: string;
+  traiTuyen: number;
+  rateBhyt: number;
+  rateSyt: number;
+  address: string;
+  lyDoVv: string;
+  maDoiTuongKcb: string;
+  maLoaiKcb: string;
+  daCoBv01: string[];
+};
+export type WsBv01Dv = {
+  key: string;
+  suggestedId: string;
+  code: string;
+  codePk: string;
+  name: string;
+  module: string;
+  groupName: string;
+  qty: number;
+  price: number;
+  bhytPrice: number;
+  rate: number;
+  objectCode: number;
+  ngayYl: string;
+  ngayKq: string;
+  ngayThYl: string;
+  doctor: string;
+  maCchn: string;
+  chon: boolean;
+  amount: number;
+  bhytPay: number;
+  patientPay: number;
+};
+export type WsBv01Thuoc = {
+  key: string;
+  code: string;
+  codePk: string;
+  name: string;
+  unit: string;
+  qty: number;
+  price: number;
+  rate: number;
+  ngayYl: string;
+  lieuDung: string;
+  doctor: string;
+  maCchn: string;
+  anBv01: boolean;
+  chon: boolean;
+  amount: number;
+  bhytPay: number;
+  patientPay: number;
+};
+export type WsBv01HoSo = {
+  hdr: WsBv01Hdr;
+  dv: WsBv01Dv[];
+  thuoc: WsBv01Thuoc[];
+  kqCls: { serviceCode: string; suggestedId: string; serviceName: string; module: string; tenChiSo: string; giaTri: string; moTa: string; ketLuan: string }[];
+  tong: { tongChiPhi: number; tongBh: number; bhytTra: number; sytTra: number; phuThu: number; bnTra: number };
+  kiemTra: { loi: string[]; hoi: string[] };
+};
+export type WsBv01Edit = Partial<Pick<WsBv01Hdr, 'symptoms' | 'diagnosis' | 'treatments' | 'advices' | 'icd10' | 'icd10Name' | 'lyDoVv' | 'tackleCode' | 'kqdt' | 'ttrv'>>;
+export const wsBv01Queue = async (cskcbCode: string, p: { from: string; to: string; phase: WsBv01Phase }): Promise<WsBv01Row[]> =>
+  (await duocReq<{ rows: WsBv01Row[] }>(cskcbCode, 'bv01-queue', p)).rows || [];
+export const wsBv01Xem = async (cskcbCode: string, p: { patientReceiveId: string; dateOut?: string; boDv?: string[]; boThuoc?: string[] }): Promise<WsBv01HoSo | null> =>
+  (await duocReq<{ hoSo: WsBv01HoSo | null }>(cskcbCode, 'bv01-xem', p)).hoSo;
+export const wsBv01Luu = (
+  cskcbCode: string,
+  input: {
+    patientReceiveId: string;
+    dateOut: string;
+    shiftWork?: string;
+    edit?: WsBv01Edit;
+    boDv?: string[];
+    boThuoc?: string[];
+    gio?: Record<string, { yl?: string; kq?: string; th?: string }>;
+    confirm?: boolean;
+  }
+): Promise<{ ok: boolean; saved: boolean; reportId?: string; loi?: string[]; needConfirm?: string[]; dv?: number; thuoc?: number; kqCls?: number; dienBien?: number }> =>
+  req('POST', '/legacy/winsoft-write/bv01-luu', { cskcbCode, mode: 'commit', ...input });
+export const wsBv01Huy = (cskcbCode: string, reportId: string): Promise<{ ok: boolean; saved: boolean; loi?: string[] }> =>
+  req('POST', '/legacy/winsoft-write/bv01-huy', { cskcbCode, mode: 'commit', reportId });

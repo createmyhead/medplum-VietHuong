@@ -47,6 +47,7 @@ import { tiepDonInit, tiepDonRooms, tiepDonServices } from './winsoft-tiep-don-d
 import { toaItems, toaList, toaLuu } from './winsoft-toa.mjs';
 import { clsDm, clsGet, clsHuy, clsLuu, clsQueue, clsTemplate } from './winsoft-cls.mjs';
 import { xnDm, xnGet, xnHuy, xnLayMau, xnMay, xnQueue, xnTraKq } from './winsoft-xn.mjs';
+import { bv01Huy, bv01Luu, bv01Queue, bv01Xem, poolRunner } from './winsoft-bv01.mjs';
 import { nhapKhoCapNhat, nhapKhoHuy, nhapKhoLuu, nkDm, nkGet, nkItems, nkList } from './winsoft-nhap-kho.mjs';
 import { chuyenKho, ckDetail, ckKho, ckList, ckLots, huyChuyenKho } from './winsoft-chuyen-kho.mjs';
 import { duocDetail, duocQueue, duyetToa, huyDuyetToa } from './winsoft-duoc.mjs';
@@ -755,6 +756,16 @@ const server = http.createServer(async (req, res) => {
               phieu: await xnGet(pool, q, { patientReceiveId: String(body.patientReceiveId || ''), status: Number(body.status) || 0, stt: String(body.stt || ''), diagnosis: String(body.diagnosis || ''), from: ymd(body.from), to: ymd(body.to || body.from) }),
             };
           if (body.kind === 'xn-may') return { may: await xnMay(pool, { date: ymd(body.date), stt: String(body.stt || ''), machineId: Number(body.machineId) || 0 }) };
+          // BHYT — Kiểm, duyệt mẫu BV01 (chờ / đã duyệt / đã gửi; xem trước hồ sơ + tiền + kiểm tra)
+          if (body.kind === 'bv01-queue') {
+            const phase = ['cho', 'duyet', 'gui'].includes(body.phase) ? body.phase : 'cho';
+            return { rows: await bv01Queue(poolRunner(pool), { from: ymd(body.from), to: ymd(body.to || body.from), phase }) };
+          }
+          if (body.kind === 'bv01-xem') {
+            const dateOut = /^d{4}-d{2}-d{2}Td{2}:d{2}$/.test(String(body.dateOut || '')) ? String(body.dateOut) : undefined;
+            const list = (v) => (Array.isArray(v) ? v.slice(0, 500).map(String) : []);
+            return { hoSo: await bv01Xem(poolRunner(pool), { patientReceiveId: String(body.patientReceiveId || ''), dateOut, boDv: list(body.boDv), boThuoc: list(body.boThuoc) }) };
+          }
           return { error: 'kind?' };
         });
         return reply(200, { ok: true, ms: Date.now() - started, ...out });
@@ -805,7 +816,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathName.startsWith('/legacy/winsoft-write/')) {
       const op = pathName.slice('/legacy/winsoft-write/'.length);
-      if (!['tiep-don', 'kham', 'chi-dinh', 'toa', 'thu-tien', 'huy-thu', 'duyet-toa', 'huy-duyet-toa', 'chuyen-kho', 'huy-chuyen-kho', 'nhap-kho', 'nhap-kho-cap-nhat', 'huy-nhap-kho', 'cls-kq', 'huy-cls-kq', 'xn-lay-mau', 'xn-tra-kq', 'xn-huy'].includes(op)) return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
+      if (!['tiep-don', 'kham', 'chi-dinh', 'toa', 'thu-tien', 'huy-thu', 'duyet-toa', 'huy-duyet-toa', 'chuyen-kho', 'huy-chuyen-kho', 'nhap-kho', 'nhap-kho-cap-nhat', 'huy-nhap-kho', 'cls-kq', 'huy-cls-kq', 'xn-lay-mau', 'xn-tra-kq', 'xn-huy', 'bv01-luu', 'bv01-huy'].includes(op)) return reply(404, { ok: false, error: `Chưa có nghiệp vụ ghi "${op}"` });
       const body = await readJson(req);
       // Không nhận kết nối từ form: chỉ ghi vào nguồn cấu hình phía server (bản sao / server đã bật)
       const code = String(body.cskcbCode || '').trim();
@@ -839,6 +850,8 @@ const server = http.createServer(async (req, res) => {
           if (op === 'xn-lay-mau') return xnLayMau(ctx, body, { employeeCode });
           if (op === 'xn-tra-kq') return xnTraKq(ctx, body, { employeeCode });
           if (op === 'xn-huy') return xnHuy(ctx, body, { employeeCode });
+          if (op === 'bv01-luu') return bv01Luu(ctx, body, { employeeCode });
+          if (op === 'bv01-huy') return bv01Huy(ctx, body, { employeeCode });
           return tiepDon(ctx, body, { kcbbdCode: code, employeeCode });
         },
       });

@@ -1886,7 +1886,8 @@ export const WINSOFT_RIBBON_GROUPS: Record<string, RibbonGroup[]> = {
           "items": [
             {
               "code": "barSub_Kiemduyet",
-              "label": "Kiểm, duyệt mẫu BV"
+              "label": "Kiểm, duyệt mẫu BV",
+              "path": "/giam-dinh"
             },
             {
               "code": "barSub_BHYT_QD4750_DanhSachCheckIn",

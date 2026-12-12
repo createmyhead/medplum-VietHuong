@@ -74,6 +74,29 @@ export const WRITE_SPS = {
     'pLab_Del_ServiceLaboratory_Print',
     'p_ServiceLaboratoryEntry_Detail_Del_By_LaEnTryID',
   ],
+  // BHYT — Kiểm, duyệt mẫu BV01 (frmConfirmReportBV01_GDBH_130): lưu / hủy duyệt
+  'bv01-luu': [
+    'proIUReportBHYT',
+    'proDel_ReportBHYTDetail_Follow_Repository',
+    'proDel_ReportBHYTDetail',
+    'proIUReportBHYTDetail',
+    'pro_Ins_ReportBHYTDetail_KetQuaCLS',
+    'pro_Ins_ReportBHYTDetail_DienBienLamSang',
+    'proUpdReportBHYT_Total',
+    'p_bhyt_Upd_ReportBHYT_CCHN_CD',
+    'p_ReportBHYT_Upd_SendFile_ReportID',
+  ],
+  'bv01-huy': ['proBV01_Del_SuggestedServiceReceipt', 'proUpd_ReportBHYT'],
+};
+
+/**
+ * Câu lệnh WinSoft không có SP tương ứng — chép nguyên văn từ DAL WinSoft (chỉ đổi {0}/{1} thành tham số).
+ * Chỉ dùng khi WinSoft cũng ghi bằng đúng câu này; không thêm câu tự viết.
+ */
+export const WINSOFT_STMTS = {
+  // PatientReceive_DAL.UpdPatientReceiveConfirmBV01ForReportID — gọi sau khi lưu BV01 (đánh dấu lượt khám đã duyệt BV01)
+  UpdPatientReceiveConfirmBV01ForReportID:
+    'update PatientReceive set ConfirmBV01=@ConfirmBV01 where PatientReceiveID in(select distinct r1.PatientReceiveID from ReportBHYT r inner join ReportBHYTDetail r1 on r.ReportID=r1.ReportID where r.ReportID=@ReportID and r.Cancel=0)',
 };
 const ALL_SPS = new Set(Object.values(WRITE_SPS).flat());
 
@@ -228,7 +251,11 @@ export async function callSp(ctx, name, values = {}) {
       // decimal/numeric > 15 chữ số (vd RowID_General 19 số): mssql đi qua JS number → làm tròn. Gửi chuỗi số dạng varchar,
       // SQL Server tự đổi sang numeric chính xác.
       const big = /^(decimal|numeric)$/i.test(String(p.type)) && typeof v === 'string' && /^-?\d{16,38}$/.test(v);
-      inputs.push({ name: key, type: big ? { ...p, type: 'varchar', maxLength: 40 } : p, value: v });
+      // Chuỗi dài hơn khai báo: SQL Server cắt ngầm khi WinSoft (ADO.NET) gọi SP; tedious thì báo lỗi TDS → cắt như SQL Server.
+      const max = Number(p.maxLength);
+      const cap = /^n(var)?char$/i.test(String(p.type)) ? max / 2 : /^(var)?char$/i.test(String(p.type)) ? max : -1;
+      const val = typeof v === 'string' && cap > 0 && v.length > cap ? v.slice(0, cap) : v;
+      inputs.push({ name: key, type: big ? { ...p, type: 'varchar', maxLength: 40 } : p, value: val });
     }
     else if (!defaults.has(key.toLowerCase())) inputs.push({ name: key, type: p, value: winsoftZero(p) });
   }
@@ -257,6 +284,17 @@ export function txContext(tx) {
       const s = parseSpDefaults(r.recordset[0]?.d);
       cache.set(k, s);
       return s;
+    },
+    /** Request đọc trong cùng giao dịch (SP xem / SELECT của WinSoft). */
+    request: () => new sql.Request(tx),
+    /** Câu lệnh WinSoft trong WINSOFT_STMTS (không nhận câu khác). */
+    async stmt(name, params = {}) {
+      const text = WINSOFT_STMTS[name];
+      if (!text) throw new Error(`Câu lệnh ${name} không nằm trong danh sách WinSoft`);
+      const req = new sql.Request(tx);
+      for (const [k, [type, v]] of Object.entries(params)) req.input(k, type, v);
+      this.calls?.push(`stmt:${name}`);
+      return (await req.query(text)).rowsAffected?.[0] ?? 0;
     },
     async exec(name, inputs, outputs) {
       const req = new sql.Request(tx);
@@ -314,7 +352,8 @@ export async function runWrite({ code, isCopy, by, op, mode = 'commit', connect,
       if (why) throw new Error(why);
     }
     const result = await fn(ctx);
-    if (mode === 'rollback') await tx.rollback();
+    // saved:false (bị chặn / cần xác nhận / SP báo lỗi giữa chừng) → hoàn tác cả giao dịch, không để ghi dở
+    if (mode === 'rollback' || result?.saved === false) await tx.rollback();
     else await tx.commit();
     writeLog({ by, code, source: allow.source, op, mode, ok: true, sps: ctx.calls, ms: Date.now() - started, ref: result?.logRef });
     return { ok: true, mode, source: allow.source, ms: Date.now() - started, ...result };

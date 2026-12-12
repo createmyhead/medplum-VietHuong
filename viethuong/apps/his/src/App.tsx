@@ -3,6 +3,7 @@ import { ChuyenKhoSwitch } from './components/WinsoftChuyenKhoPanel';
 import { NhapKhoSwitch } from './components/WinsoftNhapKhoPanel';
 import { ClsSwitch } from './components/WinsoftClsPanel';
 import { XnSwitch } from './components/WinsoftXnPanel';
+import { Bv01Switch } from './components/WinsoftBv01Panel';
 import { AppShell, Button, Group, Select, Text } from '@mantine/core';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import { setAppLanguage, useAppLanguage, useDomTranslator, useTranslate } from '@viethuong/i18n';
@@ -306,7 +307,7 @@ function AppShellLayout(): React.JSX.Element {
             path="/giam-dinh"
             element={
               <RequireWorkingSite>
-                <KiemDuyetBv01Page />
+                <Bv01Switch fallback={<KiemDuyetBv01Page />} />
               </RequireWorkingSite>
             }
           />
